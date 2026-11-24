@@ -1,106 +1,201 @@
 domain: ai_digital_technology
-ontology_version: "1.1"
-
+ontology_version: '2.0'
+supersedes_ontology:
+  version: '1.1'
+  path: config/ontology.yaml
+  sha256: 1ec42b00688541b8dbb3a4a1609f109f18760f2ce990421ef2e74784e1c92a61
+approval_basis:
+  registration: outputs/v4_relation_pilot/20261124T061307Z_seed20261124_8d5778a0/reports/v4_confirmation_registration_v4.yaml
+  registration_sha256: 838f87a33ae34c5144d3c023e6248cc68e7d914bd7e3abed0d2223c3ae692854
+  arm1_r2_paired_coverage_report: outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/reports/coverage_paired_ont11_vs_v2cand3_v1.json
+  arm1_r2_paired_coverage_sha256: 996b63cdc23cb0f3a9c376b695f77a937ee0e8e54c17bf0398c6a6e88515ec13
+  arm2_diagnostic_verdicts_report: outputs/v4_confirmation_arm2/arm2_seed20261126_20261128_8d5778a0/reports/arm2_diagnostic_verdicts_v1.json
+  arm2_diagnostic_verdicts_sha256: 6e0d9742c68807285710fe32701b62d4b4888f308b7528135058d239595fc8bb
+  freshness_window_extrapolation: DISABLED
 entity_types:
-  - Organization
-  - AI_Model
-  - Product
-  - Software
-  - Platform
-  - Person
-
+- Organization
+- AI_Model
+- Product
+- Software
+- Platform
+- Person
 relations:
-
-  is_CEO_of:
-    temporal_semantics: state
-    logical_key:
-      - relation
-      - object
-    subject:
-      - Person
-    object:
-      - Organization
-
-  acquired_by:
+  developed_by:
+    status: ADDED_IN_V2_0 (Arm 1 PASS)
     temporal_semantics: event
+    cardinality: many_to_many
     logical_key:
-      - subject
-      - relation
-      - object
+    - subject
+    - relation
+    - object
     subject:
-      - Organization
-      - Product
+    - AI_Model
+    - Product
+    - Software
     object:
-      - Organization
-
+    - Organization
+    allowed_event_stages:
+    - ONGOING
+    - COMPLETED
+    snapshot_projection_rule: Project (subject, developed_by, object) to KGE snapshot_edges
+      at cutoff T ONLY when assertion_status == ASSERTED, event_stage == COMPLETED,
+      evidence_observed_at <= T, and (valid_from <= T or valid_from is null with completed-aspect
+      source evidence). Keep ONGOING R&D in FactVersion only.
+    missing_date_rule: Keep valid_from = null when development date is unstated; never
+      substitute evidence_observed_at for valid_from.
   released_by:
+    status: REFINED_IN_V2_0 (Arm 1 PASS)
+    temporal_semantics: event
+    cardinality: many_to_many
+    required_attributes:
+    - event_stage
+    - org_role
+    - release_edition_key
+    allowed_event_stages:
+    - ANNOUNCED
+    - COMPLETED
+    allowed_org_roles:
+    - ANNOUNCER
+    - PUBLISHER
+    logical_key:
+    - subject
+    - relation
+    - object
+    - release_edition_key
+    subject:
+    - AI_Model
+    - Product
+    - Software
+    object:
+    - Organization
+    snapshot_projection_rule: Project (subject, released_by, object) to KGE snapshot_edges
+      at cutoff T ONLY when assertion_status == ASSERTED, event_stage == COMPLETED,
+      org_role == PUBLISHER, evidence_observed_at <= T, and either valid_from <= T
+      or completed-aspect evidence <= T. ANNOUNCED/ANNOUNCER records stay in FactVersion
+      only.
+    missing_date_rule: Separate announced_at from valid_from; keep valid_from = null
+      when commercial release date is unstated.
+  is_CEO_of:
+    status: HARDENED_IN_V2_0 (Arm 1 PASS)
+    temporal_semantics: state
+    required_attributes:
+    - role_qualifier
+    - tenure_cycle_id
+    allowed_role_qualifiers:
+    - REGULAR
+    - CO_CEO
+    - INTERIM
+    logical_key:
+    - subject
+    - relation
+    - object
+    - tenure_cycle_id
+    subject:
+    - Person
+    object:
+    - Organization
+    active_holder_cardinality_invariant: At any cutoff T, at most 1 active holder
+      with role_qualifier == REGULAR per Organization; multiple concurrent holders
+      permitted only when explicitly qualified as CO_CEO or evidenced INTERIM overlap.
+    missing_date_and_three_query_policy: Keep valid_from = null and valid_from_inferred
+      = false when start date is unstated; freshness-window extrapolation DISABLED.
+      Separate Q1 source observation provenance (FactVersion with evidence_observed_at
+      <= T), Q2 active incumbency at cutoff T (UNKNOWN + INSUFFICIENT_EVIDENCE_FOR_INCUMBENCY_AT_CUTOFF
+      if unestablished at T), and Q3 explicit start date (UNKNOWN + MISSING_VALID_FROM_FOR_START_DATE_QUERY
+      when null).
+  integrated_into:
+    status: HARDENED_IN_V2_0 (Arm 1 PASS)
+    temporal_semantics: state
+    cardinality: many_to_many
+    logical_key:
+    - subject
+    - relation
+    - object
+    subject:
+    - AI_Model
+    - Product
+    - Software
+    object:
+    - Product
+    - Software
+    - Platform
+    granularity_and_stage_rule: EFFECTIVE and ASSERTED integrations between NAMED
+      endpoints only; preserve exact model/version/line granularity from source text;
+      ONGOING/planned/marketing claims must NOT be projected.
+  acquired_by:
+    status: RETAINED_V1_1_BASELINE (Arm 2 DIAG-CQ05-MA-STAGES FAIL 3/10)
     temporal_semantics: event
     logical_key:
-      - subject
-      - relation
-      - object
+    - subject
+    - relation
+    - object
     subject:
-      - AI_Model
-      - Product
-      - Software
+    - Organization
+    - Product
     object:
-      - Organization
-
+    - Organization
   version_of:
+    status: RETAINED_V1_1_BASELINE
     subject:
-      - AI_Model
-      - Product
-      - Software
+    - AI_Model
+    - Product
+    - Software
     object:
-      - AI_Model
-      - Product
-      - Software
-
+    - AI_Model
+    - Product
+    - Software
   succeeded_by:
+    status: RETAINED_V1_1_BASELINE (Arm 1 CQ-04 6/6 EXACT)
     subject:
-      - AI_Model
-      - Product
-      - Software
+    - AI_Model
+    - Product
+    - Software
     object:
-      - AI_Model
-      - Product
-      - Software
-
+    - AI_Model
+    - Product
+    - Software
   partners_with:
+    status: RETAINED_V1_1_BASELINE
     symmetric: true
     subject:
-      - Organization
+    - Organization
     object:
-      - Organization
-
+    - Organization
   invested_in:
+    status: RETAINED_V1_1_BASELINE
     subject:
-      - Organization
-      - Person
+    - Organization
+    - Person
     object:
-      - Organization
-
-  integrated_into:
-    subject:
-      - AI_Model
-      - Product
-      - Software
-    object:
-      - Product
-      - Software
-      - Platform
-
+    - Organization
   based_on:
+    status: RETAINED_V1_1_BASELINE
     subject:
-      - AI_Model
-      - Product
-      - Software
+    - AI_Model
+    - Product
+    - Software
     object:
-      - AI_Model
-      - Software
-
+    - AI_Model
+    - Software
   works_at:
+    status: RETAINED_V1_1_BASELINE
     subject:
-      - Person
+    - Person
     object:
-      - Organization
+    - Organization
+deferred_relations_and_empirical_gaps:
+  excluded_by_arm2_diagnostic_fail:
+    leadership_appointment_and_succeeded_in_role: CONDITIONAL / DEFERRED (DIAG-CQ02-CORP-CEO
+      0/10 PASS < 8/10)
+    acquired_by_multistage: DEFERRED (DIAG-CQ05-MA-STAGES 3/10 PASS, strict 2/10 <
+      8/10; 0/10 asserted NEGOTIATING/SIGNED/CANCELLED)
+    uses_product_C1a: DEFERRED (DIAG-C1A-USES-PRODUCT 0/10 PASS, relaxed 1/10 < 8/10)
+  logged_empirical_gaps_for_future_minor_revisions:
+  - developed_by Person developers (Arm 1 CQ-03 ADJ_0186, ADJ_0191, ADJ_0200)
+  - released_by DELAYED/postponed stage and subscriber audience qualifier (Arm 1 CQ-03
+    ADJ_0294, ADJ_0238)
+  - is_CEO_of former-holder without explicit end date ('cựu CEO', Arm 1 CQ-01 ADJ_0049)
+  - integrated_into ONGOING integration and connectivity/positioning standards (Arm
+    1 CQ-06 ADJ_0228, ADJ_0086, ADJ_0109, ADJ_0110)
+  - acquired_by OFFERED/ANNOUNCED bid and Person buyer (Arm 2 DIAG-CQ05 D2_02 ADJ_0198,
+    D2_03 ADJ_0032, D2_07 ADJ_0073)

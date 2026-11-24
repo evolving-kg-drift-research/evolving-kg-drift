@@ -1,5 +1,80 @@
 # Tiến độ pipeline
 
+## Xác nhận độc lập v4 (Arm 1 + Arm 2) & Chốt chính thức Ontology 2.0 — 2026-11-25
+
+- **Trạng thái phân tầng (`AGENTS.md §5.1`):** `VERIFIED` cho mốc xác nhận độc lập v4 & khóa chính thức [`config/ontology.yaml`](../config/ontology.yaml) `v2.0`. **Lưu ý ranh giới:** M1 production (`Gate A`, `G1/G2` toàn tập) vẫn **BLOCKED** do lệch schema 9/17 bảng lịch sử; `data/locked_test/` chưa chạm tới.
+- **Arm 1 Lượt 2 — Xác nhận xác suất trên khung 1.617 nhóm (`R01..R60`, `seed = 20261129`, `PASS 4/4`):**
+  - `84` mệnh đề mẫu số chính $D_i$ ($\sum w_i D_i = 2.283{,}40$) trên `30/60` bài; đồng thuận trước phân xử `CQ-01..06` đạt **81,71%** ($\ge 70\%$).
+  - `2.0-candidate-v3` đạt **88,00%** (95% stratified cluster bootstrap CI **`80,65%–94,25%`**, `B = 10.000`, `zd = 0`), `CQ-03 = 81,13%` ($\ge 80\%$), vượt ghép cặp Ontology 1.1 (**62,03%**) **+25,96 đpt** (`[+16,94; +37,45]`). Hồ sơ: `paired_mapping_ont11_vs_v2cand3_v1.jsonl` (`84bc7447...`), `coverage_paired_ont11_vs_v2cand3_v1.json` (`996b63cd...`).
+- **Arm 2 — Chẩn đoán mục tiêu hiếm (`30/30` câu chuyện, `FAIL 3/3 < 8/10`):**
+  - `DIAG-CQ02-CORP-CEO`: **0/10 PASS** (`10` dương tính giả bộ lọc) → giữ `leadership_appointment`, `succeeded_in_role` ở `CONDITIONAL / DEFERRED`.
+  - `DIAG-CQ05-MA-STAGES`: **3/10 PASS** *(chặt: `2/10`; `2 FAIL`, `5` dương tính giả; `0/10` bài có giai đoạn `NEGOTIATING`/`SIGNED`/`CANCELLED` khẳng định)* → giữ `acquired_by` ở baseline `v1.1`.
+  - `DIAG-C1A-USES-PRODUCT`: **0/10 PASS** *(nới lỏng: `1/10`; `1 FAIL` tại `D3_08`, `9` dương tính giả)* → giữ `uses_product (C1a)` ở `DEFERRED`.
+  - Hồ sơ: `arm2_diagnostic_verdicts_v1.json` (`6e0d9742...`), `Phan_xu_Arm2_246_dong_verdicts_v1.xlsx` (`21f460c2...`).
+- **Khóa chính thức Ontology 2.0 (thuần LF, `VERIFIED`):**
+  - [`config/ontology.yaml`](../config/ontology.yaml) (`v2.0`, 11 quan hệ = lõi PASS Arm 1): `51bb40fbaa29cc8ab76acd4e52787914bccf7c1eea703a9bce0ec171c5f1e9dd`
+  - [`config/ontology_v1_1.yaml`](../config/ontology_v1_1.yaml) (lưu trữ nguyên trạng `v1.1`): `1ec42b00688541b8dbb3a4a1609f109f18760f2ce990421ef2e74784e1c92a61`
+  - [`amendments/AMEND-2026-003.yaml`](../amendments/AMEND-2026-003.yaml): `03af764ed3756bc8dbc19f23adf0a66e0951508e4f7b675fb25bef2afbbdd054`
+  - [`decisions/decision_log.jsonl`](../decisions/decision_log.jsonl) (nối thêm mục `ontology_v2_0_approval_post_arm1_pass_arm2_defer_20261125`, giữ nguyên dòng 1–33): `8b1e06511708811602765100bf46fd44d6853e782c051e77af1f16791bb85711`
+
+## Khung v4, Vá Replay Snapshot & Kiểm kê Dev v4 — 2026-11-24
+
+- **Sửa lỗi Replay Bitemporal & Đối chứng G1 (`IMPLEMENTED / TESTED`):** Đã tái lập và sửa lỗi lọc `valid_to <= cutoff` trước bước giải chuỗi `supersedes_version_id` (làm bản mở `A0` hồi sinh) và lỗi đứt chuỗi thay thế bắc cầu qua phiên bản trung gian chưa đến ngày hiệu lực tại [src/temporal/snapshot.py](../src/temporal/snapshot.py) và [src/kg_pipeline/acceptance_temporal.py](../src/kg_pipeline/acceptance_temporal.py). Kiểm thử hồi quy tại `tests/temporal/test_snapshot.py` và `tests/kg_pipeline/test_acceptance_temporal.py` đạt **56/56 PASS**, `verify_g1.py --ci --code-checks` đạt `CODE_CONFORMANCE_PASS`, `ruff check --no-cache .` đạt 0 lỗi. *(Chưa chạy trên dữ liệu M1 production hay kiểm parity với Neo4j thật; Gate A và G1/G2 production vẫn **BLOCKED** do lệch schema.)*
+- **Kiểm kê Dev v4 chỉ đọc (`EXECUTED — Dev Read-Only Inventory`):** Chạy [scripts/v4_dev_inventory.py](../scripts/v4_dev_inventory.py) (`tests/test_v4_dev_inventory.py` PASS, tái lập `--workers 1` vs `--workers 8` trùng từng byte) trên toàn bộ `5.168` raw blobs Stage 4.4 (đối khớp `5.168/5.168` SHA-256 & `VERIFIED_ACQUISITION_EVIDENCE`) và bảng `v3.1`:
+  - Tuổi Trẻ (`tuoitre_parser_v2`): `1.529` raw → `883` qua sàng → **`871` cụm `v2` ngoài X1** (`278 / 308 / 285` trên 3 cửa sổ 6 tháng).
+  - VnExpress: `3.639` raw → `1.809` qua sàng (`1.705` cụm `v2`) → **`1.659` cụm `v2` ngoài X1** (`558 / 556 / 545`).
+  - Bảng sàng từ vựng vòng đời: `269` dòng trên `21` cặp `(chủ thể × phạm vi)` (`3` cặp có cả tín hiệu mở+đóng, `15` thiếu đóng, `1` thiếu đầu, `2` chưa phân giải — mới là sàng sơ bộ, chưa phải kết luận độ phủ cuối). `verified_story_groups = 0`. Đầu ra (gitignored): `outputs/v4_dev_inventory/inventory_report.md` (`SHA-256: 0bac81ab...`).
+- **Tài liệu & Trực quan hóa đồng bộ (`DRAFT_PROPOSED`):**
+  - Khung hợp nhất v4.5: [docs/EVOLVING_KG_DATASET_AND_DRIFT_FRAMEWORK_v4.md](EVOLVING_KG_DATASET_AND_DRIFT_FRAMEWORK_v4.md) (tích hợp [Chuẩn dữ liệu nghiên cứu v4](../reports/Chuẩn%20dữ%20liệu%20nghiên%20cứu%20v4.md) và [Thiết kế v4 theo trạng thái](../reports/Thiết%20kế%20v4%20theo%20trạng%20thái.md)).
+  - Sơ đồ kiến trúc & lộ trình 8K: [v4_data_framework_overview.png](../reports/figures/v4_data_framework_overview.png) · [v4_data_roadmap_8k.svg](../reports/figures/v4_data_roadmap_8k.svg) · [v4_data_roadmap_8k.png](../reports/figures/v4_data_roadmap_8k.png).
+  - **Bước kế tiếp đã lập brief chi tiết:** [Bước 1 — Dựng `story_group_id` v4 & Khóa `frame.parquet`](superpowers/plans/2026-11-24-v4-step1-story-group-frame-brief.md) (chờ lệnh thực thi; chỉ rút 24 nhóm mở khi mọi ô trong 6 tầng còn $\ge 4$ nhóm đã xác minh và đã loại trùng cả Dev lẫn Gold X1).
+- **Bước 1 v4 · `story_group_id` & Khóa `frame.parquet` (`EXECUTED — READY_FOR_LOCK_APPROVAL`):**
+  - Chạy [scripts/v4_build_story_groups.py](../scripts/v4_build_story_groups.py) trên `5.168` blobs `blob_inventory.parquet` (đối khớp SHA-256 + `verify-sample` `63` tệp X1), kiểm định [`tests/test_v4_step1_frame.py`](../tests/test_v4_step1_frame.py) (`8 passed`) và `ruff check --no-cache .` (`0` lỗi). Giữ nguyên lượt trước duyệt (`outputs/v4_step1_frame/`, `1.734` nhóm `V4_OPEN_CANDIDATE`, `PENDING_HUMAN_REVIEW`).
+  - Đã áp dụng quyết định người dùng **`MERGE` cả 3 cặp xám** tại [`outputs/v4_step1_review_decisions_v1.csv`](../outputs/v4_step1_review_decisions_v1.csv) (`SHA-256: 0871ddfe...`) qua `--review-decisions`, chạy cả `--workers 8` ([`outputs/v4_step1_frame_reviewed/`](../outputs/v4_step1_frame_reviewed/frame_report.md)) và `--workers 1` (`outputs/v4_step1_frame_reviewed_repro/`): **`frame.parquet`** (`8d5778a0...`), **`story_groups.parquet`** (`92db8900...`), **`suspect_duplicates.csv`** (`177cd63e...`) **trùng SHA-256 từng byte**. Kết quả sau duyệt: `1.790` nhóm (`59` `X1_PILOT`, **`1.731` `V4_OPEN_CANDIDATE`** gồm `3` nhóm xuyên nguồn, `min_cell_nh = 276`), `0` cặp chưa rà, `0` xung đột, `0` giao X1, cổng đạt **`READY_FOR_LOCK_APPROVAL`**. Chi tiết: [docs/HANDOFF_V4_STEP1_STORY_GROUP_FRAME.md](HANDOFF_V4_STEP1_STORY_GROUP_FRAME.md).
+- **Khóa Khung Bước 1 & Bước 2 v4 · Rút 24 Nhóm `DISCOVERY` & Chốt Rubric `v1.1` (`VERIFIED — APPROVED_FOR_INDEPENDENT_ANNOTATION`):**
+  - Ghi nhận khóa khung Bước 1 (`frame.parquet` `8d5778a0...`, `story_groups.parquet` `92db8900...`, `CQ-01..CQ-06` + `OTHER_RELEVANT`, `seed = 20261124`) và phê duyệt nâng rubric **`v4_open_discovery_rubric_v1.1`** + phân công **`G = A`**, **`C = B`**, chủ đề tài phân xử vào [`decisions/decision_log.jsonl`](../decisions/decision_log.jsonl) (`v4_step1_frame_and_step2_cq_lock_20261124`, `v4_step2_rubric_v11_and_annotator_roles_20261124`).
+  - Chạy [scripts/v4_sample_discovery_pilot.py](../scripts/v4_sample_discovery_pilot.py) (`tests/test_v4_step2_sampler.py` + `tests/test_v4_step1_frame.py`: **`16 passed`**, `ruff check --no-cache .`: `0` lỗi) trên lượt chính thức `20261124T061307Z_seed20261124_8d5778a0` ([`verification_report.md`](../outputs/v4_relation_pilot/20261124T061307Z_seed20261124_8d5778a0/verification_report.md)): giữ nguyên `24/24` tệp bài `P01..P24.txt` (`sampling_content_sha256 = f1e08578...`), lưu bản gốc `v1.0` tại `archive_rubric_v1_0/`, cập nhật đồng bộ `ANNOTATOR_GUIDE.md` (`be0f5cef...`) & `labels_template.jsonl` (`da9c92f2...`) sang `v1.1`, và tạo [`labels/`](../outputs/v4_relation_pilot/20261124T061307Z_seed20261124_8d5778a0/labels/README.md) chờ thu `annotator_a.jsonl` (G) và `annotator_b.jsonl` (C). Chi tiết bàn giao: [docs/HANDOFF_V4_STEP2_DISCOVERY_SAMPLE.md](HANDOFF_V4_STEP2_DISCOVERY_SAMPLE.md).
+  - **Công cụ kiểm tra bản nộp, ghép 1–1 & độ phủ HT (`IMPLEMENTED / TESTED` — chỉ trên fixture giả lập):** tạo [scripts/v4_eval_discovery_pilot.py](../scripts/v4_eval_discovery_pilot.py) (`v4_discovery_validator_v1.0`, `v4_open_claim_matcher_v1.0`, `v4_discovery_ht_coverage_v1.0`) và [`tests/test_v4_step2_eval.py`](../tests/test_v4_step2_eval.py) (`11 passed`; tổng suite Bước 1–2 đạt **`27 passed`**, `ruff` `0` lỗi); gói 24 bài đã phát giữ nguyên không thay đổi, chờ thu đủ `annotator_a.jsonl` và `annotator_b.jsonl`.
+
+## Pilot X1 · Giai đoạn 2, Bước 1 (Dev prompt) — 2026-11-23
+
+- **Trạng thái** `IMPLEMENTED / TESTED / EXECUTED / VERIFIED (Dev)`. Prompt v3 đạt cả ba tiêu chí cơ học trên đúng 10 bài Dev. Bộ kiểm thử X1 và tương thích Gemini đạt 36/36, Ruff toàn repo đạt.
+- **Mô hình** `gemini-3.1-flash-lite`, `temperature = 0`. API chấp nhận 0 và từ chối 3 trong phép kiểm giả lập. Đổi model theo [AMEND-2026-002](../amendments/AMEND-2026-002.yaml) trước lượt Dev đầu tiên vì 3.8 Flash bỏ qua temperature tùy chỉnh.
+- **Ba vòng Dev** V1 đạt JSON 10/10, span 47/47 và có 1 mention chung chung. V2 đạt JSON 10/10, span 37/37 và có 1 mention chung chung. Sau lần sửa thứ hai, v3 đạt JSON 10/10, span 31/31 và có 0 mention chung chung hoặc đại từ. Hai vòng đầu trượt ở cụm “doanh nghiệp trong nước” của D05.
+- **Hồ sơ** `outputs/x1_reextraction_pilot/live_20261118T054022Z_c4f94cf0/experiment_manifest.json`. Prompt ứng viên `dev/prompt_v3.txt` có SHA-256 `19a02ec5500138f5d43cde778fd915c1fb0b82126f6c1062faa924fb4648ba7d`.
+- **Ngân sách** 33 lượt trích xuất Dev gồm 3 retry HTTP 503. Usage Dev ước tính 0,04218825 USD. Dự phòng đã ghi, gồm kiểm model, là 2,073896 USD trong trần 10 USD. Giữ 6,560 USD và 150 lượt tối đa cho 50 bài Gold chính. Lượt lặp chẩn đoán dùng số lượt còn trong tổng 190 sau Gold chính.
+- **Điểm dừng** Prompt v3 sẵn sàng cho bước khóa chính thức. Số lượt Gold là 0. Hash Gold đã phân xử vẫn là `b29f522b47f72df9ddca4ad2d76de4a4285c17ac067714961057c53a45471aef`.
+
+## Mốc hoàn thành Giai đoạn 1 Pilot X1 (Phân xử & Khóa tập Gold) — 2026-11-23
+
+- **Dữ liệu đầu vào**: Nhận 2 bản gán nhãn độc lập theo quy trình mù X1:
+  - `gold_annotator_1.csv` (207 dòng, 5 bài `NO_FACT`, SHA-256 `f09e4c21...`)
+  - `X1_labels_2_independent_20261122.csv` (166 dòng, 7 bài `NO_FACT`, SHA-256 `759c5380...`)
+- **Độ thỏa thuận liên gán nhãn (Inter-Annotator Agreement)**:
+  - $F_1 = 0.7395 \ge 0.70$ (Đạt tiêu chuẩn dừng và nghiệm thu phân xử).
+- **Phân xử bất đồng (Adjudication)**:
+  - Phân xử chi tiết 18 bài bất đồng qua `scripts/build_gold_adjudicated.py` bám sát Ontology v1.1 và Guideline X1 v1.
+  - Loại bỏ các mô hình AI/sản phẩm chỉ nêu ở biểu đồ benchmark so sánh; giữ các thực thể ra mắt chính.
+  - Phân tích 29 trường hợp đồng tham chiếu (Anaphora resolution) có note minh bạch.
+- **Tập Gold bất biến (Ground Truth Lock)**:
+  - File: `outputs/x1_reextraction_pilot/20261118T054022Z_c4f94cf0/gold_adjudicated.csv`
+  - Quy mô: 50 bài báo, 168 dòng (7 bài `NO_FACT`, 159 asserted claims, 2 speculative claims).
+  - SHA-256 khóa cứng: `b29f522b47f72df9ddca4ad2d76de4a4285c17ac067714961057c53a45471aef`.
+- **Nhật ký quyết định & Thẩm định**:
+  - Đã ghi nhận quyết định khóa tại `decisions/decision_log.jsonl` (`x1_gold_adjudication_locked_20261122`).
+  - Đã thẩm định độc lập qua `DeepInvestigator` (/boost) đạt **VERIFIED (Đủ điều kiện khóa)**.
+  - Kiểm thử `tests/test_x1_execution.py` và `tests/test_x1_pilot.py` đạt **15/15 PASS (100%)**.
+- **Kỹ năng khoa học**:
+  - Đã cài đặt plugin `scientific-agent-skills` (177 skills) vào `C:\Users\ducan\.gemini\config\plugins\scientific-agent-skills`.
+
+## Mốc bàn giao X1 và thiết kế v4 — 2026-11-22
+
+Baseline `5a7972f` trên `codex/x1-data-pilot`. Đã đối chiếu 63/63 file của mẫu X1
+`20261118T054022Z_c4f94cf0` gồm 50 gold, 10 dev và ba file phụ. Đầu ra N1 v3.3
+giữ trạng thái **EXECUTED (Dev), H1 NOT_TESTABLE**. Gate A, G1/G2 và bàn giao M1
+production vẫn **BLOCKED**. PDF LaTeX hiện hành đã biên dịch.
+[Handoff](HANDOFF_20261122_DATASET_REDESIGN.md) · [Brief và trạng thái các bước](superpowers/plans/2026-11-22-x1-va-dot-du-lieu-moi.md)
+
 ## Trạng thái hiện hành — baseline môi trường và rà soát — 2026-11-17
 
 Mục này là trạng thái hiện hành; các mục bên dưới giữ nguyên làm lịch sử.
@@ -41,8 +116,9 @@ Q1–Q3 đã duyệt và ghi `decisions/decision_log.jsonl` (2026-11-18).
 `src/kg_pipeline/entity_map_v2.py` (quy tắc thuần theo từng mention, INV-02), `scripts/build_entity_map_v2.py`,
 `scripts/report_graph_sufficiency.py`; `scripts/build_snapshots_v3_2.py` nhận `--entity-map`. Kết quả:
 1.389 → 1.334 entity (22 chặn, 33 gộp); v3.3 có 1.098 triple ở T10. 702 test pass (1 fail cũ), verifier độc lập
-PASS và FAIL đúng khi giả mạo, tái lập từng byte, v3.2 tương thích ngược. **Gate quarantine ≤ 5% FAIL: 7,1%**
-(ngưỡng ứng viên, không đổi). **F11:** bucket bậc ≥ 6 chỉ 3–28 anchor/transition. Mapping `PROPOSED_UNREVIEWED`.
+PASS và FAIL đúng khi giả mạo, tái lập từng byte, v3.2 tương thích ngược. Ngưỡng loại ≤ 5% theo
+từng nguyên nhân đã duyệt, với 3,7% và 3,3% đều đạt. Tổng 7,1% là số liệu báo cáo. Mapping v2 đã
+được duyệt. **F11:** bucket bậc ≥ 6 chỉ 3–28 anchor/transition.
 Chi tiết: [kế hoạch §7](RESEARCH_REEXECUTION_PLAN_20261117.md). Q4–Q6 đã duyệt (decision log).
 
 **S3 — backbone TransE: IMPLEMENTED/TESTED, `search` EXECUTED (Dev), `train` CHƯA CHẠY — 2026-11-18.**
@@ -67,12 +143,13 @@ Chi tiết: [kế hoạch §10](RESEARCH_REEXECUTION_PLAN_20261117.md). 769 test
 
 **K1 — báo cáo LaTeX viết lại (2026-11-18).** Tóm tắt và chương 4–6 viết lại thành kết luận phương pháp; chương 1–3 sửa các mô tả/số liệu cũ (kể cả lỗi mô tả
 "Adam, 50 epoch"); bảng và hình sinh tự động từ artifact (`scripts/make_report_assets.py`, nguồn ở `generated/SOURCES.txt`). **Kết quả 28/10/2026 đã rút lại**:
-hình cũ ở `figures/superseded_20261028/`, PDF cũ đổi tên `main_SUPERSEDED_20261028.pdf`. **PDF mới chưa biên dịch** (máy không có LaTeX); kiểm tra tĩnh không lỗi.
+hình cũ ở `figures/superseded_20261028/`, PDF cũ đổi tên `main_SUPERSEDED_20261028.pdf`. Bản
+[PDF hiện hành](../reports/report_latex_final/main.pdf) đã biên dịch ngày 18/11/2026.
 Chi tiết: [kế hoạch §11](RESEARCH_REEXECUTION_PLAN_20261117.md).
 Cập nhật cùng ngày: tóm tắt và chương 4–6 viết lại hoàn toàn bằng tiếng Việt dễ hiểu (mỗi bước có khung "Nói đơn giản"), chỉ giữ tên gọi khoa học
 (TransE-L2, SED⁺, MRR, RR, TWFE, Procrustes, MDE₈₀…); nhãn bảng/hình đổi sang tiếng Việt; thêm 2 hình trực quan (`fig_evidence_chain.png`,
 `fig_detect_by_degree.png`) sinh từ kết quả. Chương 1–3 cũng được viết lại bằng tiếng Việt dễ hiểu (Codex viết lại lời văn; đối chiếu độc lập xác nhận 378 vùng công thức, nhãn, tham chiếu,
-trích dẫn, cấu trúc và con số được giữ nguyên); sửa hai giá trị cũ trong chương 2 ($\gamma = 1{,}0 	o 2{,}0$, $B = 999 	o 9999$). PDF vẫn chưa biên dịch.
+trích dẫn, cấu trúc và con số được giữ nguyên); sửa hai giá trị cũ trong chương 2 ($\gamma = 1{,}0 	o 2{,}0$, $B = 999 	o 9999$).
 
 **Blockers mở:**
 - ~~F1 CRITICAL, F2 HIGH~~ → giải quyết trong **candidate** v3.2; còn thiếu decision/amendment ghi
@@ -91,7 +168,7 @@ trích dẫn, cấu trúc và con số được giữ nguyên); sửa hai giá t
 `run_m2_backbone.py`/`run_m2_pilot.py` import và là producer source có hash trong
 audit M2; di chuyển sẽ phá import và chuỗi hash.
 
-## M4 Evaluation & Statistics (Stage 8 & Stage 9) EXECUTED/VERIFIED - 2026-10-28
+## M4 Evaluation & Statistics (Stage 8 & Stage 9) — lịch sử Dev, đã thay thế — 2026-10-28
 
 Đã hoàn thành Stage 8 (Recurring QA Panel Evaluation) và Stage 9 (Two-Way Fixed Effects Estimation):
 - QA Panel: 147 queries bền vững (121 1-hop + 26 2-hop) từ snapshot T01, theo dõi qua 9 transitions (1.323 quan sát).
@@ -102,7 +179,7 @@ audit M2; di chuyển sẽ phá import và chuỗi hash.
 - Contrast H2: Delta MRR Seen-at-T1 = -0.1384 vs Open-World = -0.1654 (OOV gap = -0.0270).
 Artifacts: `outputs/m4_eval/20261028T065503Z_740d4fcc/` và `outputs/m4_stats/20261028T065503Z_740d4fcc/`.
 
-## M2 Data 3.1 - Stage Null v2 & Stage Drift v2 EXECUTED/VERIFIED - 2026-10-28
+## M2 Data 3.1, Null v2 và Drift v2 — lịch sử Dev, đã thay thế — 2026-10-28
 
 - Phê duyệt AMEND-2026-001 (D-SOURCE), chốt D-COS = Affine, thu thập Pilot căn chỉnh 81 comparisons.
 - Chốt ngưỡng G3 (D-DIAG): rank_fraction=0.90, orth_err=1e-6, max_holdout_residual=1.50, max_gap=0.65.

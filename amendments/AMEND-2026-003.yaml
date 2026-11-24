@@ -1,0 +1,51 @@
+amendment_id: AMEND-2026-003
+date: '2026-11-25'
+author: Project Owner
+reason_type: engineering_failure
+failure_reason: Independent v4 relation evaluation showed Ontology 1.1 scored 59.20%
+  overall weighted coverage on DISCOVERY (24 groups) and 62.03% overall / 0.00% CQ-03
+  (0/730.70) on independent confirmation Arm 1 Round 2 (60 groups, n=84 D_i claims),
+  because stage-blind released_by conflates development, announcement, and commercial
+  release and lacks co-CEO tenure_cycle_id / 3-query missing-date separation.
+affected_paths:
+- config/ontology.yaml
+- config/ontology_v1_1.yaml
+- decisions/decision_log.jsonl
+evidence:
+  failing_test: 'Arm 1 Round 2 paired coverage baseline for Ontology 1.1: CQ-03 =
+    0.00% (0/27 EXACT), Overall = 62.03% [48.09%, 73.60%]'
+  reproduction_steps: Compare Ontology 1.1 (config/ontology.yaml) vs Ontology 2.0-candidate-v3
+    on locked Arm 1 Round 2 adjudicated labels via outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/reports/coverage_paired_ont11_vs_v2cand3_v1.json
+    and Arm 2 diagnostic verdicts via arm2_diagnostic_verdicts_v1.json.
+  old_artifact_hashes:
+  - role: ontology_v1_1
+    path: config/ontology.yaml
+    sha256: 1ec42b00688541b8dbb3a4a1609f109f18760f2ce990421ef2e74784e1c92a61
+  - role: registration_v4
+    path: outputs/v4_relation_pilot/20261124T061307Z_seed20261124_8d5778a0/reports/v4_confirmation_registration_v4.yaml
+    sha256: 838f87a33ae34c5144d3c023e6248cc68e7d914bd7e3abed0d2223c3ae692854
+  - role: arm1_r2_paired_mapping
+    path: outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/reports/paired_mapping_ont11_vs_v2cand3_v1.jsonl
+    sha256: 84bc7447fcf8ce37da47cc5dc63941c00eae5162040db64417844f13d3347998
+  - role: arm1_r2_coverage
+    path: outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/reports/coverage_paired_ont11_vs_v2cand3_v1.json
+    sha256: 996b63cdc23cb0f3a9c376b695f77a937ee0e8e54c17bf0398c6a6e88515ec13
+  - role: arm2_verdicts
+    path: outputs/v4_confirmation_arm2/arm2_seed20261126_20261128_8d5778a0/reports/arm2_diagnostic_verdicts_v1.json
+    sha256: 6e0d9742c68807285710fe32701b62d4b4888f308b7528135058d239595fc8bb
+change:
+  description: 'Approve promoting ONLY the Arm 1 PASS core from 2.0-candidate-v3 to
+    config/ontology.yaml v2.0: split developed_by, refine released_by (ANNOUNCED/ANNOUNCER
+    vs COMPLETED/PUBLISHER + release_edition_key), harden is_CEO_of (tenure_cycle_id
+    + role_qualifier + 3-query separation with freshness extrapolation disabled) and
+    integrated_into, and retain the other 7 baseline v1.1 relations unchanged. Exclude
+    all 3 Arm 2 FAIL branches (leadership_appointment/succeeded_in_role 0/10, multi-stage
+    acquired_by 3/10, uses_product 0/10).'
+  new_tests:
+  - Compatibility update to config/schema.yaml, src/kg_pipeline/adjudicate.py, and
+    src/evaluation/qa_questions.py before Stage 7 Dev replay
+  new_version: 'ontology_version: 2.0'
+audit:
+  old_run_retained: true
+  previous_run_reference: config/ontology.yaml v1.1 (1ec42b00...); X1 pilot 20261118T054022Z_c4f94cf0
+    preserved untouched
