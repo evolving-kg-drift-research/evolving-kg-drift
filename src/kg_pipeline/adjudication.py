@@ -217,8 +217,17 @@ def adjudicate_claims(
             })
             continue
 
-        # Deterministic IDs respecting relation-specific functional dependency (A10)
-        logical_fact_id = compute_logical_fact_id(subject_id, claim.relation_name, object_id, ontology_rules)
+        # Deterministic IDs respecting relation-specific functional dependency (A10 / v2.0)
+        logical_fact_id = compute_logical_fact_id(
+            subject_id,
+            claim.relation_name,
+            object_id,
+            ontology_rules,
+            key_attributes={
+                "tenure_cycle_id": getattr(claim, "tenure_cycle_id", None),
+                "release_edition_key": getattr(claim, "release_edition_key", None),
+            },
+        )
         prior_fact = latest_by_logical_id.get(logical_fact_id)
 
         source_rows = body_to_sources.get(
@@ -273,6 +282,18 @@ def adjudicate_claims(
                     confidence=0.5,
                     adjudication_status="PENDING_REVIEW",
                     supporting_claim_ids=(claim.claim_id,),
+                    event_stage=getattr(claim, "event_stage", None),
+                    org_role=getattr(claim, "org_role", None),
+                    role_qualifier=getattr(claim, "role_qualifier", None),
+                    tenure_cycle_id=getattr(claim, "tenure_cycle_id", None),
+                    release_edition_key=getattr(claim, "release_edition_key", None),
+                    announced_at=(
+                        parse_extracted_date(claim.announced_at_extracted, None)
+                        if getattr(claim, "announced_at_extracted", None)
+                        else None
+                    ),
+                    valid_from_inferred=bool(getattr(claim, "valid_from_inferred", False)),
+                    ontology_version=getattr(claim, "ontology_version", "") or "",
                 )
                 review_queue.append({
                     "claim_id": claim.claim_id,
@@ -352,6 +373,18 @@ def adjudicate_claims(
             confidence=confidence,
             adjudication_status=adjudication_status,
             supporting_claim_ids=(claim.claim_id,),
+            event_stage=getattr(claim, "event_stage", None),
+            org_role=getattr(claim, "org_role", None),
+            role_qualifier=getattr(claim, "role_qualifier", None),
+            tenure_cycle_id=getattr(claim, "tenure_cycle_id", None),
+            release_edition_key=getattr(claim, "release_edition_key", None),
+            announced_at=(
+                parse_extracted_date(claim.announced_at_extracted, None)
+                if getattr(claim, "announced_at_extracted", None)
+                else None
+            ),
+            valid_from_inferred=bool(getattr(claim, "valid_from_inferred", False)),
+            ontology_version=getattr(claim, "ontology_version", "") or "",
         )
 
         if fact.adjudication_status == "AUTO_ACCEPTED":

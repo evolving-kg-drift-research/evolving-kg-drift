@@ -99,6 +99,14 @@ def _fact_version_from_row(row: dict[str, Any]) -> FactVersion:
         evidence_time_basis=row.get("evidence_time_basis") or "",
         evidence_time_confidence=row.get("evidence_time_confidence"),
         evidence_time_source=row.get("evidence_time_source") or "",
+        event_stage=row.get("event_stage"),
+        org_role=row.get("org_role"),
+        role_qualifier=row.get("role_qualifier"),
+        tenure_cycle_id=row.get("tenure_cycle_id"),
+        release_edition_key=row.get("release_edition_key"),
+        announced_at=_parse_fact_datetime(row.get("announced_at"), field="announced_at", required=False),
+        valid_from_inferred=bool(row.get("valid_from_inferred") or False),
+        ontology_version=row.get("ontology_version") or "",
     )
 
 
@@ -174,6 +182,14 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
             valid_to_extracted=row.get("valid_to_extracted"),
             is_negative=row.get("is_negative", False),
             is_speculative=row.get("is_speculative", False),
+            event_stage=row.get("event_stage"),
+            org_role=row.get("org_role"),
+            role_qualifier=row.get("role_qualifier"),
+            tenure_cycle_id=row.get("tenure_cycle_id"),
+            release_edition_key=row.get("release_edition_key"),
+            announced_at_extracted=row.get("announced_at_extracted"),
+            valid_from_inferred=bool(row.get("valid_from_inferred") or False),
+            ontology_version=row.get("ontology_version") or "",
         ))
 
     provenance_path = resolve_run_table_path(repo_root, run_id, "claim_provenance")
@@ -313,6 +329,13 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
             "entity_map_version": f.entity_map_version,
             "confidence": f.confidence,
             "adjudication_status": f.adjudication_status,
+            "event_stage": f.event_stage,
+            "org_role": f.org_role,
+            "role_qualifier": f.role_qualifier,
+            "tenure_cycle_id": f.tenure_cycle_id,
+            "release_edition_key": f.release_edition_key,
+            "announced_at": f.announced_at.isoformat() if f.announced_at else None,
+            "valid_from_inferred": f.valid_from_inferred,
         })
 
     decisions_rows = []

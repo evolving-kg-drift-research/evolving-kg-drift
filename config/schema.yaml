@@ -152,6 +152,12 @@ claims:
     - evidence_time_basis
     - evidence_time_confidence
     - valid_from_inferred
+    - event_stage
+    - org_role
+    - role_qualifier
+    - tenure_cycle_id
+    - release_edition_key
+    - announced_at_extracted
 
     - extractor_version
     - ontology_version
@@ -210,6 +216,14 @@ fact_versions:
 
     - retrieved_at_real
     - adjudicated_at_real
+
+    - event_stage
+    - org_role
+    - role_qualifier
+    - tenure_cycle_id
+    - release_edition_key
+    - announced_at
+    - valid_from_inferred
 
     - supersedes_version_id
     - revision_type

@@ -59,6 +59,44 @@ RELATION_TEMPLATES_2HOP = {
     ),
 }
 
+# Canonical predicates defined in Ontology 2.0 (strictly scoped to Arm 1 PASS core:
+# splits developed_by from released_by, keeps released_by at COMMERCIAL release only).
+RELATION_TEMPLATES_1HOP_V2 = {
+    **RELATION_TEMPLATES_1HOP,
+    "developed_by": 'Sản phẩm/công nghệ/mô hình "{h}" do đơn vị hoặc tổ chức nào nghiên cứu và phát triển?',
+    "released_by": 'Sản phẩm/công nghệ/mô hình "{h}" do đơn vị hoặc tổ chức nào phát hành thương mại?',
+}
+
+RELATION_TEMPLATES_2HOP_V2 = {
+    **{
+        k: v
+        for k, v in RELATION_TEMPLATES_2HOP.items()
+        if k not in {
+            ("released_by", "partners_with"),
+            ("integrated_into", "released_by"),
+            ("based_on", "released_by"),
+        }
+    },
+    ("released_by", "partners_with"): (
+        'Đơn vị phát hành thương mại sản phẩm/công nghệ "{h}" đã thiết lập quan hệ hợp tác chiến lược với tổ chức nào?'
+    ),
+    ("integrated_into", "released_by"): (
+        'Sản phẩm/hệ thống tích hợp thành phần công nghệ "{h}" do đơn vị hoặc tổ chức nào phát hành thương mại?'
+    ),
+    ("based_on", "released_by"): (
+        'Đơn vị nào phát hành thương mại nền tảng kỹ thuật làm cơ sở phát triển của sản phẩm/công nghệ "{h}"?'
+    ),
+    ("developed_by", "partners_with"): (
+        'Đơn vị nghiên cứu và phát triển sản phẩm/công nghệ "{h}" đã thiết lập quan hệ hợp tác chiến lược với tổ chức nào?'
+    ),
+    ("integrated_into", "developed_by"): (
+        'Sản phẩm/hệ thống tích hợp thành phần công nghệ "{h}" do đơn vị hoặc tổ chức nào nghiên cứu và phát triển?'
+    ),
+    ("based_on", "developed_by"): (
+        'Đơn vị nào nghiên cứu và phát triển nền tảng kỹ thuật làm cơ sở của sản phẩm/công nghệ "{h}"?'
+    ),
+}
+
 # Keyword sets for fine-grained entity typing
 _AI_MODELS = {
     "deepseek", "gpt", "gemini", "gemma", "o1", "r1", "ai agents",
@@ -89,7 +127,11 @@ def infer_entity_kind(name: str) -> str:
     return "GENERAL"
 
 
-def format_1hop_question(head_name: str, relation_name: str) -> str:
+def format_1hop_question(
+    head_name: str,
+    relation_name: str,
+    ontology_version: str = "1.1",
+) -> str:
     """Generate formal Vietnamese question for 1-hop triple tailored to entity type."""
     h = head_name.strip()
     kind = infer_entity_kind(h)
@@ -102,7 +144,20 @@ def format_1hop_question(head_name: str, relation_name: str) -> str:
     if relation_name == "is_CEO_of":
         return f'Nhân vật "{h}" đang giữ cương vị Giám đốc điều hành (CEO) của tổ chức/doanh nghiệp nào?'
 
+    if relation_name == "developed_by":
+        if kind == "AI_MODEL":
+            return f'Mô hình/hệ thống AI "{h}" do đơn vị hoặc tổ chức nào nghiên cứu và phát triển?'
+        if kind == "DEVICE":
+            return f'Sản phẩm/thiết bị "{h}" do đơn vị hoặc tổ chức nào nghiên cứu và phát triển?'
+        return RELATION_TEMPLATES_1HOP_V2["developed_by"].format(h=h)
+
     if relation_name == "released_by":
+        if ontology_version == "2.0":
+            if kind == "AI_MODEL":
+                return f'Mô hình/hệ thống AI "{h}" do đơn vị hoặc tổ chức nào phát hành thương mại?'
+            if kind == "DEVICE":
+                return f'Sản phẩm/thiết bị "{h}" do đơn vị hoặc tổ chức nào phát hành thương mại?'
+            return RELATION_TEMPLATES_1HOP_V2["released_by"].format(h=h)
         if kind == "AI_MODEL":
             return f'Mô hình/hệ thống AI "{h}" do đơn vị hoặc tổ chức nào nghiên cứu và phát hành?'
         if kind == "DEVICE":
@@ -142,17 +197,23 @@ def format_1hop_question(head_name: str, relation_name: str) -> str:
     if relation_name == "acquired_by":
         return f'Doanh nghiệp/thực thể "{h}" đã được sáp nhập hoặc mua lại bởi nhân vật/tổ chức nào?'
 
-    template = RELATION_TEMPLATES_1HOP.get(relation_name)
+    templates = RELATION_TEMPLATES_1HOP_V2 if ontology_version == "2.0" else RELATION_TEMPLATES_1HOP
+    template = templates.get(relation_name)
     if template:
         return template.format(h=h)
     return f'Thực thể "{h}" có mối quan hệ "{relation_name}" với thực thể nào?'
 
 
-def format_2hop_question(head_name: str, relation_path: Sequence[str]) -> str:
+def format_2hop_question(
+    head_name: str,
+    relation_path: Sequence[str],
+    ontology_version: str = "1.1",
+) -> str:
     """Generate compositional Vietnamese question hiding the intermediate entity (chuẩn ẩn mắt xích)."""
     h = head_name.strip()
     key = (relation_path[0], relation_path[1])
-    template = RELATION_TEMPLATES_2HOP.get(key)
+    templates = RELATION_TEMPLATES_2HOP_V2 if ontology_version == "2.0" else RELATION_TEMPLATES_2HOP
+    template = templates.get(key)
     if template:
         return template.format(h=h)
 
@@ -161,12 +222,16 @@ def format_2hop_question(head_name: str, relation_path: Sequence[str]) -> str:
     return f'Thực thể có mối liên kết qua chuỗi quan hệ [{r1} -> {r2}] bắt đầu từ "{h}" là thực thể nào?'
 
 
-def format_qa_question(head_name: str, relation_path: Sequence[str]) -> str:
+def format_qa_question(
+    head_name: str,
+    relation_path: Sequence[str],
+    ontology_version: str = "1.1",
+) -> str:
     """Unified natural language question formatter for 1-hop and multi-hop queries."""
     if len(relation_path) == 1:
-        return format_1hop_question(head_name, relation_path[0])
+        return format_1hop_question(head_name, relation_path[0], ontology_version=ontology_version)
     if len(relation_path) == 2:
-        return format_2hop_question(head_name, relation_path)
+        return format_2hop_question(head_name, relation_path, ontology_version=ontology_version)
     # n-hop fallback
     chain = " -> ".join(relation_path)
     return f'Bắt đầu từ "{head_name}", thực thể đích liên kết qua chuỗi quan hệ [{chain}] là gì?'

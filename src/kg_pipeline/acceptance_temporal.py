@@ -97,37 +97,81 @@ def snapshot_triples(
         utc_timestamp(mapping.get("mapping_available_at"))
         mapping_index[mid] = mapping
     eligible = {}
+    known_ids: set[str] = set()
+    end_by_id: dict[str, datetime | None] = {}
     excluded = []
     for fid, fact in index.items():
         observed = datetime.fromisoformat(utc_timestamp(fact.get("evidence_observed_at")))
         accepted = datetime.fromisoformat(utc_timestamp(fact.get("accepted_into_kg_at")))
-        start = datetime.fromisoformat(utc_timestamp(fact.get("valid_from")))
+        raw_start = fact.get("valid_from")
+        if raw_start is None and fact.get("valid_from_inferred"):
+            raise RebuildBlocked("Fabricated valid_from_inferred=True with null valid_from")
+        start = datetime.fromisoformat(utc_timestamp(raw_start)) if raw_start is not None else None
         end = datetime.fromisoformat(utc_timestamp(fact["valid_to"])) if fact.get("valid_to") is not None else None
-        if accepted < observed or (end is not None and end <= start):
+        if accepted < observed or (start is not None and end is not None and end <= start):
             raise RebuildBlocked("Invalid acceptance/validity interval")
+        if observed <= at and accepted <= at:
+            known_ids.add(fid)
         reason = None
         if observed > at:
             reason = "FUTURE_EVIDENCE"
         elif accepted > at:
             reason = "NOT_ACCEPTED_AS_OF"
-        elif start > at or (end is not None and at >= end):
+        elif start is not None and start > at:
             reason = "NOT_WORLD_VALID_AS_OF"
         if reason:
             excluded.append({"FactVersionID": fid, "reason_code": reason})
         else:
             eligible[fid] = fact
-    superseded = {f["supersedes_version_id"] for f in eligible.values() if f.get("supersedes_version_id") in eligible}
+            end_by_id[fid] = end
+
+    for fid in known_ids:
+        parent = index[fid].get("supersedes_version_id")
+        if parent is not None and parent not in known_ids:
+            raise RebuildBlocked("Revision parent is not yet known at this cutoff")
+
+    superseded: set[str] = set()
+    roots: dict[str, str] = {}
+    for fid in eligible:
+        root = fid
+        while (parent := index[root].get("supersedes_version_id")) is not None:
+            superseded.add(parent)
+            root = parent
+        roots[fid] = root
+
     active = [f for fid, f in eligible.items() if fid not in superseded]
+    # An expired closure or a tombstone can still be one of two competing revisions.
+    if len({roots[f["FactVersionID"]] for f in active}) != len(active):
+        raise RebuildBlocked("Competing effective revisions require adjudication")
+
     logical = {}
-    triples = set()
+    candidate_facts: list[dict[str, Any]] = []
+    regular_ceo_by_org: dict[str, list[dict[str, Any]]] = {}
+    is_v2_policy = policy.get("ontology_version") == "2.0"
+
+    def _is_v2_record(fact: dict[str, Any]) -> bool:
+        return bool(
+            is_v2_policy
+            or fact.get("ontology_version") == "2.0"
+            or fact.get("relation_id") == "developed_by"
+            or any(
+                fact.get(k) is not None
+                for k in ("event_stage", "org_role", "role_qualifier", "tenure_cycle_id", "release_edition_key", "announced_at")
+            )
+        )
+
     for fact in active:
+        if fact["revision_type"] in tombstones:
+            excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "TOMBSTONE"})
+            continue
+        end = end_by_id[fact["FactVersionID"]]
+        if end is not None and at >= end:
+            excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "NOT_WORLD_VALID_AS_OF"})
+            continue
         key = fact["LogicalFactID"]
         if key in logical:
             raise RebuildBlocked("Competing active revisions require adjudication")
         logical[key] = fact["FactVersionID"]
-        if fact["revision_type"] in tombstones:
-            excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "TOMBSTONE"})
-            continue
         if fact.get("object_id") is None:
             excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "LITERAL_NOT_KGE_ENTITY"})
             continue
@@ -143,7 +187,45 @@ def snapshot_triples(
             continue
         if not all(isinstance(fact.get(f), str) and fact[f] for f in ("subject_id", "relation_id", "object_id")):
             raise RebuildBlocked("Missing canonical triple identifier")
-        triples.add((fact["subject_id"], fact["relation_id"], fact["object_id"]))
+
+        if _is_v2_record(fact):
+            rel = fact["relation_id"]
+            stage = fact.get("event_stage")
+            org_role = fact.get("org_role")
+            if rel == "developed_by" and stage != "COMPLETED":
+                excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "STAGE_NOT_EFFECTIVE_AT_CUTOFF"})
+                continue
+            if rel == "released_by" and (stage != "COMPLETED" or org_role != "PUBLISHER"):
+                excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "STAGE_NOT_EFFECTIVE_AT_CUTOFF"})
+                continue
+            if rel == "integrated_into" and stage not in (None, "EFFECTIVE"):
+                excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "STAGE_NOT_EFFECTIVE_AT_CUTOFF"})
+                continue
+            if rel == "is_CEO_of":
+                if stage not in (None, "EFFECTIVE"):
+                    excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "STAGE_NOT_EFFECTIVE_AT_CUTOFF"})
+                    continue
+                obs_dt = datetime.fromisoformat(utc_timestamp(fact["evidence_observed_at"]))
+                if fact.get("valid_from") is None and obs_dt < at:
+                    excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "INSUFFICIENT_EVIDENCE_FOR_INCUMBENCY_AT_CUTOFF"})
+                    continue
+                if (fact.get("role_qualifier") or "REGULAR") == "REGULAR":
+                    regular_ceo_by_org.setdefault(fact["object_id"], []).append(fact)
+
+        candidate_facts.append(fact)
+
+    conflicted_ceo_ids: set[str] = set()
+    for _org_id, org_facts in regular_ceo_by_org.items():
+        if len({f["subject_id"] for f in org_facts}) > 1:
+            for f in org_facts:
+                conflicted_ceo_ids.add(f["FactVersionID"])
+                excluded.append({"FactVersionID": f["FactVersionID"], "reason_code": "AMBIGUOUS_INCUMBENCY_CONFLICT"})
+
+    triples = {
+        (f["subject_id"], f["relation_id"], f["object_id"])
+        for f in candidate_facts
+        if f["FactVersionID"] not in conflicted_ceo_ids
+    }
     return sorted(triples), sorted(excluded, key=lambda r: (r["FactVersionID"], r["reason_code"]))
 
 

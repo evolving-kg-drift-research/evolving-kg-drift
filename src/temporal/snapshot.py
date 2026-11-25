@@ -183,8 +183,15 @@ def _validate_revision_graph(
     valid_children: dict[str, list[str]] = {}
     for fact in known_by_id.values():
         parent_id = fact.supersedes_version_id
-        if fact.fact_version_id in valid_ids and parent_id:
-            valid_children.setdefault(parent_id, []).append(fact.fact_version_id)
+        if fact.fact_version_id not in valid_ids or not parent_id:
+            continue
+        ancestor_id: str | None = parent_id
+        last_ancestor_id = parent_id
+        while ancestor_id is not None and ancestor_id not in valid_ids:
+            last_ancestor_id = ancestor_id
+            ancestor_id = parent_by_id.get(ancestor_id)
+        target_parent_id = ancestor_id if ancestor_id is not None else last_ancestor_id
+        valid_children.setdefault(target_parent_id, []).append(fact.fact_version_id)
     ambiguous = {
         parent_id: sorted(children)
         for parent_id, children in valid_children.items()
@@ -195,6 +202,26 @@ def _validate_revision_graph(
         raise ContractError(
             f"Competing effective revisions of {parent_id} require adjudication: {children}."
         )
+
+
+def _resolve_superseded_versions(
+    known_by_id: dict[str, FactVersion],
+    versions: list[FactVersion],
+) -> dict[str, str]:
+    """Map each superseded effective version ID to its replacing effective version ID."""
+    version_map: dict[str, FactVersion] = {v.fact_version_id: v for v in versions}
+    superseded_by: dict[str, str] = {}
+    for fact in versions:
+        if fact.supersedes_version_id in version_map:
+            superseded_by[fact.supersedes_version_id] = fact.fact_version_id
+    for fact in versions:
+        ancestor_id = fact.supersedes_version_id
+        while ancestor_id:
+            if ancestor_id in version_map and ancestor_id not in superseded_by:
+                superseded_by[ancestor_id] = fact.fact_version_id
+            parent = known_by_id.get(ancestor_id)
+            ancestor_id = parent.supersedes_version_id if parent is not None else None
+    return superseded_by
 
 
 def create_snapshot_manifest(
@@ -291,12 +318,14 @@ def compute_logical_fact_id(
     relation: str,
     object_: str,
     ontology_rules: dict[str, Any] | None = None,
+    key_attributes: dict[str, Any] | None = None,
 ) -> str:
     """Compute deterministic LogicalFactID respecting relation-specific functional dependency."""
     rules = (ontology_rules or {}).get(relation, {})
     logical_key = rules.get("logical_key")
     if logical_key:
         components = []
+        attrs = key_attributes or {}
         for k in logical_key:
             if k == "subject":
                 components.append(subject)
@@ -305,12 +334,31 @@ def compute_logical_fact_id(
             elif k == "object":
                 components.append(object_)
             else:
-                components.append(str(k))
+                val = attrs.get(k)
+                if val is None or (isinstance(val, str) and not val.strip()):
+                    raise ContractError(
+                        f"Relation {relation!r} requires logical_key attribute {k!r}."
+                    )
+                components.append(str(val))
         raw_key = "|".join(components)
     else:
         raw_key = f"{subject}|{relation}|{object_}"
 
     return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()[:16]
+
+
+def _is_v2_fact(fact: FactVersion, ontology_version: str | None = None) -> bool:
+    return bool(
+        ontology_version == "2.0"
+        or fact.ontology_version == "2.0"
+        or fact.relation_id == "developed_by"
+        or fact.event_stage is not None
+        or fact.org_role is not None
+        or fact.role_qualifier is not None
+        or fact.tenure_cycle_id is not None
+        or fact.release_edition_key is not None
+        or fact.announced_at is not None
+    )
 
 
 def resolve_entity_mapping_at_cutoff(
@@ -405,6 +453,7 @@ def build_snapshot_edges_and_support(
     provenance_map: dict[str, list[dict[str, str]]] | None = None,
     accepted_at_by_fact_id: dict[str, datetime] | None = None,
     require_accepted_clock: bool = False,
+    ontology_version: str | None = None,
 ) -> tuple[list[SnapshotEdge], list[SnapshotEdgeSupport], list[SnapshotExclusion]]:
     """Build separated SnapshotEdge (unique triples) and SnapshotEdgeSupport (provenance lineage),
 
@@ -461,8 +510,12 @@ def build_snapshot_edges_and_support(
         else:
             accepted_facts.append(fact)
 
-    # 2. World validity precedes revision selection by contract.
-    valid_facts: list[FactVersion] = []
+    # 2. Filter out future-effective revisions (valid_from > cutoff) before
+    # lineage/supersession resolution so an early-announced future replacement
+    # cannot prematurely supersede a still-valid prior version. Expiration
+    # (cutoff >= valid_to) is applied after supersession so a revision that
+    # closes an older open version still supersedes it.
+    effective_facts: list[FactVersion] = []
     for fact in accepted_facts:
         if fact.valid_from is not None and fact.valid_from > cutoff:
             exclusions.append(SnapshotExclusion(
@@ -476,48 +529,29 @@ def build_snapshot_edges_and_support(
                 detail=f"valid_from {fact.valid_from.isoformat()} > cutoff {cutoff.isoformat()}",
             ))
             continue
-        if fact.valid_to is not None and cutoff >= fact.valid_to:
-            exclusions.append(SnapshotExclusion(
-                exclusion_id=f"ex_{fact.fact_version_id}_expired_validity",
-                record_id=fact.fact_version_id,
-                fact_version_id=fact.fact_version_id,
-                reason_code="EXPIRED_WORLD_VALIDITY",
-                severity="INFO",
-                stage="snapshot_builder",
-                field="valid_to",
-                detail=f"valid_to {fact.valid_to.isoformat()} <= cutoff {cutoff.isoformat()}",
-            ))
-            continue
-        valid_facts.append(fact)
+        effective_facts.append(fact)
 
     # 3. Validate append-only lineage and refuse to choose between competing
     # effective revisions without an approved conflict decision.
-    _validate_revision_graph(accepted_facts, valid_facts)
+    _validate_revision_graph(accepted_facts, effective_facts)
 
     # Retractions are tombstones, not ordinary world-state assertions. Keep
-    # only tombstones already known/accepted and effective by the cutoff; their
-    # target may have expired from the world-valid set above.
+    # only tombstones already known/accepted and effective by the cutoff.
     retracted_version_ids = {
         fact.supersedes_version_id
-        for fact in accepted_facts
-        if fact.revision_type == "retraction"
-        and fact.supersedes_version_id
-        and (fact.valid_from is None or fact.valid_from <= cutoff)
+        for fact in effective_facts
+        if fact.revision_type == "retraction" and fact.supersedes_version_id
     }
 
     logical_groups: dict[str, list[FactVersion]] = {}
-    for f in valid_facts:
+    for f in effective_facts:
         logical_groups.setdefault(f.logical_fact_id, []).append(f)
 
+    accepted_by_id = {f.fact_version_id: f for f in accepted_facts}
     active_facts: list[FactVersion] = []
 
     for versions in logical_groups.values():
-        version_map: dict[str, FactVersion] = {v.fact_version_id: v for v in versions}
-        superseded_by = {
-            fact.supersedes_version_id: fact.fact_version_id
-            for fact in versions
-            if fact.supersedes_version_id in version_map
-        }
+        superseded_by = _resolve_superseded_versions(accepted_by_id, versions)
 
         for v in versions:
             current_id = v.fact_version_id
@@ -574,16 +608,144 @@ def build_snapshot_edges_and_support(
                 )
                 continue
 
+            if v.valid_to is not None and cutoff >= v.valid_to:
+                exclusions.append(
+                    SnapshotExclusion(
+                        exclusion_id=f"ex_{v.fact_version_id}_expired_validity",
+                        record_id=v.fact_version_id,
+                        fact_version_id=v.fact_version_id,
+                        reason_code="EXPIRED_WORLD_VALIDITY",
+                        severity="INFO",
+                        stage="snapshot_builder",
+                        field="valid_to",
+                        detail=f"valid_to {v.valid_to.isoformat()} <= cutoff {cutoff.isoformat()}",
+                    )
+                )
+                continue
+
+            if _is_v2_fact(v, ontology_version):
+                if v.relation_id == "developed_by" and v.event_stage != "COMPLETED":
+                    exclusions.append(
+                        SnapshotExclusion(
+                            exclusion_id=f"ex_{v.fact_version_id}_stage_not_effective",
+                            record_id=v.fact_version_id,
+                            fact_version_id=v.fact_version_id,
+                            reason_code="STAGE_NOT_EFFECTIVE_AT_CUTOFF",
+                            severity="INFO",
+                            stage="snapshot_builder",
+                            field="event_stage",
+                            detail=f"developed_by stage {v.event_stage!r} != 'COMPLETED'",
+                        )
+                    )
+                    continue
+                if v.relation_id == "released_by" and (
+                    v.event_stage != "COMPLETED" or v.org_role != "PUBLISHER"
+                ):
+                    bad_field = "event_stage" if v.event_stage != "COMPLETED" else "org_role"
+                    exclusions.append(
+                        SnapshotExclusion(
+                            exclusion_id=f"ex_{v.fact_version_id}_stage_not_effective",
+                            record_id=v.fact_version_id,
+                            fact_version_id=v.fact_version_id,
+                            reason_code="STAGE_NOT_EFFECTIVE_AT_CUTOFF",
+                            severity="INFO",
+                            stage="snapshot_builder",
+                            field=bad_field,
+                            detail=(
+                                f"released_by requires COMPLETED+PUBLISHER, got "
+                                f"event_stage={v.event_stage!r}, org_role={v.org_role!r}"
+                            ),
+                        )
+                    )
+                    continue
+                if v.relation_id == "integrated_into" and v.event_stage not in (None, "EFFECTIVE"):
+                    exclusions.append(
+                        SnapshotExclusion(
+                            exclusion_id=f"ex_{v.fact_version_id}_stage_not_effective",
+                            record_id=v.fact_version_id,
+                            fact_version_id=v.fact_version_id,
+                            reason_code="STAGE_NOT_EFFECTIVE_AT_CUTOFF",
+                            severity="INFO",
+                            stage="snapshot_builder",
+                            field="event_stage",
+                            detail=f"integrated_into requires EFFECTIVE, got {v.event_stage!r}",
+                        )
+                    )
+                    continue
+                if v.relation_id == "is_CEO_of":
+                    if v.event_stage not in (None, "EFFECTIVE"):
+                        exclusions.append(
+                            SnapshotExclusion(
+                                exclusion_id=f"ex_{v.fact_version_id}_stage_not_effective",
+                                record_id=v.fact_version_id,
+                                fact_version_id=v.fact_version_id,
+                                reason_code="STAGE_NOT_EFFECTIVE_AT_CUTOFF",
+                                severity="INFO",
+                                stage="snapshot_builder",
+                                field="event_stage",
+                                detail=f"is_CEO_of stage {v.event_stage!r} is not EFFECTIVE",
+                            )
+                        )
+                        continue
+                    # Freshness-window extrapolation DISABLED for state relations when valid_from is None:
+                    # an older undated article (t0 < T) cannot project active incumbency at cutoff T.
+                    if v.valid_from is None and v.evidence_observed_at < cutoff:
+                        exclusions.append(
+                            SnapshotExclusion(
+                                exclusion_id=f"ex_{v.fact_version_id}_insufficient_incumbency",
+                                record_id=v.fact_version_id,
+                                fact_version_id=v.fact_version_id,
+                                reason_code="INSUFFICIENT_EVIDENCE_FOR_INCUMBENCY_AT_CUTOFF",
+                                severity="INFO",
+                                stage="snapshot_builder",
+                                field="valid_from",
+                                detail=(
+                                    f"is_CEO_of valid_from is null with evidence_observed_at "
+                                    f"{v.evidence_observed_at.isoformat()} < cutoff {cutoff.isoformat()}"
+                                ),
+                            )
+                        )
+                        continue
+
             active_facts.append(v)
 
     # 4. Apply the cutoff-specific mapping only after knowledge, validity,
     # revisions, and tombstones. Never rewrite FactVersion or LogicalFactID.
-    edge_groups: dict[tuple[str, str, str], list[FactVersion]] = {}
+    resolved_candidates: list[tuple[FactVersion, str, str]] = []
+    regular_ceo_by_org: dict[str, list[tuple[FactVersion, str]]] = {}
     for f in active_facts:
         subject_mapping = resolve_entity_mapping_at_cutoff(f.subject_id, entity_mappings, cutoff)
         object_mapping = resolve_entity_mapping_at_cutoff(f.object_id, entity_mappings, cutoff)
         subject_id = subject_mapping.canonical_entity_id if subject_mapping else f.subject_id
         object_id = object_mapping.canonical_entity_id if object_mapping else f.object_id
+        resolved_candidates.append((f, subject_id, object_id))
+        if _is_v2_fact(f, ontology_version) and f.relation_id == "is_CEO_of":
+            qualifier = f.role_qualifier or "REGULAR"
+            if qualifier == "REGULAR":
+                regular_ceo_by_org.setdefault(object_id, []).append((f, subject_id))
+
+    conflicted_ceo_ids: set[str] = set()
+    for org_id, items in regular_ceo_by_org.items():
+        if len({subj for _, subj in items}) > 1:
+            for f, _ in items:
+                conflicted_ceo_ids.add(f.fact_version_id)
+                exclusions.append(
+                    SnapshotExclusion(
+                        exclusion_id=f"ex_{f.fact_version_id}_ambiguous_incumbency",
+                        record_id=f.fact_version_id,
+                        fact_version_id=f.fact_version_id,
+                        reason_code="AMBIGUOUS_INCUMBENCY_CONFLICT",
+                        severity="WARNING",
+                        stage="snapshot_builder",
+                        field="role_qualifier",
+                        detail=f"Multiple concurrent REGULAR CEOs for {org_id} at {cutoff.isoformat()}",
+                    )
+                )
+
+    edge_groups: dict[tuple[str, str, str], list[FactVersion]] = {}
+    for f, subject_id, object_id in resolved_candidates:
+        if f.fact_version_id in conflicted_ceo_ids:
+            continue
         key = (subject_id, f.relation_id, object_id)
         edge_groups.setdefault(key, []).append(f)
 
@@ -703,31 +865,26 @@ def build_snapshot(
     # 1. Known Filter: only consider facts where evidence was observed <= cutoff.
     known_facts = [f for f in fact_versions if f.evidence_observed_at <= cutoff]
 
-    # World validity must be resolved before revisions. A correction can be
-    # known at this cutoff while becoming effective only in the future; it
-    # must not supersede the currently valid version yet.
-    valid_facts = [
+    # Filter out future-effective revisions (valid_from > cutoff) before
+    # supersession resolution; apply expiration (cutoff >= valid_to) after
+    # supersession so a closing revision still supersedes its open parent.
+    effective_facts = [
         f
         for f in known_facts
-        if (f.valid_from is None or f.valid_from <= cutoff)
-        and (f.valid_to is None or cutoff < f.valid_to)
+        if f.valid_from is None or f.valid_from <= cutoff
     ]
-    _validate_revision_graph(known_facts, valid_facts)
+    _validate_revision_graph(known_facts, effective_facts)
 
-    # Map currently valid, known versions by LogicalFactID.
+    # Map currently effective, known versions by LogicalFactID.
     logical_groups: dict[str, list[FactVersion]] = {}
-    for f in valid_facts:
+    for f in effective_facts:
         logical_groups.setdefault(f.logical_fact_id, []).append(f)
 
+    known_by_id = {f.fact_version_id: f for f in known_facts}
     resolved_facts: list[FactVersion] = []
 
     for versions in logical_groups.values():
-        version_map: dict[str, FactVersion] = {v.fact_version_id: v for v in versions}
-        superseded_by = {
-            fact.supersedes_version_id: fact.fact_version_id
-            for fact in versions
-            if fact.supersedes_version_id in version_map
-        }
+        superseded_by = _resolve_superseded_versions(known_by_id, versions)
 
         active_versions = []
         for v in versions:
@@ -739,6 +896,8 @@ def build_snapshot(
 
         for v in active_versions:
             if v.revision_type == "retraction":
+                continue
+            if v.valid_to is not None and cutoff >= v.valid_to:
                 continue
 
             resolved_facts.append(v)
@@ -771,3 +930,124 @@ def build_snapshot(
     semantic_sha256 = hashlib.sha256(canonical_json).hexdigest()
 
     return resolved_facts, semantic_sha256
+
+
+def query_q1_provenance(
+    fact_versions: Iterable[FactVersion],
+    cutoff: datetime,
+    *,
+    subject_id: str | None = None,
+    relation_id: str | None = None,
+    object_id: str | None = None,
+) -> list[dict[str, Any]]:
+    """Q1 (source observation provenance): return FactVersion records observable <= cutoff."""
+    if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+        raise ValueError("Cutoff must be timezone-aware.")
+    rows: list[dict[str, Any]] = []
+    for f in fact_versions:
+        if f.evidence_observed_at > cutoff:
+            continue
+        if subject_id is not None and f.subject_id != subject_id:
+            continue
+        if relation_id is not None and f.relation_id != relation_id:
+            continue
+        if object_id is not None and f.object_id != object_id:
+            continue
+        rows.append({
+            "fact_version_id": f.fact_version_id,
+            "logical_fact_id": f.logical_fact_id,
+            "subject_id": f.subject_id,
+            "relation_id": f.relation_id,
+            "object_id": f.object_id,
+            "evidence_observed_at": f.evidence_observed_at.isoformat(),
+            "event_stage": f.event_stage,
+            "org_role": f.org_role,
+            "role_qualifier": f.role_qualifier,
+            "tenure_cycle_id": f.tenure_cycle_id,
+            "release_edition_key": f.release_edition_key,
+            "announced_at": f.announced_at.isoformat() if f.announced_at else None,
+            "valid_from": f.valid_from.isoformat() if f.valid_from else None,
+            "valid_to": f.valid_to.isoformat() if f.valid_to else None,
+        })
+    rows.sort(key=lambda r: (r["evidence_observed_at"], r["fact_version_id"]))
+    return rows
+
+
+def query_q2_active_incumbency_at_cutoff(
+    fact_versions: Iterable[FactVersion],
+    cutoff: datetime,
+    organization_id: str,
+    *,
+    entity_mappings: list[EntityMappingVersion] | None = None,
+    ontology_version: str = "2.0",
+) -> dict[str, Any]:
+    """Q2 (active CEO incumbency at cutoff T): freshness-window extrapolation DISABLED."""
+    facts = [f for f in fact_versions if f.relation_id == "is_CEO_of"]
+    edges, _, exclusions = build_snapshot_edges_and_support(
+        facts,
+        cutoff=cutoff,
+        entity_mappings=entity_mappings,
+        ontology_version=ontology_version,
+    )
+    holders = sorted(e.subject_id for e in edges if e.object_id == organization_id)
+    target_fids: set[str] = set()
+    for f in facts:
+        obj_mapping = resolve_entity_mapping_at_cutoff(f.object_id, entity_mappings, cutoff)
+        resolved_obj = obj_mapping.canonical_entity_id if obj_mapping else f.object_id
+        if resolved_obj == organization_id:
+            target_fids.add(f.fact_version_id)
+    rel_exclusions = [
+        ex
+        for ex in exclusions
+        if ex.fact_version_id in target_fids
+        and ex.reason_code
+        in {
+            "INSUFFICIENT_EVIDENCE_FOR_INCUMBENCY_AT_CUTOFF",
+            "AMBIGUOUS_INCUMBENCY_CONFLICT",
+        }
+    ]
+    if holders:
+        return {"status": "ACTIVE", "holders": holders, "exclusions": rel_exclusions}
+    return {"status": "UNKNOWN", "holders": [], "exclusions": rel_exclusions}
+
+
+def query_q3_start_date(
+    fact_versions: Iterable[FactVersion],
+    cutoff: datetime,
+    logical_fact_id: str,
+) -> dict[str, Any]:
+    """Q3 (tenure or event start date): return explicit valid_from or UNKNOWN + quarantine."""
+    if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+        raise ValueError("Cutoff must be timezone-aware.")
+    matching = [
+        f
+        for f in fact_versions
+        if f.logical_fact_id == logical_fact_id and f.evidence_observed_at <= cutoff
+    ]
+    matching.sort(key=lambda f: (f.evidence_observed_at, f.fact_version_id))
+    dated = [f for f in matching if f.valid_from is not None]
+    if dated:
+        latest = dated[-1]
+        assert latest.valid_from is not None
+        return {
+            "status": "KNOWN",
+            "valid_from": latest.valid_from.isoformat(),
+            "fact_version_id": latest.fact_version_id,
+            "exclusion": None,
+        }
+    ref_id = matching[-1].fact_version_id if matching else logical_fact_id
+    return {
+        "status": "UNKNOWN",
+        "valid_from": None,
+        "fact_version_id": ref_id if matching else None,
+        "exclusion": SnapshotExclusion(
+            exclusion_id=f"ex_{ref_id}_missing_valid_from",
+            record_id=ref_id,
+            fact_version_id=ref_id,
+            reason_code="MISSING_VALID_FROM_FOR_START_DATE_QUERY",
+            severity="INFO",
+            stage="query_q3_start_date",
+            field="valid_from",
+            detail=f"valid_from is null for logical_fact_id={logical_fact_id} at cutoff {cutoff.isoformat()}",
+        ),
+    }

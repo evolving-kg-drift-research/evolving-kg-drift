@@ -24,6 +24,14 @@ class ClaimCandidate:
     valid_to_extracted: Optional[str]
     is_negative: bool
     is_speculative: bool
+    event_stage: Optional[str] = None
+    org_role: Optional[str] = None
+    role_qualifier: Optional[str] = None
+    tenure_cycle_id: Optional[str] = None
+    release_edition_key: Optional[str] = None
+    announced_at_extracted: Optional[str] = None
+    valid_from_inferred: bool = False
+    ontology_version: str = ""
 
     def __init__(
         self,
@@ -40,6 +48,14 @@ class ClaimCandidate:
         is_negative: bool = False,
         is_speculative: bool = False,
         source_id: Optional[str] = None,
+        event_stage: Optional[str] = None,
+        org_role: Optional[str] = None,
+        role_qualifier: Optional[str] = None,
+        tenure_cycle_id: Optional[str] = None,
+        release_edition_key: Optional[str] = None,
+        announced_at_extracted: Optional[str] = None,
+        valid_from_inferred: bool = False,
+        ontology_version: str = "",
     ):
         bv_id = body_variant_id or source_id or ""
         object.__setattr__(self, "claim_id", claim_id)
@@ -54,6 +70,14 @@ class ClaimCandidate:
         object.__setattr__(self, "valid_to_extracted", valid_to_extracted)
         object.__setattr__(self, "is_negative", is_negative)
         object.__setattr__(self, "is_speculative", is_speculative)
+        object.__setattr__(self, "event_stage", event_stage)
+        object.__setattr__(self, "org_role", org_role)
+        object.__setattr__(self, "role_qualifier", role_qualifier)
+        object.__setattr__(self, "tenure_cycle_id", tenure_cycle_id)
+        object.__setattr__(self, "release_edition_key", release_edition_key)
+        object.__setattr__(self, "announced_at_extracted", announced_at_extracted)
+        object.__setattr__(self, "valid_from_inferred", valid_from_inferred)
+        object.__setattr__(self, "ontology_version", ontology_version)
 
         if self.evidence_span_start is None or self.evidence_span_end is None:
             raise ContractError("Evidence span offsets are mandatory to prevent hallucinations.")
@@ -119,12 +143,22 @@ class FactVersion:
     evidence_time_basis: str = ""
     evidence_time_confidence: Optional[float] = None
     evidence_time_source: str = ""
+    event_stage: Optional[str] = None
+    org_role: Optional[str] = None
+    role_qualifier: Optional[str] = None
+    tenure_cycle_id: Optional[str] = None
+    release_edition_key: Optional[str] = None
+    announced_at: Optional[datetime] = None
+    valid_from_inferred: bool = False
+    ontology_version: str = ""
 
     def __post_init__(self):
         if self.valid_from is not None and (self.valid_from.tzinfo is None or self.valid_from.utcoffset() is None):
             raise ContractError("valid_from must be timezone-aware.")
         if self.valid_to is not None and (self.valid_to.tzinfo is None or self.valid_to.utcoffset() is None):
             raise ContractError("valid_to must be timezone-aware.")
+        if self.announced_at is not None and (self.announced_at.tzinfo is None or self.announced_at.utcoffset() is None):
+            raise ContractError("announced_at must be timezone-aware.")
         if self.evidence_span_start is None or self.evidence_span_end is None:
             raise ContractError("FactVersion requires evidence span offsets.")
         if self.valid_from is not None and self.valid_to is not None and self.valid_from >= self.valid_to:

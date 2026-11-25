@@ -196,6 +196,14 @@ def run_snapshot(
                 confidence=row.get("confidence"),
                 adjudication_status=adjudication_status,
                 supporting_claim_ids=tuple(supporting_claim_ids),
+                event_stage=row.get("event_stage"),
+                org_role=row.get("org_role"),
+                role_qualifier=row.get("role_qualifier"),
+                tenure_cycle_id=row.get("tenure_cycle_id"),
+                release_edition_key=row.get("release_edition_key"),
+                announced_at=_parse_tz_datetime(row.get("announced_at"), field="announced_at"),
+                valid_from_inferred=bool(row.get("valid_from_inferred") or False),
+                ontology_version=row.get("ontology_version") or "",
             )
         )
 

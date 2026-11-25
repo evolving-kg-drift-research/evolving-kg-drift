@@ -1,5 +1,26 @@
 # Tiến độ pipeline
 
+## Bước 5A + 5B · Đồng bộ mã nguồn Ontology 2.0 & Stage 7 Dev Replay (D1) — 2026-11-25
+
+- **Trạng thái phân tầng (`AGENTS.md §5.1`):** `IMPLEMENTED / TESTED` cho Bước 5A + vá lọc `Q2`, và `EXECUTED / VERIFIED` ở phạm vi kỹ thuật nội bộ (`TECHNICAL_TEMPORAL_REPLAY_VERIFICATION_ONLY`) cho Stage 7 Dev Replay (Phương án D1). **Lưu ý ranh giới:** M1 production (`Gate A`, `G1/G2` toàn tập) vẫn **BLOCKED** (lệch schema 9/17 bảng lịch sử); `data/locked_test/` chưa chạm tới, không trộn `Arm 2`, không tiêu tốn khung `1.557` nhóm còn dư và không tính lại độ phủ `Arm 1`.
+- **Bước 5A — Đồng bộ mã nguồn & lược đồ `Ontology 2.0` (`IMPLEMENTED / TESTED`):**
+  - Bổ sung 7 thuộc tính `v2.0` (`event_stage`, `org_role`, `role_qualifier`, `tenure_cycle_id`, `release_edition_key`, `announced_at`, `valid_from_inferred`) đồng bộ trên [`config/schema.yaml`](../config/schema.yaml), [`contracts.py`](../src/kg_pipeline/contracts.py), [`src/temporal/schema.py`](../src/temporal/schema.py), [`adjudicate.py`](../src/kg_pipeline/adjudicate.py), [`adjudication.py`](../src/kg_pipeline/adjudication.py), [`snapshot_runner.py`](../src/kg_pipeline/snapshot_runner.py), [`snapshot.py`](../src/temporal/snapshot.py) và [`acceptance_temporal.py`](../src/kg_pipeline/acceptance_temporal.py); triển khai luật `v2.0` (`LogicalFactID` fail-closed cho `tenure_cycle_id`/`release_edition_key`, tách `ANNOUNCED` vs `COMPLETED`, đơn trị `REGULAR` + `CO_CEO`, tắt ngoại suy `freshness-window`, tách `Q1`/`Q2`/`Q3`).
+  - Triển khai Phương án A trong [`qa_questions.py`](../src/evaluation/qa_questions.py) (`RELATION_TEMPLATES_1HOP_V2`, `RELATION_TEMPLATES_2HOP_V2`, mặc định `ontology_version="1.1"`). Kiểm thử: **`356/356 passed`**, `verify_w1.py --ci` PASS, `verify_g1.py --ci --code-checks` `CODE_CONFORMANCE_PASS`, `ruff check . --no-cache` 0 lỗi.
+- **Bước 5B — Vá `Q2` đa tổ chức & Stage 7 Dev Replay 3 snapshot (`EXECUTED / VERIFIED — TECHNICAL_TEMPORAL_REPLAY_VERIFICATION_ONLY`):**
+  - Vá [`query_q2_active_incumbency_at_cutoff()`](../src/temporal/snapshot.py#L976-L1011) lọc `rel_exclusions` theo đúng `organization_id` sau phân giải as-of và bổ sung test đa tổ chức trong [`test_ontology_v2_projection.py`](../tests/temporal/test_ontology_v2_projection.py) (**`66/66 passed`**, `ruff` 0 lỗi).
+  - Chạy [`v4_stage7_dev_replay.py`](../scripts/v4_stage7_dev_replay.py) trên `97` `FactVersion` thật (`20` `DISCOVERY` + `77` `Arm 1 R2`, `136` `EntityMappingVersion`, giữ `valid_from = None` / `valid_from_inferred = False` khi thiếu mốc ISO):
+    - `Dev-T1` (`2025-08-31T23:59:59+00:00`, `CW1`): **`20`** cạnh chiếu / **`77`** loại trừ (`graph=8afbe6c7...`, `manifest=8eb73b51...`), chặn `3` `ANNOUNCED` `released_by`, `8/8` tổ chức `is_CEO_of` thiếu `valid_from` trả `Q1=provenance`, `Q2=UNKNOWN`, `Q3=UNKNOWN` (`0` cạnh chiếu).
+    - `Dev-T2` (`2026-02-28T23:59:59+00:00`, `CW2`): **`46`** cạnh chiếu / **`51`** loại trừ (`graph=cb9a9253...`, `manifest=cc906a0e...`), chặn `7` `ANNOUNCED` `released_by`, `11/11` tổ chức `is_CEO_of` giữ `0` cạnh chiếu.
+    - `Dev-T3` (`2026-08-31T23:59:59+00:00`, `CW3`): **`66`** cạnh chiếu / **`31`** loại trừ (`graph=8d15895f...`, `manifest=74860111...`), chặn `9` `ANNOUNCED` `released_by`, `15/15` tổ chức `is_CEO_of` giữ `0` cạnh chiếu.
+    - Toàn bộ 3 mốc đạt **`0` vi phạm INV-01 / INV-02**, đối khớp **100%** `snapshot.py` ↔ `acceptance_temporal.py` (kể cả kiểm toán `SUPERSEDED_BY_REVISION` `{2, 4, 7}`), và trùng **100% SHA-256** qua 2 lượt chạy.
+- **Bảng hash cốt lõi (thuần LF, `cr=0`):**
+  - [`config/schema.yaml`](../config/schema.yaml): `6dd89c438cd6d1ab82fa59c3aa9e93175ac5e873b9a178bf1d36f945b65d58a6`
+  - [`src/temporal/snapshot.py`](../src/temporal/snapshot.py): `94f40091864464b9177e40948bae976f25fea55c97ee86abdcc321aa762f73b2`
+  - [`tests/temporal/test_ontology_v2_projection.py`](../tests/temporal/test_ontology_v2_projection.py): `4b402fc43f69c6cb9c2600824784fe4801cb4df2f8d7737e92ec5f5bc0f6914f`
+  - [`scripts/v4_stage7_dev_replay.py`](../scripts/v4_stage7_dev_replay.py): `a86841b86ee472c9cf87adc4ad3427f6311ba5287286df1d083a2a0de823a859`
+  - [`replay_manifest.json`](../outputs/v4_stage7_dev_replay/20261125_v2_0_d1/replay_manifest.json): `e0579645aa2d38fd71ae632486e8cb8b4bb7bf40104702d6c638f75b2bd9bcbb`
+  - [`stage7_dev_replay_report.md`](../outputs/v4_stage7_dev_replay/20261125_v2_0_d1/stage7_dev_replay_report.md): `dc22cc724150078db83b7b721bf0cadd3e42b85b19f050ad186a11b39c533a00`
+
 ## Xác nhận độc lập v4 (Arm 1 + Arm 2) & Chốt chính thức Ontology 2.0 — 2026-11-25
 
 - **Trạng thái phân tầng (`AGENTS.md §5.1`):** `VERIFIED` cho mốc xác nhận độc lập v4 & khóa chính thức [`config/ontology.yaml`](../config/ontology.yaml) `v2.0`. **Lưu ý ranh giới:** M1 production (`Gate A`, `G1/G2` toàn tập) vẫn **BLOCKED** do lệch schema 9/17 bảng lịch sử; `data/locked_test/` chưa chạm tới.
