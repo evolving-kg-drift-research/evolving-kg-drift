@@ -1,0 +1,49 @@
+amendment_id: "AMEND-2026-002"
+date: "2026-11-23"
+author: "Codex, implementing the user's approved temperature-0 direction"
+reason_type: "engineering_failure"
+failure_reason: "Google documents that Gemini 3.8 Flash ignores custom sampling parameters, including temperature. X1 requires an extractor that accepts temperature 0."
+
+affected_paths:
+  - "scripts/x1_dev.py"
+  - "src/kg_pipeline/gemini_capture.py"
+  - "src/kg_pipeline/x1_capture.py"
+  - "tests/test_x1_dev.py"
+  - "decisions/decision_log.jsonl"
+
+evidence:
+  failing_test: "tests/test_x1_dev.py::test_x1_accepts_signed_json_but_rejects_non_text_parts"
+  reproduction_steps: "Check Google's 3.8 migration guide. Query 3.1 Flash-Lite metadata, then run generateContent with temperature 0 and 3 on a synthetic input under the same JSON schema. Inspect the model ID, status and warning headers."
+  sources:
+    - "https://aistudio.google.com/docs/whats-new-gemini-3.8#migrate-to-gemini-3-8-flash"
+    - "https://aistudio.google.com/docs/whats-new-gemini-3.6#api-changes-and-parameter-updates"
+    - "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite"
+  old_artifact_hashes:
+    - role: "base_x1_registration"
+      path: "configs/x1_reextraction_pilot_v34.yaml"
+      sha256: "c4f94cf062bb34d77a4a5741bc6cbf67df5ffcc5f980be9630761253f6621a59"
+
+change:
+  description: "Use the verified Gemini 3.1 Flash-Lite endpoint at temperature 0 with X1 structured output. Interpret thoughtSignature as provider metadata on text parts. The original registration, prompt baseline, gold lock and GO/NO-GO thresholds remain the basis of the pilot."
+  new_tests:
+    - "tests/test_x1_dev.py"
+  new_version: "X1 v3.4 + AMEND-2026-002"
+
+audit:
+  old_run_retained: true
+  previous_run_reference: "outputs/x1_reextraction_pilot/20261118T054022Z_c4f94cf0"
+  probe_report: "outputs/x1_reextraction_pilot/live_20261118T054022Z_c4f94cf0/model_probe_31/report.json"
+  data_used_for_selection: "Provider documentation and a synthetic request only"
+
+x1:
+  decision_id: "x1_gemini31_temperature0_amendment_20261123"
+  base_config_sha256: "c4f94cf062bb34d77a4a5741bc6cbf67df5ffcc5f980be9630761253f6621a59"
+  gold_sha256: "b29f522b47f72df9ddca4ad2d76de4a4285c17ac067714961057c53a45471aef"
+  probe_report_sha256: "25d1e2e80ca281ac3fd9d2f875305a35d9f31b1747e522a9c7c6b0fd9232605a"
+  model: "gemini-3.1-flash-lite"
+  expected_model_version: "gemini-3.1-flash-lite"
+  pricing:
+    input: "0.25"
+    output: "1.50"
+    units: "USD_PER_MILLION"
+    source: "https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite"

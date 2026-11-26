@@ -16,6 +16,7 @@ from .rebuild_artifacts import RebuildBlocked, read_verified, require_decision
 from .storage import exclusive_artifact_lock, write_json_immutable
 
 API_VERSION = "v1beta"
+X1_TEMPERATURE_ZERO_MODEL = "gemini-3.1-flash-lite"
 CAPTURE_VERSION = "gemini-capture-v1"
 FIELDS = {"subject_mention": {"type": "string"}, "relation_name": {"type": "string"},
           "object_mention": {"type": "string"}, "evidence_span_start": {"type": "integer"},
@@ -26,6 +27,9 @@ FIELDS = {"subject_mention": {"type": "string"}, "relation_name": {"type": "stri
 RESPONSE_SCHEMA = {"type": "object", "properties": {"claims": {"type": "array", "items": {
     "type": "object", "properties": FIELDS, "required": list(FIELDS), "additionalProperties": False}}},
     "required": ["claims"], "additionalProperties": False}
+X1_FIELDS = {**FIELDS, "evidence_text": {"type": "string"}}
+X1_RESPONSE_SCHEMA = {**RESPONSE_SCHEMA, "properties": {"claims": {"type": "array", "items": {
+    "type": "object", "properties": X1_FIELDS, "required": list(X1_FIELDS), "additionalProperties": False}}}}
 
 
 def _money(value: Any) -> Decimal:
@@ -40,8 +44,10 @@ def _money(value: Any) -> Decimal:
     return parsed
 
 
-def request_payload(text: str, config: dict[str, Any]) -> dict[str, Any]:
-    if (not isinstance(text, str) or not text or config.get("model") != "gemini-3.8-flash"
+def request_payload(text: str, config: dict[str, Any], *, evidence_text: bool = False) -> dict[str, Any]:
+    model = config.get("model")
+    x1_model = evidence_text and config.get("phase") == "pilot" and model == X1_TEMPERATURE_ZERO_MODEL
+    if (not isinstance(text, str) or not text or (model != "gemini-3.8-flash" and not x1_model)
             or config.get("api_version") != API_VERSION or config.get("phase") not in {"pilot", "main"}
             or config.get("payload_policy") != "approved_public_clean_text_only"):
         raise RebuildBlocked("Explicit registered Gemini configuration required")
@@ -64,30 +70,39 @@ def request_payload(text: str, config: dict[str, Any]) -> dict[str, Any]:
     return {"contents": [{"role": "user", "parts": [{"text": content}]}],
             "generationConfig": {"temperature": 0, "maxOutputTokens": config["max_output_tokens"],
                                  "candidateCount": 1, "responseMimeType": "application/json",
-                                 "responseJsonSchema": RESPONSE_SCHEMA}}
+                                 "responseJsonSchema": X1_RESPONSE_SCHEMA if evidence_text else RESPONSE_SCHEMA}}
 
 
-def validate_response(raw: dict[str, Any], relations: list[str]) -> dict[str, Any]:
-    if not isinstance(raw, dict) or raw.get("promptFeedback", {}).get("blockReason"):
+def validate_response(raw: dict[str, Any], relations: list[str], *, evidence_text: bool = False) -> dict[str, Any]:
+    feedback = raw.get("promptFeedback", {}) if isinstance(raw, dict) else None
+    if not isinstance(feedback, dict) or feedback.get("blockReason"):
         raise RebuildBlocked("GEMINI_BLOCKED_RESPONSE")
     candidates = raw.get("candidates")
     if not isinstance(candidates, list) or len(candidates) != 1:
         raise RebuildBlocked("GEMINI_MISSING_CANDIDATE")
     candidate = candidates[0]
-    if candidate.get("finishReason") != "STOP" or candidate.get("groundingMetadata"):
+    if (not isinstance(candidate, dict) or candidate.get("finishReason") != "STOP"
+            or candidate.get("groundingMetadata")):
         raise RebuildBlocked("GEMINI_TRUNCATED_OR_GROUNDED_RESPONSE")
-    parts = candidate.get("content", {}).get("parts")
-    if (not isinstance(parts, list) or not parts or any(set(p) != {"text"} or not isinstance(p["text"], str)
-                                                       for p in parts)):
+    content = candidate.get("content")
+    parts = content.get("parts") if isinstance(content, dict) else None
+    allowed_fields = {"text", "thoughtSignature"} if evidence_text else {"text"}
+    if not isinstance(parts, list) or not parts:
         raise RebuildBlocked("GEMINI_NON_TEXT_RESPONSE")
+    for part in parts:
+        if (not isinstance(part, dict) or not isinstance(part.get("text"), str)
+                or not part.keys() <= allowed_fields
+                or not isinstance(part.get("thoughtSignature", ""), str)):
+            raise RebuildBlocked("GEMINI_NON_TEXT_RESPONSE")
     try:
         result = json.loads("".join(p["text"] for p in parts))
     except ValueError as exc:
         raise RebuildBlocked("GEMINI_MALFORMED_JSON") from exc
     if not isinstance(result, dict) or set(result) != {"claims"} or not isinstance(result["claims"], list):
         raise RebuildBlocked("GEMINI_MISSING_CLAIMS_FIELD")
+    fields = X1_FIELDS if evidence_text else FIELDS
     for claim in result["claims"]:
-        if not isinstance(claim, dict) or set(claim) != set(FIELDS):
+        if not isinstance(claim, dict) or set(claim) != fields.keys():
             raise RebuildBlocked("GEMINI_INCOMPLETE_CLAIM")
         if any(not isinstance(claim[f], str) or not claim[f].strip()
                for f in ("subject_mention", "object_mention", "relation_name")):
@@ -101,6 +116,8 @@ def validate_response(raw: dict[str, Any], relations: list[str]) -> dict[str, An
         if any(claim[f] is not None and not isinstance(claim[f], str)
                for f in ("valid_from_extracted", "valid_to_extracted")):
             raise RebuildBlocked("GEMINI_INVALID_TEMPORAL_CANDIDATE")
+        if evidence_text and not isinstance(claim["evidence_text"], str):
+            raise RebuildBlocked("GEMINI_INVALID_EVIDENCE_TEXT")
     return result
 
 

@@ -12,3 +12,5 @@
 docs/audit/m1_acceptance_design_v2/** -text
 # Locked sources (sources.lock.json) are hashed over exact CRLF bytes.
 sources/*.md -text
+# Locked X1 amendment (bound by exact CRLF SHA-256 in decision_log.jsonl and experiment_manifest.json).
+amendments/AMEND-2026-002.yaml -text
