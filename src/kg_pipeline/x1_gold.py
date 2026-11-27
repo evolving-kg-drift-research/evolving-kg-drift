@@ -202,17 +202,18 @@ def score_v1_local_baseline(
             "is_negative",
             "is_speculative",
         ],
-    ).to_pandas()
-    subset = table[table["source_id"].isin(vne_article_ids)]
+    )
     predictions: Articles = {article_id: [] for article_id in vne_article_ids}
-    for row in subset.itertuples(index=False):
-        predictions[row.source_id].append({
-            "subject_mention": str(row.subject_mention),
-            "relation_name": str(row.relation_name),
-            "object_mention": str(row.object_mention),
-            "is_negative": bool(row.is_negative),
-            "is_speculative": bool(row.is_speculative),
-        })
+    for row in table.to_pylist():
+        source_id = row["source_id"]
+        if source_id in vne_article_ids:
+            predictions[source_id].append({
+                "subject_mention": str(row["subject_mention"]),
+                "relation_name": str(row["relation_name"]),
+                "object_mention": str(row["object_mention"]),
+                "is_negative": bool(row["is_negative"]),
+                "is_speculative": bool(row["is_speculative"]),
+            })
     vne_gold = {article_id: gold[article_id] for article_id in vne_article_ids}
     vne_sources = {article_id: "vnexpress" for article_id in vne_article_ids}
     return score(vne_gold, predictions, sources=vne_sources)
