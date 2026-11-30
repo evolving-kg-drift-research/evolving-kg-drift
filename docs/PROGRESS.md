@@ -1,5 +1,12 @@
 # Tiến độ pipeline
 
+## S410-REPRO-01 — Tái lập bảng DEV-06 từ Git và bộ artifact bàn giao — 2026-11-30
+
+- **Trạng thái (`AGENTS.md §5.1`):** `EXECUTED` trong checkout sạch trên máy này (WSL, clone `0fc1420`). Ngân sách archive: **0 request**. Bảng tái tạo đúng SHA-256 `c09e99ea…`, đủ 319 khóa, 304 xác minh, 15 mốc null và 5 claim R12 bị loại tại Dev-T1. Chốt 304/319 giữ nguyên; Stage 4.11 production và các gate production giữ đóng.
+- **Nguyên nhân đã xác định:** `* text=auto eol=lf` chuẩn hóa CRLF thành LF trong Git cho ba đầu vào của manifest; SHA-256 của `request_log.jsonl` được nhúng trong locator DEV-06. Đối chứng tại `7bf97eb` cho Parquet `fe972267…` (sai).
+- **Đã sửa:** `59bb7b4` (`-text` cho đúng ba đường dẫn, blob khớp manifest), `5ce9a12` (script `s410_repro_catalog.py`), `0fc1420` (catalogue 143 mục). Chi tiết: [REPORT](audit/S410-REPRO-01/REPORT.md) · [artifact_catalog.json](audit/S410-REPRO-01/artifact_catalog.json).
+- **Còn mở:** bundle `outputs/s410_repro_inputs/s410_repro_inputs.zip` (SHA-256 `dcd4918a…`, gitignored) chưa có kho chung; người khác chưa thể tái tạo từ bộ artifact bàn giao cho đến khi bundle được đưa lên kho chia sẻ. Archive S44-004 không có trên máy, không cần cho bảng DEV-06.
+
 ## S410-DEV-06 — Bộ bàn giao: bảng bằng chứng thời gian Dev hợp nhất (319 claim Arm 1 R2) — 2026-11-30
 
 - **Trạng thái (`AGENTS.md §5.1`):** `EXECUTED` (ngoại tuyến, 0 request mạng). Chốt **304/319 (95,30%)** làm kết quả kiểm chứng thời gian của mẫu Dev Arm 1 R2. 15 claim giữ `TIME_BASIS_UNVERIFIED` trong mẫu số 319 (R21: 5, R41: 3, R45: 7).
