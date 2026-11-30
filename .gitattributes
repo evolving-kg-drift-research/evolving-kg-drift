@@ -14,3 +14,7 @@ docs/audit/m1_acceptance_design_v2/** -text
 sources/*.md -text
 # Locked X1 amendment (bound by exact CRLF SHA-256 in decision_log.jsonl and experiment_manifest.json).
 amendments/AMEND-2026-002.yaml -text
+# S410 inputs whose SHA-256 is pinned in docs/audit/S410-DEV-06 manifest.json (CRLF bytes, not LF).
+docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/request_log.jsonl -text
+docs/audit/S410-DEV-04B/arm1_r2_seed20261129_8d5778a0/scope_lock.json -text
+docs/audit/S410-DEV-05/arm1_r2_seed20261129_8d5778a0/claim_trace.csv -text
