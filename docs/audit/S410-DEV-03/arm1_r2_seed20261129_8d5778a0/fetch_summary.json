@@ -1,0 +1,13 @@
+{
+  "scope_lock_sha256": "84682f808fa562327bffbdbdc494a685decb7f90f2228d67999add1920e2b4e9",
+  "planned_primary_requests": 60,
+  "executed_primary_requests": 60,
+  "retry_requests": 6,
+  "total_logged_attempts": 66,
+  "stopped_early_reason": null,
+  "request_log_sha256": "cdf671f13838a3db8c410789a223ad06403618a187b92514028f45230a183265",
+  "outcomes": {
+    "CAPTURE_FOUND": 56,
+    "NETWORK_OR_ARCHIVE_UNREACHABLE": 4
+  }
+}

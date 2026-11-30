@@ -1,0 +1,4312 @@
+{
+  "capture_versions": 28,
+  "control_hashes": {
+    "sourceversion_0e1450bd74af549ef93d8b6349ff4ae4": "b6f68ca48d853ecb0d0745877e147a3b0b476e7186a6ba88ce970b062ef14077",
+    "sourceversion_191be577df8c401614fb65b420543880": "d514c0642c34e963824352890d406f149ec599a83694cdd33a945f0c4f0ddcea",
+    "sourceversion_1e7bf6e663f6d616862e41d2f1331964": "fd352b0167147604a338064c50c1d17ea690f03012fde398b3a2981caa866958",
+    "sourceversion_2824fb738181aad491dd0478d86bee7c": "29b422dbf894cea62ff90e6735aa1f0e0fc60b472cc25d144d9ef14cabbf4757",
+    "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b": "477a520ced1df97bdc70ed794a505f72bef4fce95c75c3fc2c902a4cfe7d526e",
+    "sourceversion_3071b0984277aa3a311d082942a70436": "69892a77bd9a3fe6a8a25705ec20670a6be99da9a313f5ed4dcb40576d64995a",
+    "sourceversion_319f25384080b1ca0380cc414b1ababc": "81f08e0f14a98d84c43143393d305a21b1c603e08475d559b091832ec3cb30e3",
+    "sourceversion_3e8de92e37be6a1cf7e5c926d431927b": "bb885edfbfa0f2fc5d5fafd4175b4f13e11e6de51038af8bdc0e76e1d4c310c0",
+    "sourceversion_456ad07e66d7fe74291e053b852f8ae6": "995de8c41ba59f076e564b115c08c429810f7f57e97f964d158d218bf87d0b30",
+    "sourceversion_46a1bf9b001a0958be3638b14d02f021": "fae60398fa8db2f31a8971b8a6dcfe430d5fdfd85235b1450e3be89d0accbc4f",
+    "sourceversion_4fb65d98a3d46db79d90a073859682e6": "9d43810d8845c6a17ffca25574f3d8ff9d14ecd0a8169bd8ffb535c44c848fbb",
+    "sourceversion_543e621524fc24debd5ce4e07ca0fb00": "a665a6190535326744f466a0cc0dfa04a701385fc7c4929a107ec37e15ef6c9d",
+    "sourceversion_64c9793689de1a406d3b724e492424a8": "4371a60ddc07229d05a20f913fbbda85b3709b1c4e9d60064b195e8e2fb1b0e1",
+    "sourceversion_72720f0785e3c10c34a806d9026eb98d": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+    "sourceversion_750bb02a18f4c7e2151127033b6fbb4f": "83569f83209fff350d60e33f52de4da47f2d083c186dcb9e97160de2fde20ef7",
+    "sourceversion_7b8883cd593249119239144f8c9fba9a": "8d5a7fa933ff9cd29238aaf7bf73f71caa3995df64237b558e7df816c6ba1f09",
+    "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de": "620b0dca5351a0f9824dab565df976269429d914427907702e49cb437610d402",
+    "sourceversion_9103140c948ac80a93521da16a893257": "88f4a9ca17bc59541e55f4b3a8ee3e2708db27b39fff98c5d28e8f9e4181ee4e",
+    "sourceversion_9642850533337a04012ce8d9e3a7e755": "2b5c6b92e70ae2d96e7d11664265cc56d69194fec9a71990549d52069910cc5e",
+    "sourceversion_a02af54aee3b758aa1b8a0118772c382": "c05d88d887893324348d581249ee2d943e5fca2980024377d696f6602c43edf9",
+    "sourceversion_ae66df30915527cf12b4f33cef247a58": "c05d88d887893324348d581249ee2d943e5fca2980024377d696f6602c43edf9",
+    "sourceversion_b87dd6124aa6c08cfda182b03c84cc79": "0a05f97f0ae11807d47c99744efa22e36b40caa189857e9a88734802eabc5494",
+    "sourceversion_be3562f73211796eeffa25d2715010e3": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+    "sourceversion_c524843df410f9f075f8470c052cfe0b": "1e3bdda5f5b512a12d71c6acde7617bbbe7850ec704baa28a12b98f2bf06b79c",
+    "sourceversion_ceaa74c703a455e0755662f6c5bd6b83": "2a47c8382afffe1cdd1a73226650cbd5fe889ec2c43a8eacb87fb0a389824b0e",
+    "sourceversion_d35b02cdc7bc21ee177a150072f6512a": "40f9fc473bed2d00ae57bc72e1ad2711151826e72a04a9d75f34c2f80b41a5aa",
+    "sourceversion_debc074d45bb4718be6f65ca6ea5de17": "23b00d37dd7110589a1f97c3c867aa8bc7bcc36f5e3c0c254f953929c5997ba3",
+    "sourceversion_e30c1f71fae761fd2ec2df6b268b24c3": "e9ed36b0b83750205691aad543e65dcb4831fe4f1ca6c2a87c8e09811c0aa4a2",
+    "sourceversion_edd6efd463bae6d9f0f70d0d589de5c6": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+    "sourceversion_edef3718110d13b88892d89addcb90be": "4e5239f49f448d9b0340f9a871d165045b0c31fd75173f583cf6e87e4aad5714",
+    "sourceversion_f103d48820164e41a53ee9fe806ada0a": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+    "sourceversion_f915ffd89c6c824a03d0b694bd8d5f15": "17fc8b0926b176f9a28319c549298be09b37139ff471804bf626d36d82d910fe",
+    "sourceversion_f9dd2381ecca5487fd6522a169cd89fb": "fae60398fa8db2f31a8971b8a6dcfe430d5fdfd85235b1450e3be89d0accbc4f"
+  },
+  "hash_audit": [
+    {
+      "aggregate": "b00a71aa66612f8cdead6e7d4d7dee55577207dd782524759b5c95d91cf020fd",
+      "claim_id": "R01::c001",
+      "ordered_hashes": [
+        "30855e6b6bccf4df4592cb0948a2d815c64897b23a769b1162d11da41efdeb2e"
+      ]
+    },
+    {
+      "aggregate": "8c5ad6bfdedd613ade8199d1e62e2e9e4c115c1a61536b222b57712171f341b4",
+      "claim_id": "R01::c002",
+      "ordered_hashes": [
+        "cb45710a145c8a0c14461aba833a41141012c566cbcb6132c24d390f33943a7a"
+      ]
+    },
+    {
+      "aggregate": "8c5ad6bfdedd613ade8199d1e62e2e9e4c115c1a61536b222b57712171f341b4",
+      "claim_id": "R01::c003",
+      "ordered_hashes": [
+        "cb45710a145c8a0c14461aba833a41141012c566cbcb6132c24d390f33943a7a"
+      ]
+    },
+    {
+      "aggregate": "db5eea397c60edae0b055079d5988db7c78b89c468ad7d3e756626eae6a52875",
+      "claim_id": "R01::c004",
+      "ordered_hashes": [
+        "50338d22c0ae4d4ef589b7e894f2c86b5095e711dabc553b6aa16f342f97ec54"
+      ]
+    },
+    {
+      "aggregate": "5f6f7a41a23ec78072c50ae88b2a15134696a1b7616751ce7988bcebb21a7e9f",
+      "claim_id": "R01::c005",
+      "ordered_hashes": [
+        "30855e6b6bccf4df4592cb0948a2d815c64897b23a769b1162d11da41efdeb2e",
+        "6af03fea2928eef1c8e4707893ddd191e2fc98f94b0c363362b8e98678dfea47"
+      ]
+    },
+    {
+      "aggregate": "ca0073bec2acdaffdd8011fc9404afed07535251082c73230c8a4ba0af1b5eeb",
+      "claim_id": "R01::c006",
+      "ordered_hashes": [
+        "3e6f221b72c41e26a3b51d0970233afd19a734c4ee3e419a6ead0b893397af5f"
+      ]
+    },
+    {
+      "aggregate": "4efa1beb1b984706202062d5ec9e8de3c74b08bb05a71f8c566b961899cbdd15",
+      "claim_id": "R01::c007",
+      "ordered_hashes": [
+        "97abc40fcf6ff1e6af6c99531ba6ea3f03ae7d84f13091d3238fc7c4a98e959f"
+      ]
+    },
+    {
+      "aggregate": "82266dba886f5b554d3bdb357e7dfc0aa9029576e3c267501cea7af4ad2cd0e7",
+      "claim_id": "R02::c001",
+      "ordered_hashes": [
+        "5fa0b87186410614f3c77d38a65ab6c7caa372059d2e3ca5c85da9d6efcfe9ea",
+        "dcbcb1a08c92e9a8e8b39da222f20ba4ee8c3ea83a1cc6e91053acd7e9d1b374"
+      ]
+    },
+    {
+      "aggregate": "f27fe91da8715fc0416a9d35d22d1c98818cf0d006fd39e83ddca16fd31e1647",
+      "claim_id": "R03::c001",
+      "ordered_hashes": [
+        "398bf4608b22340078821ddda5e7f01db8e75bd0c2abeba72528a61bd89d9b4a",
+        "dc349a2f742bc7047b6cde076280c6822dce48e78c4eb8425083763bc8989047"
+      ]
+    },
+    {
+      "aggregate": "70b9919734000f2ce1c19533ad87bdf522611bf3d3c1b45031bd6e0fcfd32541",
+      "claim_id": "R04::c001",
+      "ordered_hashes": [
+        "ad4795f19d170d19201a9d3c881bc71b57fef0334e7826e53c89cc04626832e9"
+      ]
+    },
+    {
+      "aggregate": "9f3dcabd82d37241d21183059a07d9b7124e395f00e68ed2fbc832702e0ddc12",
+      "claim_id": "R04::c002",
+      "ordered_hashes": [
+        "854d7d57bdfb1a56a0dd0bea72783f3faa9007155399ba1b8bd5ca630b9ab692"
+      ]
+    },
+    {
+      "aggregate": "9f3dcabd82d37241d21183059a07d9b7124e395f00e68ed2fbc832702e0ddc12",
+      "claim_id": "R04::c003",
+      "ordered_hashes": [
+        "854d7d57bdfb1a56a0dd0bea72783f3faa9007155399ba1b8bd5ca630b9ab692"
+      ]
+    },
+    {
+      "aggregate": "6df26915e57be12ebf866635412acfb6942757c9e9fbcb40bde0147a31978e44",
+      "claim_id": "R04::c004",
+      "ordered_hashes": [
+        "baa2e87edc898fcb437f7c1704639ed966d50dfba79ad0518e6d63edab020169"
+      ]
+    },
+    {
+      "aggregate": "9f3dcabd82d37241d21183059a07d9b7124e395f00e68ed2fbc832702e0ddc12",
+      "claim_id": "R04::c005",
+      "ordered_hashes": [
+        "854d7d57bdfb1a56a0dd0bea72783f3faa9007155399ba1b8bd5ca630b9ab692"
+      ]
+    },
+    {
+      "aggregate": "4337470b73ec6c4ab8b7f60917ae148a719777fead425d49d3d13e9826d13c2d",
+      "claim_id": "R04::c006",
+      "ordered_hashes": [
+        "bc18a6ad21a5c897279e4e9b504861eac25ed6b6d3ccd9687dca36082e6e87ec"
+      ]
+    },
+    {
+      "aggregate": "a3d57728a9673f2f9f78d71532053e86575112d098fd98d14c0f78b86d0a8b14",
+      "claim_id": "R05::c001",
+      "ordered_hashes": [
+        "c5bd3d682106210539b38962996e8175be78d24e81a078cec98122bd05dafc7a",
+        "1f0c477d40321b92531158b5201d4b3fedc1384ed4edb9d867ee1930ef287e5b"
+      ]
+    },
+    {
+      "aggregate": "93e4009404434fae5eb6f676ba88d09ffb5be9aa0f782132a5072fd5581b921e",
+      "claim_id": "R05::c002",
+      "ordered_hashes": [
+        "cae3f4fef06f46e90482538b80dcb7ec254b92affcd32890d1a3e1bc95b35f98",
+        "36c0e9a390c378281206a3783723e243447bcf7edcb78a99192d54443d04ae7e"
+      ]
+    },
+    {
+      "aggregate": "93e4009404434fae5eb6f676ba88d09ffb5be9aa0f782132a5072fd5581b921e",
+      "claim_id": "R05::c003",
+      "ordered_hashes": [
+        "cae3f4fef06f46e90482538b80dcb7ec254b92affcd32890d1a3e1bc95b35f98",
+        "36c0e9a390c378281206a3783723e243447bcf7edcb78a99192d54443d04ae7e"
+      ]
+    },
+    {
+      "aggregate": "d6beb53c8660ded22b4601ed9fff7304ab914ff7d616b71c6645920289aa3146",
+      "claim_id": "R05::c004",
+      "ordered_hashes": [
+        "999c65f86fd1a1cc484f246716883634eb12ea752aebb9088d385e40f5168147"
+      ]
+    },
+    {
+      "aggregate": "2b1bacf13312307eac48862b411ffaf4de0ef8ac8003a75e7cba444a0d859db0",
+      "claim_id": "R05::c005",
+      "ordered_hashes": [
+        "d5bb29bc7ea085fca6252e72f3ef0a70eb919d590d4a31aabc60a2de1b618d18",
+        "c5bd3d682106210539b38962996e8175be78d24e81a078cec98122bd05dafc7a"
+      ]
+    },
+    {
+      "aggregate": "2b1bacf13312307eac48862b411ffaf4de0ef8ac8003a75e7cba444a0d859db0",
+      "claim_id": "R05::c006",
+      "ordered_hashes": [
+        "d5bb29bc7ea085fca6252e72f3ef0a70eb919d590d4a31aabc60a2de1b618d18",
+        "c5bd3d682106210539b38962996e8175be78d24e81a078cec98122bd05dafc7a"
+      ]
+    },
+    {
+      "aggregate": "2b1bacf13312307eac48862b411ffaf4de0ef8ac8003a75e7cba444a0d859db0",
+      "claim_id": "R05::c007",
+      "ordered_hashes": [
+        "d5bb29bc7ea085fca6252e72f3ef0a70eb919d590d4a31aabc60a2de1b618d18",
+        "c5bd3d682106210539b38962996e8175be78d24e81a078cec98122bd05dafc7a"
+      ]
+    },
+    {
+      "aggregate": "2b1bacf13312307eac48862b411ffaf4de0ef8ac8003a75e7cba444a0d859db0",
+      "claim_id": "R05::c008",
+      "ordered_hashes": [
+        "d5bb29bc7ea085fca6252e72f3ef0a70eb919d590d4a31aabc60a2de1b618d18",
+        "c5bd3d682106210539b38962996e8175be78d24e81a078cec98122bd05dafc7a"
+      ]
+    },
+    {
+      "aggregate": "41cd7145b83f1d798e21b4ce9eeb28998e61b732c661143f91e518bf71ec41df",
+      "claim_id": "R05::c009",
+      "ordered_hashes": [
+        "a4a36079079a1cf8e8836a06e37a4c4ff40ed79736fda81f90a75fbb659a48f6"
+      ]
+    },
+    {
+      "aggregate": "84790f787a677210a760f1330d8490486d430e5b10ee53a0c033ec5462082736",
+      "claim_id": "R05::c010",
+      "ordered_hashes": [
+        "cae3f4fef06f46e90482538b80dcb7ec254b92affcd32890d1a3e1bc95b35f98",
+        "a4a36079079a1cf8e8836a06e37a4c4ff40ed79736fda81f90a75fbb659a48f6"
+      ]
+    },
+    {
+      "aggregate": "faff973f251d8a72cd771217dcda975881425df9788da6906cc2e48862acd95a",
+      "claim_id": "R06::c001",
+      "ordered_hashes": [
+        "3cb3e1e78239c886f171828207a03d3b6f36849e6a8ce6bf078a95a91da706c4"
+      ]
+    },
+    {
+      "aggregate": "53bde57011bdd82c6b93e0f12cab0cca815680e08701b546eae68e0bd02dfeca",
+      "claim_id": "R07::c001",
+      "ordered_hashes": [
+        "5c1472ce46d8eb5406c6f85aad0da9dafeeb8e8173d3086b5a1021ba48e036ee"
+      ]
+    },
+    {
+      "aggregate": "3ae69aa9cdb73973294c0af726fc1adcc11761967269013bacfe4ae197758579",
+      "claim_id": "R07::c002",
+      "ordered_hashes": [
+        "99b81c2bc177ebe193ac67f2f559fbf2cb9f295ef8b6f11ba12e4f6eb3690991"
+      ]
+    },
+    {
+      "aggregate": "08d6a9f12950869de47995ea7c0711365cfa5608fa5a0d8b0a10c22940c8397b",
+      "claim_id": "R07::c003",
+      "ordered_hashes": [
+        "4f6e7d0dadc0071477265ef4016b3612d399dc397773ceaaf5535c8cb54a6e1c"
+      ]
+    },
+    {
+      "aggregate": "90d3327b2bd7a5b13a8315571e985d396d72fd0b8fbc12c77fea06c0152b6b1e",
+      "claim_id": "R08::c001",
+      "ordered_hashes": [
+        "b145f77b5735271aae0d890530979435da9ea7b713d2333448bbc1f9d67b4176",
+        "c917fb2c37e0d1f3380cba2216967b049d3dfd136eac48da16bbe45e9b007ab3"
+      ]
+    },
+    {
+      "aggregate": "3def898bd2bcbe22f1403af68cfd9ddb51e7cfe342ea56c0c5879f984a6b6680",
+      "claim_id": "R09::c001",
+      "ordered_hashes": [
+        "8e80d0e0368d2b8453194a69a14655b6a70bacdd19ca54dc7ef465b2943c9cdc"
+      ]
+    },
+    {
+      "aggregate": "3854615a28a4a4ba42203ea61686ceff7cfd2cfff2bfa164448dd4066afa9bea",
+      "claim_id": "R09::c002",
+      "ordered_hashes": [
+        "1ea4b5553e4ced663e38dee322b2462428f812049ab30a93155be92808108539"
+      ]
+    },
+    {
+      "aggregate": "3def898bd2bcbe22f1403af68cfd9ddb51e7cfe342ea56c0c5879f984a6b6680",
+      "claim_id": "R09::c003",
+      "ordered_hashes": [
+        "8e80d0e0368d2b8453194a69a14655b6a70bacdd19ca54dc7ef465b2943c9cdc"
+      ]
+    },
+    {
+      "aggregate": "110508e7c9d63f4d1ac4e05d7bc33f4423415cb9312fecc1ade175227dcce411",
+      "claim_id": "R10::c001",
+      "ordered_hashes": [
+        "95c3ac294cb6dea0262dd380b1a246d58f26e7ea3b5c2b5e2bb4e2cfe79bf34f"
+      ]
+    },
+    {
+      "aggregate": "eaa1e68f0ddaa3ba0017c031d69b97d8c1c1dde1ac39a6655aef931d8c644c30",
+      "claim_id": "R10::c002",
+      "ordered_hashes": [
+        "e92931af394f3a8d479a787cc8a2a420b276b029722af7de19d09c4dba03efdd",
+        "fe3667b6397ca754b601da53ed07b5c2ffec15fd10d448a0f317934be4936a50"
+      ]
+    },
+    {
+      "aggregate": "eaa1e68f0ddaa3ba0017c031d69b97d8c1c1dde1ac39a6655aef931d8c644c30",
+      "claim_id": "R10::c003",
+      "ordered_hashes": [
+        "e92931af394f3a8d479a787cc8a2a420b276b029722af7de19d09c4dba03efdd",
+        "fe3667b6397ca754b601da53ed07b5c2ffec15fd10d448a0f317934be4936a50"
+      ]
+    },
+    {
+      "aggregate": "2702520dc84b6c11c57b6f7e50c4db34f8cfa093155f61d8ba9217dc900c871c",
+      "claim_id": "R11::c001",
+      "ordered_hashes": [
+        "e510aa6d55321cd57493f32dcc9f4df88ab3e4888af408b375c25fbdd429f0af"
+      ]
+    },
+    {
+      "aggregate": "2702520dc84b6c11c57b6f7e50c4db34f8cfa093155f61d8ba9217dc900c871c",
+      "claim_id": "R11::c002",
+      "ordered_hashes": [
+        "e510aa6d55321cd57493f32dcc9f4df88ab3e4888af408b375c25fbdd429f0af"
+      ]
+    },
+    {
+      "aggregate": "66f9fea58d4aaa246a64aa4f08f6af9bfedacdd4e46bfbb359eb28d8087ff376",
+      "claim_id": "R11::c003",
+      "ordered_hashes": [
+        "84b1184615b64d7acf319498283738af2bff628942b3903a6e799b2a1dca046f"
+      ]
+    },
+    {
+      "aggregate": "2702520dc84b6c11c57b6f7e50c4db34f8cfa093155f61d8ba9217dc900c871c",
+      "claim_id": "R11::c004",
+      "ordered_hashes": [
+        "e510aa6d55321cd57493f32dcc9f4df88ab3e4888af408b375c25fbdd429f0af"
+      ]
+    },
+    {
+      "aggregate": "6fa5bd92d7672570c7da9752ac96143423974bf3a291b2b93d2fb84bd1c6e590",
+      "claim_id": "R11::c005",
+      "ordered_hashes": [
+        "00ed411b6821daac43511109569d6ab7b74b21051baeef1977add5090c9eec4e",
+        "06cd722c25f48955eacc1436a2be17f1136f6db6a4c1bcd3af01e6457cd633ed"
+      ]
+    },
+    {
+      "aggregate": "9b4f301db9e4d17278254587e49ef75f3b17dbb622cbae7d38f0d56ec6a035b6",
+      "claim_id": "R12::c001",
+      "ordered_hashes": [
+        "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68"
+      ]
+    },
+    {
+      "aggregate": "c05fab2b155f9fbae79efd57c1a5e4b9b2db2a6f4e524d572040ef9ea1e0291c",
+      "claim_id": "R12::c002",
+      "ordered_hashes": [
+        "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68",
+        "0850af77d3e7face23f88176f1b16c3392c9757d81673b57800b884247b690ec",
+        "fe7d57e4be00caf1c63c6ffcca0d8f60b845f45b7d6b33e13010c1117ca62fa1"
+      ]
+    },
+    {
+      "aggregate": "d06256cc96b2c78e2fe4f9ead6c04ec0bc2fb6003563a6c1ed65eda9e2736d04",
+      "claim_id": "R12::c003",
+      "ordered_hashes": [
+        "0850af77d3e7face23f88176f1b16c3392c9757d81673b57800b884247b690ec",
+        "73fd5c9eb5f289c284d1bd0e0ede72297bff6f982d90667bbd7a612b34ba65e7"
+      ]
+    },
+    {
+      "aggregate": "d27827489e87a1c3c48fabe1865e1edf13b14065a01e545d307daf2bed34dffb",
+      "claim_id": "R12::c004",
+      "ordered_hashes": [
+        "e6814bd41848f838ca838001e424b57e2b2a2f379ea6b4c7c9d16cb1d209f23a",
+        "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68"
+      ]
+    },
+    {
+      "aggregate": "eb229a17fe3ec284158b633445f96d557b4975e85f1d95e925eacfc19c851c97",
+      "claim_id": "R12::c005",
+      "ordered_hashes": [
+        "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68",
+        "81796fcd9f0bb72da45d49295556431baae10c7950ec62dda74064813d97dc9b",
+        "693c435acf6d79e47bcc47377be1e1ad800c14c07b96f36970837a79e90ebdc3"
+      ]
+    },
+    {
+      "aggregate": "021195fad6950f046c842ef2281700feec72a9d7688fc1309136cb563081f15d",
+      "claim_id": "R12::c006",
+      "ordered_hashes": [
+        "693c435acf6d79e47bcc47377be1e1ad800c14c07b96f36970837a79e90ebdc3"
+      ]
+    },
+    {
+      "aggregate": "6fc6f8a3af8f96f6bfd356e1e71843fd96cd86693c947904b85d5dac1ae747af",
+      "claim_id": "R12::c007",
+      "ordered_hashes": [
+        "c483ad7fde58add1e38f44899e9a85b12c67844b29745611c4793dbeaa36d3e6"
+      ]
+    },
+    {
+      "aggregate": "6fc6f8a3af8f96f6bfd356e1e71843fd96cd86693c947904b85d5dac1ae747af",
+      "claim_id": "R12::c008",
+      "ordered_hashes": [
+        "c483ad7fde58add1e38f44899e9a85b12c67844b29745611c4793dbeaa36d3e6"
+      ]
+    },
+    {
+      "aggregate": "021195fad6950f046c842ef2281700feec72a9d7688fc1309136cb563081f15d",
+      "claim_id": "R12::c009",
+      "ordered_hashes": [
+        "693c435acf6d79e47bcc47377be1e1ad800c14c07b96f36970837a79e90ebdc3"
+      ]
+    },
+    {
+      "aggregate": "2559fa8386275627ba242c1aa28578d5e225a1e4554c9fe646e3b7ddafa81c77",
+      "claim_id": "R12::c010",
+      "ordered_hashes": [
+        "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68",
+        "5599f07167a23471ed256f380db5a7c0f40bb8d5c6c0ba38dc38e7f8b74bcd2b",
+        "faee4d6ca74cc639fd269342b90505365389d285b8e3409ec0857602b71528b2"
+      ]
+    },
+    {
+      "aggregate": "cd8ee4c4e89b085d34d864ef242cc20330d805649319d3b22e9a69bad8f8d121",
+      "claim_id": "R12::c011",
+      "ordered_hashes": [
+        "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68",
+        "c483ad7fde58add1e38f44899e9a85b12c67844b29745611c4793dbeaa36d3e6"
+      ]
+    },
+    {
+      "aggregate": "a5aa9f9bf42b299d937f9aa0d1f2c36cf27eb5990815d2155c7e3f003078566d",
+      "claim_id": "R13::c001",
+      "ordered_hashes": [
+        "84e5a0590e0f2bb7399cb76ffe445cc92877c76764181671d226495332008201"
+      ]
+    },
+    {
+      "aggregate": "d91a4de6fcb9a594f81bea06601ca95afe0179dea872d1519b3c743058b17a26",
+      "claim_id": "R14::c001",
+      "ordered_hashes": [
+        "80382a4e4371c4e34231900e43b670cb1c35d39b1ef6a40de2fed173593c03da"
+      ]
+    },
+    {
+      "aggregate": "53834d5ace17125cbc54a25ab1cd3047a524a6a54c43e9d40297418250eb58f2",
+      "claim_id": "R14::c002",
+      "ordered_hashes": [
+        "8af65b349466fd39678a0b6f5561f660f055b5f228c8fbee9485bd14e5facbed",
+        "1cd7f4cebc652b55fb3d86df0e90f94a9ef42b06529da345ea45a5322ff579e7"
+      ]
+    },
+    {
+      "aggregate": "06864b8e6e553072dce2f37d4210f2bf72c021404fa01455126b5b5f0c67e727",
+      "claim_id": "R14::c003",
+      "ordered_hashes": [
+        "1336b6c9ca4c31b99605796d7ab20aca893610ede5ec4d14b0c52a19ee8f7377"
+      ]
+    },
+    {
+      "aggregate": "d9a653a07600e632d063b575f804f204eeeb17ccc6d7635de2c6ba236a173211",
+      "claim_id": "R14::c004",
+      "ordered_hashes": [
+        "1336b6c9ca4c31b99605796d7ab20aca893610ede5ec4d14b0c52a19ee8f7377",
+        "e9e0b6220407153de0d8409862e813e3ae6f4d8edb4d4a5c02dfaa13bd454704"
+      ]
+    },
+    {
+      "aggregate": "d597568a6e8018e91ba9935dfff672f1e8478e4eb29fb5ef0180845ad2d69430",
+      "claim_id": "R15::c001",
+      "ordered_hashes": [
+        "3c3e592579124d727f980218e888670dd61f3bd32c8377f26ecf55c11b5f64c8",
+        "9c864c4fc82ea3d534b571153262184a8a7cabe3152132188336ce32fd67403c"
+      ]
+    },
+    {
+      "aggregate": "8e44b1f36df40b9699ee0ae44808a48105e8022817d83b2c4fdfba25b0605dbd",
+      "claim_id": "R15::c002",
+      "ordered_hashes": [
+        "9c864c4fc82ea3d534b571153262184a8a7cabe3152132188336ce32fd67403c"
+      ]
+    },
+    {
+      "aggregate": "46c433ff7ea83dcd88afac73ff3fa31a679b1afcb010f8bf00a049a15468a44e",
+      "claim_id": "R15::c003",
+      "ordered_hashes": [
+        "1f1626cc25c47e9cf1eefb99f03817913e0773fa317bc538a94f52db1237f0b4"
+      ]
+    },
+    {
+      "aggregate": "280e5a633a8123b0b1629de22b08fd3e79b97fab4518e3d6023233d4e32a5ef4",
+      "claim_id": "R15::c004",
+      "ordered_hashes": [
+        "161b6cd7ea6888198f75df61c262641c454dd85145df467105cb24decb13513b"
+      ]
+    },
+    {
+      "aggregate": "425de2c82ab9d53fceb17573bf5635d3a534d98f9e00a7b82c605621c9113fc3",
+      "claim_id": "R16::c001",
+      "ordered_hashes": [
+        "5cabba73ed35372e18ca670927530104b241ce39fdb4fbc338c4b52d5a5dc859"
+      ]
+    },
+    {
+      "aggregate": "9aefb93426f3169bf72faa6e4b3f2652a0d11046196964ebbe3392f84700be72",
+      "claim_id": "R16::c002",
+      "ordered_hashes": [
+        "e69ad1fd790fce315de2dd90a9298522a6991042acf041d554055204f115a2c4",
+        "ba6c8b28f609a7b52eab5ae521347d3142875cf6e6be3afa25e5ce8ab9ce3f24"
+      ]
+    },
+    {
+      "aggregate": "863988ebe4045a9cee641138437bd06193bceb918900b69974e4dfe10794c075",
+      "claim_id": "R17::c001",
+      "ordered_hashes": [
+        "cc72fc69b6b5059bac43dd5a282966b29626bfca62e820a410c93715ffd858e7"
+      ]
+    },
+    {
+      "aggregate": "18e26f69b33fe2b601652c33ec973553b8699b3192dc620356baa122aebdfa30",
+      "claim_id": "R17::c002",
+      "ordered_hashes": [
+        "cc72fc69b6b5059bac43dd5a282966b29626bfca62e820a410c93715ffd858e7",
+        "0065c69f97652b79f09307f04f8919724b2398b91562ebb68f30ad1a4835659b"
+      ]
+    },
+    {
+      "aggregate": "574d9959cf06036843bf9ae1f32c9d34835b782c0a64183309114f863e055ba4",
+      "claim_id": "R17::c003",
+      "ordered_hashes": [
+        "1e8cbccbb2059e65a2d126f3aab8353099e034e14a158eda1bc39afc87e5bab8"
+      ]
+    },
+    {
+      "aggregate": "574d9959cf06036843bf9ae1f32c9d34835b782c0a64183309114f863e055ba4",
+      "claim_id": "R17::c004",
+      "ordered_hashes": [
+        "1e8cbccbb2059e65a2d126f3aab8353099e034e14a158eda1bc39afc87e5bab8"
+      ]
+    },
+    {
+      "aggregate": "a87a4af806b54a96e1d4fa1c90a3ef2019b58501f0afa8896cdbd387989f1726",
+      "claim_id": "R17::c005",
+      "ordered_hashes": [
+        "cc72fc69b6b5059bac43dd5a282966b29626bfca62e820a410c93715ffd858e7",
+        "62153d944f54d0178f73806d38a9bb6f02a3ee913e5d1d212625d82331656758"
+      ]
+    },
+    {
+      "aggregate": "40f62abfc4a25454a10bbda79814286e7ad2595406028e670e627a9a3d34d268",
+      "claim_id": "R18::c001",
+      "ordered_hashes": [
+        "1b829f7155062e6fc05409cd622bb39d4927939fde88794f9c6b5d8ef15e9164"
+      ]
+    },
+    {
+      "aggregate": "11cea7924797c9803993f70dd709b44924a172d10dcf541717b1897c344b70ec",
+      "claim_id": "R18::c002",
+      "ordered_hashes": [
+        "1472341a6dcf58b57518fe0558a65992f1dabfbf09bbde181452379a55e1baf1"
+      ]
+    },
+    {
+      "aggregate": "9e909edc976fd17cffd1af115ef4092c35bdc9ccd2bb3de0a1f37f89d15feddf",
+      "claim_id": "R18::c003",
+      "ordered_hashes": [
+        "7598fb7d814dd5b36e50871fa40fca64b35b31ba187ad0792b39a55de70bd33e"
+      ]
+    },
+    {
+      "aggregate": "9e909edc976fd17cffd1af115ef4092c35bdc9ccd2bb3de0a1f37f89d15feddf",
+      "claim_id": "R18::c004",
+      "ordered_hashes": [
+        "7598fb7d814dd5b36e50871fa40fca64b35b31ba187ad0792b39a55de70bd33e"
+      ]
+    },
+    {
+      "aggregate": "1cb5928d052fa8f58f6ee722664750118869064ca26c335921677cc3d057b147",
+      "claim_id": "R19::c001",
+      "ordered_hashes": [
+        "86438f1f2fc8bc81d064469e0b54400cfcba676107301261720a491f4c509f54"
+      ]
+    },
+    {
+      "aggregate": "828810972c3a43b414c0a2c021368ab53a268671d52bca0c423ad351031f9ad4",
+      "claim_id": "R19::c002",
+      "ordered_hashes": [
+        "6e09699a6a052b8be35cf5b74d73e7323d19863b1b3724bfc17c0c6ad07c7731"
+      ]
+    },
+    {
+      "aggregate": "465765f13aaf382aaa4b7f8536344a1cf64ef1c3a02b74c3a07389a25452a76a",
+      "claim_id": "R19::c003",
+      "ordered_hashes": [
+        "020fb4be378f895edccc47c4d7673fed51e3cf8de6e0036736e86b29e088cb7b"
+      ]
+    },
+    {
+      "aggregate": "c25ec6a10414442e19f89f63e0752d2855baddb88310209fe9e9ac06c6a3fb6e",
+      "claim_id": "R19::c004",
+      "ordered_hashes": [
+        "fd3d295d3f74b29d2125a88a455fcdc50f472a04eb3889d26723cd1661b95bd7"
+      ]
+    },
+    {
+      "aggregate": "ad9fc4552d5f470985040d6f94b9388556e0563fab95b2f657ba202cb111fda8",
+      "claim_id": "R20::c001",
+      "ordered_hashes": [
+        "b63ce2c5a9f6a43588e22a22510f64e2ad6aa1dede8195ca2c0348c01945069f"
+      ]
+    },
+    {
+      "aggregate": "84ab9d7bfce00a75139a6cc990d3f72d2b3ec79df5a41980bdaf255060376e7c",
+      "claim_id": "R20::c002",
+      "ordered_hashes": [
+        "02ecb847218a54a10fe5eaf0f991461bb27f5476a73cf55a7d07c9601527cc78"
+      ]
+    },
+    {
+      "aggregate": "5c9860f8fd27f9f118b75c54bc767c2017e33c586911305ddd9cf9f3699d9696",
+      "claim_id": "R21::c001",
+      "ordered_hashes": [
+        "7f0b2d2828c3ee965fb7f686618afd080be605dcfd6c83256c8d521647439796"
+      ]
+    },
+    {
+      "aggregate": "d326cd5b2764a96e29e2465e9992d9a070bd5bc524b8bf81f9feeef7700270a0",
+      "claim_id": "R21::c002",
+      "ordered_hashes": [
+        "e23bb2963c4adc38ee99dcb2a8a8c6371a0afd53171c05dc18cb40d79c54a0ff"
+      ]
+    },
+    {
+      "aggregate": "9b113d71c6d569b84639bbcf17573bbf6ce4ec31d0cf3a400bda6356993193b0",
+      "claim_id": "R21::c003",
+      "ordered_hashes": [
+        "2d2cb50a032c73d2ac01d43ff183626922f993000767473adad59c84abf55259"
+      ]
+    },
+    {
+      "aggregate": "3cf1b6a0207d1991d880c839317fc79023f859bfd18ff40ca3b6534e4de8f350",
+      "claim_id": "R21::c004",
+      "ordered_hashes": [
+        "4c08adb11670dad79e1090000b63f0798bbd058d111278ad41e2ca0ab4a72c8e",
+        "48451052769f2e8512b94a412d6bfa7f11532d4fdaf9a556725ba54bb948b1fd"
+      ]
+    },
+    {
+      "aggregate": "d9265a1789dbca767013da21ce108fcc64282d83be40cfb8c32c0dd56e739a8f",
+      "claim_id": "R21::c005",
+      "ordered_hashes": [
+        "2d2cb50a032c73d2ac01d43ff183626922f993000767473adad59c84abf55259",
+        "9082525c3705a57ff1618ce7d495bfc88991163b7dd60929056ee2335ebef8c6"
+      ]
+    },
+    {
+      "aggregate": "3c854e77868eba5ced1a553b1e4e9de7162ab211f16549e8054be2da2eb6a386",
+      "claim_id": "R21::c006",
+      "ordered_hashes": [
+        "4de3d2dddbe08a5624c4a4fe14c7f6c8db466b2ddef9984e55da5ca91d05a280",
+        "0fa9d001fed2929f3b33d33606295a7918acb9e6009be41042abf9253d1d7e3c"
+      ]
+    },
+    {
+      "aggregate": "fb6f36648ac1b35683e450915c080acdb6058927f18c32af43c01c586d355987",
+      "claim_id": "R21::c007",
+      "ordered_hashes": [
+        "48451052769f2e8512b94a412d6bfa7f11532d4fdaf9a556725ba54bb948b1fd",
+        "e23bb2963c4adc38ee99dcb2a8a8c6371a0afd53171c05dc18cb40d79c54a0ff"
+      ]
+    },
+    {
+      "aggregate": "2f40d0c43b3639ed4f89c99068240ad8ff5530d317a62e52f41dadb321b610d5",
+      "claim_id": "R21::c008",
+      "ordered_hashes": [
+        "693faec8cc37f90db9b69dd5c1ed478e7b433af4af3dc69ee42314b44f31dafc"
+      ]
+    },
+    {
+      "aggregate": "cdf55beb99bb5a8b14188ddda07d5b1231979ac66465a9665e6c09ff20ce6860",
+      "claim_id": "R21::c009",
+      "ordered_hashes": [
+        "4de3d2dddbe08a5624c4a4fe14c7f6c8db466b2ddef9984e55da5ca91d05a280",
+        "1cf209941d3cd8af2d536fe61126165ecd98a7c6526da802ce9d25627eff34cb"
+      ]
+    },
+    {
+      "aggregate": "0f6b3eb11edd912f5c355c2630249e344c77a29a4d761e8b9451691137b961e4",
+      "claim_id": "R22::c001",
+      "ordered_hashes": [
+        "5fa5389bfcfe30c09dd8ea30dd6dce8aeff3b744f8c51a8fc4b4744ed0d6a9dd"
+      ]
+    },
+    {
+      "aggregate": "ab18bd4aa4922ae4de7ee17c39a487a09101705e50072f99b2584a0ce063aac9",
+      "claim_id": "R22::c002",
+      "ordered_hashes": [
+        "58814f2cacc0039bf80a399427f87c3c94daee3311efe47121998545eb471bce"
+      ]
+    },
+    {
+      "aggregate": "b6794b99195f29e9ca06f1bb60a04ef7d4de163bdce6761284cb2a842f961e03",
+      "claim_id": "R23::c001",
+      "ordered_hashes": [
+        "dea7a0dd443f2813640de3808c4ce8b973a1a0e378fa6eba8fc26a8ee81e5fd4",
+        "c0841e13007631bb4800c7f6544407d624d3ea7f7c977a44cf770c4b526c07ae",
+        "e4861f4c4fd60a896f4d4e732f82031c7dd83f5c61d3e6cdcfdc93b19ffe4dee"
+      ]
+    },
+    {
+      "aggregate": "98af9e9080919ead77cdea9f1760bd0327b8febd26cc6641d30d2fe1d0a52a01",
+      "claim_id": "R23::c002",
+      "ordered_hashes": [
+        "b1d267766d6e3add6a3b3a6f506d826d95139552e44284321ea8819d4253a481"
+      ]
+    },
+    {
+      "aggregate": "9b1ebf29c5d33b4788292a13c4892fe39e16b237211e3e405ad59698b78326fb",
+      "claim_id": "R24::c001",
+      "ordered_hashes": [
+        "c318bf4f452e1c5f4daf1233c7fd7b026ab3b020fc5c8d83c242d5f6aa28553b"
+      ]
+    },
+    {
+      "aggregate": "c79438a5cb47f4497a489f41e4e37fcdf9779b826242f70df703bc53dfb7e79f",
+      "claim_id": "R24::c002",
+      "ordered_hashes": [
+        "c318bf4f452e1c5f4daf1233c7fd7b026ab3b020fc5c8d83c242d5f6aa28553b",
+        "3bf903e0ad58082018f97df015910406b5ff71f112f0e26d4db1b330f501c47c"
+      ]
+    },
+    {
+      "aggregate": "1fd09ba7df54f2bb74d8d6b2da07ca1e845e4712bbf7817acf63bdc3f4f3415f",
+      "claim_id": "R24::c003",
+      "ordered_hashes": [
+        "3bf903e0ad58082018f97df015910406b5ff71f112f0e26d4db1b330f501c47c"
+      ]
+    },
+    {
+      "aggregate": "488d0db41547cd2eb2fa3cd3280a1c748e138a175316d39cd1c17591581b6cac",
+      "claim_id": "R24::c004",
+      "ordered_hashes": [
+        "ca8be01fa938ee221fcc4e82723cf39bc63886cf8d4a9282db7e3edea35e1efc"
+      ]
+    },
+    {
+      "aggregate": "0630e1cfd11388020549047e1e28d5bcd84763bb039385d4b6d17c357ec05a90",
+      "claim_id": "R24::c005",
+      "ordered_hashes": [
+        "d23a8c68d5ab2c036055cde2aeafbb26ee8d31e9702b747971bb9c6103789cc9"
+      ]
+    },
+    {
+      "aggregate": "0630e1cfd11388020549047e1e28d5bcd84763bb039385d4b6d17c357ec05a90",
+      "claim_id": "R24::c006",
+      "ordered_hashes": [
+        "d23a8c68d5ab2c036055cde2aeafbb26ee8d31e9702b747971bb9c6103789cc9"
+      ]
+    },
+    {
+      "aggregate": "0630e1cfd11388020549047e1e28d5bcd84763bb039385d4b6d17c357ec05a90",
+      "claim_id": "R24::c007",
+      "ordered_hashes": [
+        "d23a8c68d5ab2c036055cde2aeafbb26ee8d31e9702b747971bb9c6103789cc9"
+      ]
+    },
+    {
+      "aggregate": "fb666a8e98520266a7f05fe1b6b7ba171edd9c55758a0b78ebb6304024f535c8",
+      "claim_id": "R24::c008",
+      "ordered_hashes": [
+        "4932d643af1bb4a19679ae8c888498301e88c7a471716554f1f93b739cf40c29"
+      ]
+    },
+    {
+      "aggregate": "fb666a8e98520266a7f05fe1b6b7ba171edd9c55758a0b78ebb6304024f535c8",
+      "claim_id": "R24::c009",
+      "ordered_hashes": [
+        "4932d643af1bb4a19679ae8c888498301e88c7a471716554f1f93b739cf40c29"
+      ]
+    },
+    {
+      "aggregate": "fb666a8e98520266a7f05fe1b6b7ba171edd9c55758a0b78ebb6304024f535c8",
+      "claim_id": "R24::c010",
+      "ordered_hashes": [
+        "4932d643af1bb4a19679ae8c888498301e88c7a471716554f1f93b739cf40c29"
+      ]
+    },
+    {
+      "aggregate": "fb666a8e98520266a7f05fe1b6b7ba171edd9c55758a0b78ebb6304024f535c8",
+      "claim_id": "R24::c011",
+      "ordered_hashes": [
+        "4932d643af1bb4a19679ae8c888498301e88c7a471716554f1f93b739cf40c29"
+      ]
+    },
+    {
+      "aggregate": "fb666a8e98520266a7f05fe1b6b7ba171edd9c55758a0b78ebb6304024f535c8",
+      "claim_id": "R24::c012",
+      "ordered_hashes": [
+        "4932d643af1bb4a19679ae8c888498301e88c7a471716554f1f93b739cf40c29"
+      ]
+    },
+    {
+      "aggregate": "65dcd8821c0825bf175dca37ca9eed560429f69fd56d4fc1c4fa4ce220006436",
+      "claim_id": "R24::c013",
+      "ordered_hashes": [
+        "1a0e4c2cfc29039346d944aebbf7c63e7bdae69c280adddd6e2f36ec025e0c3a",
+        "2b84eaeed3d8ec189b2ce084c27c332fc925b39bb6b62cfe074d938c5ae6ecc2"
+      ]
+    },
+    {
+      "aggregate": "a86aa0d35708f9d1e6075eb4c5279d25e528cfb4cff979611a44da894cf1367d",
+      "claim_id": "R24::c014",
+      "ordered_hashes": [
+        "1a0e4c2cfc29039346d944aebbf7c63e7bdae69c280adddd6e2f36ec025e0c3a",
+        "f64b0c0762451bdf8ad0ec526e535a3173ff0f7371bfa70894907b93a6f82712"
+      ]
+    },
+    {
+      "aggregate": "96779e90f93063210d25d7481809d0a2491a8ad7342ae693ab5eff312fa69995",
+      "claim_id": "R24::c015",
+      "ordered_hashes": [
+        "86108097e9456bbff710706bc5d53f7f3cc1bb80390e375f8c3298c31e446c9e"
+      ]
+    },
+    {
+      "aggregate": "9b1ebf29c5d33b4788292a13c4892fe39e16b237211e3e405ad59698b78326fb",
+      "claim_id": "R24::c016",
+      "ordered_hashes": [
+        "c318bf4f452e1c5f4daf1233c7fd7b026ab3b020fc5c8d83c242d5f6aa28553b"
+      ]
+    },
+    {
+      "aggregate": "c79438a5cb47f4497a489f41e4e37fcdf9779b826242f70df703bc53dfb7e79f",
+      "claim_id": "R24::c017",
+      "ordered_hashes": [
+        "c318bf4f452e1c5f4daf1233c7fd7b026ab3b020fc5c8d83c242d5f6aa28553b",
+        "3bf903e0ad58082018f97df015910406b5ff71f112f0e26d4db1b330f501c47c"
+      ]
+    },
+    {
+      "aggregate": "c79438a5cb47f4497a489f41e4e37fcdf9779b826242f70df703bc53dfb7e79f",
+      "claim_id": "R24::c018",
+      "ordered_hashes": [
+        "c318bf4f452e1c5f4daf1233c7fd7b026ab3b020fc5c8d83c242d5f6aa28553b",
+        "3bf903e0ad58082018f97df015910406b5ff71f112f0e26d4db1b330f501c47c"
+      ]
+    },
+    {
+      "aggregate": "c79438a5cb47f4497a489f41e4e37fcdf9779b826242f70df703bc53dfb7e79f",
+      "claim_id": "R24::c019",
+      "ordered_hashes": [
+        "c318bf4f452e1c5f4daf1233c7fd7b026ab3b020fc5c8d83c242d5f6aa28553b",
+        "3bf903e0ad58082018f97df015910406b5ff71f112f0e26d4db1b330f501c47c"
+      ]
+    },
+    {
+      "aggregate": "0630e1cfd11388020549047e1e28d5bcd84763bb039385d4b6d17c357ec05a90",
+      "claim_id": "R24::c020",
+      "ordered_hashes": [
+        "d23a8c68d5ab2c036055cde2aeafbb26ee8d31e9702b747971bb9c6103789cc9"
+      ]
+    },
+    {
+      "aggregate": "ee273350f5abedec25c3b021217f16f313a1abbc42bfd2eecbec85a11f5ac063",
+      "claim_id": "R24::c021",
+      "ordered_hashes": [
+        "8c3f7b4a4a87180cfd914c2ce48ef70f56d8e4049a6f995fb5f0c8c441859dab",
+        "f680598f7a9bf319a226924ca1adb6364513f1e4b931eb0862fc96e2e7b80392",
+        "86108097e9456bbff710706bc5d53f7f3cc1bb80390e375f8c3298c31e446c9e",
+        "f3ec8c7e95518bd7d4c6f08843686fe5bb6f0b52b5c5fc01c9c28b01f4b38ea9"
+      ]
+    },
+    {
+      "aggregate": "bb5ba829a5d7f1f3d0fbbad91a5783dcc0129f2a8a13261113a319a483a3bda2",
+      "claim_id": "R24::c022",
+      "ordered_hashes": [
+        "2b84eaeed3d8ec189b2ce084c27c332fc925b39bb6b62cfe074d938c5ae6ecc2"
+      ]
+    },
+    {
+      "aggregate": "40679f1e3f313523b398612e507d280c0185632d90646b2012e865ebdcae0f36",
+      "claim_id": "R24::c023",
+      "ordered_hashes": [
+        "59ec2a64ba973fffc33c1942bb2e9cec7759a51320668ccafe5de05d6590b002"
+      ]
+    },
+    {
+      "aggregate": "c79438a5cb47f4497a489f41e4e37fcdf9779b826242f70df703bc53dfb7e79f",
+      "claim_id": "R24::c024",
+      "ordered_hashes": [
+        "c318bf4f452e1c5f4daf1233c7fd7b026ab3b020fc5c8d83c242d5f6aa28553b",
+        "3bf903e0ad58082018f97df015910406b5ff71f112f0e26d4db1b330f501c47c"
+      ]
+    },
+    {
+      "aggregate": "0630e1cfd11388020549047e1e28d5bcd84763bb039385d4b6d17c357ec05a90",
+      "claim_id": "R24::c025",
+      "ordered_hashes": [
+        "d23a8c68d5ab2c036055cde2aeafbb26ee8d31e9702b747971bb9c6103789cc9"
+      ]
+    },
+    {
+      "aggregate": "3d1c48edd41752769bdcada366deaeace8c2ab0e714bc6edda331633808919c7",
+      "claim_id": "R25::c001",
+      "ordered_hashes": [
+        "c0806434617e08e9ee4419460e2a24d00013120d7001b37d47ef747e46342628"
+      ]
+    },
+    {
+      "aggregate": "c2ca197546aea362de12dcc8eda4aa53a23ddd17e9d1564880d42b2168e75797",
+      "claim_id": "R25::c002",
+      "ordered_hashes": [
+        "a7e3502aee54829a872310e22275d8694072298cfb36417835a53e9d17c27ba2"
+      ]
+    },
+    {
+      "aggregate": "0455e81c9c8d07a019da6d60aebb394d5500c7037813136370403a58bfe91a96",
+      "claim_id": "R25::c003",
+      "ordered_hashes": [
+        "ec712c6157dc2e102bd5dcad91a976bf5bc8832a6c617725e81d392bbe13d0f7",
+        "a7e3502aee54829a872310e22275d8694072298cfb36417835a53e9d17c27ba2"
+      ]
+    },
+    {
+      "aggregate": "0e00c1bf075357a68504af02e06f0867a3f0068c2ea0ca63cbc8d1b6ed5229c1",
+      "claim_id": "R26::c001",
+      "ordered_hashes": [
+        "84f2eb481ec7ef8aed01d3c0db48d0344f21980d85f438b04ee1d8006cbf9862",
+        "380983bc6aaa9b8b776fee2b10a2c8cd6e8626a18b9c070f9d00e39e97691391"
+      ]
+    },
+    {
+      "aggregate": "2cefc599dd40752abbe2734cba1b097b6266e02f0fd0833b3a811fb178ff1e6b",
+      "claim_id": "R26::c002",
+      "ordered_hashes": [
+        "84f2eb481ec7ef8aed01d3c0db48d0344f21980d85f438b04ee1d8006cbf9862",
+        "f018ee69741b4d3d99bae8455e7e1facbda0e2953645fa5bd3baffa2eea57e05"
+      ]
+    },
+    {
+      "aggregate": "7ba586660d7d03cc732a02812a84d7ff4fae60ccd16057474c68324d7903ebf6",
+      "claim_id": "R26::c003",
+      "ordered_hashes": [
+        "380983bc6aaa9b8b776fee2b10a2c8cd6e8626a18b9c070f9d00e39e97691391"
+      ]
+    },
+    {
+      "aggregate": "7ba586660d7d03cc732a02812a84d7ff4fae60ccd16057474c68324d7903ebf6",
+      "claim_id": "R26::c004",
+      "ordered_hashes": [
+        "380983bc6aaa9b8b776fee2b10a2c8cd6e8626a18b9c070f9d00e39e97691391"
+      ]
+    },
+    {
+      "aggregate": "c9635e1175a60a06441339f40096201c42b0128bc0baac5a75f7b4d019626a07",
+      "claim_id": "R26::c005",
+      "ordered_hashes": [
+        "a38ecc12449acf76c88c5f1a25e0b30e0ef2baecc731993370172bf46918d130"
+      ]
+    },
+    {
+      "aggregate": "ad3819cef09e8e9f9cfeded1ea7f7b1e81127483cc678ba7ceedd19a6481f6b3",
+      "claim_id": "R26::c006",
+      "ordered_hashes": [
+        "306577d0ea3c160c17558d4bd6cef8fbec52b9650b5be8d97af9641f539d0e12"
+      ]
+    },
+    {
+      "aggregate": "fe833d1ef7c076f39e5ba87e7b966b01ab28d548ad28fa64432e026407c858c3",
+      "claim_id": "R26::c007",
+      "ordered_hashes": [
+        "f6ea8063de78a5db9915c3eb74b82f7e90470a8f29997a4f665bd0dd921fa664"
+      ]
+    },
+    {
+      "aggregate": "a05b50a9b1d1a9dbee99701ef19173e767a5da9f251f4b87a450e1029336560b",
+      "claim_id": "R26::c008",
+      "ordered_hashes": [
+        "93942d50450ce1d4a2ca6d260aae2a8c165d4ca19c08fce1a7bf6c9988f49f95"
+      ]
+    },
+    {
+      "aggregate": "78f4d490799c4fb5d9a0cd0dc360b73308cd8edbc6345acad35ef6c9768b4135",
+      "claim_id": "R26::c009",
+      "ordered_hashes": [
+        "f018ee69741b4d3d99bae8455e7e1facbda0e2953645fa5bd3baffa2eea57e05"
+      ]
+    },
+    {
+      "aggregate": "c295894b4904c474d27d6d4f5d0bc9c04149736f54b315eed857793959353009",
+      "claim_id": "R27::c001",
+      "ordered_hashes": [
+        "6cde847b609032d6d146bb846cce839f8601f49b2f06b098cd8bf7a27830072f"
+      ]
+    },
+    {
+      "aggregate": "91a8d6a636930ab498c3dc58b8ba7bc4767f17b8748296a4b54473766848c551",
+      "claim_id": "R27::c002",
+      "ordered_hashes": [
+        "065020f4885a1eb12879deb6be6e9128f50f3a9551d4b15b6e5c0b1ae0f4ddaa"
+      ]
+    },
+    {
+      "aggregate": "294d082a8319d26dd91c6d3df3c5f2acf52205d8075d0cd1084f525194d82f45",
+      "claim_id": "R27::c003",
+      "ordered_hashes": [
+        "1456befe8ea4a0289ae70230572debc4c5c971fb87c7c5ae735751cb8daf3d6c"
+      ]
+    },
+    {
+      "aggregate": "9cf783e503d9042045d81f20cb042747fe5ad2d08eaf0c028e8a6f6afd013838",
+      "claim_id": "R27::c004",
+      "ordered_hashes": [
+        "c429fab6a704cd6ff07e91cac66aa560a0bbfc43081138551bf8fb60c16180b6"
+      ]
+    },
+    {
+      "aggregate": "134f386409c2a71b2e65f918a382ea58d7e78bd911f89b514aa5086d506f52cb",
+      "claim_id": "R27::c005",
+      "ordered_hashes": [
+        "0db074c8c0f8d9b495b64b6b8f3f894c2bc3e5646081ab06b8cf877424296ce7"
+      ]
+    },
+    {
+      "aggregate": "25c3332eed56aa1c153fdbd2c3e82f02c0d8aece48ca941038f535ab6b226a27",
+      "claim_id": "R27::c006",
+      "ordered_hashes": [
+        "efa4635ebe53a21594eabbdd0c29f599c15c03c229826eda5908e79abefc97e2"
+      ]
+    },
+    {
+      "aggregate": "dc77d5bf7aef41287da04f1b225b15997a534c39938ad4113d7dfc66af249cbf",
+      "claim_id": "R27::c007",
+      "ordered_hashes": [
+        "d22d69a70931d82423e6eecc0c7c46ec275a3e5015af322e2b514167b2ede213"
+      ]
+    },
+    {
+      "aggregate": "dc77d5bf7aef41287da04f1b225b15997a534c39938ad4113d7dfc66af249cbf",
+      "claim_id": "R27::c008",
+      "ordered_hashes": [
+        "d22d69a70931d82423e6eecc0c7c46ec275a3e5015af322e2b514167b2ede213"
+      ]
+    },
+    {
+      "aggregate": "83d18590d7f50c93a2c1ae7bb112fd98f76ff00663215bed867b86a84bf3b8e6",
+      "claim_id": "R27::c009",
+      "ordered_hashes": [
+        "f03cff017262a4f8e6006e914c7b39aa5357c3fad06b2b058948150c2a828b81"
+      ]
+    },
+    {
+      "aggregate": "fea6b033727d3ca9dbc43a99f4de3adad1ebfef09370fddc782671d4a0d286e7",
+      "claim_id": "R27::c010",
+      "ordered_hashes": [
+        "6cde847b609032d6d146bb846cce839f8601f49b2f06b098cd8bf7a27830072f",
+        "959bd4220e75bcf71dcbfca60f7781a7d1e396815c2ef96d50fad425bfb8e365"
+      ]
+    },
+    {
+      "aggregate": "ad372bd59400fbfd32dc58a6102b7fdf60c8afa1c989dcfd7532177b2c55fd36",
+      "claim_id": "R28::c001",
+      "ordered_hashes": [
+        "5c87bf7170b79c1ccff101d8eb81c0cfb1188d90294e887640552f47dbd5972a"
+      ]
+    },
+    {
+      "aggregate": "cdd764b8db066886fb30cc10ec1152ecef36e9e815c7011967edcf46747dc5c8",
+      "claim_id": "R28::c002",
+      "ordered_hashes": [
+        "076cd46d0c734a77e76a17cb1cf89da51c7400719b43a6c26c20c9a25c1933f4"
+      ]
+    },
+    {
+      "aggregate": "c3e05fe5d573281ac14ac86a807119d81c6ea7a932f0f73c2c114d3742d27919",
+      "claim_id": "R28::c003",
+      "ordered_hashes": [
+        "1829bd67584fe5b9f4bd63937708bdabe1681bbe36053e20d2c6c6e871d937ec"
+      ]
+    },
+    {
+      "aggregate": "c3e05fe5d573281ac14ac86a807119d81c6ea7a932f0f73c2c114d3742d27919",
+      "claim_id": "R28::c004",
+      "ordered_hashes": [
+        "1829bd67584fe5b9f4bd63937708bdabe1681bbe36053e20d2c6c6e871d937ec"
+      ]
+    },
+    {
+      "aggregate": "70e0e09da68cce663c4cf00ca450049e85b5747887ae352781f996125866b65d",
+      "claim_id": "R28::c005",
+      "ordered_hashes": [
+        "076cd46d0c734a77e76a17cb1cf89da51c7400719b43a6c26c20c9a25c1933f4",
+        "653f35d37fb7d333034c9197522c3e020a09c33fd1dd1be3924567a1a86c92cd"
+      ]
+    },
+    {
+      "aggregate": "3ec745b11db0f5053eeaa730b72edbd1be470b542ad135c5c8b4bf6464b146d3",
+      "claim_id": "R28::c006",
+      "ordered_hashes": [
+        "f8aec877fd3c5a0ff4daac97466a08238ceb3e4c443d5b022016d895030bd5c2"
+      ]
+    },
+    {
+      "aggregate": "3358faaf8e6c477ca3b1c9f2d78012f4d38262f5e04997058a4e6521bf7c4e2e",
+      "claim_id": "R28::c007",
+      "ordered_hashes": [
+        "451422aa5901d4be9193c874c1e2365b704ffcfacde2a2888e92505af7825daf"
+      ]
+    },
+    {
+      "aggregate": "2129e888afcd24e059935f2ef83ea71666e1e59e2b18faad4ff97f93321df298",
+      "claim_id": "R29::c001",
+      "ordered_hashes": [
+        "ff92445cb03f0ff972851ef370f8f7de3aaf13f1c79ad48175150a157d378ef9"
+      ]
+    },
+    {
+      "aggregate": "718a368cf703a148b0eaa147555194ebe29e7819439b0e4e98e81ef6ecf7eb94",
+      "claim_id": "R29::c002",
+      "ordered_hashes": [
+        "bcab1efe043de74c5793be4e3937327ec5ba58d4513fcaa83ddf3e830ac34343",
+        "9b84c2c83d0789357e83d3e688c06f2c41b7302e30065d25030839b0cac635bd"
+      ]
+    },
+    {
+      "aggregate": "3a12b78cf2a84dca8feb670fa1611d90f868ce9db4bf0f939c97d55fab0809a7",
+      "claim_id": "R29::c003",
+      "ordered_hashes": [
+        "09b7921482434b139dab6afdaf762461ea844e6a2293738ec4f9b3881d8f7744"
+      ]
+    },
+    {
+      "aggregate": "9dad592176815ae97ce391f0a6fddf02fd60d5db852cf1fe76a803c100aa45f9",
+      "claim_id": "R29::c004",
+      "ordered_hashes": [
+        "b0681c0a81e27a6cfe9f75059a7bc4c4955422647c06e17a4b076bd54628ba5f"
+      ]
+    },
+    {
+      "aggregate": "aa90039f7b12104eca4eead7d9106cc3a2db2f959a770ca785db908cdbb9f466",
+      "claim_id": "R29::c005",
+      "ordered_hashes": [
+        "d4477a8841f956bbe52f6e5fbe007019deba3b63655ede4a2fd92bec5bcc59d5"
+      ]
+    },
+    {
+      "aggregate": "11a97c2a3d36e435535029856962aad3f5722082bd444aa44d8ed223209bab4d",
+      "claim_id": "R30::c001",
+      "ordered_hashes": [
+        "3137f1cae75010580047b8bb382d1344b123e3390d3858bd98ee583183e2d0bc"
+      ]
+    },
+    {
+      "aggregate": "23e4f0c1fc470d9ba90af3856a214e1191d776c11704419ada17e07d15633eba",
+      "claim_id": "R30::c002",
+      "ordered_hashes": [
+        "cdfee8966cf87d6623bf5cf4ff62e78c48170502899e87ceaa3e138c4a83e947"
+      ]
+    },
+    {
+      "aggregate": "4b56e09d203852b26ede0bad1eb5f9feab9c1998c14f11028123db5102cbf006",
+      "claim_id": "R30::c003",
+      "ordered_hashes": [
+        "0ec4eb2966a22d17ffc360376209165feeaa9fd194c5954f941badeb700acd7e",
+        "3137f1cae75010580047b8bb382d1344b123e3390d3858bd98ee583183e2d0bc"
+      ]
+    },
+    {
+      "aggregate": "27d16ef4584528cc938a854267fa9273ebc9c1c6f505988cfb414cd0e7569006",
+      "claim_id": "R31::c001",
+      "ordered_hashes": [
+        "0686156981b118cd2784ffcaa6d1603479ab50edfa71674fb0091c58d7bc310f",
+        "d746c192b7662b82110dff370881c5a8e0b460b6e07f3f1e600635c9ed0676c5",
+        "4745d4adc095560774c36143f6f7bbbfb6eda1d8a45c2f1f303df6f34776b6d9"
+      ]
+    },
+    {
+      "aggregate": "2566605b67358a77ff0374c95ff1fda272989759dc20dd1a42a7ff7511f752fa",
+      "claim_id": "R31::c002",
+      "ordered_hashes": [
+        "6762a3bf7cf0e0627927e9c5dea600552eb1b487ea1e97d429b2a6f7da117770"
+      ]
+    },
+    {
+      "aggregate": "6ef8a465bb4cf06f084ee862ad2016973cd61eea5ece623a99fd02001d9505f7",
+      "claim_id": "R32::c001",
+      "ordered_hashes": [
+        "7a88f948dbe75799feeea5cebf2bccc51c47a583f712374dbc7b943e0e953a9d"
+      ]
+    },
+    {
+      "aggregate": "c9ed99cd4637374d586b2a1f08c5121716739ae237d8c872600596117984c5bf",
+      "claim_id": "R32::c002",
+      "ordered_hashes": [
+        "79cab83531a9ec79a6054236e7f6ddbfb02729013a8ce9e8121331818331cf57"
+      ]
+    },
+    {
+      "aggregate": "ce6db9234d4fbbdd58830b30e28ea9044904564f570321eac07b1f942ba95cea",
+      "claim_id": "R32::c003",
+      "ordered_hashes": [
+        "a8e3fa170ce40169f8e48ae72751f2e498337c40e120aeb2c1361ee83845a68f",
+        "59ed25c9674135f68099607341837b4fbfdf3822d532a032dc3b1f1e9e421405"
+      ]
+    },
+    {
+      "aggregate": "b673a77a5a402f1fd1778a2fe6bcec757a45c57d73c1209df67c1e29e67e33eb",
+      "claim_id": "R33::c001",
+      "ordered_hashes": [
+        "24f0fa564abc0f68e0e6af83ab9ca9e21a2140866c054ef7e0d9ede0de2e3867"
+      ]
+    },
+    {
+      "aggregate": "96b28dc7bcb25631cf2a0b96bb67b10f1fcc9bcc9bf68f648b20506a18ac063a",
+      "claim_id": "R34::c001",
+      "ordered_hashes": [
+        "06d4b2df794beaa22068139ff38d66cad56371fe4c0680610c9aaa1a8cd94d33"
+      ]
+    },
+    {
+      "aggregate": "56aeaa680bb5be7764dc2758429256a2a3e20850b3dda8a9f799c5f8c62bdb72",
+      "claim_id": "R34::c002",
+      "ordered_hashes": [
+        "1e5fcf65983d9cccb9a93b6b38468f45a7f125e60557526da7d02507e4f246ee"
+      ]
+    },
+    {
+      "aggregate": "56aeaa680bb5be7764dc2758429256a2a3e20850b3dda8a9f799c5f8c62bdb72",
+      "claim_id": "R34::c003",
+      "ordered_hashes": [
+        "1e5fcf65983d9cccb9a93b6b38468f45a7f125e60557526da7d02507e4f246ee"
+      ]
+    },
+    {
+      "aggregate": "96affa8d4bf89271538ad96f3fa3a5651d1d6549c34cc600741341a989b26a79",
+      "claim_id": "R34::c004",
+      "ordered_hashes": [
+        "1d8aff7f33359ff6dd93f86dd59f620dacfb34f0237fbc603dcd8e1ffd2aa1e7"
+      ]
+    },
+    {
+      "aggregate": "a77a59d3b8ae8a11a6d1d35290a3d2ae265bf76a0596d1752de6b7a2a98181c7",
+      "claim_id": "R34::c005",
+      "ordered_hashes": [
+        "06d4b2df794beaa22068139ff38d66cad56371fe4c0680610c9aaa1a8cd94d33",
+        "c3b011ffa63cf72fad447efca4e4c1be958f4968276dc63626d337408255c3b8"
+      ]
+    },
+    {
+      "aggregate": "2533806ee3ab4e007efda85c394bf8460d1cf9666922f0ae590f3d253975e6c2",
+      "claim_id": "R35::c001",
+      "ordered_hashes": [
+        "3b621dd1b42987f80c4ade332eac127788ffb5ad16ed8a9f7a03e2f2b2c6416b"
+      ]
+    },
+    {
+      "aggregate": "da74d5bdb8a33c591752555be3a6dccdbc7c674f5cdd070935a74dee8a1c4510",
+      "claim_id": "R35::c002",
+      "ordered_hashes": [
+        "237eb5f8b7c547a83c454c01998e74e723d2eacfba448181528348e50a404e94"
+      ]
+    },
+    {
+      "aggregate": "a12bf030a0ec87293f6024051d44109c8ec4ff22f74ba5b5cbcb698c93790f73",
+      "claim_id": "R35::c003",
+      "ordered_hashes": [
+        "fa679479c9950fd7a1ebae3c95fe73031fcc563891bf35ae566d673e92c745f2"
+      ]
+    },
+    {
+      "aggregate": "da74d5bdb8a33c591752555be3a6dccdbc7c674f5cdd070935a74dee8a1c4510",
+      "claim_id": "R35::c004",
+      "ordered_hashes": [
+        "237eb5f8b7c547a83c454c01998e74e723d2eacfba448181528348e50a404e94"
+      ]
+    },
+    {
+      "aggregate": "e5e67b883e5637d8cf827ec84c76996c434680341aa2bc5dcc2cc6bf6628509b",
+      "claim_id": "R35::c005",
+      "ordered_hashes": [
+        "fa679479c9950fd7a1ebae3c95fe73031fcc563891bf35ae566d673e92c745f2",
+        "6634b8b82a736788ba3551af9773138b0c2987e42bbbaf2dec0f4de0f6d5f0b9"
+      ]
+    },
+    {
+      "aggregate": "8c4b8cf5a89bc86987885f3ea951a84431b870d675116dd226d858a590f6a983",
+      "claim_id": "R36::c001",
+      "ordered_hashes": [
+        "a0d2640c2065c6abec16463530a444c57c322e29a2a27ddae59fb518ceb7a020"
+      ]
+    },
+    {
+      "aggregate": "a5aa19abe7348bed600566541e8f4a7d988cf7cc1535c49d6eb14adfac565de9",
+      "claim_id": "R36::c002",
+      "ordered_hashes": [
+        "33707de323b05ecf7147f1aea676e71f8b8818789b04f19b8e10e2d0ab226e47"
+      ]
+    },
+    {
+      "aggregate": "677cddb75bad2a0140addbd21ca6b9ed7719ed886d58bd74ab9050abc5eb80ae",
+      "claim_id": "R36::c003",
+      "ordered_hashes": [
+        "4b06929e926c824d45f7feda5e02c1563d49c2124aa887c24b2fead105f0ece1"
+      ]
+    },
+    {
+      "aggregate": "f54880d04c1ee9c4abfff8681fd46d8ccd3a6e1688451916e9664720ced8e7ef",
+      "claim_id": "R36::c004",
+      "ordered_hashes": [
+        "33707de323b05ecf7147f1aea676e71f8b8818789b04f19b8e10e2d0ab226e47",
+        "4b06929e926c824d45f7feda5e02c1563d49c2124aa887c24b2fead105f0ece1"
+      ]
+    },
+    {
+      "aggregate": "bc89b42a4c4a95c84b4fbf0784fecde92b00d9e789584a45689156a3268143e5",
+      "claim_id": "R36::c005",
+      "ordered_hashes": [
+        "33707de323b05ecf7147f1aea676e71f8b8818789b04f19b8e10e2d0ab226e47",
+        "6a264bea2d34d72267fa4681137298a731f7f546c554c7a76506db1a034954be"
+      ]
+    },
+    {
+      "aggregate": "2c96f1ff61dcce160a8d6fa21dba56a3a3dac8c9f4fbc0e2f14655904cadcecc",
+      "claim_id": "R37::c001",
+      "ordered_hashes": [
+        "20b3cabc1b4bc831c43b44bd56585d29099ef6a9698592217ded3c7d61e5bbb3"
+      ]
+    },
+    {
+      "aggregate": "5ec054a8e540625319f1e3df51169c8a0b712d20f2f4af29cb7a511702e2ac20",
+      "claim_id": "R37::c002",
+      "ordered_hashes": [
+        "20b3cabc1b4bc831c43b44bd56585d29099ef6a9698592217ded3c7d61e5bbb3",
+        "f7971431d1abc6771182355dc62f3badb548fbcf7b70a9232f4cd1a8f6bdcfb7"
+      ]
+    },
+    {
+      "aggregate": "eccff4cd7e22b94912ceb6416b61f67737e62493243fd9329f611d9d873de37b",
+      "claim_id": "R37::c003",
+      "ordered_hashes": [
+        "40361c866c07deac1f321fd024395d88ed2d0f2697d0d80c3d1b59031d11d939",
+        "783667895d0c2791820310c1fdb99b6f8d1dbf74abe193758a522ad398345128"
+      ]
+    },
+    {
+      "aggregate": "013d4ceafd1fe16deaaa7eedec35e18b806b30f31ff8489bff2737e71eab4d0a",
+      "claim_id": "R37::c004",
+      "ordered_hashes": [
+        "20b3cabc1b4bc831c43b44bd56585d29099ef6a9698592217ded3c7d61e5bbb3",
+        "f7971431d1abc6771182355dc62f3badb548fbcf7b70a9232f4cd1a8f6bdcfb7",
+        "fa4fa039336fe4571a5ceb97d5dacfebb4023a74a3e536993776b87843267f20"
+      ]
+    },
+    {
+      "aggregate": "b98043660ecdac7fcea66e79642b3b9d3e22a3652abaff05e19c5c966c246030",
+      "claim_id": "R37::c005",
+      "ordered_hashes": [
+        "20b3cabc1b4bc831c43b44bd56585d29099ef6a9698592217ded3c7d61e5bbb3",
+        "39b07690533858cd045070a6a870819d22e9dce349539adaaddbf2899c8c790e"
+      ]
+    },
+    {
+      "aggregate": "2d8b3a7d1939440aa55f56e616ff05b6ee4d3f04477f03a71402b8da203941fe",
+      "claim_id": "R38::c001",
+      "ordered_hashes": [
+        "00b338e0cd01f5fcfd52eb735bc747e45e090dfe0e5548d034bdc3be832d55a5",
+        "07375ec2be36c6af9d19391a21a9e3c28af142892e3f23a063220f8fcca29ab1"
+      ]
+    },
+    {
+      "aggregate": "240f4276be5adb2b9859f363635e9a713698aae27a92d17dab9711fb56f469d4",
+      "claim_id": "R38::c002",
+      "ordered_hashes": [
+        "b29d5e5b64ca3d3d368073df9217070a6b6169075d1d03b645859fef12e142ca",
+        "b5a71ee87f9ccd130fd12c7801ef00359afed2af9a9a924732e571477b2ea8f2"
+      ]
+    },
+    {
+      "aggregate": "240f4276be5adb2b9859f363635e9a713698aae27a92d17dab9711fb56f469d4",
+      "claim_id": "R38::c003",
+      "ordered_hashes": [
+        "b29d5e5b64ca3d3d368073df9217070a6b6169075d1d03b645859fef12e142ca",
+        "b5a71ee87f9ccd130fd12c7801ef00359afed2af9a9a924732e571477b2ea8f2"
+      ]
+    },
+    {
+      "aggregate": "240f4276be5adb2b9859f363635e9a713698aae27a92d17dab9711fb56f469d4",
+      "claim_id": "R38::c004",
+      "ordered_hashes": [
+        "b29d5e5b64ca3d3d368073df9217070a6b6169075d1d03b645859fef12e142ca",
+        "b5a71ee87f9ccd130fd12c7801ef00359afed2af9a9a924732e571477b2ea8f2"
+      ]
+    },
+    {
+      "aggregate": "edbcffb90211638877901a08512564093fd666f67cbd98098a5e379a01dfb978",
+      "claim_id": "R38::c005",
+      "ordered_hashes": [
+        "bf28a52287b0fc4b802afb5c46bd904c25c262584084f158f6dfdedf0b369651",
+        "c983eee480e4814095361038af8ebbb047897d5500b7b4c6ee0eeee1d5fa88d5",
+        "2968b3df98bc5dc8977e7437adb01469f6d7d460b6a66d41fa33fec4dcbdb255"
+      ]
+    },
+    {
+      "aggregate": "eb5c3fb447e4a61e1ddb96b500d2f1b16d79d98e563cc8318b5f335179f27936",
+      "claim_id": "R38::c006",
+      "ordered_hashes": [
+        "b5a71ee87f9ccd130fd12c7801ef00359afed2af9a9a924732e571477b2ea8f2"
+      ]
+    },
+    {
+      "aggregate": "eb5c3fb447e4a61e1ddb96b500d2f1b16d79d98e563cc8318b5f335179f27936",
+      "claim_id": "R38::c007",
+      "ordered_hashes": [
+        "b5a71ee87f9ccd130fd12c7801ef00359afed2af9a9a924732e571477b2ea8f2"
+      ]
+    },
+    {
+      "aggregate": "eb5c3fb447e4a61e1ddb96b500d2f1b16d79d98e563cc8318b5f335179f27936",
+      "claim_id": "R38::c008",
+      "ordered_hashes": [
+        "b5a71ee87f9ccd130fd12c7801ef00359afed2af9a9a924732e571477b2ea8f2"
+      ]
+    },
+    {
+      "aggregate": "1d19030f7083b00d1f14d18713fe6e8a923b371742dbcf8fc546c9f7a10bdcc6",
+      "claim_id": "R38::c009",
+      "ordered_hashes": [
+        "b29d5e5b64ca3d3d368073df9217070a6b6169075d1d03b645859fef12e142ca"
+      ]
+    },
+    {
+      "aggregate": "e77b32c7f2f7ce0690ff41169d3b57b6fd0743fc0b9313d93eb5624bca7f0085",
+      "claim_id": "R39::c001",
+      "ordered_hashes": [
+        "ac93aba216e28c834cc1673ea06e17798eda0dd169ea24d2b5e58d2fe2477456"
+      ]
+    },
+    {
+      "aggregate": "d270ec650eb2040cfce68c30281bbc0d0003e790ed589b21f5f09037c24bf5fd",
+      "claim_id": "R39::c002",
+      "ordered_hashes": [
+        "5d12a6ae0d7ef0e9d9a8cd80916296d0d04b7054461321345f062537cfe91996",
+        "ac93aba216e28c834cc1673ea06e17798eda0dd169ea24d2b5e58d2fe2477456"
+      ]
+    },
+    {
+      "aggregate": "f19f6e23f47a8cdcf278ed1615eb90174aa004672b506d526a8e23948e2584a5",
+      "claim_id": "R39::c003",
+      "ordered_hashes": [
+        "b3afe1fe0d9a7afed4a0ef5b84c0bf059ce858d86c540a2d735bdc0bed0e22fa"
+      ]
+    },
+    {
+      "aggregate": "ac924f405a08b5552e9ed5e541a55a7364d4b895d3ba0d84f949469dbbb31953",
+      "claim_id": "R39::c004",
+      "ordered_hashes": [
+        "0428088942bac7766c8a840e6c0b7e340b895ec969708a3d64d2c0cf2762c26b"
+      ]
+    },
+    {
+      "aggregate": "1391eaa3258cb8acfddc141f366e6a1c1cdaa789fbebc4892f93c2f88b1fdcbf",
+      "claim_id": "R40::c001",
+      "ordered_hashes": [
+        "4934a7cd6fe56ac600a7cf0e142ee5de6c7dcf7f93ba6bef9aa6fd3bcad2fe4f"
+      ]
+    },
+    {
+      "aggregate": "1391eaa3258cb8acfddc141f366e6a1c1cdaa789fbebc4892f93c2f88b1fdcbf",
+      "claim_id": "R40::c002",
+      "ordered_hashes": [
+        "4934a7cd6fe56ac600a7cf0e142ee5de6c7dcf7f93ba6bef9aa6fd3bcad2fe4f"
+      ]
+    },
+    {
+      "aggregate": "d202cf5cead489077045774b731b706ff80188f6e71f2415ebd22be44249915b",
+      "claim_id": "R40::c003",
+      "ordered_hashes": [
+        "40a3739e9634cb12a602003fab4646a13ed3860474bf67c8360735bb5fb3d7ef",
+        "02737a227acd9fd9cc92bacc4bb9515879d4c4a2d80182ad256d040fd38f5d23"
+      ]
+    },
+    {
+      "aggregate": "1391eaa3258cb8acfddc141f366e6a1c1cdaa789fbebc4892f93c2f88b1fdcbf",
+      "claim_id": "R40::c004",
+      "ordered_hashes": [
+        "4934a7cd6fe56ac600a7cf0e142ee5de6c7dcf7f93ba6bef9aa6fd3bcad2fe4f"
+      ]
+    },
+    {
+      "aggregate": "d9a5c6bce0ec53e2502b53341f8814aae2c71c77adf8ac553e3726668f2a3fef",
+      "claim_id": "R40::c005",
+      "ordered_hashes": [
+        "80f43821be92b545d5135d05e7e6df87eb386eb29617a1e39d9dd930753f0e20"
+      ]
+    },
+    {
+      "aggregate": "8572b1a4344bcaba64db0f9f1ef8ff6cf53848abe9043ee0e4bb5a341451e10a",
+      "claim_id": "R40::c006",
+      "ordered_hashes": [
+        "fe39683937dae6a806bff98f3a5b99511d8d2d8ea261bfac555679d5940d8838"
+      ]
+    },
+    {
+      "aggregate": "8572b1a4344bcaba64db0f9f1ef8ff6cf53848abe9043ee0e4bb5a341451e10a",
+      "claim_id": "R40::c007",
+      "ordered_hashes": [
+        "fe39683937dae6a806bff98f3a5b99511d8d2d8ea261bfac555679d5940d8838"
+      ]
+    },
+    {
+      "aggregate": "8572b1a4344bcaba64db0f9f1ef8ff6cf53848abe9043ee0e4bb5a341451e10a",
+      "claim_id": "R40::c008",
+      "ordered_hashes": [
+        "fe39683937dae6a806bff98f3a5b99511d8d2d8ea261bfac555679d5940d8838"
+      ]
+    },
+    {
+      "aggregate": "d842de5d08db2bd4d3e7f026fab263fd051c3d1aa3388078cc024e937fbf8ad8",
+      "claim_id": "R40::c009",
+      "ordered_hashes": [
+        "8ff683b907a432a6a8004c4b773af5a78ada569fb1471eda49d89ca0a2154c96"
+      ]
+    },
+    {
+      "aggregate": "1d51ad1fb34a064922ce82e87a86d9974f1ce7f2b2ec77b29a9b461e5bcb70e1",
+      "claim_id": "R41::c001",
+      "ordered_hashes": [
+        "70a70be07c5529df20385867953cfd23e783360730a5ff1c3598eaa7764e87f4"
+      ]
+    },
+    {
+      "aggregate": "1d51ad1fb34a064922ce82e87a86d9974f1ce7f2b2ec77b29a9b461e5bcb70e1",
+      "claim_id": "R41::c002",
+      "ordered_hashes": [
+        "70a70be07c5529df20385867953cfd23e783360730a5ff1c3598eaa7764e87f4"
+      ]
+    },
+    {
+      "aggregate": "1d51ad1fb34a064922ce82e87a86d9974f1ce7f2b2ec77b29a9b461e5bcb70e1",
+      "claim_id": "R41::c003",
+      "ordered_hashes": [
+        "70a70be07c5529df20385867953cfd23e783360730a5ff1c3598eaa7764e87f4"
+      ]
+    },
+    {
+      "aggregate": "1d51ad1fb34a064922ce82e87a86d9974f1ce7f2b2ec77b29a9b461e5bcb70e1",
+      "claim_id": "R41::c004",
+      "ordered_hashes": [
+        "70a70be07c5529df20385867953cfd23e783360730a5ff1c3598eaa7764e87f4"
+      ]
+    },
+    {
+      "aggregate": "f977ac0a425679014fc92c83c9b18c8ee11f790d80bdefff830c629a8dce6978",
+      "claim_id": "R41::c005",
+      "ordered_hashes": [
+        "afb72482b22c5ffb7ffa1ea616b34f90958e3e7be61f4a466a780963f4742ca3"
+      ]
+    },
+    {
+      "aggregate": "a362dd2a1ea5d1160de6586eee60976b95247dca0e38ae8ca86ac90f69b55a05",
+      "claim_id": "R41::c006",
+      "ordered_hashes": [
+        "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7",
+        "b774f6261a74ddd5239ad053c3b705d9425e1772a2fab91afb5033a1ab0d6533",
+        "7540511f54afaec98802f07d38eb067840227b146d8dc5142a8e1ffaacb8f65c"
+      ]
+    },
+    {
+      "aggregate": "b83e2632735a944bdf7f273480afb08d26dd87000b68b19683d59daffe7cf8e7",
+      "claim_id": "R41::c007",
+      "ordered_hashes": [
+        "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7"
+      ]
+    },
+    {
+      "aggregate": "c1d3a583c97a00d334d5c2cdcbbe8f68af86007298c39df2d4b66cd774affb21",
+      "claim_id": "R41::c008",
+      "ordered_hashes": [
+        "165796ed4a5722d309a16714ca1b99f82685556926081deef8822e34c1c5ce98"
+      ]
+    },
+    {
+      "aggregate": "c85ff88fc84609bb8cc9bbab40076cbeae072ae98381511a5569537e20737077",
+      "claim_id": "R41::c009",
+      "ordered_hashes": [
+        "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7",
+        "b774f6261a74ddd5239ad053c3b705d9425e1772a2fab91afb5033a1ab0d6533",
+        "754a672f8dda519764c778806d697a64d7b8c22cc44e5ffbd84b92d1bc82ad5d"
+      ]
+    },
+    {
+      "aggregate": "f3b1cc3f0485af80d294bf4d519ec8f5b834dfd725d0a3fb2c27d5ab6d041b33",
+      "claim_id": "R41::c010",
+      "ordered_hashes": [
+        "754a672f8dda519764c778806d697a64d7b8c22cc44e5ffbd84b92d1bc82ad5d"
+      ]
+    },
+    {
+      "aggregate": "c42dfd62b87542c8da5ec0e6ae049c31cf17c91e0d5326f78d03f60f1a35aeaa",
+      "claim_id": "R42::c001",
+      "ordered_hashes": [
+        "24207785f0c3e42e865f0251c1d753561c611e7d7f5cda025d54de0f62a9a3c6"
+      ]
+    },
+    {
+      "aggregate": "12ed064b18cf37cefd5e97bd9daa24f6d8149fa1266ef7c5b7d3d83e2c54150f",
+      "claim_id": "R42::c002",
+      "ordered_hashes": [
+        "9ec73ed4dd389f942d8fb2c8763088b7bda6e7c92a58fbc07f65b5d6606459d0",
+        "0a57f96dfc15544178c455d03dd26ea97730fa98329bcfaf63fd602d897dcd9e"
+      ]
+    },
+    {
+      "aggregate": "ca8a5d571425139e5b9a8f4059fbdb78cddb44a89c4ddb634d2562b7be86d19d",
+      "claim_id": "R42::c003",
+      "ordered_hashes": [
+        "ef68fd1de14292d73c4b55f6ee7363bf7fbe9ae81c46bd2dd3b516c57086a0da"
+      ]
+    },
+    {
+      "aggregate": "90ba700fdbd5840b9621d1493048768322dae85563b455729c09084fae796c61",
+      "claim_id": "R42::c004",
+      "ordered_hashes": [
+        "9a5fc66e104891295947976a466b6ed8ef9776dd75196c131925e01c0991f5c1"
+      ]
+    },
+    {
+      "aggregate": "5c5e528ade2484480384c6c4b8d98ac0313c9e0bec5124724e40026329984af1",
+      "claim_id": "R42::c005",
+      "ordered_hashes": [
+        "804ccdcff1f1fa75f88ab8fdacf0f5c711aaffbec76d78789ee87f6f6c515aaf"
+      ]
+    },
+    {
+      "aggregate": "5c5e528ade2484480384c6c4b8d98ac0313c9e0bec5124724e40026329984af1",
+      "claim_id": "R42::c006",
+      "ordered_hashes": [
+        "804ccdcff1f1fa75f88ab8fdacf0f5c711aaffbec76d78789ee87f6f6c515aaf"
+      ]
+    },
+    {
+      "aggregate": "497ca79883632e02288952b5b880355132717dfd57d946f89535c02b142e631f",
+      "claim_id": "R42::c007",
+      "ordered_hashes": [
+        "eb32accb1c69cc4533cba91d2d101ca1eaf19d621d0a3374a8dfa0525aa7cab7"
+      ]
+    },
+    {
+      "aggregate": "c15d6d82f009ad8fbb0d919499b595b731b226275a0ea8fb84316bf4ffbf06c0",
+      "claim_id": "R43::c001",
+      "ordered_hashes": [
+        "44b999e98258a56765742382bded105bc600f0d9417a7eba944e42776cead7d1",
+        "742514a2ab899fd7f0b57dd4ba2d41fbd402930ba138e461785ced87190cc6bb"
+      ]
+    },
+    {
+      "aggregate": "26e7c82ac49b47be6208de55489381163726f7040066b9935c8a237808b234c5",
+      "claim_id": "R43::c002",
+      "ordered_hashes": [
+        "42a8e22a77b08b834627fcf5ca6b5939de1b4ff3d43fa55c57bacac70af46286"
+      ]
+    },
+    {
+      "aggregate": "8992b7d67fa3b77610d31df0ac06fa018ef7c21fe246f16f39fd56134da2e185",
+      "claim_id": "R44::c001",
+      "ordered_hashes": [
+        "3f35fa2ce987f21b33eae106951c49921efcf7b8634a6ae7dc9561e388fb800f"
+      ]
+    },
+    {
+      "aggregate": "7c8909d5cc682131e5dffbb3c241db093c1d59dc6f4c342d8ff511d63938135d",
+      "claim_id": "R44::c002",
+      "ordered_hashes": [
+        "89daa1c3c1f0e308ca7aecd97c5f816a783622040103345d9871c8ac27b4f8a8"
+      ]
+    },
+    {
+      "aggregate": "92dcea9ffcbc253f88c02a801fc0a357bf74e0b291e7ccf53408b6050cee402e",
+      "claim_id": "R44::c003",
+      "ordered_hashes": [
+        "89daa1c3c1f0e308ca7aecd97c5f816a783622040103345d9871c8ac27b4f8a8",
+        "d92ce9b83ae8b1effabbf0c66dbda7107b74c2cc078f686d2c94935709190674"
+      ]
+    },
+    {
+      "aggregate": "8992b7d67fa3b77610d31df0ac06fa018ef7c21fe246f16f39fd56134da2e185",
+      "claim_id": "R44::c004",
+      "ordered_hashes": [
+        "3f35fa2ce987f21b33eae106951c49921efcf7b8634a6ae7dc9561e388fb800f"
+      ]
+    },
+    {
+      "aggregate": "458a8778deeafddd4cafa78a66c489bdbf16e900917907946ed1f506d80afd02",
+      "claim_id": "R44::c005",
+      "ordered_hashes": [
+        "f455f42675b4c8f647a10905bbf99a085b654f8b6a86076644d0df3a65f5430c",
+        "38524afbdb623a2f592dbbe9d7d75769c0213e5710489498cdf70cbe9e787111"
+      ]
+    },
+    {
+      "aggregate": "458a8778deeafddd4cafa78a66c489bdbf16e900917907946ed1f506d80afd02",
+      "claim_id": "R44::c006",
+      "ordered_hashes": [
+        "f455f42675b4c8f647a10905bbf99a085b654f8b6a86076644d0df3a65f5430c",
+        "38524afbdb623a2f592dbbe9d7d75769c0213e5710489498cdf70cbe9e787111"
+      ]
+    },
+    {
+      "aggregate": "458a8778deeafddd4cafa78a66c489bdbf16e900917907946ed1f506d80afd02",
+      "claim_id": "R44::c007",
+      "ordered_hashes": [
+        "f455f42675b4c8f647a10905bbf99a085b654f8b6a86076644d0df3a65f5430c",
+        "38524afbdb623a2f592dbbe9d7d75769c0213e5710489498cdf70cbe9e787111"
+      ]
+    },
+    {
+      "aggregate": "d6073ba24acaca576de8ababc79fa587a79eebd42e48dbaab3e30da156b5bb0f",
+      "claim_id": "R44::c008",
+      "ordered_hashes": [
+        "3992772f6a150bd671099341525a406abb375df4055bcaf4399cc61d8e99b0e6"
+      ]
+    },
+    {
+      "aggregate": "b965fabb585be3bf08d88b8ea0e754ff12cdf9bba5b4cf40fab981f39b9a1b64",
+      "claim_id": "R44::c009",
+      "ordered_hashes": [
+        "38524afbdb623a2f592dbbe9d7d75769c0213e5710489498cdf70cbe9e787111",
+        "89daa1c3c1f0e308ca7aecd97c5f816a783622040103345d9871c8ac27b4f8a8"
+      ]
+    },
+    {
+      "aggregate": "2a70ad861c7f3b5228e9f83625e9e50f7d1b3e3cae36962bf1b1f54eeef37d6b",
+      "claim_id": "R45::c001",
+      "ordered_hashes": [
+        "2b4d400b53a1b71b2bd88c60cd8289eb183d468de07842d5933c54965b9394de"
+      ]
+    },
+    {
+      "aggregate": "9f04121b45c8973f992c3d347e5d835b6cafde76d647e4e2b1879117ff152ff2",
+      "claim_id": "R45::c002",
+      "ordered_hashes": [
+        "1b772007bf487b29a5b1c5243783a9528879cfdc7374551b8a3fdf4b9584276f"
+      ]
+    },
+    {
+      "aggregate": "1f0b031b39803bc13a0d84cac632b918bee46dd3a41a4a4341f51240f1e9b81a",
+      "claim_id": "R45::c003",
+      "ordered_hashes": [
+        "1539eeb725d0deca1ef1bd8eb6b796dcbbcf71e7b84cc456aa7fb44caf8e8999"
+      ]
+    },
+    {
+      "aggregate": "d5945061c4ee8d4b43f0e8214a5f8168ef980ccc26c3cd6a816f51a918e9b05a",
+      "claim_id": "R45::c004",
+      "ordered_hashes": [
+        "a4b8497b12360abd4eae66de80a46ef10c95e104b2b4ebca00ba267b6b2cba9e"
+      ]
+    },
+    {
+      "aggregate": "7d3401887148a24d56c3fe05867235b0dd8f787b7827f0060aa96ce117f55051",
+      "claim_id": "R45::c005",
+      "ordered_hashes": [
+        "0cc6d7a39a0dd92f785f91357370710602cae045d97517e286377cd21b81bc3b"
+      ]
+    },
+    {
+      "aggregate": "c7114b7b1149437541a56e99dc3979f085fcc609ce7da17f5062d96e1bb88bd9",
+      "claim_id": "R45::c006",
+      "ordered_hashes": [
+        "e1ea89570caa3c86050f044d791823d85942fb5b129447ee163b4cc147556435",
+        "978ff458eb4f4183c3addbfb59a9c1ba90bca22859b749b326d4b78044540c92"
+      ]
+    },
+    {
+      "aggregate": "2a3988fbb2f762bcec7238e20859fabcc7ab6607a74ae7b552fbdf6a62004e69",
+      "claim_id": "R45::c007",
+      "ordered_hashes": [
+        "18756dda458dcde942205892cd7671234048ba067c95a73161a1cfbd78288b06"
+      ]
+    },
+    {
+      "aggregate": "e308a611e5c847e5cc7c00c6c0bf04cee654362e1a5b15c06f0de79ce52323c1",
+      "claim_id": "R46::c001",
+      "ordered_hashes": [
+        "62235ff3090a0f3c1c906cf98da773c8e1331844e81b1d1d00c639040b536007"
+      ]
+    },
+    {
+      "aggregate": "ee5d6cab86abc083ae073e3a63d68906651bd2b7c440c36336f54b2f7e592fb4",
+      "claim_id": "R47::c001",
+      "ordered_hashes": [
+        "a7f9d05edc293800896df3b1571606dccc2e73cb42986f1301d89d7e9b522710"
+      ]
+    },
+    {
+      "aggregate": "21078e086e091f3392475d8f1c533921f4b3f19ac539f4edcf2354b9c5d4b0c0",
+      "claim_id": "R47::c002",
+      "ordered_hashes": [
+        "ee765ea5bef540eeb0d5bbe2857f43dc1f8ece441e7b932597f8d3f3e84bb278"
+      ]
+    },
+    {
+      "aggregate": "21078e086e091f3392475d8f1c533921f4b3f19ac539f4edcf2354b9c5d4b0c0",
+      "claim_id": "R47::c003",
+      "ordered_hashes": [
+        "ee765ea5bef540eeb0d5bbe2857f43dc1f8ece441e7b932597f8d3f3e84bb278"
+      ]
+    },
+    {
+      "aggregate": "5cc51443126f2d58f3a8f722e60b07e9645b5c150742d446d2d972c1463551b3",
+      "claim_id": "R47::c004",
+      "ordered_hashes": [
+        "def16ab534acf075be3ed0aa8be68c05c4fe74d2c50ca22da0197adf87a79dea",
+        "9e34dee51de7e7daa5b2f5cb2eb5d84abc2bdb6023581b821b9b8337cd5a815a"
+      ]
+    },
+    {
+      "aggregate": "2a32d8d4ceada126d2d7d5ca779ba331bb5ce25229994a6d06faacff7105ef0e",
+      "claim_id": "R47::c005",
+      "ordered_hashes": [
+        "96a75d9c4dbd1599556b7413b36870b331e72cbec818ecc2860728d1b98c8f0c",
+        "53e648b69d8468b41ebabd8ac8134ffb07b3e6f7bd23bafe7c3686aa7baddaa5"
+      ]
+    },
+    {
+      "aggregate": "2a32d8d4ceada126d2d7d5ca779ba331bb5ce25229994a6d06faacff7105ef0e",
+      "claim_id": "R47::c006",
+      "ordered_hashes": [
+        "96a75d9c4dbd1599556b7413b36870b331e72cbec818ecc2860728d1b98c8f0c",
+        "53e648b69d8468b41ebabd8ac8134ffb07b3e6f7bd23bafe7c3686aa7baddaa5"
+      ]
+    },
+    {
+      "aggregate": "6f01141852075ad85940bd8c9af62ed6bc921749515cefa0e5c329bf75650b4d",
+      "claim_id": "R48::c001",
+      "ordered_hashes": [
+        "ef64672a69f377feb24fd12b439785d785b71cf9d1ff3a683da556581c5e05a8",
+        "cbbb27178dbad7bce661c414a7e17dff5a81a6346d3ad85e9e6e2f59ee4c1f2f"
+      ]
+    },
+    {
+      "aggregate": "d9b7501f0fcad981528cdc45c673ab5846af3ea0b95b33666f8777d0c07ea355",
+      "claim_id": "R48::c002",
+      "ordered_hashes": [
+        "ef64672a69f377feb24fd12b439785d785b71cf9d1ff3a683da556581c5e05a8",
+        "f1bfe0d0ced439704682f14388e3e44ff53af53da158486cc0681e6ee671e115"
+      ]
+    },
+    {
+      "aggregate": "d9b7501f0fcad981528cdc45c673ab5846af3ea0b95b33666f8777d0c07ea355",
+      "claim_id": "R48::c003",
+      "ordered_hashes": [
+        "ef64672a69f377feb24fd12b439785d785b71cf9d1ff3a683da556581c5e05a8",
+        "f1bfe0d0ced439704682f14388e3e44ff53af53da158486cc0681e6ee671e115"
+      ]
+    },
+    {
+      "aggregate": "cb64492931f20a6b357a3386982951537a4d9b5996e3f4a69f2021e6b45c96bb",
+      "claim_id": "R48::c004",
+      "ordered_hashes": [
+        "c21fdd3a70c5277968cd865dcc0db0ce2934daa73f8725bc05da44fdc7c564df"
+      ]
+    },
+    {
+      "aggregate": "cb64492931f20a6b357a3386982951537a4d9b5996e3f4a69f2021e6b45c96bb",
+      "claim_id": "R48::c005",
+      "ordered_hashes": [
+        "c21fdd3a70c5277968cd865dcc0db0ce2934daa73f8725bc05da44fdc7c564df"
+      ]
+    },
+    {
+      "aggregate": "bcb941acf055d9e4e209314a3dd94a70a1a245f6f0013fa4d48c0bb4eb9586c0",
+      "claim_id": "R48::c006",
+      "ordered_hashes": [
+        "c10917ac2e4f16d57ed3efd150ce1c1e267591762103dee5cec40362363354c1"
+      ]
+    },
+    {
+      "aggregate": "bcb941acf055d9e4e209314a3dd94a70a1a245f6f0013fa4d48c0bb4eb9586c0",
+      "claim_id": "R48::c007",
+      "ordered_hashes": [
+        "c10917ac2e4f16d57ed3efd150ce1c1e267591762103dee5cec40362363354c1"
+      ]
+    },
+    {
+      "aggregate": "0233e6a168bb9b7b7f7eb655e5e847859aa02d7e8013a9f7889f169a27e70385",
+      "claim_id": "R48::c008",
+      "ordered_hashes": [
+        "ff1b0659262e3ff067193cca51a2240f2b5f6c3cf6798451730e01c281520115"
+      ]
+    },
+    {
+      "aggregate": "8418c50255929c98441462e8aab18ab61dfa7a27d3bc41ce5f66431bce274858",
+      "claim_id": "R48::c009",
+      "ordered_hashes": [
+        "d0073acd438aeee06fde8334c0894b82af3b3fa1d836e4cf62283431bf44d479"
+      ]
+    },
+    {
+      "aggregate": "b925aff61c49860da6cf20038487e26bb5541da094deb9950d8349081d3667e7",
+      "claim_id": "R48::c010",
+      "ordered_hashes": [
+        "600b40a9ab4266548b5c2b34134aae33c130338df3c5626eae2371e1dbc14a17"
+      ]
+    },
+    {
+      "aggregate": "1582cccdc86e3a5ebd8c7d0f26aee70aa6d951dbfc01e1ce4e444545a9de24ef",
+      "claim_id": "R48::c011",
+      "ordered_hashes": [
+        "600b40a9ab4266548b5c2b34134aae33c130338df3c5626eae2371e1dbc14a17",
+        "9be253bb0afa0eb49cdfa63f66f6de36c2fe7b0782fc600f92c7a5067c9ab0b4"
+      ]
+    },
+    {
+      "aggregate": "48f1b61df0a87565053af841f29df454b4ecd08abc9e11c8b060d564a3aa4ae4",
+      "claim_id": "R48::c012",
+      "ordered_hashes": [
+        "b5282c3b381a14b542c2ee12966eab998282a82e034de0d355f9f35e31eae355",
+        "5a0ce01c7503c8af06841c8e31e783dd8838b7626ab9f6e95b546aba1504fef0"
+      ]
+    },
+    {
+      "aggregate": "884b0cf10842907c75f157c378bccf79f471321b409621ffdf5ac65b1b98cc00",
+      "claim_id": "R48::c013",
+      "ordered_hashes": [
+        "3bbc2701f51bfc1498b45816f254b456b741bbeed6b621caaf020fa5965e8138",
+        "6614820d7256bc17dcae76901c25463bdf3bd957daa21155f7432d4973706508"
+      ]
+    },
+    {
+      "aggregate": "811665f2cdac7c246bbdfd778bc30a8b19f0d6b16a01b328bc02b2a4f92868ba",
+      "claim_id": "R48::c014",
+      "ordered_hashes": [
+        "3bbc2701f51bfc1498b45816f254b456b741bbeed6b621caaf020fa5965e8138",
+        "e8bef68be89505500be5cdb15a4b6046a94e8e15085f6c974dd32fb604ac8380"
+      ]
+    },
+    {
+      "aggregate": "ea0a6123a847ed56f838f5d4154005e06fb56758a48ca36394186178864a54fc",
+      "claim_id": "R48::c015",
+      "ordered_hashes": [
+        "3bbc2701f51bfc1498b45816f254b456b741bbeed6b621caaf020fa5965e8138",
+        "c1fdecaea38aa1dc3c5707ba8efdddf54aa2f411f78daf528ff463d8048f7c22"
+      ]
+    },
+    {
+      "aggregate": "8418c50255929c98441462e8aab18ab61dfa7a27d3bc41ce5f66431bce274858",
+      "claim_id": "R48::c016",
+      "ordered_hashes": [
+        "d0073acd438aeee06fde8334c0894b82af3b3fa1d836e4cf62283431bf44d479"
+      ]
+    },
+    {
+      "aggregate": "36add2187d845349f76621896011c7981a806e78dea3e8a7f96573a12f10c1bd",
+      "claim_id": "R48::c017",
+      "ordered_hashes": [
+        "b5282c3b381a14b542c2ee12966eab998282a82e034de0d355f9f35e31eae355",
+        "3bbc2701f51bfc1498b45816f254b456b741bbeed6b621caaf020fa5965e8138"
+      ]
+    },
+    {
+      "aggregate": "48f1b61df0a87565053af841f29df454b4ecd08abc9e11c8b060d564a3aa4ae4",
+      "claim_id": "R48::c018",
+      "ordered_hashes": [
+        "b5282c3b381a14b542c2ee12966eab998282a82e034de0d355f9f35e31eae355",
+        "5a0ce01c7503c8af06841c8e31e783dd8838b7626ab9f6e95b546aba1504fef0"
+      ]
+    },
+    {
+      "aggregate": "48f1b61df0a87565053af841f29df454b4ecd08abc9e11c8b060d564a3aa4ae4",
+      "claim_id": "R48::c019",
+      "ordered_hashes": [
+        "b5282c3b381a14b542c2ee12966eab998282a82e034de0d355f9f35e31eae355",
+        "5a0ce01c7503c8af06841c8e31e783dd8838b7626ab9f6e95b546aba1504fef0"
+      ]
+    },
+    {
+      "aggregate": "f821bd2fe116dd0c31f6e7350f8e21fadc763578dd30d484f4f87c49ade89146",
+      "claim_id": "R48::c020",
+      "ordered_hashes": [
+        "cbfa5b8761ace072f0748afdeb4d9532ec6025684dedf307d36c8ccce62a492f"
+      ]
+    },
+    {
+      "aggregate": "48f1b61df0a87565053af841f29df454b4ecd08abc9e11c8b060d564a3aa4ae4",
+      "claim_id": "R48::c021",
+      "ordered_hashes": [
+        "b5282c3b381a14b542c2ee12966eab998282a82e034de0d355f9f35e31eae355",
+        "5a0ce01c7503c8af06841c8e31e783dd8838b7626ab9f6e95b546aba1504fef0"
+      ]
+    },
+    {
+      "aggregate": "18af24e4d637b56c1f5e7dbd5e49794c83baa74319e29adb74d9d1f456eaa3d7",
+      "claim_id": "R49::c001",
+      "ordered_hashes": [
+        "17c208f4382e3d4cdd7a8e5c4c9444e4592cd262366052aadf6ac50359038511",
+        "338af288d298098eaf463b6197fd51640a19b8b70333285e249839d982182bf7"
+      ]
+    },
+    {
+      "aggregate": "94528d8224f5e5e0b81597d2f92ecbcda3c23914e55fce3a24dba7adc0e212f2",
+      "claim_id": "R49::c002",
+      "ordered_hashes": [
+        "17c208f4382e3d4cdd7a8e5c4c9444e4592cd262366052aadf6ac50359038511",
+        "e9ecae1eca72a2197e70e58af1ec6742d99cc4f6ccc54648da6b7ee02f171976",
+        "22ad46750d8a63349bf72055be45e55313a43dbeac6ce3f12be0317004df4c24"
+      ]
+    },
+    {
+      "aggregate": "a0323b04dfc791d03cc9ee23c962389522471ecf89ad47f8befb74e0c9d6120b",
+      "claim_id": "R49::c003",
+      "ordered_hashes": [
+        "338af288d298098eaf463b6197fd51640a19b8b70333285e249839d982182bf7"
+      ]
+    },
+    {
+      "aggregate": "5bf54014daa4c4817e7f906a454840d995835519ef381467c48bcdd3dd235bef",
+      "claim_id": "R50::c001",
+      "ordered_hashes": [
+        "7a68496190d78cb5a37373f77825e7dc3579771ec4e8a65fe2c143062947c129",
+        "163943e70c98e17ca27940412e8d19ed072fb4db1dcd6302752874ea0cfc10a2",
+        "e315f71886c46f908df8ae81534a803d123aaa42d1b46c50cbb3ecac98ee8086"
+      ]
+    },
+    {
+      "aggregate": "79102f51a571ca9392d84a13fea6fd31ea44423b914c3edd0b031278a589ecfb",
+      "claim_id": "R50::c002",
+      "ordered_hashes": [
+        "fce1f0e3f4ac52ab77e0c3ba1b3c39abe14329dce0c377dd977975874e87a6b7"
+      ]
+    },
+    {
+      "aggregate": "631dc78cabbfe19ee411de07a487a3d80454288460e1c04b5869f9a84149ca70",
+      "claim_id": "R51::c001",
+      "ordered_hashes": [
+        "10605706ca0dbf6a7d10202c61c3cbe0866078a97dbe719976697d37482019c9"
+      ]
+    },
+    {
+      "aggregate": "631dc78cabbfe19ee411de07a487a3d80454288460e1c04b5869f9a84149ca70",
+      "claim_id": "R51::c002",
+      "ordered_hashes": [
+        "10605706ca0dbf6a7d10202c61c3cbe0866078a97dbe719976697d37482019c9"
+      ]
+    },
+    {
+      "aggregate": "631dc78cabbfe19ee411de07a487a3d80454288460e1c04b5869f9a84149ca70",
+      "claim_id": "R51::c003",
+      "ordered_hashes": [
+        "10605706ca0dbf6a7d10202c61c3cbe0866078a97dbe719976697d37482019c9"
+      ]
+    },
+    {
+      "aggregate": "73d1ab19f5fd0e1b2a92c3c67cfadeddb314d1770cb16f44646ea73d8e4a739f",
+      "claim_id": "R51::c004",
+      "ordered_hashes": [
+        "8415aeadef8b11f0a6997f79681e26910b7cb824e0f752c44e6a3eec5d0fab69"
+      ]
+    },
+    {
+      "aggregate": "4657b8dcbb36a5c290b2bf40b0c3abcf9c98f168ce0292272f90158e9a084636",
+      "claim_id": "R51::c005",
+      "ordered_hashes": [
+        "a1a934cc3a4593db3a4fb6fe0d746d68464e67a5507cc583d75b0561484423e9"
+      ]
+    },
+    {
+      "aggregate": "44238914536e7b870f62a4703dd9c336b35d5f78e9d7686231de18179e5ad32f",
+      "claim_id": "R52::c001",
+      "ordered_hashes": [
+        "b15367031321f7be1fc90436c90981f300d5477ad2e5f6bf8c8e90445bef2e84"
+      ]
+    },
+    {
+      "aggregate": "594f8387e81771169eab49982bd1ee44ad7603d5f0133b9a85d023253cdebcf6",
+      "claim_id": "R52::c002",
+      "ordered_hashes": [
+        "00cc493bccb438704df75ed237e81a9a2c819a9591d84589413825a90bb9253a"
+      ]
+    },
+    {
+      "aggregate": "36e07bdf96852aedc97d4a819ecd4f64883bfa8cf73d6546154119ad8fdbeb3b",
+      "claim_id": "R52::c003",
+      "ordered_hashes": [
+        "0302b868f1cc144eb6c17b23b7374756d17594e027c66e03bfc01c76f29cdb1f"
+      ]
+    },
+    {
+      "aggregate": "36e07bdf96852aedc97d4a819ecd4f64883bfa8cf73d6546154119ad8fdbeb3b",
+      "claim_id": "R52::c004",
+      "ordered_hashes": [
+        "0302b868f1cc144eb6c17b23b7374756d17594e027c66e03bfc01c76f29cdb1f"
+      ]
+    },
+    {
+      "aggregate": "cc7798f42cb825d50ed857eb45d2eeb386813ee6dc92e62b7aee152d6afdfe49",
+      "claim_id": "R52::c005",
+      "ordered_hashes": [
+        "ba17333a22d78dc51378eb04accb5ad8780e74f3e8539dfa5d80309dfb6129c4"
+      ]
+    },
+    {
+      "aggregate": "cc7798f42cb825d50ed857eb45d2eeb386813ee6dc92e62b7aee152d6afdfe49",
+      "claim_id": "R52::c006",
+      "ordered_hashes": [
+        "ba17333a22d78dc51378eb04accb5ad8780e74f3e8539dfa5d80309dfb6129c4"
+      ]
+    },
+    {
+      "aggregate": "9741d95e869b6b6aa7f36852c1fb084bec50f34363158725219e7bef3349a7b4",
+      "claim_id": "R52::c007",
+      "ordered_hashes": [
+        "be901343609a8731304f10d716c416849619ed1cbff18abc975bda305e9229f0"
+      ]
+    },
+    {
+      "aggregate": "4f047bc93f86418213e8c1d9ec5fc272185a8dc9996bcccbfae0c6a662363e54",
+      "claim_id": "R52::c008",
+      "ordered_hashes": [
+        "1ef0e0910017ee0172e5eaf4dc20e4abb553e1e99d0f7ec4a3fa862ccc21cf11",
+        "2cc80fa4e4ff692b3c9e78cbca389ab833d1eb9500ad1c642184aa45a7d394fb"
+      ]
+    },
+    {
+      "aggregate": "db189821ddd9e47d93de1a79ec8342cb3ce3425e67865ef6f4359368f0ff908d",
+      "claim_id": "R52::c009",
+      "ordered_hashes": [
+        "2cc80fa4e4ff692b3c9e78cbca389ab833d1eb9500ad1c642184aa45a7d394fb",
+        "0302b868f1cc144eb6c17b23b7374756d17594e027c66e03bfc01c76f29cdb1f"
+      ]
+    },
+    {
+      "aggregate": "95b029307ab00855d396788b041472cd81512b0aa241cde4591cc32b4e9882f9",
+      "claim_id": "R53::c001",
+      "ordered_hashes": [
+        "6ea9aafa7ea1f6078324648662d5b33e4b3ec5059dd1fc55a58b58f9813f27a4"
+      ]
+    },
+    {
+      "aggregate": "95b029307ab00855d396788b041472cd81512b0aa241cde4591cc32b4e9882f9",
+      "claim_id": "R53::c002",
+      "ordered_hashes": [
+        "6ea9aafa7ea1f6078324648662d5b33e4b3ec5059dd1fc55a58b58f9813f27a4"
+      ]
+    },
+    {
+      "aggregate": "656c6a8d9b0a4c89102bc788f3b444ae8d24df897de515aa5ace2e739d77bb76",
+      "claim_id": "R54::c001",
+      "ordered_hashes": [
+        "0b2e2a929039120a8bb6b07de044b4c84d322b6169efde28a07e8cea840b5ab8"
+      ]
+    },
+    {
+      "aggregate": "656c6a8d9b0a4c89102bc788f3b444ae8d24df897de515aa5ace2e739d77bb76",
+      "claim_id": "R54::c002",
+      "ordered_hashes": [
+        "0b2e2a929039120a8bb6b07de044b4c84d322b6169efde28a07e8cea840b5ab8"
+      ]
+    },
+    {
+      "aggregate": "e7dfdbe90396423c61a3b86fe841d106b5941b3830ea874d0741bd7646ae63ce",
+      "claim_id": "R55::c001",
+      "ordered_hashes": [
+        "bb2e1e3f376bb2de97dfdf15ec22c3a057b96be0d73fe8fecd09605bd81cbc9b"
+      ]
+    },
+    {
+      "aggregate": "0242dfb60d31093cf0dc6059d1210b359995ef0d640aac9ce61e93553d1f2a56",
+      "claim_id": "R55::c002",
+      "ordered_hashes": [
+        "0e1108c3c486ee2b2f58920c77cb9838574e6420906d519b38ce8e192437dd29"
+      ]
+    },
+    {
+      "aggregate": "81a4897dd70242d894c2b650e9c51add4dbbc67dbc2440e65d864f5099bfcf62",
+      "claim_id": "R55::c003",
+      "ordered_hashes": [
+        "f4dddabe5af7ee2231d83145c4b5ae34180bee0ce67c48588103d3e86e630cf2"
+      ]
+    },
+    {
+      "aggregate": "2772ff1739f0c8f5efaba28c938ee96a47042fdf4549318bbb419aad3b1f8aaf",
+      "claim_id": "R55::c004",
+      "ordered_hashes": [
+        "99269b0a63c8dcecf0d896799932f7d8958ab432d24df8daa1475abc374ad8b5",
+        "7ec9dc138804266deb2da38a859e7d4121643ea85f0ae783b1e71fab69f967f1"
+      ]
+    },
+    {
+      "aggregate": "68e86939ec05c0707348cdc064a55810692187fb4fb8ce35e1360595510ced93",
+      "claim_id": "R55::c005",
+      "ordered_hashes": [
+        "f4830c45e0ae30a4b4673eccf273407add5b340ab68edb7c4a782d968622c085"
+      ]
+    },
+    {
+      "aggregate": "12242433821e2f6ab9c086dce1c933345ee4f0aef653026d8b729c1eb7bbd408",
+      "claim_id": "R56::c001",
+      "ordered_hashes": [
+        "bac462f39307dc011217e38a7b63f9d4f16e18982db6df45f41a867915676fb9"
+      ]
+    },
+    {
+      "aggregate": "9e49464c84f997ea0faf27c0d94632c3a5d3278afb98e356f4a5ace186f53e72",
+      "claim_id": "R56::c002",
+      "ordered_hashes": [
+        "f251db30b2b251add19b65b1a074a9dacd621281ae85ac64294e8a89eb0d1fc8"
+      ]
+    },
+    {
+      "aggregate": "32743b417887e28ff76595b468cdcdd67b036aaad45a586c23ecc04627642a5e",
+      "claim_id": "R56::c003",
+      "ordered_hashes": [
+        "0c6424c53a11c090e2006a41d47887836aad3816f53205a44f7c9e2a66bddb78"
+      ]
+    },
+    {
+      "aggregate": "414fc4ed189fb21a3bfdbf0d895a4648291fc835b9c366bdc937dcda033920d7",
+      "claim_id": "R57::c001",
+      "ordered_hashes": [
+        "1d96dcbf11041e1590de690e55755445abdd3c169ce8b011285ebc282e703f0a",
+        "4c2a451a5901eb73d0121b510c5f47cb5519c35b8800b1f10427e16b45e421dc"
+      ]
+    },
+    {
+      "aggregate": "7082e85f8856b97b3266d121e8bc2c2b53450ab746fda6fe6dadfb93f12f85a7",
+      "claim_id": "R57::c002",
+      "ordered_hashes": [
+        "5ae76a998d393f783e3a94fb81910942d7b443dd7c91d4ece773e135932115d2",
+        "1d96dcbf11041e1590de690e55755445abdd3c169ce8b011285ebc282e703f0a"
+      ]
+    },
+    {
+      "aggregate": "a3a2a6f90ca277efdd762851f7e521453e8f57bafd093a5bac2f08764059ce3d",
+      "claim_id": "R58::c001",
+      "ordered_hashes": [
+        "b65153753dafb4cc2a1343393f061e1a6e7ae91e10955dfae08f20f749ab896f"
+      ]
+    },
+    {
+      "aggregate": "f1e412698b24f444f6265391caf22f8dd9221121ae7824e46e6394e48297dd8d",
+      "claim_id": "R58::c002",
+      "ordered_hashes": [
+        "bf313ad269c95dd63b72aa313718dee042def705343aabadf467c0d2866ea14f"
+      ]
+    },
+    {
+      "aggregate": "7c929888343142dbf6922bb95eee4303bf2c189a10d7d1785d9c6b377b40e0df",
+      "claim_id": "R58::c003",
+      "ordered_hashes": [
+        "88ebe19faf0e514f8e355f5c21404610d961e20a297b3d490d81c88656efe9fe"
+      ]
+    },
+    {
+      "aggregate": "7c929888343142dbf6922bb95eee4303bf2c189a10d7d1785d9c6b377b40e0df",
+      "claim_id": "R58::c004",
+      "ordered_hashes": [
+        "88ebe19faf0e514f8e355f5c21404610d961e20a297b3d490d81c88656efe9fe"
+      ]
+    },
+    {
+      "aggregate": "7908d3a093500b22d00598b51215d94424c94ae4e5a802f26cad6e503f3c6319",
+      "claim_id": "R59::c001",
+      "ordered_hashes": [
+        "787a16fc684cffa59639f3a40e45b6123713b6488feb269d9e667c25fbde1307"
+      ]
+    },
+    {
+      "aggregate": "1bf343b6819098fcb8f552aea6329c0fdb7bf26bb701fe3466501d587de6d106",
+      "claim_id": "R59::c002",
+      "ordered_hashes": [
+        "787a16fc684cffa59639f3a40e45b6123713b6488feb269d9e667c25fbde1307",
+        "565a7973628d7158dfe91105b6fa9601b78ec5dfefe732e815fc5865be579016"
+      ]
+    },
+    {
+      "aggregate": "4c0ae442fd7b2e3163270f2297a9fd2a7d014f74394b7a6138a4c7e8c2da92c5",
+      "claim_id": "R59::c003",
+      "ordered_hashes": [
+        "2fcb9f0d493dbce3d3e94d07e8a56fbcdf2d24a100c09c0f4dabf13862c95be0"
+      ]
+    },
+    {
+      "aggregate": "4c0ae442fd7b2e3163270f2297a9fd2a7d014f74394b7a6138a4c7e8c2da92c5",
+      "claim_id": "R59::c004",
+      "ordered_hashes": [
+        "2fcb9f0d493dbce3d3e94d07e8a56fbcdf2d24a100c09c0f4dabf13862c95be0"
+      ]
+    },
+    {
+      "aggregate": "caa84b8cf9db8d28893296e6484e28a841b60e5a6790f305f440e5d68cf8578e",
+      "claim_id": "R59::c005",
+      "ordered_hashes": [
+        "3082e3284a530af6f35ee825d99d0d532dbefc9a60261ba6d387a0c690e0c743"
+      ]
+    },
+    {
+      "aggregate": "caa84b8cf9db8d28893296e6484e28a841b60e5a6790f305f440e5d68cf8578e",
+      "claim_id": "R59::c006",
+      "ordered_hashes": [
+        "3082e3284a530af6f35ee825d99d0d532dbefc9a60261ba6d387a0c690e0c743"
+      ]
+    },
+    {
+      "aggregate": "7607745d2a95e4074c00f2502cedbd1d7f080685b47ff49db33837bd80709891",
+      "claim_id": "R59::c007",
+      "ordered_hashes": [
+        "cef27ea73659c477d291033fd8a4d1909d91a605dc0c61850a8af82efc2b30ee"
+      ]
+    },
+    {
+      "aggregate": "7607745d2a95e4074c00f2502cedbd1d7f080685b47ff49db33837bd80709891",
+      "claim_id": "R59::c008",
+      "ordered_hashes": [
+        "cef27ea73659c477d291033fd8a4d1909d91a605dc0c61850a8af82efc2b30ee"
+      ]
+    },
+    {
+      "aggregate": "7607745d2a95e4074c00f2502cedbd1d7f080685b47ff49db33837bd80709891",
+      "claim_id": "R59::c009",
+      "ordered_hashes": [
+        "cef27ea73659c477d291033fd8a4d1909d91a605dc0c61850a8af82efc2b30ee"
+      ]
+    },
+    {
+      "aggregate": "7607745d2a95e4074c00f2502cedbd1d7f080685b47ff49db33837bd80709891",
+      "claim_id": "R59::c010",
+      "ordered_hashes": [
+        "cef27ea73659c477d291033fd8a4d1909d91a605dc0c61850a8af82efc2b30ee"
+      ]
+    },
+    {
+      "aggregate": "e595c13a2e3cc890bb6a57ed93b95c0ccc010d5f27474417ec760845cf8ab71b",
+      "claim_id": "R59::c011",
+      "ordered_hashes": [
+        "3a8a8d88f25e7982e4c5a93a33d9b4cb5d4088d52d2e59dd9b6f28db22814449"
+      ]
+    },
+    {
+      "aggregate": "a773d10966c1a1443c17f6d5cec8a304c02d34b23881b5f82fbad93b19e6ceca",
+      "claim_id": "R59::c012",
+      "ordered_hashes": [
+        "78d232f10777f85640d1311a7b08a68f59b8101db6851b529d5d91a04611303c"
+      ]
+    },
+    {
+      "aggregate": "348a01651b8dcf470e3ba5f8ca7546472b938cae3a6a32157d6d13fef1c0b649",
+      "claim_id": "R60::c001",
+      "ordered_hashes": [
+        "0e41bea37a8a1081a61bb23650dbf7d2234cd01df1b489e99c2908c65ecbf835"
+      ]
+    },
+    {
+      "aggregate": "356e12ebba97a8806a3dff991f5c21b8c50e8e85c9537d1a29b6f9d21d0faee0",
+      "claim_id": "R60::c002",
+      "ordered_hashes": [
+        "8540ed32379b6247d9187842801e54f10e4975c22a4840069582590f2af52b27",
+        "44b90fab9bb77be650d9495f889ee9b6e2cc34596d4f9b89233e28ef17a9b417"
+      ]
+    },
+    {
+      "aggregate": "7853338c3995eba901b4a665494d5740298bec3c0eaf53c7a387d3491c51019d",
+      "claim_id": "R60::c003",
+      "ordered_hashes": [
+        "0e41bea37a8a1081a61bb23650dbf7d2234cd01df1b489e99c2908c65ecbf835",
+        "567a55a16c120f2d073f9027cb07f590c0252bb502dc00d72cf013415a5d940a"
+      ]
+    },
+    {
+      "aggregate": "802043f8ca38132566b893535ac160c36528b7d3f9d4e6ba18faecda246b36eb",
+      "claim_id": "R60::c004",
+      "ordered_hashes": [
+        "3ff1af01d5d9349b1de145cb53487c7c5a394a276b4253192614dcfba75d6a8e"
+      ]
+    },
+    {
+      "aggregate": "356e12ebba97a8806a3dff991f5c21b8c50e8e85c9537d1a29b6f9d21d0faee0",
+      "claim_id": "R60::c005",
+      "ordered_hashes": [
+        "8540ed32379b6247d9187842801e54f10e4975c22a4840069582590f2af52b27",
+        "44b90fab9bb77be650d9495f889ee9b6e2cc34596d4f9b89233e28ef17a9b417"
+      ]
+    },
+    {
+      "aggregate": "7853338c3995eba901b4a665494d5740298bec3c0eaf53c7a387d3491c51019d",
+      "claim_id": "R60::c006",
+      "ordered_hashes": [
+        "0e41bea37a8a1081a61bb23650dbf7d2234cd01df1b489e99c2908c65ecbf835",
+        "567a55a16c120f2d073f9027cb07f590c0252bb502dc00d72cf013415a5d940a"
+      ]
+    }
+  ],
+  "lock_sha256": "dd994004a73c83c4ae4075df596e59b7ab00bd8a6449c202155f31fec75efd50",
+  "script_sha256": "de9344e0cb29d449d839d189c85ba34e0606971749d35c2223a80cc3c6c13a37",
+  "traces": [
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              192
+            ]
+          ],
+          "raw_sha256": "fa7126f498417d67952a224d2235b281b389c5ca56522bc5d5dc6f478b451c59",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "83569f83209fff350d60e33f52de4da47f2d083c186dcb9e97160de2fde20ef7",
+          "time": "2025-06-23T01:14:48+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              192
+            ]
+          ],
+          "raw_sha256": "1602ca20d9069f46876b7ac2fc7252927378afe579aac0e32d583a2eb0729158",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "83569f83209fff350d60e33f52de4da47f2d083c186dcb9e97160de2fde20ef7",
+          "time": "2025-07-07T03:51:45+00:00"
+        }
+      ],
+      "claim_id": "R07::c001",
+      "cutoffs": {
+        "Dev-T1": true,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/giai-thuong-ai-awards-2025-mo-cong-nhan-de-cu-4890359.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            192
+          ]
+        ],
+        "raw_sha256": "fa7126f498417d67952a224d2235b281b389c5ca56522bc5d5dc6f478b451c59",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "83569f83209fff350d60e33f52de4da47f2d083c186dcb9e97160de2fde20ef7",
+        "time": "2025-06-23T01:14:48+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              228
+            ]
+          ],
+          "raw_sha256": "cdf5973a4d69e8c140127fc2aceb22457891759ff0afdaebf0eb4c0236881e60",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+          "time": "2026-02-07T22:27:39+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              228
+            ]
+          ],
+          "raw_sha256": "177651e4a8568096980fb785db831a1cd3190f43ccb59c9dcc7f0e9b33444f68",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+          "time": "2026-02-10T17:11:32+00:00"
+        }
+      ],
+      "claim_id": "R09::c001",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            228
+          ]
+        ],
+        "raw_sha256": "cdf5973a4d69e8c140127fc2aceb22457891759ff0afdaebf0eb4c0236881e60",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+        "time": "2026-02-07T22:27:39+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              228
+            ]
+          ],
+          "raw_sha256": "cdf5973a4d69e8c140127fc2aceb22457891759ff0afdaebf0eb4c0236881e60",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+          "time": "2026-02-07T22:27:39+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              228
+            ]
+          ],
+          "raw_sha256": "177651e4a8568096980fb785db831a1cd3190f43ccb59c9dcc7f0e9b33444f68",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+          "time": "2026-02-10T17:11:32+00:00"
+        }
+      ],
+      "claim_id": "R09::c003",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            228
+          ]
+        ],
+        "raw_sha256": "cdf5973a4d69e8c140127fc2aceb22457891759ff0afdaebf0eb4c0236881e60",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+        "time": "2026-02-07T22:27:39+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ]
+          ],
+          "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-09-09T08:32:06+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ]
+          ],
+          "raw_sha256": "cd287876b74f4d571c635f8b1fe0503b8dc989fe4763cdba10277516b9e912e0",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-10-13T02:54:40+00:00"
+        }
+      ],
+      "claim_id": "R12::c001",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            194
+          ]
+        ],
+        "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+        "time": "2025-09-09T08:32:06+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ],
+            [
+              603,
+              733
+            ],
+            [
+              799,
+              858
+            ]
+          ],
+          "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-09-09T08:32:06+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ],
+            [
+              603,
+              733
+            ],
+            [
+              799,
+              858
+            ]
+          ],
+          "raw_sha256": "cd287876b74f4d571c635f8b1fe0503b8dc989fe4763cdba10277516b9e912e0",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-10-13T02:54:40+00:00"
+        }
+      ],
+      "claim_id": "R12::c002",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            194
+          ],
+          [
+            603,
+            733
+          ],
+          [
+            799,
+            858
+          ]
+        ],
+        "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+        "time": "2025-09-09T08:32:06+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              1187,
+              1396
+            ],
+            [
+              0,
+              194
+            ]
+          ],
+          "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-09-09T08:32:06+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              1187,
+              1396
+            ],
+            [
+              0,
+              194
+            ]
+          ],
+          "raw_sha256": "cd287876b74f4d571c635f8b1fe0503b8dc989fe4763cdba10277516b9e912e0",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-10-13T02:54:40+00:00"
+        }
+      ],
+      "claim_id": "R12::c004",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            1187,
+            1396
+          ],
+          [
+            0,
+            194
+          ]
+        ],
+        "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+        "time": "2025-09-09T08:32:06+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ],
+            [
+              1496,
+              1640
+            ],
+            [
+              1641,
+              1735
+            ]
+          ],
+          "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-09-09T08:32:06+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ],
+            [
+              1496,
+              1640
+            ],
+            [
+              1641,
+              1735
+            ]
+          ],
+          "raw_sha256": "cd287876b74f4d571c635f8b1fe0503b8dc989fe4763cdba10277516b9e912e0",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-10-13T02:54:40+00:00"
+        }
+      ],
+      "claim_id": "R12::c005",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            194
+          ],
+          [
+            1496,
+            1640
+          ],
+          [
+            1641,
+            1735
+          ]
+        ],
+        "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+        "time": "2025-09-09T08:32:06+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ],
+            [
+              306,
+              381
+            ],
+            [
+              382,
+              492
+            ]
+          ],
+          "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-09-09T08:32:06+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ],
+            [
+              306,
+              381
+            ],
+            [
+              382,
+              492
+            ]
+          ],
+          "raw_sha256": "cd287876b74f4d571c635f8b1fe0503b8dc989fe4763cdba10277516b9e912e0",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-10-13T02:54:40+00:00"
+        }
+      ],
+      "claim_id": "R12::c010",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            194
+          ],
+          [
+            306,
+            381
+          ],
+          [
+            382,
+            492
+          ]
+        ],
+        "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+        "time": "2025-09-09T08:32:06+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ],
+            [
+              1736,
+              1881
+            ]
+          ],
+          "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-09-09T08:32:06+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              194
+            ],
+            [
+              1736,
+              1881
+            ]
+          ],
+          "raw_sha256": "cd287876b74f4d571c635f8b1fe0503b8dc989fe4763cdba10277516b9e912e0",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+          "time": "2025-10-13T02:54:40+00:00"
+        }
+      ],
+      "claim_id": "R12::c011",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            194
+          ],
+          [
+            1736,
+            1881
+          ]
+        ],
+        "raw_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+        "time": "2025-09-09T08:32:06+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              170
+            ],
+            [
+              422,
+              496
+            ]
+          ],
+          "raw_sha256": "6dc19ed5efcb1428fa6bc198928982bc7e0ab523a5a38b96b9131e39151aed73",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "d514c0642c34e963824352890d406f149ec599a83694cdd33a945f0c4f0ddcea",
+          "time": "2026-02-26T02:21:47+00:00"
+        }
+      ],
+      "claim_id": "R14::c002",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/49-robot-hinh-nguoi-trung-quoc-nhao-lon-mua-vo-5043676.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            170
+          ],
+          [
+            422,
+            496
+          ]
+        ],
+        "raw_sha256": "6dc19ed5efcb1428fa6bc198928982bc7e0ab523a5a38b96b9131e39151aed73",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "d514c0642c34e963824352890d406f149ec599a83694cdd33a945f0c4f0ddcea",
+        "time": "2026-02-26T02:21:47+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              155
+            ],
+            [
+              156,
+              437
+            ]
+          ],
+          "raw_sha256": "6992d7e4f7d1061240c6de0bee780be9d09cc735acabfafedfaadc35bc66f58e",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "40f9fc473bed2d00ae57bc72e1ad2711151826e72a04a9d75f34c2f80b41a5aa",
+          "time": "2026-03-31T04:37:44+00:00"
+        }
+      ],
+      "claim_id": "R15::c001",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/wikipedia-cam-noi-dung-ai-5056352.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            155
+          ],
+          [
+            156,
+            437
+          ]
+        ],
+        "raw_sha256": "6992d7e4f7d1061240c6de0bee780be9d09cc735acabfafedfaadc35bc66f58e",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "40f9fc473bed2d00ae57bc72e1ad2711151826e72a04a9d75f34c2f80b41a5aa",
+        "time": "2026-03-31T04:37:44+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              189
+            ]
+          ],
+          "raw_sha256": "0e08fdf3a5a407ee7b3de5f9db86c4b5a460c699078ec92adf778e379bbce1e3",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "a665a6190535326744f466a0cc0dfa04a701385fc7c4929a107ec37e15ef6c9d",
+          "time": "2025-08-21T05:38:19+00:00"
+        }
+      ],
+      "claim_id": "R18::c002",
+      "cutoffs": {
+        "Dev-T1": true,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/my-bi-mat-gan-thiet-bi-theo-doi-vao-lo-hang-chip-ai-4926600.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            189
+          ]
+        ],
+        "raw_sha256": "0e08fdf3a5a407ee7b3de5f9db86c4b5a460c699078ec92adf778e379bbce1e3",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "a665a6190535326744f466a0cc0dfa04a701385fc7c4929a107ec37e15ef6c9d",
+        "time": "2025-08-21T05:38:19+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              219
+            ]
+          ],
+          "raw_sha256": "12f5452ca959f305715e45f45700f67036a9ab7b19a8bd34cb6d95dac6eba5e3",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "e9ed36b0b83750205691aad543e65dcb4831fe4f1ca6c2a87c8e09811c0aa4a2",
+          "time": "2026-03-31T04:31:43+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              219
+            ]
+          ],
+          "raw_sha256": "61a2d6e049c3273ce3f07f6464306f58fbee6fd1ede8464e9f95846c1ef7fda5",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "e9ed36b0b83750205691aad543e65dcb4831fe4f1ca6c2a87c8e09811c0aa4a2",
+          "time": "2026-05-21T08:09:04+00:00"
+        }
+      ],
+      "claim_id": "R19::c002",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/meta-va-google-bi-buoc-toi-tao-nen-tang-gay-hai-cho-gioi-tre-5054925.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            219
+          ]
+        ],
+        "raw_sha256": "12f5452ca959f305715e45f45700f67036a9ab7b19a8bd34cb6d95dac6eba5e3",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "e9ed36b0b83750205691aad543e65dcb4831fe4f1ca6c2a87c8e09811c0aa4a2",
+        "time": "2026-03-31T04:31:43+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": false,
+          "offsets": [],
+          "raw_sha256": "23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2",
+          "statuses": [
+            "SPAN_ABSENT"
+          ],
+          "text_sha256": "1e3bdda5f5b512a12d71c6acde7617bbbe7850ec704baa28a12b98f2bf06b79c",
+          "time": "2025-04-03T18:28:33+00:00"
+        }
+      ],
+      "claim_id": "R21::c002",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": false
+      },
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "verified_capture": null
+    },
+    {
+      "candidates": [
+        {
+          "match": false,
+          "offsets": [],
+          "raw_sha256": "23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2",
+          "statuses": [
+            "SPAN_ABSENT",
+            "SPAN_ABSENT"
+          ],
+          "text_sha256": "1e3bdda5f5b512a12d71c6acde7617bbbe7850ec704baa28a12b98f2bf06b79c",
+          "time": "2025-04-03T18:28:33+00:00"
+        }
+      ],
+      "claim_id": "R21::c004",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": false
+      },
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "verified_capture": null
+    },
+    {
+      "candidates": [
+        {
+          "match": false,
+          "offsets": [],
+          "raw_sha256": "23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2",
+          "statuses": [
+            "SPAN_AMBIGUOUS",
+            "SPAN_ABSENT"
+          ],
+          "text_sha256": "1e3bdda5f5b512a12d71c6acde7617bbbe7850ec704baa28a12b98f2bf06b79c",
+          "time": "2025-04-03T18:28:33+00:00"
+        }
+      ],
+      "claim_id": "R21::c006",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": false
+      },
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "verified_capture": null
+    },
+    {
+      "candidates": [
+        {
+          "match": false,
+          "offsets": [],
+          "raw_sha256": "23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2",
+          "statuses": [
+            "SPAN_ABSENT",
+            "SPAN_ABSENT"
+          ],
+          "text_sha256": "1e3bdda5f5b512a12d71c6acde7617bbbe7850ec704baa28a12b98f2bf06b79c",
+          "time": "2025-04-03T18:28:33+00:00"
+        }
+      ],
+      "claim_id": "R21::c007",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": false
+      },
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "verified_capture": null
+    },
+    {
+      "candidates": [
+        {
+          "match": false,
+          "offsets": [],
+          "raw_sha256": "23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2",
+          "statuses": [
+            "SPAN_ABSENT"
+          ],
+          "text_sha256": "1e3bdda5f5b512a12d71c6acde7617bbbe7850ec704baa28a12b98f2bf06b79c",
+          "time": "2025-04-03T18:28:33+00:00"
+        }
+      ],
+      "claim_id": "R21::c008",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": false
+      },
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "verified_capture": null
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              204
+            ]
+          ],
+          "raw_sha256": "b805580ea43f93cc876cbacebe94dc37c13d59e9ad960c43c4ef4dee468ac1e7",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "0a05f97f0ae11807d47c99744efa22e36b40caa189857e9a88734802eabc5494",
+          "time": "2025-12-10T08:58:03+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              204
+            ]
+          ],
+          "raw_sha256": "39d2c12dadcd785a31e27362b8119ba6589f2051355d8615506217d49feaaf80",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "0a05f97f0ae11807d47c99744efa22e36b40caa189857e9a88734802eabc5494",
+          "time": "2025-12-29T21:59:44+00:00"
+        }
+      ],
+      "claim_id": "R25::c001",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/ceo-google-vibe-coding-khien-phat-trien-phan-mem-hap-dan-hon-4987721.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            204
+          ]
+        ],
+        "raw_sha256": "b805580ea43f93cc876cbacebe94dc37c13d59e9ad960c43c4ef4dee468ac1e7",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "0a05f97f0ae11807d47c99744efa22e36b40caa189857e9a88734802eabc5494",
+        "time": "2025-12-10T08:58:03+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              162
+            ],
+            [
+              1893,
+              2022
+            ]
+          ],
+          "raw_sha256": "d152d68a63a84906a3553997712a14da2687f861c8b58c468da8c1d00bd23378",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "4371a60ddc07229d05a20f913fbbda85b3709b1c4e9d60064b195e8e2fb1b0e1",
+          "time": "2025-09-30T08:04:59+00:00"
+        }
+      ],
+      "claim_id": "R26::c001",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            162
+          ],
+          [
+            1893,
+            2022
+          ]
+        ],
+        "raw_sha256": "d152d68a63a84906a3553997712a14da2687f861c8b58c468da8c1d00bd23378",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "4371a60ddc07229d05a20f913fbbda85b3709b1c4e9d60064b195e8e2fb1b0e1",
+        "time": "2025-09-30T08:04:59+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              162
+            ],
+            [
+              163,
+              419
+            ]
+          ],
+          "raw_sha256": "d152d68a63a84906a3553997712a14da2687f861c8b58c468da8c1d00bd23378",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "4371a60ddc07229d05a20f913fbbda85b3709b1c4e9d60064b195e8e2fb1b0e1",
+          "time": "2025-09-30T08:04:59+00:00"
+        }
+      ],
+      "claim_id": "R26::c002",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            162
+          ],
+          [
+            163,
+            419
+          ]
+        ],
+        "raw_sha256": "d152d68a63a84906a3553997712a14da2687f861c8b58c468da8c1d00bd23378",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "4371a60ddc07229d05a20f913fbbda85b3709b1c4e9d60064b195e8e2fb1b0e1",
+        "time": "2025-09-30T08:04:59+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              188
+            ]
+          ],
+          "raw_sha256": "54e14c8d10b4f6af11e85f51e10dc992025664c5a6264970bbb81788a0f67d2f",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "8d5a7fa933ff9cd29238aaf7bf73f71caa3995df64237b558e7df816c6ba1f09",
+          "time": "2025-04-04T12:03:53+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              188
+            ]
+          ],
+          "raw_sha256": "92857c4c9997f18f889b0f6e6335850b3275dd1c4af8775139703bc38c9f6798",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "8d5a7fa933ff9cd29238aaf7bf73f71caa3995df64237b558e7df816c6ba1f09",
+          "time": "2025-04-26T00:06:10+00:00"
+        }
+      ],
+      "claim_id": "R28::c001",
+      "cutoffs": {
+        "Dev-T1": true,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/ceo-nvidia-cach-mang-robot-hinh-nguoi-gan-hon-tuong-tuong-4863674.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            188
+          ]
+        ],
+        "raw_sha256": "54e14c8d10b4f6af11e85f51e10dc992025664c5a6264970bbb81788a0f67d2f",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "8d5a7fa933ff9cd29238aaf7bf73f71caa3995df64237b558e7df816c6ba1f09",
+        "time": "2025-04-04T12:03:53+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              163
+            ],
+            [
+              2295,
+              2395
+            ]
+          ],
+          "raw_sha256": "47f6de5126368847b4ec6fb4b43a43ac34ec7c1194c6b10b92ec39afcbcc3502",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "2a47c8382afffe1cdd1a73226650cbd5fe889ec2c43a8eacb87fb0a389824b0e",
+          "time": "2026-06-18T19:58:39+00:00"
+        }
+      ],
+      "claim_id": "R29::c002",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/startup-robot-hinh-nguoi-bi-boc-me-vi-dung-nguoi-that-5084523.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            163
+          ],
+          [
+            2295,
+            2395
+          ]
+        ],
+        "raw_sha256": "47f6de5126368847b4ec6fb4b43a43ac34ec7c1194c6b10b92ec39afcbcc3502",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "2a47c8382afffe1cdd1a73226650cbd5fe889ec2c43a8eacb87fb0a389824b0e",
+        "time": "2026-06-18T19:58:39+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              243
+            ]
+          ],
+          "raw_sha256": "b79a1d0241bb247c1a144ba2df243917afb5ab30182365d39731f635fe385505",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "2b5c6b92e70ae2d96e7d11664265cc56d69194fec9a71990549d52069910cc5e",
+          "time": "2025-10-30T23:44:12+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              243
+            ]
+          ],
+          "raw_sha256": "41fc0041ded21478fe32bce8e14c8de83368082b688edd4b654e8869a2f9f099",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "2b5c6b92e70ae2d96e7d11664265cc56d69194fec9a71990549d52069910cc5e",
+          "time": "2025-11-08T19:57:04+00:00"
+        }
+      ],
+      "claim_id": "R30::c001",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            243
+          ]
+        ],
+        "raw_sha256": "b79a1d0241bb247c1a144ba2df243917afb5ab30182365d39731f635fe385505",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "2b5c6b92e70ae2d96e7d11664265cc56d69194fec9a71990549d52069910cc5e",
+        "time": "2025-10-30T23:44:12+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              1544,
+              1728
+            ],
+            [
+              0,
+              243
+            ]
+          ],
+          "raw_sha256": "b79a1d0241bb247c1a144ba2df243917afb5ab30182365d39731f635fe385505",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "2b5c6b92e70ae2d96e7d11664265cc56d69194fec9a71990549d52069910cc5e",
+          "time": "2025-10-30T23:44:12+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              1544,
+              1728
+            ],
+            [
+              0,
+              243
+            ]
+          ],
+          "raw_sha256": "41fc0041ded21478fe32bce8e14c8de83368082b688edd4b654e8869a2f9f099",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "2b5c6b92e70ae2d96e7d11664265cc56d69194fec9a71990549d52069910cc5e",
+          "time": "2025-11-08T19:57:04+00:00"
+        }
+      ],
+      "claim_id": "R30::c003",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            1544,
+            1728
+          ],
+          [
+            0,
+            243
+          ]
+        ],
+        "raw_sha256": "b79a1d0241bb247c1a144ba2df243917afb5ab30182365d39731f635fe385505",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "2b5c6b92e70ae2d96e7d11664265cc56d69194fec9a71990549d52069910cc5e",
+        "time": "2025-10-30T23:44:12+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              196
+            ],
+            [
+              556,
+              683
+            ]
+          ],
+          "raw_sha256": "10804fafa38bef1d14ba86d915e0bf55957db3200fa10e9eb8e3bfd05934c919",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "69892a77bd9a3fe6a8a25705ec20670a6be99da9a313f5ed4dcb40576d64995a",
+          "time": "2025-12-17T12:08:22+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              196
+            ],
+            [
+              556,
+              683
+            ]
+          ],
+          "raw_sha256": "7da20486e6712ecbbc7edbccc4732c9517dad0d15687992c08db884c0353bdd1",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "69892a77bd9a3fe6a8a25705ec20670a6be99da9a313f5ed4dcb40576d64995a",
+          "time": "2026-01-15T23:47:32+00:00"
+        }
+      ],
+      "claim_id": "R32::c003",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/trung-quoc-kich-hoat-mang-luoi-dien-toan-ai-trai-dai-2-000-km-4992791.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            196
+          ],
+          [
+            556,
+            683
+          ]
+        ],
+        "raw_sha256": "10804fafa38bef1d14ba86d915e0bf55957db3200fa10e9eb8e3bfd05934c919",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "69892a77bd9a3fe6a8a25705ec20670a6be99da9a313f5ed4dcb40576d64995a",
+        "time": "2025-12-17T12:08:22+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              219
+            ]
+          ],
+          "raw_sha256": "ac6eee2ebef9f327e014711d06d73ef387706ed96c832cda45955a5b8f99441c",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "fd352b0167147604a338064c50c1d17ea690f03012fde398b3a2981caa866958",
+          "time": "2026-06-16T18:16:26+00:00"
+        }
+      ],
+      "claim_id": "R35::c003",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            219
+          ]
+        ],
+        "raw_sha256": "ac6eee2ebef9f327e014711d06d73ef387706ed96c832cda45955a5b8f99441c",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "fd352b0167147604a338064c50c1d17ea690f03012fde398b3a2981caa866958",
+        "time": "2026-06-16T18:16:26+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              219
+            ],
+            [
+              2949,
+              3123
+            ]
+          ],
+          "raw_sha256": "ac6eee2ebef9f327e014711d06d73ef387706ed96c832cda45955a5b8f99441c",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "fd352b0167147604a338064c50c1d17ea690f03012fde398b3a2981caa866958",
+          "time": "2026-06-16T18:16:26+00:00"
+        }
+      ],
+      "claim_id": "R35::c005",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            219
+          ],
+          [
+            2949,
+            3123
+          ]
+        ],
+        "raw_sha256": "ac6eee2ebef9f327e014711d06d73ef387706ed96c832cda45955a5b8f99441c",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "fd352b0167147604a338064c50c1d17ea690f03012fde398b3a2981caa866958",
+        "time": "2026-06-16T18:16:26+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              218
+            ]
+          ],
+          "raw_sha256": "51cd9a9f0df05faa5033d4b000216cebcb5d89fa28ab32e2f573abd922f3d0f4",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+          "time": "2025-08-04T16:55:13+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              218
+            ]
+          ],
+          "raw_sha256": "0da6e8ed25431d99624654491c604607f92a9cdee5a1616a42028063078dccb6",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+          "time": "2025-08-06T01:44:48+00:00"
+        }
+      ],
+      "claim_id": "R37::c001",
+      "cutoffs": {
+        "Dev-T1": true,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            218
+          ]
+        ],
+        "raw_sha256": "51cd9a9f0df05faa5033d4b000216cebcb5d89fa28ab32e2f573abd922f3d0f4",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+        "time": "2025-08-04T16:55:13+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              218
+            ],
+            [
+              4277,
+              4359
+            ]
+          ],
+          "raw_sha256": "51cd9a9f0df05faa5033d4b000216cebcb5d89fa28ab32e2f573abd922f3d0f4",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+          "time": "2025-08-04T16:55:13+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              218
+            ],
+            [
+              4277,
+              4359
+            ]
+          ],
+          "raw_sha256": "0da6e8ed25431d99624654491c604607f92a9cdee5a1616a42028063078dccb6",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+          "time": "2025-08-06T01:44:48+00:00"
+        }
+      ],
+      "claim_id": "R37::c002",
+      "cutoffs": {
+        "Dev-T1": true,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            218
+          ],
+          [
+            4277,
+            4359
+          ]
+        ],
+        "raw_sha256": "51cd9a9f0df05faa5033d4b000216cebcb5d89fa28ab32e2f573abd922f3d0f4",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+        "time": "2025-08-04T16:55:13+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              218
+            ],
+            [
+              4277,
+              4359
+            ],
+            [
+              4542,
+              4621
+            ]
+          ],
+          "raw_sha256": "51cd9a9f0df05faa5033d4b000216cebcb5d89fa28ab32e2f573abd922f3d0f4",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+          "time": "2025-08-04T16:55:13+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              218
+            ],
+            [
+              4277,
+              4359
+            ],
+            [
+              4542,
+              4621
+            ]
+          ],
+          "raw_sha256": "0da6e8ed25431d99624654491c604607f92a9cdee5a1616a42028063078dccb6",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+          "time": "2025-08-06T01:44:48+00:00"
+        }
+      ],
+      "claim_id": "R37::c004",
+      "cutoffs": {
+        "Dev-T1": true,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            218
+          ],
+          [
+            4277,
+            4359
+          ],
+          [
+            4542,
+            4621
+          ]
+        ],
+        "raw_sha256": "51cd9a9f0df05faa5033d4b000216cebcb5d89fa28ab32e2f573abd922f3d0f4",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+        "time": "2025-08-04T16:55:13+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              218
+            ],
+            [
+              2574,
+              2843
+            ]
+          ],
+          "raw_sha256": "51cd9a9f0df05faa5033d4b000216cebcb5d89fa28ab32e2f573abd922f3d0f4",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+          "time": "2025-08-04T16:55:13+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              218
+            ],
+            [
+              2574,
+              2843
+            ]
+          ],
+          "raw_sha256": "0da6e8ed25431d99624654491c604607f92a9cdee5a1616a42028063078dccb6",
+          "statuses": [
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+          "time": "2025-08-06T01:44:48+00:00"
+        }
+      ],
+      "claim_id": "R37::c005",
+      "cutoffs": {
+        "Dev-T1": true,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            218
+          ],
+          [
+            2574,
+            2843
+          ]
+        ],
+        "raw_sha256": "51cd9a9f0df05faa5033d4b000216cebcb5d89fa28ab32e2f573abd922f3d0f4",
+        "statuses": [
+          "SPAN_FOUND",
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+        "time": "2025-08-04T16:55:13+00:00"
+      }
+    },
+    {
+      "candidates": [
+        {
+          "match": false,
+          "offsets": [
+            [
+              616,
+              682
+            ],
+            [
+              683,
+              780
+            ]
+          ],
+          "raw_sha256": "957e52cca196bd2c7b5d0fae60b6fad62a4a1a3b8c159c3a31a4232cbfe0f3db",
+          "statuses": [
+            "SPAN_ABSENT",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "23b00d37dd7110589a1f97c3c867aa8bc7bcc36f5e3c0c254f953929c5997ba3",
+          "time": "2026-03-28T07:09:40+00:00"
+        }
+      ],
+      "claim_id": "R41::c006",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": false
+      },
+      "url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "verified_capture": null
+    },
+    {
+      "candidates": [
+        {
+          "match": false,
+          "offsets": [],
+          "raw_sha256": "957e52cca196bd2c7b5d0fae60b6fad62a4a1a3b8c159c3a31a4232cbfe0f3db",
+          "statuses": [
+            "SPAN_ABSENT"
+          ],
+          "text_sha256": "23b00d37dd7110589a1f97c3c867aa8bc7bcc36f5e3c0c254f953929c5997ba3",
+          "time": "2026-03-28T07:09:40+00:00"
+        }
+      ],
+      "claim_id": "R41::c007",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": false
+      },
+      "url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "verified_capture": null
+    },
+    {
+      "candidates": [
+        {
+          "match": false,
+          "offsets": [
+            [
+              616,
+              682
+            ],
+            [
+              855,
+              1010
+            ]
+          ],
+          "raw_sha256": "957e52cca196bd2c7b5d0fae60b6fad62a4a1a3b8c159c3a31a4232cbfe0f3db",
+          "statuses": [
+            "SPAN_ABSENT",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "23b00d37dd7110589a1f97c3c867aa8bc7bcc36f5e3c0c254f953929c5997ba3",
+          "time": "2026-03-28T07:09:40+00:00"
+        }
+      ],
+      "claim_id": "R41::c009",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": false,
+        "Dev-T3": false
+      },
+      "url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "verified_capture": null
+    },
+    {
+      "candidates": [
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              246
+            ]
+          ],
+          "raw_sha256": "f5fc1af900f86443a19d77e6fab4dc23ed91d55a95c37d8178bd7860a3a7fa89",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b6f68ca48d853ecb0d0745877e147a3b0b476e7186a6ba88ce970b062ef14077",
+          "time": "2025-11-12T08:37:02+00:00"
+        },
+        {
+          "match": true,
+          "offsets": [
+            [
+              0,
+              246
+            ]
+          ],
+          "raw_sha256": "84177b2caff893493bc50b4c0b42c20a2c7e9cc03e2230a9d4104e21e048b9d5",
+          "statuses": [
+            "SPAN_FOUND"
+          ],
+          "text_sha256": "b6f68ca48d853ecb0d0745877e147a3b0b476e7186a6ba88ce970b062ef14077",
+          "time": "2025-12-10T15:45:46+00:00"
+        }
+      ],
+      "claim_id": "R58::c001",
+      "cutoffs": {
+        "Dev-T1": false,
+        "Dev-T2": true,
+        "Dev-T3": true
+      },
+      "url": "https://vnexpress.net/nha-sang-lap-reddit-gioi-tre-dang-chon-kieu-mang-xa-hoi-moi-4961807.html",
+      "verified_capture": {
+        "match": true,
+        "offsets": [
+          [
+            0,
+            246
+          ]
+        ],
+        "raw_sha256": "f5fc1af900f86443a19d77e6fab4dc23ed91d55a95c37d8178bd7860a3a7fa89",
+        "statuses": [
+          "SPAN_FOUND"
+        ],
+        "text_sha256": "b6f68ca48d853ecb0d0745877e147a3b0b476e7186a6ba88ce970b062ef14077",
+        "time": "2025-11-12T08:37:02+00:00"
+      }
+    }
+  ]
+}

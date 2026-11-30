@@ -1,0 +1,84 @@
+{
+  "audit_id": "S410-DEV-03",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "scope_lock_sha256": "84682f808fa562327bffbdbdc494a685decb7f90f2228d67999add1920e2b4e9",
+  "request_log_sha256": "cdf671f13838a3db8c410789a223ad06403618a187b92514028f45230a183265",
+  "claim_trace_csv_sha256": "36c4aeb66ee07a364c2fa8a5562739d2f1f518363a77285534e63ef495900daf",
+  "target_urls_total": 30,
+  "urls_capture_found": 29,
+  "urls_archive_unreachable": 1,
+  "urls_no_capture_404": 0,
+  "target_claims_tuoitre": 134,
+  "verified_tuoitre_claims": 127,
+  "unverified_tuoitre_claims": 7,
+  "verified_rate_tuoitre": "127/134",
+  "prior_verified_vnexpress_claims": 149,
+  "combined_dev_verified_claims": 276,
+  "combined_dev_total_claims": 319,
+  "combined_dev_coverage": "276/319",
+  "integrity_violations": 0,
+  "integrity_errors": [],
+  "missing_reason_counts": {
+    "ARCHIVE_UNREACHABLE_OR_BLOCKED": 7
+  },
+  "offset_shifted_vs_rtxt_claim_count": 0,
+  "lag_days_min_median_max": [
+    0.0041,
+    0.0532,
+    4.8836
+  ],
+  "cutoff_eligibility_summary": {
+    "Dev-T1": {
+      "unchanged_eligible": 38,
+      "unchanged_excluded": 89,
+      "became_excluded": 0,
+      "became_eligible": 0
+    },
+    "Dev-T2": {
+      "unchanged_eligible": 96,
+      "unchanged_excluded": 31,
+      "became_excluded": 0,
+      "became_eligible": 0
+    },
+    "Dev-T3": {
+      "unchanged_eligible": 127,
+      "unchanged_excluded": 0,
+      "became_excluded": 0,
+      "became_eligible": 0
+    }
+  },
+  "flipped_examples": [],
+  "parse_error_examples": [],
+  "url_outcomes_detail": {
+    "https://tuoitre.vn/20-co-quan-nha-nuoc-doanh-nghiep-va-truong-dai-hoc-bat-tay-lam-ai-20250620220723005.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/ai-cham-tay-ban-nha-vo-dich-world-cup-2026-bong-da-sap-het-bat-ngo-20260530092915636.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/ai-dang-an-cap-luot-truy-cap-vao-trang-web-chan-bot-ai-de-xuat-tra-phi-truy-cap-20250808104735148.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/ai-khien-ky-nang-cua-bac-si-bi-mai-mot-20250814161451239.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm": "ARCHIVE_UNREACHABLE_OR_BLOCKED",
+    "https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/bo-cong-an-nghiem-khac-xu-ly-viec-dung-ai-deepfake-phat-tan-tin-sai-su-that-20260516173101964.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/can-canh-bao-ngap-lut-bang-cong-nghe-20251122082540704.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/chatgpt-giam-loi-chu-meo-sai-chinh-ta-khi-tao-anh-20260424153125694.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/cuoc-dua-khoc-liet-gianh-nhan-tai-tri-tue-nhan-tao-20251008114350206.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/du-lieu-chi-tao-ra-gia-tri-khi-du-tin-cay-10026082714174181.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/hau-truong-ai-chuyen-van-ban-thanh-video-trong-vai-phut-20250815190549144.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/itech-expo-2026-ban-dan-va-phan-cung-chuyen-sau-la-tam-diem-100260818144707315.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/moi-cu-click-la-du-lieu-ban-bi-theo-doi-tinh-vi-toi-muc-nao-20250530142634708.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/nhieu-phuong-thuc-ma-hoa-khong-con-bao-dam-an-toan-truoc-dien-toan-luong-tu-20260522134739813.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/phat-huy-vai-tro-tri-thuc-khoa-hoc-cong-nghe-trong-ky-nguyen-so-20250429211335172.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/pho-thu-tuong-ho-quoc-dung-conviction-2026-ket-noi-chinh-sach-cong-nghe-nguon-luc-va-thi-truong-100260814100235801.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/san-pham-do-ai-tao-ra-co-duoc-cong-nhan-ban-quyen-bo-truong-nguyen-manh-hung-neu-cach-quan-ly-20251124102745808.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/thu-tuong-asean-can-co-che-phoi-hop-du-lieu-dung-chung-phat-trien-tri-tue-nhan-tao-20260115133026464.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/tong-bi-thu-chu-tich-nuoc-dac-biet-coi-trong-bao-dam-an-ninh-mang-an-ninh-du-lieu-an-toan-thong-tin-100260709215645731.htm": "CAPTURE_FOUND",
+    "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm": "CAPTURE_FOUND"
+  }
+}

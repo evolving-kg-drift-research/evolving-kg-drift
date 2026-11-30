@@ -1,0 +1,2010 @@
+{
+  "audit_id": "S410-DEV-02",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "locked_at_real": "2026-11-30T12:22:13+00:00",
+  "git_commit": "1232c4e734e4f898e3f56925986a28531060bb6a",
+  "dirty_state": true,
+  "selection_rule": "Select exactly the 149 rows from DEV-01 claim_trace.csv where primary_missing_reason == 'PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_FILE_MISSING', preserving original denominator 319.",
+  "denominator_total_locked_claims": 319,
+  "recovery_target_claim_count": 149,
+  "unique_reading_count": 30,
+  "candidate_wayback_sv_count": 33,
+  "candidate_wayback_sv_ids": [
+    "sourceversion_0e1450bd74af549ef93d8b6349ff4ae4",
+    "sourceversion_191be577df8c401614fb65b420543880",
+    "sourceversion_1e7bf6e663f6d616862e41d2f1331964",
+    "sourceversion_2824fb738181aad491dd0478d86bee7c",
+    "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b",
+    "sourceversion_3071b0984277aa3a311d082942a70436",
+    "sourceversion_319f25384080b1ca0380cc414b1ababc",
+    "sourceversion_3e8de92e37be6a1cf7e5c926d431927b",
+    "sourceversion_456ad07e66d7fe74291e053b852f8ae6",
+    "sourceversion_46a1bf9b001a0958be3638b14d02f021",
+    "sourceversion_4fb65d98a3d46db79d90a073859682e6",
+    "sourceversion_543e621524fc24debd5ce4e07ca0fb00",
+    "sourceversion_64c9793689de1a406d3b724e492424a8",
+    "sourceversion_72720f0785e3c10c34a806d9026eb98d",
+    "sourceversion_750bb02a18f4c7e2151127033b6fbb4f",
+    "sourceversion_7b8883cd593249119239144f8c9fba9a",
+    "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de",
+    "sourceversion_9103140c948ac80a93521da16a893257",
+    "sourceversion_9642850533337a04012ce8d9e3a7e755",
+    "sourceversion_a02af54aee3b758aa1b8a0118772c382",
+    "sourceversion_ae66df30915527cf12b4f33cef247a58",
+    "sourceversion_b87dd6124aa6c08cfda182b03c84cc79",
+    "sourceversion_be3562f73211796eeffa25d2715010e3",
+    "sourceversion_c524843df410f9f075f8470c052cfe0b",
+    "sourceversion_ceaa74c703a455e0755662f6c5bd6b83",
+    "sourceversion_d35b02cdc7bc21ee177a150072f6512a",
+    "sourceversion_debc074d45bb4718be6f65ca6ea5de17",
+    "sourceversion_e30c1f71fae761fd2ec2df6b268b24c3",
+    "sourceversion_edd6efd463bae6d9f0f70d0d589de5c6",
+    "sourceversion_edef3718110d13b88892d89addcb90be",
+    "sourceversion_f103d48820164e41a53ee9fe806ada0a",
+    "sourceversion_f915ffd89c6c824a03d0b694bd8d5f15",
+    "sourceversion_f9dd2381ecca5487fd6522a169cd89fb"
+  ],
+  "input_files_sha256": {
+    "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/sample_lock.json": "64fab37a2d7c6f8dae8af521bbaf6b3d05f3b861384a932841e5abe9a3533fb3",
+    "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/claim_trace.csv": "7bd2065b590a402bbd7c7e0f185d3dd34903212c533cbb18494274135c43de04",
+    "/mnt/c/Users/ducan/AppData/Local/Temp/s44-receipts-5a11679a74a8436f8e000cb3431458a4/kg-data-pre-gate-a-audit-v1.tar.zst": "9d72dfce30a63a1048e4e20cc08784a900e3de5d22401f6fe51af96cbedb5184",
+    "data/evolving_kg_downstream_v3_1/tables/source_versions.parquet": "065a2477292145f428359e9c250d320b7f4663643b7897220579ec5c8edf02fb",
+    "data/evolving_kg_downstream_v3_1/tables/retrievals.parquet": "23d67689080d7c10dfd4db32d409698459c048baa1ed6d281fc74b8cab29e5da",
+    "data/evolving_kg_downstream_v3_1/tables/raw_inventory.parquet": "2f1bec90c38e22348d7db6238d2914f6b0e6c011185fdf1c3cd8c7fc3095d611",
+    "data/evolving_kg_downstream_v3_1/tables/document_memberships.parquet": "36f8307a8362761ae72245cbd6a6d130484745f9dbd5c91e41870c2ab1778f72",
+    "data/evolving_kg_downstream_v3_1/tables/body_variants.parquet": "c789ba3321d8e4c409f18eba4f7263327c4e4c116df11130cad7962db20107b2"
+  },
+  "target_list_sha256": "b12e996003ee785b535afcfd3d9d54dd53016a0fa6705f493c3382a25da14bc4",
+  "candidate_svs_sha256": "331ac43871938115eebce89da10e92a6cd6e1c14a5890ba64dec6b5cd9cce2dc",
+  "target_claims": [
+    {
+      "claim_id": "R01::c001",
+      "reading_id": "R01",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0001",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-09T01:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b"
+      ]
+    },
+    {
+      "claim_id": "R01::c002",
+      "reading_id": "R01",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0002",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-09T01:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b"
+      ]
+    },
+    {
+      "claim_id": "R01::c003",
+      "reading_id": "R01",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0003",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-09T01:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b"
+      ]
+    },
+    {
+      "claim_id": "R01::c004",
+      "reading_id": "R01",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0004",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-09T01:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b"
+      ]
+    },
+    {
+      "claim_id": "R01::c005",
+      "reading_id": "R01",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0005",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-09T01:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b"
+      ]
+    },
+    {
+      "claim_id": "R01::c006",
+      "reading_id": "R01",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0006",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-09T01:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b"
+      ]
+    },
+    {
+      "claim_id": "R01::c007",
+      "reading_id": "R01",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0007",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-09T01:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2f5a0f3407b15063ff19ebb1ab6c3f0b"
+      ]
+    },
+    {
+      "claim_id": "R07::c002",
+      "reading_id": "R07",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0029",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-26T11:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_750bb02a18f4c7e2151127033b6fbb4f"
+      ]
+    },
+    {
+      "claim_id": "R07::c003",
+      "reading_id": "R07",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0030",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-26T11:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_750bb02a18f4c7e2151127033b6fbb4f"
+      ]
+    },
+    {
+      "claim_id": "R09::c002",
+      "reading_id": "R09",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0033",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-01-31T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_be3562f73211796eeffa25d2715010e3",
+        "sourceversion_edd6efd463bae6d9f0f70d0d589de5c6"
+      ]
+    },
+    {
+      "claim_id": "R11::c001",
+      "reading_id": "R11",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0038",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-31T08:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_9103140c948ac80a93521da16a893257"
+      ]
+    },
+    {
+      "claim_id": "R11::c002",
+      "reading_id": "R11",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0039",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-31T08:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_9103140c948ac80a93521da16a893257"
+      ]
+    },
+    {
+      "claim_id": "R11::c003",
+      "reading_id": "R11",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0040",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-31T08:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_9103140c948ac80a93521da16a893257"
+      ]
+    },
+    {
+      "claim_id": "R11::c004",
+      "reading_id": "R11",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0041",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-31T08:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_9103140c948ac80a93521da16a893257"
+      ]
+    },
+    {
+      "claim_id": "R11::c005",
+      "reading_id": "R11",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0042",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-05-31T08:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_9103140c948ac80a93521da16a893257"
+      ]
+    },
+    {
+      "claim_id": "R12::c003",
+      "reading_id": "R12",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0045",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_f103d48820164e41a53ee9fe806ada0a"
+      ]
+    },
+    {
+      "claim_id": "R12::c006",
+      "reading_id": "R12",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0048",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_f103d48820164e41a53ee9fe806ada0a"
+      ]
+    },
+    {
+      "claim_id": "R12::c007",
+      "reading_id": "R12",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0049",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_f103d48820164e41a53ee9fe806ada0a"
+      ]
+    },
+    {
+      "claim_id": "R12::c008",
+      "reading_id": "R12",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0050",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_f103d48820164e41a53ee9fe806ada0a"
+      ]
+    },
+    {
+      "claim_id": "R12::c009",
+      "reading_id": "R12",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0051",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_f103d48820164e41a53ee9fe806ada0a"
+      ]
+    },
+    {
+      "claim_id": "R14::c001",
+      "reading_id": "R14",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0056",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-24T17:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_191be577df8c401614fb65b420543880"
+      ]
+    },
+    {
+      "claim_id": "R14::c003",
+      "reading_id": "R14",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0058",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-24T17:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_191be577df8c401614fb65b420543880"
+      ]
+    },
+    {
+      "claim_id": "R14::c004",
+      "reading_id": "R14",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0059",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-24T17:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_191be577df8c401614fb65b420543880"
+      ]
+    },
+    {
+      "claim_id": "R15::c002",
+      "reading_id": "R15",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0062",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-30T11:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_d35b02cdc7bc21ee177a150072f6512a"
+      ]
+    },
+    {
+      "claim_id": "R15::c003",
+      "reading_id": "R15",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0063",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-30T11:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_d35b02cdc7bc21ee177a150072f6512a"
+      ]
+    },
+    {
+      "claim_id": "R15::c004",
+      "reading_id": "R15",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0064",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-30T11:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_d35b02cdc7bc21ee177a150072f6512a"
+      ]
+    },
+    {
+      "claim_id": "R17::c001",
+      "reading_id": "R17",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0067",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-23T06:20:28+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_a02af54aee3b758aa1b8a0118772c382",
+        "sourceversion_ae66df30915527cf12b4f33cef247a58"
+      ]
+    },
+    {
+      "claim_id": "R17::c002",
+      "reading_id": "R17",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0068",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-23T06:20:28+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_a02af54aee3b758aa1b8a0118772c382",
+        "sourceversion_ae66df30915527cf12b4f33cef247a58"
+      ]
+    },
+    {
+      "claim_id": "R17::c003",
+      "reading_id": "R17",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0069",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-23T06:20:28+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_a02af54aee3b758aa1b8a0118772c382",
+        "sourceversion_ae66df30915527cf12b4f33cef247a58"
+      ]
+    },
+    {
+      "claim_id": "R17::c004",
+      "reading_id": "R17",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0070",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-23T06:20:28+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_a02af54aee3b758aa1b8a0118772c382",
+        "sourceversion_ae66df30915527cf12b4f33cef247a58"
+      ]
+    },
+    {
+      "claim_id": "R17::c005",
+      "reading_id": "R17",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0073",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-23T06:20:28+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_a02af54aee3b758aa1b8a0118772c382",
+        "sourceversion_ae66df30915527cf12b4f33cef247a58"
+      ]
+    },
+    {
+      "claim_id": "R18::c001",
+      "reading_id": "R18",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0074",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-08-14T03:16:08+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_543e621524fc24debd5ce4e07ca0fb00"
+      ]
+    },
+    {
+      "claim_id": "R18::c003",
+      "reading_id": "R18",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0077",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-08-14T03:16:08+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_543e621524fc24debd5ce4e07ca0fb00"
+      ]
+    },
+    {
+      "claim_id": "R18::c004",
+      "reading_id": "R18",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0078",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-08-14T03:16:08+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_543e621524fc24debd5ce4e07ca0fb00"
+      ]
+    },
+    {
+      "claim_id": "R19::c001",
+      "reading_id": "R19",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0079",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-26T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_e30c1f71fae761fd2ec2df6b268b24c3"
+      ]
+    },
+    {
+      "claim_id": "R19::c003",
+      "reading_id": "R19",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0081",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-26T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_e30c1f71fae761fd2ec2df6b268b24c3"
+      ]
+    },
+    {
+      "claim_id": "R19::c004",
+      "reading_id": "R19",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0082",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-26T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_e30c1f71fae761fd2ec2df6b268b24c3"
+      ]
+    },
+    {
+      "claim_id": "R21::c001",
+      "reading_id": "R21",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0086",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_c524843df410f9f075f8470c052cfe0b"
+      ]
+    },
+    {
+      "claim_id": "R21::c003",
+      "reading_id": "R21",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0088",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_c524843df410f9f075f8470c052cfe0b"
+      ]
+    },
+    {
+      "claim_id": "R21::c005",
+      "reading_id": "R21",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0090",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_c524843df410f9f075f8470c052cfe0b"
+      ]
+    },
+    {
+      "claim_id": "R21::c009",
+      "reading_id": "R21",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0094",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_c524843df410f9f075f8470c052cfe0b"
+      ]
+    },
+    {
+      "claim_id": "R25::c002",
+      "reading_id": "R25",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0126",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-29T22:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_b87dd6124aa6c08cfda182b03c84cc79"
+      ]
+    },
+    {
+      "claim_id": "R25::c003",
+      "reading_id": "R25",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0127",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-29T22:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_b87dd6124aa6c08cfda182b03c84cc79"
+      ]
+    },
+    {
+      "claim_id": "R26::c003",
+      "reading_id": "R26",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0131",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_64c9793689de1a406d3b724e492424a8"
+      ]
+    },
+    {
+      "claim_id": "R26::c004",
+      "reading_id": "R26",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0132",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_64c9793689de1a406d3b724e492424a8"
+      ]
+    },
+    {
+      "claim_id": "R26::c005",
+      "reading_id": "R26",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0133",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_64c9793689de1a406d3b724e492424a8"
+      ]
+    },
+    {
+      "claim_id": "R26::c006",
+      "reading_id": "R26",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0134",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_64c9793689de1a406d3b724e492424a8"
+      ]
+    },
+    {
+      "claim_id": "R26::c007",
+      "reading_id": "R26",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0135",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_64c9793689de1a406d3b724e492424a8"
+      ]
+    },
+    {
+      "claim_id": "R26::c008",
+      "reading_id": "R26",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0136",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_64c9793689de1a406d3b724e492424a8"
+      ]
+    },
+    {
+      "claim_id": "R26::c009",
+      "reading_id": "R26",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0137",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_64c9793689de1a406d3b724e492424a8"
+      ]
+    },
+    {
+      "claim_id": "R27::c001",
+      "reading_id": "R27",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0138",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c002",
+      "reading_id": "R27",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0139",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c003",
+      "reading_id": "R27",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0140",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c004",
+      "reading_id": "R27",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0141",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c005",
+      "reading_id": "R27",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0142",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c006",
+      "reading_id": "R27",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0143",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c007",
+      "reading_id": "R27",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0144",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c008",
+      "reading_id": "R27",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0145",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c009",
+      "reading_id": "R27",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0146",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R27::c010",
+      "reading_id": "R27",
+      "claim_index": 10,
+      "source_ticket_id": "ADJ_0147",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2026-02-16T09:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7eba12ed4c7a74bdfd03b37d53e4e0de"
+      ]
+    },
+    {
+      "claim_id": "R28::c002",
+      "reading_id": "R28",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0149",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-21T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7b8883cd593249119239144f8c9fba9a"
+      ]
+    },
+    {
+      "claim_id": "R28::c003",
+      "reading_id": "R28",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0150",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-21T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7b8883cd593249119239144f8c9fba9a"
+      ]
+    },
+    {
+      "claim_id": "R28::c004",
+      "reading_id": "R28",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0151",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-21T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7b8883cd593249119239144f8c9fba9a"
+      ]
+    },
+    {
+      "claim_id": "R28::c005",
+      "reading_id": "R28",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0152",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-21T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7b8883cd593249119239144f8c9fba9a"
+      ]
+    },
+    {
+      "claim_id": "R28::c006",
+      "reading_id": "R28",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0153",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-21T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7b8883cd593249119239144f8c9fba9a"
+      ]
+    },
+    {
+      "claim_id": "R28::c007",
+      "reading_id": "R28",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0154",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-03-21T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_7b8883cd593249119239144f8c9fba9a"
+      ]
+    },
+    {
+      "claim_id": "R29::c001",
+      "reading_id": "R29",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0155",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-06-11T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_ceaa74c703a455e0755662f6c5bd6b83"
+      ]
+    },
+    {
+      "claim_id": "R29::c003",
+      "reading_id": "R29",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0157",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-06-11T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_ceaa74c703a455e0755662f6c5bd6b83"
+      ]
+    },
+    {
+      "claim_id": "R29::c004",
+      "reading_id": "R29",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0158",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-06-11T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_ceaa74c703a455e0755662f6c5bd6b83"
+      ]
+    },
+    {
+      "claim_id": "R29::c005",
+      "reading_id": "R29",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0159",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-06-11T12:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_ceaa74c703a455e0755662f6c5bd6b83"
+      ]
+    },
+    {
+      "claim_id": "R30::c002",
+      "reading_id": "R30",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0161",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-10-13T08:28:42+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_9642850533337a04012ce8d9e3a7e755"
+      ]
+    },
+    {
+      "claim_id": "R32::c001",
+      "reading_id": "R32",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0165",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-12-11T22:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_3071b0984277aa3a311d082942a70436"
+      ]
+    },
+    {
+      "claim_id": "R32::c002",
+      "reading_id": "R32",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0166",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-12-11T22:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_3071b0984277aa3a311d082942a70436"
+      ]
+    },
+    {
+      "claim_id": "R34::c001",
+      "reading_id": "R34",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0169",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-13T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_319f25384080b1ca0380cc414b1ababc"
+      ]
+    },
+    {
+      "claim_id": "R34::c002",
+      "reading_id": "R34",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0170",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-13T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_319f25384080b1ca0380cc414b1ababc"
+      ]
+    },
+    {
+      "claim_id": "R34::c003",
+      "reading_id": "R34",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0171",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-13T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_319f25384080b1ca0380cc414b1ababc"
+      ]
+    },
+    {
+      "claim_id": "R34::c004",
+      "reading_id": "R34",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0172",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-13T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_319f25384080b1ca0380cc414b1ababc"
+      ]
+    },
+    {
+      "claim_id": "R34::c005",
+      "reading_id": "R34",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0173",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-13T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_319f25384080b1ca0380cc414b1ababc"
+      ]
+    },
+    {
+      "claim_id": "R35::c001",
+      "reading_id": "R35",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0174",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-06-12T14:39:41+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_1e7bf6e663f6d616862e41d2f1331964"
+      ]
+    },
+    {
+      "claim_id": "R35::c002",
+      "reading_id": "R35",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0175",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-06-12T14:39:41+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_1e7bf6e663f6d616862e41d2f1331964"
+      ]
+    },
+    {
+      "claim_id": "R35::c004",
+      "reading_id": "R35",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0177",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-06-12T14:39:41+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_1e7bf6e663f6d616862e41d2f1331964"
+      ]
+    },
+    {
+      "claim_id": "R37::c003",
+      "reading_id": "R37",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0188",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-07-29T00:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_72720f0785e3c10c34a806d9026eb98d"
+      ]
+    },
+    {
+      "claim_id": "R39::c001",
+      "reading_id": "R39",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0200",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-11T02:10:48+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_3e8de92e37be6a1cf7e5c926d431927b"
+      ]
+    },
+    {
+      "claim_id": "R39::c002",
+      "reading_id": "R39",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0201",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-11T02:10:48+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_3e8de92e37be6a1cf7e5c926d431927b"
+      ]
+    },
+    {
+      "claim_id": "R39::c003",
+      "reading_id": "R39",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0202",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-11T02:10:48+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_3e8de92e37be6a1cf7e5c926d431927b"
+      ]
+    },
+    {
+      "claim_id": "R39::c004",
+      "reading_id": "R39",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0203",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-11T02:10:48+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_3e8de92e37be6a1cf7e5c926d431927b"
+      ]
+    },
+    {
+      "claim_id": "R41::c001",
+      "reading_id": "R41",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0215",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_debc074d45bb4718be6f65ca6ea5de17"
+      ]
+    },
+    {
+      "claim_id": "R41::c002",
+      "reading_id": "R41",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0216",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_debc074d45bb4718be6f65ca6ea5de17"
+      ]
+    },
+    {
+      "claim_id": "R41::c003",
+      "reading_id": "R41",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0217",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_debc074d45bb4718be6f65ca6ea5de17"
+      ]
+    },
+    {
+      "claim_id": "R41::c004",
+      "reading_id": "R41",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0218",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_debc074d45bb4718be6f65ca6ea5de17"
+      ]
+    },
+    {
+      "claim_id": "R41::c005",
+      "reading_id": "R41",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0219",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_debc074d45bb4718be6f65ca6ea5de17"
+      ]
+    },
+    {
+      "claim_id": "R41::c008",
+      "reading_id": "R41",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0222",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_debc074d45bb4718be6f65ca6ea5de17"
+      ]
+    },
+    {
+      "claim_id": "R41::c010",
+      "reading_id": "R41",
+      "claim_index": 10,
+      "source_ticket_id": "ADJ_0224",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_debc074d45bb4718be6f65ca6ea5de17"
+      ]
+    },
+    {
+      "claim_id": "R43::c001",
+      "reading_id": "R43",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0234",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-12-18T03:21:44+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2824fb738181aad491dd0478d86bee7c"
+      ]
+    },
+    {
+      "claim_id": "R43::c002",
+      "reading_id": "R43",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0235",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-12-18T03:21:44+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_2824fb738181aad491dd0478d86bee7c"
+      ]
+    },
+    {
+      "claim_id": "R44::c001",
+      "reading_id": "R44",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0237",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R44::c002",
+      "reading_id": "R44",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0238",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R44::c003",
+      "reading_id": "R44",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0239",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R44::c004",
+      "reading_id": "R44",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0240",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R44::c005",
+      "reading_id": "R44",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0241",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R44::c006",
+      "reading_id": "R44",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0242",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R44::c007",
+      "reading_id": "R44",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0243",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R44::c008",
+      "reading_id": "R44",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0244",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R44::c009",
+      "reading_id": "R44",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0245",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-29T10:04:15+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_456ad07e66d7fe74291e053b852f8ae6"
+      ]
+    },
+    {
+      "claim_id": "R48::c001",
+      "reading_id": "R48",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0261",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c002",
+      "reading_id": "R48",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0262",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c003",
+      "reading_id": "R48",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0263",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c004",
+      "reading_id": "R48",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0264",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c005",
+      "reading_id": "R48",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0265",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c006",
+      "reading_id": "R48",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0266",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c007",
+      "reading_id": "R48",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0267",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c008",
+      "reading_id": "R48",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0268",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c009",
+      "reading_id": "R48",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0269",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c010",
+      "reading_id": "R48",
+      "claim_index": 10,
+      "source_ticket_id": "ADJ_0270",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c011",
+      "reading_id": "R48",
+      "claim_index": 11,
+      "source_ticket_id": "ADJ_0271",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c012",
+      "reading_id": "R48",
+      "claim_index": 12,
+      "source_ticket_id": "ADJ_0272",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c013",
+      "reading_id": "R48",
+      "claim_index": 13,
+      "source_ticket_id": "ADJ_0273",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c014",
+      "reading_id": "R48",
+      "claim_index": 14,
+      "source_ticket_id": "ADJ_0274",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c015",
+      "reading_id": "R48",
+      "claim_index": 15,
+      "source_ticket_id": "ADJ_0275",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c016",
+      "reading_id": "R48",
+      "claim_index": 16,
+      "source_ticket_id": "ADJ_0276",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c017",
+      "reading_id": "R48",
+      "claim_index": 17,
+      "source_ticket_id": "ADJ_0277",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c018",
+      "reading_id": "R48",
+      "claim_index": 18,
+      "source_ticket_id": "ADJ_0279",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c019",
+      "reading_id": "R48",
+      "claim_index": 19,
+      "source_ticket_id": "ADJ_0280",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c020",
+      "reading_id": "R48",
+      "claim_index": 20,
+      "source_ticket_id": "ADJ_0281",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R48::c021",
+      "reading_id": "R48",
+      "claim_index": 21,
+      "source_ticket_id": "ADJ_0282",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-07-10T07:27:53+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_4fb65d98a3d46db79d90a073859682e6"
+      ]
+    },
+    {
+      "claim_id": "R56::c001",
+      "reading_id": "R56",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0312",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-08-29T08:37:30+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_f915ffd89c6c824a03d0b694bd8d5f15"
+      ]
+    },
+    {
+      "claim_id": "R56::c002",
+      "reading_id": "R56",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0313",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-08-29T08:37:30+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_f915ffd89c6c824a03d0b694bd8d5f15"
+      ]
+    },
+    {
+      "claim_id": "R56::c003",
+      "reading_id": "R56",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0314",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW1",
+      "old_dev_evidence_observed_at": "2025-08-29T08:37:30+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_f915ffd89c6c824a03d0b694bd8d5f15"
+      ]
+    },
+    {
+      "claim_id": "R58::c002",
+      "reading_id": "R58",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0320",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-09T06:01:55+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_0e1450bd74af549ef93d8b6349ff4ae4"
+      ]
+    },
+    {
+      "claim_id": "R58::c003",
+      "reading_id": "R58",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0321",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-09T06:01:55+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_0e1450bd74af549ef93d8b6349ff4ae4"
+      ]
+    },
+    {
+      "claim_id": "R58::c004",
+      "reading_id": "R58",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0322",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-09T06:01:55+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_0e1450bd74af549ef93d8b6349ff4ae4"
+      ]
+    },
+    {
+      "claim_id": "R59::c001",
+      "reading_id": "R59",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0323",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c002",
+      "reading_id": "R59",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0324",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c003",
+      "reading_id": "R59",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0325",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c004",
+      "reading_id": "R59",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0326",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c005",
+      "reading_id": "R59",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0327",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c006",
+      "reading_id": "R59",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0328",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c007",
+      "reading_id": "R59",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0329",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c008",
+      "reading_id": "R59",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0330",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c009",
+      "reading_id": "R59",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0331",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c010",
+      "reading_id": "R59",
+      "claim_index": 10,
+      "source_ticket_id": "ADJ_0332",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c011",
+      "reading_id": "R59",
+      "claim_index": 11,
+      "source_ticket_id": "ADJ_0333",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R59::c012",
+      "reading_id": "R59",
+      "claim_index": 12,
+      "source_ticket_id": "ADJ_0334",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW2",
+      "old_dev_evidence_observed_at": "2025-11-30T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_edef3718110d13b88892d89addcb90be"
+      ]
+    },
+    {
+      "claim_id": "R60::c001",
+      "reading_id": "R60",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0336",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-12T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_46a1bf9b001a0958be3638b14d02f021",
+        "sourceversion_f9dd2381ecca5487fd6522a169cd89fb"
+      ]
+    },
+    {
+      "claim_id": "R60::c002",
+      "reading_id": "R60",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0337",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-12T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_46a1bf9b001a0958be3638b14d02f021",
+        "sourceversion_f9dd2381ecca5487fd6522a169cd89fb"
+      ]
+    },
+    {
+      "claim_id": "R60::c003",
+      "reading_id": "R60",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0338",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-12T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_46a1bf9b001a0958be3638b14d02f021",
+        "sourceversion_f9dd2381ecca5487fd6522a169cd89fb"
+      ]
+    },
+    {
+      "claim_id": "R60::c004",
+      "reading_id": "R60",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0339",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-12T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_46a1bf9b001a0958be3638b14d02f021",
+        "sourceversion_f9dd2381ecca5487fd6522a169cd89fb"
+      ]
+    },
+    {
+      "claim_id": "R60::c005",
+      "reading_id": "R60",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0340",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-12T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_46a1bf9b001a0958be3638b14d02f021",
+        "sourceversion_f9dd2381ecca5487fd6522a169cd89fb"
+      ]
+    },
+    {
+      "claim_id": "R60::c006",
+      "reading_id": "R60",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0342",
+      "story_group_id": "sg_0853b69245420157",
+      "source_id": "vnexpress_sohoa",
+      "window_id": "CW3",
+      "old_dev_evidence_observed_at": "2026-08-12T02:00:00+00:00",
+      "alt_archive_sv_ids": [
+        "sourceversion_46a1bf9b001a0958be3638b14d02f021",
+        "sourceversion_f9dd2381ecca5487fd6522a169cd89fb"
+      ]
+    }
+  ]
+}

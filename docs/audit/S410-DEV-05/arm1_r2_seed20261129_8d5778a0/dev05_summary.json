@@ -1,0 +1,78 @@
+{
+  "audit_id": "S410-DEV-05",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "network_requests": 0,
+  "scope_lock_sha256": "853c254f297061424870ac1e49c5df8bfc28e84ad610f6bc5deb4d1bf32429ac",
+  "claim_trace_sha256": "64d64fa404c9f3947cdb536bddf28f387d5ca46d488a2ba563162fb754269b7f",
+  "verifier": {
+    "path": "scripts/s410_dev05_verify.py",
+    "sha256": "935ba7cd2ee673cfda5487bfaf84a736e43a456bc7e23a85a5ee641c61f42e9d"
+  },
+  "candidates_evaluated": 4,
+  "new_candidates_by_url": {
+    "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html": 1
+  },
+  "locator_checks": [
+    {
+      "candidate_id": "DEV02-470c052cfe0b",
+      "line": 84,
+      "acquisition_event_id_match": true,
+      "url_match": true,
+      "capture_time_match": true,
+      "final_url_timestamp_match": true,
+      "http_status": 200,
+      "content_hash_equals_blob_sha256": true
+    },
+    {
+      "candidate_id": "DEV02-65ca6ea5de17",
+      "line": 96,
+      "acquisition_event_id_match": true,
+      "url_match": true,
+      "capture_time_match": true,
+      "final_url_timestamp_match": true,
+      "http_status": 200,
+      "content_hash_equals_blob_sha256": true
+    }
+  ],
+  "legacy_control_checks": [
+    {
+      "candidate_id": "DEV02-470c052cfe0b",
+      "legacy_body_sha256_match": true
+    },
+    {
+      "candidate_id": "DEV02-65ca6ea5de17",
+      "legacy_body_sha256_match": true
+    }
+  ],
+  "same_time_byte_checks": [
+    {
+      "candidate_id": "DEV02-65ca6ea5de17",
+      "capture_utc": "2026-03-28T07:09:40+00:00",
+      "dev04_wire": "gzip",
+      "dev04_decoded_sha256": "d7636f3899101964b581c2a121a9866b38e1648261fc815a503df5b97454f59d",
+      "dev02_blob_sha256": "d7636f3899101964b581c2a121a9866b38e1648261fc815a503df5b97454f59d",
+      "bytes_equal": true
+    }
+  ],
+  "dev04b_reproduction_all_equal": true,
+  "two_pass_reversed_order_equal": true,
+  "claims_planned": 8,
+  "claims_verified_k": 0,
+  "reason_counts": {
+    "SPAN_MISSING": 4,
+    "REPEATED_PASSAGE": 1,
+    "NO_NEW_CAPTURE+PARTIAL_MATCH_REVIEWED": 2,
+    "NO_NEW_CAPTURE+SPAN_MISSING_REVIEWED": 1
+  },
+  "eligible_verified_claims_by_cutoff": {
+    "Dev-T1": 0,
+    "Dev-T2": 0,
+    "Dev-T3": 0
+  },
+  "headline": {
+    "k_of_8": "0/8",
+    "vnexpress_after": "177/185",
+    "dev_total_after": "304/319"
+  },
+  "tuoitre_claims_untouched": 7
+}

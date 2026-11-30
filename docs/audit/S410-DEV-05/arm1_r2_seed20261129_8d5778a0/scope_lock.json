@@ -1,0 +1,355 @@
+{
+  "audit_id": "S410-DEV-05",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "locked_at_real": "2026-11-30T13:50:39+00:00",
+  "network_requests": 0,
+  "denominators": {
+    "vnexpress_total": 185,
+    "dev_total": 319,
+    "vnexpress_verified_before": 177,
+    "dev_verified_before": 304
+  },
+  "rule": {
+    "parser": "vne-title-sapo-article-v1 (scripts/s410_dev04b_offline.py extract_page)",
+    "match": "every span exact, UTF-8 SHA-256 equal to the locked R*.txt slice hash, exactly one occurrence in the same capture",
+    "no_cross_revision_combination": true,
+    "two_passes_reversed_order": true,
+    "earliest_passing_capture_is_verified": true
+  },
+  "claims": [
+    {
+      "claim_id": "R21::c002",
+      "reading_id": "R21",
+      "claim_index": 2,
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "spans": [
+        {
+          "start": 0,
+          "end": 259,
+          "text": "Tineco S9 Artist - máy hút bụi lau nhà có lực hút mạnh nhất Tineco S9 Artist - máy hút bụi lau nhà có lực hút mạnh nhất Tineco Floor One S9 Artist bản nâng cấp có lực hút 22.000 Pa, khả năng gập 180 độ để vệ sinh gầm tủ, dock tích hợp hệ thống giặt nước nóng.",
+          "text_sha256": "e23bb2963c4adc38ee99dcb2a8a8c6371a0afd53171c05dc18cb40d79c54a0ff"
+        }
+      ],
+      "dev04b_candidates": [
+        {
+          "capture_utc": "2025-04-03T18:28:33+00:00",
+          "statuses": [
+            "SPAN_ABSENT"
+          ],
+          "match": false
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c004",
+      "reading_id": "R21",
+      "claim_index": 4,
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "spans": [
+        {
+          "start": 1272,
+          "end": 1323,
+          "text": "S9 Artist là model có lực hút mạnh nhất thị trường.",
+          "text_sha256": "4c08adb11670dad79e1090000b63f0798bbd058d111278ad41e2ca0ab4a72c8e"
+        },
+        {
+          "start": 1324,
+          "end": 1512,
+          "text": "Model đầu tiên được bán đầu năm nay với lực hút 18.000 Pa, tuy nhiên bản nâng cấp Gen 2 sản xuất từ tháng 2 tăng lực hút lên 22.000 Pa, vượt qua Dreame H14 Ultra/H14 Station với 20.000 Pa.",
+          "text_sha256": "48451052769f2e8512b94a412d6bfa7f11532d4fdaf9a556725ba54bb948b1fd"
+        }
+      ],
+      "dev04b_candidates": [
+        {
+          "capture_utc": "2025-04-03T18:28:33+00:00",
+          "statuses": [
+            "SPAN_ABSENT",
+            "SPAN_ABSENT"
+          ],
+          "match": false
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c006",
+      "reading_id": "R21",
+      "claim_index": 6,
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "spans": [
+        {
+          "start": 4496,
+          "end": 4637,
+          "text": "Trong khi hầu hết đối thủ sử dụng thiết kế truyền thống với bình nước sạch và bẩn đặt trên thân cây lau, S9 Artist dặt bình nước sạch ở dưới.",
+          "text_sha256": "4de3d2dddbe08a5624c4a4fe14c7f6c8db466b2ddef9984e55da5ca91d05a280"
+        },
+        {
+          "start": 6367,
+          "end": 6503,
+          "text": "Model mới cũng có cơ chế răng thép chống rối DualBlock Anti-tangle để giữ lại tóc thay vì bị quấn chặt vào con lăn như kiểu thiết kế cũ.",
+          "text_sha256": "0fa9d001fed2929f3b33d33606295a7918acb9e6009be41042abf9253d1d7e3c"
+        }
+      ],
+      "dev04b_candidates": [
+        {
+          "capture_utc": "2025-04-03T18:28:33+00:00",
+          "statuses": [
+            "SPAN_AMBIGUOUS",
+            "SPAN_ABSENT"
+          ],
+          "match": false
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c007",
+      "reading_id": "R21",
+      "claim_index": 7,
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "spans": [
+        {
+          "start": 1324,
+          "end": 1512,
+          "text": "Model đầu tiên được bán đầu năm nay với lực hút 18.000 Pa, tuy nhiên bản nâng cấp Gen 2 sản xuất từ tháng 2 tăng lực hút lên 22.000 Pa, vượt qua Dreame H14 Ultra/H14 Station với 20.000 Pa.",
+          "text_sha256": "48451052769f2e8512b94a412d6bfa7f11532d4fdaf9a556725ba54bb948b1fd"
+        },
+        {
+          "start": 0,
+          "end": 259,
+          "text": "Tineco S9 Artist - máy hút bụi lau nhà có lực hút mạnh nhất Tineco S9 Artist - máy hút bụi lau nhà có lực hút mạnh nhất Tineco Floor One S9 Artist bản nâng cấp có lực hút 22.000 Pa, khả năng gập 180 độ để vệ sinh gầm tủ, dock tích hợp hệ thống giặt nước nóng.",
+          "text_sha256": "e23bb2963c4adc38ee99dcb2a8a8c6371a0afd53171c05dc18cb40d79c54a0ff"
+        }
+      ],
+      "dev04b_candidates": [
+        {
+          "capture_utc": "2025-04-03T18:28:33+00:00",
+          "statuses": [
+            "SPAN_ABSENT",
+            "SPAN_ABSENT"
+          ],
+          "match": false
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c008",
+      "reading_id": "R21",
+      "claim_index": 8,
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "spans": [
+        {
+          "start": 1738,
+          "end": 1834,
+          "text": "Ngoài S9 Artist, Tineco cũng nâng cấp lực hút cho mẫu Stretch S6 Pro từ 18.000 Pa lên 20.000 Pa.",
+          "text_sha256": "693faec8cc37f90db9b69dd5c1ed478e7b433af4af3dc69ee42314b44f31dafc"
+        }
+      ],
+      "dev04b_candidates": [
+        {
+          "capture_utc": "2025-04-03T18:28:33+00:00",
+          "statuses": [
+            "SPAN_ABSENT"
+          ],
+          "match": false
+        }
+      ]
+    },
+    {
+      "claim_id": "R41::c006",
+      "reading_id": "R41",
+      "claim_index": 6,
+      "primary_url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "spans": [
+        {
+          "start": 0,
+          "end": 224,
+          "text": "Loạt tính năng mới trên iOS 26.4 Loạt tính năng mới trên iOS 26.4 iOS 26.4 bật mặc định tính năng bảo vệ thiết bị khi bị đánh cắp, tạo danh sách phát nhạc bằng AI trên Apple Music hay hiển thị thêm dữ liệu chi tiết giấc ngủ.",
+          "text_sha256": "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7"
+        },
+        {
+          "start": 649,
+          "end": 715,
+          "text": "Dịch vụ Apple Music có nhiều thay đổi nhất trong lần cập nhật này.",
+          "text_sha256": "b774f6261a74ddd5239ad053c3b705d9425e1772a2fab91afb5033a1ab0d6533"
+        },
+        {
+          "start": 716,
+          "end": 813,
+          "text": "Người dùng có thể sử dụng AI, gõ lệnh để tạo playlist nhạc theo mong muốn như cảm xúc, nhịp điệu.",
+          "text_sha256": "7540511f54afaec98802f07d38eb067840227b146d8dc5142a8e1ffaacb8f65c"
+        }
+      ],
+      "dev04b_candidates": [
+        {
+          "capture_utc": "2026-03-28T07:09:40+00:00",
+          "statuses": [
+            "SPAN_ABSENT",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "match": false
+        }
+      ]
+    },
+    {
+      "claim_id": "R41::c007",
+      "reading_id": "R41",
+      "claim_index": 7,
+      "primary_url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "spans": [
+        {
+          "start": 0,
+          "end": 224,
+          "text": "Loạt tính năng mới trên iOS 26.4 Loạt tính năng mới trên iOS 26.4 iOS 26.4 bật mặc định tính năng bảo vệ thiết bị khi bị đánh cắp, tạo danh sách phát nhạc bằng AI trên Apple Music hay hiển thị thêm dữ liệu chi tiết giấc ngủ.",
+          "text_sha256": "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7"
+        }
+      ],
+      "dev04b_candidates": [
+        {
+          "capture_utc": "2026-03-28T07:09:40+00:00",
+          "statuses": [
+            "SPAN_ABSENT"
+          ],
+          "match": false
+        }
+      ]
+    },
+    {
+      "claim_id": "R41::c009",
+      "reading_id": "R41",
+      "claim_index": 9,
+      "primary_url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "spans": [
+        {
+          "start": 0,
+          "end": 224,
+          "text": "Loạt tính năng mới trên iOS 26.4 Loạt tính năng mới trên iOS 26.4 iOS 26.4 bật mặc định tính năng bảo vệ thiết bị khi bị đánh cắp, tạo danh sách phát nhạc bằng AI trên Apple Music hay hiển thị thêm dữ liệu chi tiết giấc ngủ.",
+          "text_sha256": "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7"
+        },
+        {
+          "start": 649,
+          "end": 715,
+          "text": "Dịch vụ Apple Music có nhiều thay đổi nhất trong lần cập nhật này.",
+          "text_sha256": "b774f6261a74ddd5239ad053c3b705d9425e1772a2fab91afb5033a1ab0d6533"
+        },
+        {
+          "start": 888,
+          "end": 1043,
+          "text": "Tính năng Reduce Bright Effects cho phép điều chỉnh hiệu ứng Liquid Glass, cho phép bật tùy chọn đơn giản hơn khi bấm vào các nút điều khiển trên màn hình.",
+          "text_sha256": "754a672f8dda519764c778806d697a64d7b8c22cc44e5ffbd84b92d1bc82ad5d"
+        }
+      ],
+      "dev04b_candidates": [
+        {
+          "capture_utc": "2026-03-28T07:09:40+00:00",
+          "statuses": [
+            "SPAN_ABSENT",
+            "SPAN_FOUND",
+            "SPAN_FOUND"
+          ],
+          "match": false
+        }
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "DEV02-470c052cfe0b",
+      "source": "DEV-02",
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "capture_utc": "2025-03-28T11:04:18+00:00",
+      "classification": "NEW_UNREVIEWED",
+      "source_version_id": "sourceversion_c524843df410f9f075f8470c052cfe0b",
+      "retrieval_id": "retrieval_dfd5890315e5b71f533ee40fd7a0688f",
+      "raw_blob_sha256": "b7e8ece6d1e2ffc790bddc3bbfa042633ce2bab503f5a23bc9d044cd84e80737",
+      "body_text_sha256": "8d1a0b9d766b0d3da60657796e3222ddfd4fa1adb89578c266a56b6701be2657",
+      "locator": {
+        "archive_member": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "line": 84
+      },
+      "blob_path": "data/raw/stage_4_4/blobs/sha256/b7/b7e8ece6d1e2ffc790bddc3bbfa042633ce2bab503f5a23bc9d044cd84e80737.bin"
+    },
+    {
+      "candidate_id": "DEV02-65ca6ea5de17",
+      "source": "DEV-02",
+      "url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "capture_utc": "2026-03-28T07:09:40+00:00",
+      "classification": "REVIEWED_SAME_TIME_AS_DEV04",
+      "source_version_id": "sourceversion_debc074d45bb4718be6f65ca6ea5de17",
+      "retrieval_id": "retrieval_ce2e02bfdba7f6ca1ca2ade06c91b490",
+      "raw_blob_sha256": "d7636f3899101964b581c2a121a9866b38e1648261fc815a503df5b97454f59d",
+      "body_text_sha256": "347f2eff042845e88171b2c1e1b6af7d26b8fb74eca3f8f690922b0ec1f3f31c",
+      "locator": {
+        "archive_member": "data/stage_4_4_runs/stage4_4_prod_batch_021_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "line": 96
+      },
+      "blob_path": "data/raw/stage_4_4/blobs/sha256/d7/d7636f3899101964b581c2a121a9866b38e1648261fc815a503df5b97454f59d.bin"
+    },
+    {
+      "candidate_id": "DEV04-27",
+      "source": "DEV-04",
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "capture_utc": "2025-04-03T18:28:33+00:00",
+      "classification": "REVIEWED_IN_DEV04B_DEV04_ONLY",
+      "raw_wire_sha256": "23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2",
+      "raw_path": "docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/raw_responses/23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2.bin",
+      "probe_index": 27
+    },
+    {
+      "candidate_id": "DEV04-28",
+      "source": "DEV-04",
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "capture_utc": "2025-04-03T18:28:33+00:00",
+      "classification": "REVIEWED_IN_DEV04B_DEV04_ONLY",
+      "raw_wire_sha256": "23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2",
+      "raw_path": "docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/raw_responses/23ed0564cb2fe8246096f387dab8150b9836fd6c89878d5b3255ad14d8215dc2.bin",
+      "probe_index": 28
+    }
+  ],
+  "new_candidates_by_url": {
+    "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html": 1
+  },
+  "stop_if_no_new_candidates_for_both_urls": true,
+  "authenticated_logs": [
+    {
+      "member": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "authenticated_sha256": [
+        "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622"
+      ],
+      "zip_member_sha256": "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622",
+      "match": true
+    },
+    {
+      "member": "data/stage_4_4_runs/stage4_4_prod_batch_021_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "authenticated_sha256": [
+        "2109e2fe2fa9619200e5724da05fe0a3b12350988751b32000a693114f3e03ca"
+      ],
+      "zip_member_sha256": "2109e2fe2fa9619200e5724da05fe0a3b12350988751b32000a693114f3e03ca",
+      "match": true
+    }
+  ],
+  "script_sha256": "8a5fee532d74a571a966865503e67c9995210b0d5f21c0403a13909e1e2e05cd",
+  "inputs_sha256": {
+    "docs/audit/S410-DEV-02/arm1_r2_seed20261129_8d5778a0/sv_recovery_candidates.csv": "d224589bcbb7b944c30956f3f79ade6ede9a6553fb69b66453952556ce02484a",
+    "docs/audit/S410-DEV-02/arm1_r2_seed20261129_8d5778a0/recovery_trace.csv": "f5dfc4337f448504c52b7e303833e62fb8b4998be76c03b6fdea26b4a07bfaec",
+    "docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/request_log.jsonl": "839471a3580e6974be131ce5773ca67990e0d3c735267ee94b061bc50e9892d6",
+    "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/claim_trace.csv": "7bd2065b590a402bbd7c7e0f185d3dd34903212c533cbb18494274135c43de04",
+    "docs/audit/S410-DEV-04B/arm1_r2_seed20261129_8d5778a0/scope_lock.json": "dd994004a73c83c4ae4075df596e59b7ab00bd8a6449c202155f31fec75efd50",
+    "docs/audit/S410-DEV-04B/arm1_r2_seed20261129_8d5778a0/offline_trace.json": "757dcccfcaf36268e8da99e65cdb794f09a577d96acefc1e4596bbb319995d46",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/labels/adjudicated.jsonl": "a1406251f5d6aa216057c46e831517f1c06759b222313859ae7f2f94b3605f15",
+    "docs/audit/S44-004/20261128T104345Z/reconciliation/s44_004_reconciliation.json": "764ad2b0f4f66f40910bd4c8bbe778d4bddef56aa0081363954e035582842da3",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R21.txt": "b418afb100cb1c5984ddf7941b7c11abc1f62e8fd78c46741a68fdaf0553c82e",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R41.txt": "45a3bcde614c68646b6ed9aeaab9328ff0c56f3e14a57462eb2490de52d00119",
+    "scripts/s410_dev05_offline.py": "8a5fee532d74a571a966865503e67c9995210b0d5f21c0403a13909e1e2e05cd",
+    "scripts/s410_dev04b_offline.py": "de9344e0cb29d449d839d189c85ba34e0606971749d35c2223a80cc3c6c13a37",
+    "scripts/s410_dev04_archive_probe.py": "7c854fa9682ba0b81db5e928a597f652315095362a0062aafe44e2c7e465175d",
+    "scripts/s410_dev04_verify.py": "49e4876e3cbe3264a0ff3f6f2990f1fbe675c3d2d5406960dc615e7dffff8129"
+  }
+}

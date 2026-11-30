@@ -1,0 +1,2389 @@
+{
+  "audit_id": "S410-DEV-03",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "locked_at_real": "2026-11-30T12:40:53+00:00",
+  "git_commit": "1232c4e734e4f898e3f56925986a28531060bb6a",
+  "dirty_state": true,
+  "selection_rule": "Select all rows in DEV-01 claim_trace.csv where source_id == 'tuoitre_congnghe'; preserve full Dev denominator 319.",
+  "probe_rule": "Per unique primary_url: HTTP GET only to public Wayback/Memento replay URL https://web.archive.org/web/{ts}id_/{primary_url} for (1) declared publication timestamp and (2) first registered Dev cutoff >= publication timestamp (deduplicated if equal). No search/CDX APIs; max 60 primary requests; max 1 retry per transient 429/5xx/network error; stop cleanly if archive blocks or rate-limits persistently.",
+  "budget": {
+    "max_primary_requests": 60,
+    "planned_primary_requests": 60,
+    "max_retries_per_probe": 1,
+    "request_timeout_seconds": 30,
+    "delay_between_requests_seconds": 1.0
+  },
+  "denominator_total_locked_claims": 319,
+  "prior_verified_vnexpress_claims": 149,
+  "target_tuoitre_claim_count": 134,
+  "target_unique_url_count": 30,
+  "input_files_sha256": {
+    "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/sample_lock.json": "64fab37a2d7c6f8dae8af521bbaf6b3d05f3b861384a932841e5abe9a3533fb3",
+    "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/claim_trace.csv": "7bd2065b590a402bbd7c7e0f185d3dd34903212c533cbb18494274135c43de04",
+    "outputs/v4_stage7_dev_replay/20261125_v2_0_d1/replay_manifest.json": "e0579645aa2d38fd71ae632486e8cb8b4bb7bf40104702d6c638f75b2bd9bcbb"
+  },
+  "claims_list_sha256": "6ee2993108f19b52ee63d5001525bce30a501d34e49722e30c903ac438728955",
+  "url_targets_sha256": "2ec7c9984b3c51b929d96d942468ea15219b62220747505d538c89ac40ef227a",
+  "url_targets": [
+    {
+      "primary_url": "https://tuoitre.vn/20-co-quan-nha-nuoc-doanh-nghiep-va-truong-dai-hoc-bat-tay-lam-ai-20250620220723005.htm",
+      "reading_id": "R16",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-06-20T15:08:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-06-20T15:08:00+00:00",
+          "probe_ts": "20250620150800",
+          "replay_request_url": "https://web.archive.org/web/20250620150800id_/https://tuoitre.vn/20-co-quan-nha-nuoc-doanh-nghiep-va-truong-dai-hoc-bat-tay-lam-ai-20250620220723005.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/20-co-quan-nha-nuoc-doanh-nghiep-va-truong-dai-hoc-bat-tay-lam-ai-20250620220723005.htm"
+        }
+      ],
+      "claim_ids": [
+        "R16::c001",
+        "R16::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/ai-cham-tay-ban-nha-vo-dich-world-cup-2026-bong-da-sap-het-bat-ngo-20260530092915636.htm",
+      "reading_id": "R10",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-05-30T06:25:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-05-30T06:25:00+00:00",
+          "probe_ts": "20260530062500",
+          "replay_request_url": "https://web.archive.org/web/20260530062500id_/https://tuoitre.vn/ai-cham-tay-ban-nha-vo-dich-world-cup-2026-bong-da-sap-het-bat-ngo-20260530092915636.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/ai-cham-tay-ban-nha-vo-dich-world-cup-2026-bong-da-sap-het-bat-ngo-20260530092915636.htm"
+        }
+      ],
+      "claim_ids": [
+        "R10::c001",
+        "R10::c002",
+        "R10::c003"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/ai-dang-an-cap-luot-truy-cap-vao-trang-web-chan-bot-ai-de-xuat-tra-phi-truy-cap-20250808104735148.htm",
+      "reading_id": "R22",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-08-08T07:52:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-08-08T07:52:00+00:00",
+          "probe_ts": "20250808075200",
+          "replay_request_url": "https://web.archive.org/web/20250808075200id_/https://tuoitre.vn/ai-dang-an-cap-luot-truy-cap-vao-trang-web-chan-bot-ai-de-xuat-tra-phi-truy-cap-20250808104735148.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/ai-dang-an-cap-luot-truy-cap-vao-trang-web-chan-bot-ai-de-xuat-tra-phi-truy-cap-20250808104735148.htm"
+        }
+      ],
+      "claim_ids": [
+        "R22::c001",
+        "R22::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/ai-khien-ky-nang-cua-bac-si-bi-mai-mot-20250814161451239.htm",
+      "reading_id": "R23",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-08-15T00:35:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-08-15T00:35:00+00:00",
+          "probe_ts": "20250815003500",
+          "replay_request_url": "https://web.archive.org/web/20250815003500id_/https://tuoitre.vn/ai-khien-ky-nang-cua-bac-si-bi-mai-mot-20250814161451239.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/ai-khien-ky-nang-cua-bac-si-bi-mai-mot-20250814161451239.htm"
+        }
+      ],
+      "claim_ids": [
+        "R23::c001",
+        "R23::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "reading_id": "R40",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-03-01T06:17:00+00:00",
+          "probe_ts": "20260301061700",
+          "replay_request_url": "https://web.archive.org/web/20260301061700id_/https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm"
+        }
+      ],
+      "claim_ids": [
+        "R40::c001",
+        "R40::c002",
+        "R40::c003",
+        "R40::c004",
+        "R40::c005",
+        "R40::c006",
+        "R40::c007",
+        "R40::c008",
+        "R40::c009"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm",
+      "reading_id": "R45",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-10-10T03:36:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-10-10T03:36:00+00:00",
+          "probe_ts": "20251010033600",
+          "replay_request_url": "https://web.archive.org/web/20251010033600id_/https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm"
+        }
+      ],
+      "claim_ids": [
+        "R45::c001",
+        "R45::c002",
+        "R45::c003",
+        "R45::c004",
+        "R45::c005",
+        "R45::c006",
+        "R45::c007"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm",
+      "reading_id": "R55",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-02-27T02:45:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-02-27T02:45:00+00:00",
+          "probe_ts": "20260227024500",
+          "replay_request_url": "https://web.archive.org/web/20260227024500id_/https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm"
+        }
+      ],
+      "claim_ids": [
+        "R55::c001",
+        "R55::c002",
+        "R55::c003",
+        "R55::c004",
+        "R55::c005"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/bo-cong-an-nghiem-khac-xu-ly-viec-dung-ai-deepfake-phat-tan-tin-sai-su-that-20260516173101964.htm",
+      "reading_id": "R54",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-05-16T11:18:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-05-16T11:18:00+00:00",
+          "probe_ts": "20260516111800",
+          "replay_request_url": "https://web.archive.org/web/20260516111800id_/https://tuoitre.vn/bo-cong-an-nghiem-khac-xu-ly-viec-dung-ai-deepfake-phat-tan-tin-sai-su-that-20260516173101964.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/bo-cong-an-nghiem-khac-xu-ly-viec-dung-ai-deepfake-phat-tan-tin-sai-su-that-20260516173101964.htm"
+        }
+      ],
+      "claim_ids": [
+        "R54::c001",
+        "R54::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm",
+      "reading_id": "R04",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-09-30T04:50:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-09-30T04:50:00+00:00",
+          "probe_ts": "20250930045000",
+          "replay_request_url": "https://web.archive.org/web/20250930045000id_/https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm"
+        }
+      ],
+      "claim_ids": [
+        "R04::c001",
+        "R04::c002",
+        "R04::c003",
+        "R04::c004",
+        "R04::c005",
+        "R04::c006"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/can-canh-bao-ngap-lut-bang-cong-nghe-20251122082540704.htm",
+      "reading_id": "R08",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-11-22T02:41:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-11-22T02:41:00+00:00",
+          "probe_ts": "20251122024100",
+          "replay_request_url": "https://web.archive.org/web/20251122024100id_/https://tuoitre.vn/can-canh-bao-ngap-lut-bang-cong-nghe-20251122082540704.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/can-canh-bao-ngap-lut-bang-cong-nghe-20251122082540704.htm"
+        }
+      ],
+      "claim_ids": [
+        "R08::c001"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm",
+      "reading_id": "R47",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-05-04T04:37:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-05-04T04:37:00+00:00",
+          "probe_ts": "20250504043700",
+          "replay_request_url": "https://web.archive.org/web/20250504043700id_/https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm"
+        }
+      ],
+      "claim_ids": [
+        "R47::c001",
+        "R47::c002",
+        "R47::c003",
+        "R47::c004",
+        "R47::c005",
+        "R47::c006"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/chatgpt-giam-loi-chu-meo-sai-chinh-ta-khi-tao-anh-20260424153125694.htm",
+      "reading_id": "R20",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-04-25T00:40:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-04-25T00:40:00+00:00",
+          "probe_ts": "20260425004000",
+          "replay_request_url": "https://web.archive.org/web/20260425004000id_/https://tuoitre.vn/chatgpt-giam-loi-chu-meo-sai-chinh-ta-khi-tao-anh-20260424153125694.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/chatgpt-giam-loi-chu-meo-sai-chinh-ta-khi-tao-anh-20260424153125694.htm"
+        }
+      ],
+      "claim_ids": [
+        "R20::c001",
+        "R20::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/cuoc-dua-khoc-liet-gianh-nhan-tai-tri-tue-nhan-tao-20251008114350206.htm",
+      "reading_id": "R53",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-10-08T08:37:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-10-08T08:37:00+00:00",
+          "probe_ts": "20251008083700",
+          "replay_request_url": "https://web.archive.org/web/20251008083700id_/https://tuoitre.vn/cuoc-dua-khoc-liet-gianh-nhan-tai-tri-tue-nhan-tao-20251008114350206.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/cuoc-dua-khoc-liet-gianh-nhan-tai-tri-tue-nhan-tao-20251008114350206.htm"
+        }
+      ],
+      "claim_ids": [
+        "R53::c001",
+        "R53::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "reading_id": "R38",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-09-02T04:53:00+00:00",
+          "probe_ts": "20250902045300",
+          "replay_request_url": "https://web.archive.org/web/20250902045300id_/https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm"
+        }
+      ],
+      "claim_ids": [
+        "R38::c001",
+        "R38::c002",
+        "R38::c003",
+        "R38::c004",
+        "R38::c005",
+        "R38::c006",
+        "R38::c007",
+        "R38::c008",
+        "R38::c009"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/du-lieu-chi-tao-ra-gia-tri-khi-du-tin-cay-10026082714174181.htm",
+      "reading_id": "R46",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-08-27T10:35:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-08-27T10:35:00+00:00",
+          "probe_ts": "20260827103500",
+          "replay_request_url": "https://web.archive.org/web/20260827103500id_/https://tuoitre.vn/du-lieu-chi-tao-ra-gia-tri-khi-du-tin-cay-10026082714174181.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/du-lieu-chi-tao-ra-gia-tri-khi-du-tin-cay-10026082714174181.htm"
+        }
+      ],
+      "claim_ids": [
+        "R46::c001"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm",
+      "reading_id": "R42",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-08-01T00:27:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-08-01T00:27:00+00:00",
+          "probe_ts": "20250801002700",
+          "replay_request_url": "https://web.archive.org/web/20250801002700id_/https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm"
+        }
+      ],
+      "claim_ids": [
+        "R42::c001",
+        "R42::c002",
+        "R42::c003",
+        "R42::c004",
+        "R42::c005",
+        "R42::c006",
+        "R42::c007"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/hau-truong-ai-chuyen-van-ban-thanh-video-trong-vai-phut-20250815190549144.htm",
+      "reading_id": "R06",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-08-16T01:53:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-08-16T01:53:00+00:00",
+          "probe_ts": "20250816015300",
+          "replay_request_url": "https://web.archive.org/web/20250816015300id_/https://tuoitre.vn/hau-truong-ai-chuyen-van-ban-thanh-video-trong-vai-phut-20250815190549144.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/hau-truong-ai-chuyen-van-ban-thanh-video-trong-vai-phut-20250815190549144.htm"
+        }
+      ],
+      "claim_ids": [
+        "R06::c001"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm",
+      "reading_id": "R36",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-07-11T04:41:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-07-11T04:41:00+00:00",
+          "probe_ts": "20250711044100",
+          "replay_request_url": "https://web.archive.org/web/20250711044100id_/https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm"
+        }
+      ],
+      "claim_ids": [
+        "R36::c001",
+        "R36::c002",
+        "R36::c003",
+        "R36::c004",
+        "R36::c005"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/itech-expo-2026-ban-dan-va-phan-cung-chuyen-sau-la-tam-diem-100260818144707315.htm",
+      "reading_id": "R13",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-08-18T08:35:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-08-18T08:35:00+00:00",
+          "probe_ts": "20260818083500",
+          "replay_request_url": "https://web.archive.org/web/20260818083500id_/https://tuoitre.vn/itech-expo-2026-ban-dan-va-phan-cung-chuyen-sau-la-tam-diem-100260818144707315.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/itech-expo-2026-ban-dan-va-phan-cung-chuyen-sau-la-tam-diem-100260818144707315.htm"
+        }
+      ],
+      "claim_ids": [
+        "R13::c001"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "reading_id": "R24",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-12-15T01:07:00+00:00",
+          "probe_ts": "20251215010700",
+          "replay_request_url": "https://web.archive.org/web/20251215010700id_/https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm"
+        }
+      ],
+      "claim_ids": [
+        "R24::c001",
+        "R24::c002",
+        "R24::c003",
+        "R24::c004",
+        "R24::c005",
+        "R24::c006",
+        "R24::c007",
+        "R24::c008",
+        "R24::c009",
+        "R24::c010",
+        "R24::c011",
+        "R24::c012",
+        "R24::c013",
+        "R24::c014",
+        "R24::c015",
+        "R24::c016",
+        "R24::c017",
+        "R24::c018",
+        "R24::c019",
+        "R24::c020",
+        "R24::c021",
+        "R24::c022",
+        "R24::c023",
+        "R24::c024",
+        "R24::c025"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/moi-cu-click-la-du-lieu-ban-bi-theo-doi-tinh-vi-toi-muc-nao-20250530142634708.htm",
+      "reading_id": "R03",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-05-31T03:17:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-05-31T03:17:00+00:00",
+          "probe_ts": "20250531031700",
+          "replay_request_url": "https://web.archive.org/web/20250531031700id_/https://tuoitre.vn/moi-cu-click-la-du-lieu-ban-bi-theo-doi-tinh-vi-toi-muc-nao-20250530142634708.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/moi-cu-click-la-du-lieu-ban-bi-theo-doi-tinh-vi-toi-muc-nao-20250530142634708.htm"
+        }
+      ],
+      "claim_ids": [
+        "R03::c001"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "reading_id": "R52",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-06-27T08:05:00+00:00",
+          "probe_ts": "20260627080500",
+          "replay_request_url": "https://web.archive.org/web/20260627080500id_/https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm"
+        }
+      ],
+      "claim_ids": [
+        "R52::c001",
+        "R52::c002",
+        "R52::c003",
+        "R52::c004",
+        "R52::c005",
+        "R52::c006",
+        "R52::c007",
+        "R52::c008",
+        "R52::c009"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm",
+      "reading_id": "R51",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-09-10T01:40:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-09-10T01:40:00+00:00",
+          "probe_ts": "20250910014000",
+          "replay_request_url": "https://web.archive.org/web/20250910014000id_/https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm"
+        }
+      ],
+      "claim_ids": [
+        "R51::c001",
+        "R51::c002",
+        "R51::c003",
+        "R51::c004",
+        "R51::c005"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/nhieu-phuong-thuc-ma-hoa-khong-con-bao-dam-an-toan-truoc-dien-toan-luong-tu-20260522134739813.htm",
+      "reading_id": "R57",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-05-22T07:39:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-05-22T07:39:00+00:00",
+          "probe_ts": "20260522073900",
+          "replay_request_url": "https://web.archive.org/web/20260522073900id_/https://tuoitre.vn/nhieu-phuong-thuc-ma-hoa-khong-con-bao-dam-an-toan-truoc-dien-toan-luong-tu-20260522134739813.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/nhieu-phuong-thuc-ma-hoa-khong-con-bao-dam-an-toan-truoc-dien-toan-luong-tu-20260522134739813.htm"
+        }
+      ],
+      "claim_ids": [
+        "R57::c001",
+        "R57::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/phat-huy-vai-tro-tri-thuc-khoa-hoc-cong-nghe-trong-ky-nguyen-so-20250429211335172.htm",
+      "reading_id": "R31",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-04-29T14:23:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-04-29T14:23:00+00:00",
+          "probe_ts": "20250429142300",
+          "replay_request_url": "https://web.archive.org/web/20250429142300id_/https://tuoitre.vn/phat-huy-vai-tro-tri-thuc-khoa-hoc-cong-nghe-trong-ky-nguyen-so-20250429211335172.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/phat-huy-vai-tro-tri-thuc-khoa-hoc-cong-nghe-trong-ky-nguyen-so-20250429211335172.htm"
+        }
+      ],
+      "claim_ids": [
+        "R31::c001",
+        "R31::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/pho-thu-tuong-ho-quoc-dung-conviction-2026-ket-noi-chinh-sach-cong-nghe-nguon-luc-va-thi-truong-100260814100235801.htm",
+      "reading_id": "R33",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-08-14T03:11:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-08-14T03:11:00+00:00",
+          "probe_ts": "20260814031100",
+          "replay_request_url": "https://web.archive.org/web/20260814031100id_/https://tuoitre.vn/pho-thu-tuong-ho-quoc-dung-conviction-2026-ket-noi-chinh-sach-cong-nghe-nguon-luc-va-thi-truong-100260814100235801.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/pho-thu-tuong-ho-quoc-dung-conviction-2026-ket-noi-chinh-sach-cong-nghe-nguon-luc-va-thi-truong-100260814100235801.htm"
+        }
+      ],
+      "claim_ids": [
+        "R33::c001"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/san-pham-do-ai-tao-ra-co-duoc-cong-nhan-ban-quyen-bo-truong-nguyen-manh-hung-neu-cach-quan-ly-20251124102745808.htm",
+      "reading_id": "R49",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-11-24T03:56:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-11-24T03:56:00+00:00",
+          "probe_ts": "20251124035600",
+          "replay_request_url": "https://web.archive.org/web/20251124035600id_/https://tuoitre.vn/san-pham-do-ai-tao-ra-co-duoc-cong-nhan-ban-quyen-bo-truong-nguyen-manh-hung-neu-cach-quan-ly-20251124102745808.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/san-pham-do-ai-tao-ra-co-duoc-cong-nhan-ban-quyen-bo-truong-nguyen-manh-hung-neu-cach-quan-ly-20251124102745808.htm"
+        }
+      ],
+      "claim_ids": [
+        "R49::c001",
+        "R49::c002",
+        "R49::c003"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/thu-tuong-asean-can-co-che-phoi-hop-du-lieu-dung-chung-phat-trien-tri-tue-nhan-tao-20260115133026464.htm",
+      "reading_id": "R50",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-01-15T09:00:00+00:00",
+      "first_dev_cutoff": "Dev-T2",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-01-15T09:00:00+00:00",
+          "probe_ts": "20260115090000",
+          "replay_request_url": "https://web.archive.org/web/20260115090000id_/https://tuoitre.vn/thu-tuong-asean-can-co-che-phoi-hop-du-lieu-dung-chung-phat-trien-tri-tue-nhan-tao-20260115133026464.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T2",
+          "probe_utc": "2026-02-28T23:59:59+00:00",
+          "probe_ts": "20260228235959",
+          "replay_request_url": "https://web.archive.org/web/20260228235959id_/https://tuoitre.vn/thu-tuong-asean-can-co-che-phoi-hop-du-lieu-dung-chung-phat-trien-tri-tue-nhan-tao-20260115133026464.htm"
+        }
+      ],
+      "claim_ids": [
+        "R50::c001",
+        "R50::c002"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/tong-bi-thu-chu-tich-nuoc-dac-biet-coi-trong-bao-dam-an-ninh-mang-an-ninh-du-lieu-an-toan-thong-tin-100260709215645731.htm",
+      "reading_id": "R02",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2026-07-09T15:20:00+00:00",
+      "first_dev_cutoff": "Dev-T3",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2026-07-09T15:20:00+00:00",
+          "probe_ts": "20260709152000",
+          "replay_request_url": "https://web.archive.org/web/20260709152000id_/https://tuoitre.vn/tong-bi-thu-chu-tich-nuoc-dac-biet-coi-trong-bao-dam-an-ninh-mang-an-ninh-du-lieu-an-toan-thong-tin-100260709215645731.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T3",
+          "probe_utc": "2026-08-31T23:59:59+00:00",
+          "probe_ts": "20260831235959",
+          "replay_request_url": "https://web.archive.org/web/20260831235959id_/https://tuoitre.vn/tong-bi-thu-chu-tich-nuoc-dac-biet-coi-trong-bao-dam-an-ninh-mang-an-ninh-du-lieu-an-toan-thong-tin-100260709215645731.htm"
+        }
+      ],
+      "claim_ids": [
+        "R02::c001"
+      ]
+    },
+    {
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "reading_id": "R05",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00",
+      "first_dev_cutoff": "Dev-T1",
+      "probes": [
+        {
+          "probe_role": "declared_published_at",
+          "probe_utc": "2025-06-25T07:59:00+00:00",
+          "probe_ts": "20250625075900",
+          "replay_request_url": "https://web.archive.org/web/20250625075900id_/https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm"
+        },
+        {
+          "probe_role": "first_dev_cutoff_Dev-T1",
+          "probe_utc": "2025-08-31T23:59:59+00:00",
+          "probe_ts": "20250831235959",
+          "replay_request_url": "https://web.archive.org/web/20250831235959id_/https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm"
+        }
+      ],
+      "claim_ids": [
+        "R05::c001",
+        "R05::c002",
+        "R05::c003",
+        "R05::c004",
+        "R05::c005",
+        "R05::c006",
+        "R05::c007",
+        "R05::c008",
+        "R05::c009",
+        "R05::c010"
+      ]
+    }
+  ],
+  "target_claims": [
+    {
+      "claim_id": "R02::c001",
+      "reading_id": "R02",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0008",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/tong-bi-thu-chu-tich-nuoc-dac-biet-coi-trong-bao-dam-an-ninh-mang-an-ninh-du-lieu-an-toan-thong-tin-100260709215645731.htm",
+      "old_dev_evidence_observed_at": "2026-07-09T15:20:00+00:00"
+    },
+    {
+      "claim_id": "R03::c001",
+      "reading_id": "R03",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0009",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/moi-cu-click-la-du-lieu-ban-bi-theo-doi-tinh-vi-toi-muc-nao-20250530142634708.htm",
+      "old_dev_evidence_observed_at": "2025-05-31T03:17:00+00:00"
+    },
+    {
+      "claim_id": "R04::c001",
+      "reading_id": "R04",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0010",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm",
+      "old_dev_evidence_observed_at": "2025-09-30T04:50:00+00:00"
+    },
+    {
+      "claim_id": "R04::c002",
+      "reading_id": "R04",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0012",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm",
+      "old_dev_evidence_observed_at": "2025-09-30T04:50:00+00:00"
+    },
+    {
+      "claim_id": "R04::c003",
+      "reading_id": "R04",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0013",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm",
+      "old_dev_evidence_observed_at": "2025-09-30T04:50:00+00:00"
+    },
+    {
+      "claim_id": "R04::c004",
+      "reading_id": "R04",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0014",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm",
+      "old_dev_evidence_observed_at": "2025-09-30T04:50:00+00:00"
+    },
+    {
+      "claim_id": "R04::c005",
+      "reading_id": "R04",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0015",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm",
+      "old_dev_evidence_observed_at": "2025-09-30T04:50:00+00:00"
+    },
+    {
+      "claim_id": "R04::c006",
+      "reading_id": "R04",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0016",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/california-thong-qua-luat-an-toan-ai-dau-tien-tai-my-20250930105812564.htm",
+      "old_dev_evidence_observed_at": "2025-09-30T04:50:00+00:00"
+    },
+    {
+      "claim_id": "R05::c001",
+      "reading_id": "R05",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0017",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c002",
+      "reading_id": "R05",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0018",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c003",
+      "reading_id": "R05",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0019",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c004",
+      "reading_id": "R05",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0020",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c005",
+      "reading_id": "R05",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0021",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c006",
+      "reading_id": "R05",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0022",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c007",
+      "reading_id": "R05",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0023",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c008",
+      "reading_id": "R05",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0024",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c009",
+      "reading_id": "R05",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0025",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R05::c010",
+      "reading_id": "R05",
+      "claim_index": 10,
+      "source_ticket_id": "ADJ_0026",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/zalo-hien-ke-cho-lien-minh-ai-dau-tien-cua-viet-nam-20250625121021749.htm",
+      "old_dev_evidence_observed_at": "2025-06-25T07:59:00+00:00"
+    },
+    {
+      "claim_id": "R06::c001",
+      "reading_id": "R06",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0027",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/hau-truong-ai-chuyen-van-ban-thanh-video-trong-vai-phut-20250815190549144.htm",
+      "old_dev_evidence_observed_at": "2025-08-16T01:53:00+00:00"
+    },
+    {
+      "claim_id": "R08::c001",
+      "reading_id": "R08",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0031",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/can-canh-bao-ngap-lut-bang-cong-nghe-20251122082540704.htm",
+      "old_dev_evidence_observed_at": "2025-11-22T02:41:00+00:00"
+    },
+    {
+      "claim_id": "R10::c001",
+      "reading_id": "R10",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0035",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-cham-tay-ban-nha-vo-dich-world-cup-2026-bong-da-sap-het-bat-ngo-20260530092915636.htm",
+      "old_dev_evidence_observed_at": "2026-05-30T06:25:00+00:00"
+    },
+    {
+      "claim_id": "R10::c002",
+      "reading_id": "R10",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0036",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-cham-tay-ban-nha-vo-dich-world-cup-2026-bong-da-sap-het-bat-ngo-20260530092915636.htm",
+      "old_dev_evidence_observed_at": "2026-05-30T06:25:00+00:00"
+    },
+    {
+      "claim_id": "R10::c003",
+      "reading_id": "R10",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0037",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-cham-tay-ban-nha-vo-dich-world-cup-2026-bong-da-sap-het-bat-ngo-20260530092915636.htm",
+      "old_dev_evidence_observed_at": "2026-05-30T06:25:00+00:00"
+    },
+    {
+      "claim_id": "R13::c001",
+      "reading_id": "R13",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0055",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/itech-expo-2026-ban-dan-va-phan-cung-chuyen-sau-la-tam-diem-100260818144707315.htm",
+      "old_dev_evidence_observed_at": "2026-08-18T08:35:00+00:00"
+    },
+    {
+      "claim_id": "R16::c001",
+      "reading_id": "R16",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0065",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/20-co-quan-nha-nuoc-doanh-nghiep-va-truong-dai-hoc-bat-tay-lam-ai-20250620220723005.htm",
+      "old_dev_evidence_observed_at": "2025-06-20T15:08:00+00:00"
+    },
+    {
+      "claim_id": "R16::c002",
+      "reading_id": "R16",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0066",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/20-co-quan-nha-nuoc-doanh-nghiep-va-truong-dai-hoc-bat-tay-lam-ai-20250620220723005.htm",
+      "old_dev_evidence_observed_at": "2025-06-20T15:08:00+00:00"
+    },
+    {
+      "claim_id": "R20::c001",
+      "reading_id": "R20",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0083",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/chatgpt-giam-loi-chu-meo-sai-chinh-ta-khi-tao-anh-20260424153125694.htm",
+      "old_dev_evidence_observed_at": "2026-04-25T00:40:00+00:00"
+    },
+    {
+      "claim_id": "R20::c002",
+      "reading_id": "R20",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0085",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/chatgpt-giam-loi-chu-meo-sai-chinh-ta-khi-tao-anh-20260424153125694.htm",
+      "old_dev_evidence_observed_at": "2026-04-25T00:40:00+00:00"
+    },
+    {
+      "claim_id": "R22::c001",
+      "reading_id": "R22",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0095",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-dang-an-cap-luot-truy-cap-vao-trang-web-chan-bot-ai-de-xuat-tra-phi-truy-cap-20250808104735148.htm",
+      "old_dev_evidence_observed_at": "2025-08-08T07:52:00+00:00"
+    },
+    {
+      "claim_id": "R22::c002",
+      "reading_id": "R22",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0096",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-dang-an-cap-luot-truy-cap-vao-trang-web-chan-bot-ai-de-xuat-tra-phi-truy-cap-20250808104735148.htm",
+      "old_dev_evidence_observed_at": "2025-08-08T07:52:00+00:00"
+    },
+    {
+      "claim_id": "R23::c001",
+      "reading_id": "R23",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0097",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-khien-ky-nang-cua-bac-si-bi-mai-mot-20250814161451239.htm",
+      "old_dev_evidence_observed_at": "2025-08-15T00:35:00+00:00"
+    },
+    {
+      "claim_id": "R23::c002",
+      "reading_id": "R23",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0098",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-khien-ky-nang-cua-bac-si-bi-mai-mot-20250814161451239.htm",
+      "old_dev_evidence_observed_at": "2025-08-15T00:35:00+00:00"
+    },
+    {
+      "claim_id": "R24::c001",
+      "reading_id": "R24",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0099",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c002",
+      "reading_id": "R24",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0100",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c003",
+      "reading_id": "R24",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0101",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c004",
+      "reading_id": "R24",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0102",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c005",
+      "reading_id": "R24",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0103",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c006",
+      "reading_id": "R24",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0104",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c007",
+      "reading_id": "R24",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0105",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c008",
+      "reading_id": "R24",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0106",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c009",
+      "reading_id": "R24",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0107",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c010",
+      "reading_id": "R24",
+      "claim_index": 10,
+      "source_ticket_id": "ADJ_0108",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c011",
+      "reading_id": "R24",
+      "claim_index": 11,
+      "source_ticket_id": "ADJ_0109",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c012",
+      "reading_id": "R24",
+      "claim_index": 12,
+      "source_ticket_id": "ADJ_0110",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c013",
+      "reading_id": "R24",
+      "claim_index": 13,
+      "source_ticket_id": "ADJ_0111",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c014",
+      "reading_id": "R24",
+      "claim_index": 14,
+      "source_ticket_id": "ADJ_0112",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c015",
+      "reading_id": "R24",
+      "claim_index": 15,
+      "source_ticket_id": "ADJ_0113",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c016",
+      "reading_id": "R24",
+      "claim_index": 16,
+      "source_ticket_id": "ADJ_0114",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c017",
+      "reading_id": "R24",
+      "claim_index": 17,
+      "source_ticket_id": "ADJ_0115",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c018",
+      "reading_id": "R24",
+      "claim_index": 18,
+      "source_ticket_id": "ADJ_0116",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c019",
+      "reading_id": "R24",
+      "claim_index": 19,
+      "source_ticket_id": "ADJ_0117",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c020",
+      "reading_id": "R24",
+      "claim_index": 20,
+      "source_ticket_id": "ADJ_0118",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c021",
+      "reading_id": "R24",
+      "claim_index": 21,
+      "source_ticket_id": "ADJ_0119",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c022",
+      "reading_id": "R24",
+      "claim_index": 22,
+      "source_ticket_id": "ADJ_0120",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c023",
+      "reading_id": "R24",
+      "claim_index": 23,
+      "source_ticket_id": "ADJ_0121",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c024",
+      "reading_id": "R24",
+      "claim_index": 24,
+      "source_ticket_id": "ADJ_0122",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R24::c025",
+      "reading_id": "R24",
+      "claim_index": 25,
+      "source_ticket_id": "ADJ_0123",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/may-doc-sach-tien-hoa-sang-hoc-tap-treo-tranh-20251214105602498.htm",
+      "old_dev_evidence_observed_at": "2025-12-15T01:07:00+00:00"
+    },
+    {
+      "claim_id": "R31::c001",
+      "reading_id": "R31",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0163",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/phat-huy-vai-tro-tri-thuc-khoa-hoc-cong-nghe-trong-ky-nguyen-so-20250429211335172.htm",
+      "old_dev_evidence_observed_at": "2025-04-29T14:23:00+00:00"
+    },
+    {
+      "claim_id": "R31::c002",
+      "reading_id": "R31",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0164",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/phat-huy-vai-tro-tri-thuc-khoa-hoc-cong-nghe-trong-ky-nguyen-so-20250429211335172.htm",
+      "old_dev_evidence_observed_at": "2025-04-29T14:23:00+00:00"
+    },
+    {
+      "claim_id": "R33::c001",
+      "reading_id": "R33",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0168",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/pho-thu-tuong-ho-quoc-dung-conviction-2026-ket-noi-chinh-sach-cong-nghe-nguon-luc-va-thi-truong-100260814100235801.htm",
+      "old_dev_evidence_observed_at": "2026-08-14T03:11:00+00:00"
+    },
+    {
+      "claim_id": "R36::c001",
+      "reading_id": "R36",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0179",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm",
+      "old_dev_evidence_observed_at": "2025-07-11T04:41:00+00:00"
+    },
+    {
+      "claim_id": "R36::c002",
+      "reading_id": "R36",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0180",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm",
+      "old_dev_evidence_observed_at": "2025-07-11T04:41:00+00:00"
+    },
+    {
+      "claim_id": "R36::c003",
+      "reading_id": "R36",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0181",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm",
+      "old_dev_evidence_observed_at": "2025-07-11T04:41:00+00:00"
+    },
+    {
+      "claim_id": "R36::c004",
+      "reading_id": "R36",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0184",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm",
+      "old_dev_evidence_observed_at": "2025-07-11T04:41:00+00:00"
+    },
+    {
+      "claim_id": "R36::c005",
+      "reading_id": "R36",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0185",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/he-lo-trinh-duyet-moi-cua-openai-tich-hop-ai-thach-thuc-google-chrome-20250710223025165.htm",
+      "old_dev_evidence_observed_at": "2025-07-11T04:41:00+00:00"
+    },
+    {
+      "claim_id": "R38::c001",
+      "reading_id": "R38",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0191",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R38::c002",
+      "reading_id": "R38",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0192",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R38::c003",
+      "reading_id": "R38",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0193",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R38::c004",
+      "reading_id": "R38",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0194",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R38::c005",
+      "reading_id": "R38",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0195",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R38::c006",
+      "reading_id": "R38",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0196",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R38::c007",
+      "reading_id": "R38",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0197",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R38::c008",
+      "reading_id": "R38",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0198",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R38::c009",
+      "reading_id": "R38",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0199",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/den-bao-tang-doc-lich-su-chuyen-doi-so-20250826155052986.htm",
+      "old_dev_evidence_observed_at": "2025-09-02T04:53:00+00:00"
+    },
+    {
+      "claim_id": "R40::c001",
+      "reading_id": "R40",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0205",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R40::c002",
+      "reading_id": "R40",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0206",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R40::c003",
+      "reading_id": "R40",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0207",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R40::c004",
+      "reading_id": "R40",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0208",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R40::c005",
+      "reading_id": "R40",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0209",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R40::c006",
+      "reading_id": "R40",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0210",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R40::c007",
+      "reading_id": "R40",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0211",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R40::c008",
+      "reading_id": "R40",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0212",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R40::c009",
+      "reading_id": "R40",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0214",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-lam-rung-chuyen-nganh-thanh-toan-toan-cau-nhu-the-nao-20260301114732759.htm",
+      "old_dev_evidence_observed_at": "2026-03-01T06:17:00+00:00"
+    },
+    {
+      "claim_id": "R42::c001",
+      "reading_id": "R42",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0226",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm",
+      "old_dev_evidence_observed_at": "2025-08-01T00:27:00+00:00"
+    },
+    {
+      "claim_id": "R42::c002",
+      "reading_id": "R42",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0227",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm",
+      "old_dev_evidence_observed_at": "2025-08-01T00:27:00+00:00"
+    },
+    {
+      "claim_id": "R42::c003",
+      "reading_id": "R42",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0228",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm",
+      "old_dev_evidence_observed_at": "2025-08-01T00:27:00+00:00"
+    },
+    {
+      "claim_id": "R42::c004",
+      "reading_id": "R42",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0229",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm",
+      "old_dev_evidence_observed_at": "2025-08-01T00:27:00+00:00"
+    },
+    {
+      "claim_id": "R42::c005",
+      "reading_id": "R42",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0230",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm",
+      "old_dev_evidence_observed_at": "2025-08-01T00:27:00+00:00"
+    },
+    {
+      "claim_id": "R42::c006",
+      "reading_id": "R42",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0231",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm",
+      "old_dev_evidence_observed_at": "2025-08-01T00:27:00+00:00"
+    },
+    {
+      "claim_id": "R42::c007",
+      "reading_id": "R42",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0233",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/google-nang-cap-ai-mode-giup-hoc-sinh-hoc-tot-hon-20250731210036251.htm",
+      "old_dev_evidence_observed_at": "2025-08-01T00:27:00+00:00"
+    },
+    {
+      "claim_id": "R45::c001",
+      "reading_id": "R45",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0246",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm",
+      "old_dev_evidence_observed_at": "2025-10-10T03:36:00+00:00"
+    },
+    {
+      "claim_id": "R45::c002",
+      "reading_id": "R45",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0247",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm",
+      "old_dev_evidence_observed_at": "2025-10-10T03:36:00+00:00"
+    },
+    {
+      "claim_id": "R45::c003",
+      "reading_id": "R45",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0248",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm",
+      "old_dev_evidence_observed_at": "2025-10-10T03:36:00+00:00"
+    },
+    {
+      "claim_id": "R45::c004",
+      "reading_id": "R45",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0249",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm",
+      "old_dev_evidence_observed_at": "2025-10-10T03:36:00+00:00"
+    },
+    {
+      "claim_id": "R45::c005",
+      "reading_id": "R45",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0250",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm",
+      "old_dev_evidence_observed_at": "2025-10-10T03:36:00+00:00"
+    },
+    {
+      "claim_id": "R45::c006",
+      "reading_id": "R45",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0251",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm",
+      "old_dev_evidence_observed_at": "2025-10-10T03:36:00+00:00"
+    },
+    {
+      "claim_id": "R45::c007",
+      "reading_id": "R45",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0252",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-se-no-nhu-bong-bong-dot-com-2025101008022702.htm",
+      "old_dev_evidence_observed_at": "2025-10-10T03:36:00+00:00"
+    },
+    {
+      "claim_id": "R46::c001",
+      "reading_id": "R46",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0253",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/du-lieu-chi-tao-ra-gia-tri-khi-du-tin-cay-10026082714174181.htm",
+      "old_dev_evidence_observed_at": "2026-08-27T10:35:00+00:00"
+    },
+    {
+      "claim_id": "R47::c001",
+      "reading_id": "R47",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0254",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm",
+      "old_dev_evidence_observed_at": "2025-05-04T04:37:00+00:00"
+    },
+    {
+      "claim_id": "R47::c002",
+      "reading_id": "R47",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0255",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm",
+      "old_dev_evidence_observed_at": "2025-05-04T04:37:00+00:00"
+    },
+    {
+      "claim_id": "R47::c003",
+      "reading_id": "R47",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0256",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm",
+      "old_dev_evidence_observed_at": "2025-05-04T04:37:00+00:00"
+    },
+    {
+      "claim_id": "R47::c004",
+      "reading_id": "R47",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0257",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm",
+      "old_dev_evidence_observed_at": "2025-05-04T04:37:00+00:00"
+    },
+    {
+      "claim_id": "R47::c005",
+      "reading_id": "R47",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0258",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm",
+      "old_dev_evidence_observed_at": "2025-05-04T04:37:00+00:00"
+    },
+    {
+      "claim_id": "R47::c006",
+      "reading_id": "R47",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0259",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ceo-nvidia-duoc-tang-luong-sau-10-nam-20250504102444996.htm",
+      "old_dev_evidence_observed_at": "2025-05-04T04:37:00+00:00"
+    },
+    {
+      "claim_id": "R49::c001",
+      "reading_id": "R49",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0283",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/san-pham-do-ai-tao-ra-co-duoc-cong-nhan-ban-quyen-bo-truong-nguyen-manh-hung-neu-cach-quan-ly-20251124102745808.htm",
+      "old_dev_evidence_observed_at": "2025-11-24T03:56:00+00:00"
+    },
+    {
+      "claim_id": "R49::c002",
+      "reading_id": "R49",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0284",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/san-pham-do-ai-tao-ra-co-duoc-cong-nhan-ban-quyen-bo-truong-nguyen-manh-hung-neu-cach-quan-ly-20251124102745808.htm",
+      "old_dev_evidence_observed_at": "2025-11-24T03:56:00+00:00"
+    },
+    {
+      "claim_id": "R49::c003",
+      "reading_id": "R49",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0285",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/san-pham-do-ai-tao-ra-co-duoc-cong-nhan-ban-quyen-bo-truong-nguyen-manh-hung-neu-cach-quan-ly-20251124102745808.htm",
+      "old_dev_evidence_observed_at": "2025-11-24T03:56:00+00:00"
+    },
+    {
+      "claim_id": "R50::c001",
+      "reading_id": "R50",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0286",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/thu-tuong-asean-can-co-che-phoi-hop-du-lieu-dung-chung-phat-trien-tri-tue-nhan-tao-20260115133026464.htm",
+      "old_dev_evidence_observed_at": "2026-01-15T09:00:00+00:00"
+    },
+    {
+      "claim_id": "R50::c002",
+      "reading_id": "R50",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0287",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/thu-tuong-asean-can-co-che-phoi-hop-du-lieu-dung-chung-phat-trien-tri-tue-nhan-tao-20260115133026464.htm",
+      "old_dev_evidence_observed_at": "2026-01-15T09:00:00+00:00"
+    },
+    {
+      "claim_id": "R51::c001",
+      "reading_id": "R51",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0288",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm",
+      "old_dev_evidence_observed_at": "2025-09-10T01:40:00+00:00"
+    },
+    {
+      "claim_id": "R51::c002",
+      "reading_id": "R51",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0289",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm",
+      "old_dev_evidence_observed_at": "2025-09-10T01:40:00+00:00"
+    },
+    {
+      "claim_id": "R51::c003",
+      "reading_id": "R51",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0290",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm",
+      "old_dev_evidence_observed_at": "2025-09-10T01:40:00+00:00"
+    },
+    {
+      "claim_id": "R51::c004",
+      "reading_id": "R51",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0291",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm",
+      "old_dev_evidence_observed_at": "2025-09-10T01:40:00+00:00"
+    },
+    {
+      "claim_id": "R51::c005",
+      "reading_id": "R51",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0292",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/nguoi-benh-nhap-vien-vi-chatbot-tri-lieu-hoi-chuong-canh-bao-20250908212659848.htm",
+      "old_dev_evidence_observed_at": "2025-09-10T01:40:00+00:00"
+    },
+    {
+      "claim_id": "R52::c001",
+      "reading_id": "R52",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0293",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R52::c002",
+      "reading_id": "R52",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0294",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R52::c003",
+      "reading_id": "R52",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0295",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R52::c004",
+      "reading_id": "R52",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0296",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R52::c005",
+      "reading_id": "R52",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0297",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R52::c006",
+      "reading_id": "R52",
+      "claim_index": 6,
+      "source_ticket_id": "ADJ_0297",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R52::c007",
+      "reading_id": "R52",
+      "claim_index": 7,
+      "source_ticket_id": "ADJ_0298",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R52::c008",
+      "reading_id": "R52",
+      "claim_index": 8,
+      "source_ticket_id": "ADJ_0299",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R52::c009",
+      "reading_id": "R52",
+      "claim_index": 9,
+      "source_ticket_id": "ADJ_0300",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/my-bat-ngo-cho-anthropic-mo-lai-ai-mythos-5-sau-hai-tuan-dinh-chi-100260627142639178.htm",
+      "old_dev_evidence_observed_at": "2026-06-27T08:05:00+00:00"
+    },
+    {
+      "claim_id": "R53::c001",
+      "reading_id": "R53",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0301",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/cuoc-dua-khoc-liet-gianh-nhan-tai-tri-tue-nhan-tao-20251008114350206.htm",
+      "old_dev_evidence_observed_at": "2025-10-08T08:37:00+00:00"
+    },
+    {
+      "claim_id": "R53::c002",
+      "reading_id": "R53",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0302",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/cuoc-dua-khoc-liet-gianh-nhan-tai-tri-tue-nhan-tao-20251008114350206.htm",
+      "old_dev_evidence_observed_at": "2025-10-08T08:37:00+00:00"
+    },
+    {
+      "claim_id": "R54::c001",
+      "reading_id": "R54",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0304",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/bo-cong-an-nghiem-khac-xu-ly-viec-dung-ai-deepfake-phat-tan-tin-sai-su-that-20260516173101964.htm",
+      "old_dev_evidence_observed_at": "2026-05-16T11:18:00+00:00"
+    },
+    {
+      "claim_id": "R54::c002",
+      "reading_id": "R54",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0305",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/bo-cong-an-nghiem-khac-xu-ly-viec-dung-ai-deepfake-phat-tan-tin-sai-su-that-20260516173101964.htm",
+      "old_dev_evidence_observed_at": "2026-05-16T11:18:00+00:00"
+    },
+    {
+      "claim_id": "R55::c001",
+      "reading_id": "R55",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0306",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm",
+      "old_dev_evidence_observed_at": "2026-02-27T02:45:00+00:00"
+    },
+    {
+      "claim_id": "R55::c002",
+      "reading_id": "R55",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0307",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm",
+      "old_dev_evidence_observed_at": "2026-02-27T02:45:00+00:00"
+    },
+    {
+      "claim_id": "R55::c003",
+      "reading_id": "R55",
+      "claim_index": 3,
+      "source_ticket_id": "ADJ_0308",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm",
+      "old_dev_evidence_observed_at": "2026-02-27T02:45:00+00:00"
+    },
+    {
+      "claim_id": "R55::c004",
+      "reading_id": "R55",
+      "claim_index": 4,
+      "source_ticket_id": "ADJ_0309",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm",
+      "old_dev_evidence_observed_at": "2026-02-27T02:45:00+00:00"
+    },
+    {
+      "claim_id": "R55::c005",
+      "reading_id": "R55",
+      "claim_index": 5,
+      "source_ticket_id": "ADJ_0310",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/ai-vao-benh-vien-bac-si-co-dong-nghiep-so-20260227082149768.htm",
+      "old_dev_evidence_observed_at": "2026-02-27T02:45:00+00:00"
+    },
+    {
+      "claim_id": "R57::c001",
+      "reading_id": "R57",
+      "claim_index": 1,
+      "source_ticket_id": "ADJ_0316",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/nhieu-phuong-thuc-ma-hoa-khong-con-bao-dam-an-toan-truoc-dien-toan-luong-tu-20260522134739813.htm",
+      "old_dev_evidence_observed_at": "2026-05-22T07:39:00+00:00"
+    },
+    {
+      "claim_id": "R57::c002",
+      "reading_id": "R57",
+      "claim_index": 2,
+      "source_ticket_id": "ADJ_0317",
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_source_version_id": "sourceversion_418823ba54b36cea283d40c375490b07",
+      "primary_url": "https://tuoitre.vn/nhieu-phuong-thuc-ma-hoa-khong-con-bao-dam-an-toan-truoc-dien-toan-luong-tu-20260522134739813.htm",
+      "old_dev_evidence_observed_at": "2026-05-22T07:39:00+00:00"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "audit_id": "S410-DEV-04",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "scope_lock_sha256": "ab6655134b7be84ac2b7273cdef98bcc89897350580e9d18d2808a3c148634a4",
+  "script_sha256": "7c854fa9682ba0b81db5e928a597f652315095362a0062aafe44e2c7e465175d",
+  "request_log_sha256": "839471a3580e6974be131ce5773ca67990e0d3c735267ee94b061bc50e9892d6",
+  "claim_trace_sha256": "0fe6a8ee468cec646b10f7146918607b6d1b9614b9065f6bd46c58e4693db668",
+  "raw_responses_count": 28,
+  "self_check_reextraction": {
+    "candidates": 33,
+    "reproduced": 33,
+    "mismatches": []
+  },
+  "primary_probes_planned": 36,
+  "primary_probes_terminal": 36,
+  "attempts_logged": 36,
+  "attempt_ceiling": 54,
+  "outcome_counts": {
+    "CAPTURE_FOUND": 36
+  },
+  "new_captures": 20,
+  "duplicate_captures": 16,
+  "claims_planned": 36,
+  "claims_verified_k": 0,
+  "claims_still_unverified": 36,
+  "reason_counts": {
+    "SPAN_ABSENT_IN_ALL_NEW_CAPTURES": 27,
+    "NO_NEW_CAPTURE_FOR_URL": 9
+  },
+  "eligible_verified_claims_by_cutoff": {
+    "Dev-T1": 0,
+    "Dev-T2": 0,
+    "Dev-T3": 0
+  },
+  "headline": {
+    "k_of_36": "0/36",
+    "vnexpress_after": "149/185",
+    "dev_total_after": "276/319"
+  },
+  "tuoitre_claims_untouched": 7
+}

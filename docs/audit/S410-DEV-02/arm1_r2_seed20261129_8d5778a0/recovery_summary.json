@@ -1,0 +1,78 @@
+{
+  "audit_id": "S410-DEV-02",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "scope_lock_sha256": "8f095112aef44a3f2201fdb1a1fdd5ebb063fc87706b9e57aefb0eeeb841da96",
+  "sv_recovery_candidates_sha256": "d224589bcbb7b944c30956f3f79ade6ede9a6553fb69b66453952556ce02484a",
+  "recovery_trace_csv_sha256": "f5dfc4337f448504c52b7e303833e62fb8b4998be76c03b6fdea26b4a07bfaec",
+  "candidate_wayback_sv_total": 33,
+  "candidate_wayback_sv_verified": 33,
+  "sv_integrity_errors": [],
+  "recovery_target_claim_count": 149,
+  "denominator_total_locked_claims": 319,
+  "verified_claim_count_in_recovery_group": 149,
+  "unverified_claim_count_in_recovery_group": 0,
+  "verified_rate_in_recovery_group": "149/149",
+  "verified_rate_in_locked_dev_sample": "149/319",
+  "remaining_unverified_in_locked_dev_sample": 170,
+  "integrity_violations": 0,
+  "missing_reason_counts": {},
+  "offset_shifted_vs_rtxt_claim_count": 104,
+  "probe_differs_from_capture_claim_count": 149,
+  "lag_days_min_median_max": [
+    0.0219,
+    1.09,
+    55.7186
+  ],
+  "cutoff_eligibility_summary": {
+    "Dev-T1": {
+      "unchanged_eligible": 36,
+      "unchanged_excluded": 108,
+      "became_excluded": 5,
+      "became_eligible": 0
+    },
+    "Dev-T2": {
+      "unchanged_eligible": 84,
+      "unchanged_excluded": 65,
+      "became_excluded": 0,
+      "became_eligible": 0
+    },
+    "Dev-T3": {
+      "unchanged_eligible": 149,
+      "unchanged_excluded": 0,
+      "became_excluded": 0,
+      "became_eligible": 0
+    }
+  },
+  "flipped_claim_examples": [
+    {
+      "claim_id": "R12::c003",
+      "cutoff": "Dev-T1",
+      "old_obs": "2025-07-15T15:17:15+00:00",
+      "verified_obs": "2025-09-09T08:32:06+00:00"
+    },
+    {
+      "claim_id": "R12::c006",
+      "cutoff": "Dev-T1",
+      "old_obs": "2025-07-15T15:17:15+00:00",
+      "verified_obs": "2025-09-09T08:32:06+00:00"
+    },
+    {
+      "claim_id": "R12::c007",
+      "cutoff": "Dev-T1",
+      "old_obs": "2025-07-15T15:17:15+00:00",
+      "verified_obs": "2025-09-09T08:32:06+00:00"
+    },
+    {
+      "claim_id": "R12::c008",
+      "cutoff": "Dev-T1",
+      "old_obs": "2025-07-15T15:17:15+00:00",
+      "verified_obs": "2025-09-09T08:32:06+00:00"
+    },
+    {
+      "claim_id": "R12::c009",
+      "cutoff": "Dev-T1",
+      "old_obs": "2025-07-15T15:17:15+00:00",
+      "verified_obs": "2025-09-09T08:32:06+00:00"
+    }
+  ]
+}

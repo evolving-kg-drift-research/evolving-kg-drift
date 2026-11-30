@@ -1,0 +1,22 @@
+{
+    "id":  "S410-DEV-04B",
+    "registered_at":  "2026-11-30T13:36:01.8876733+00:00",
+    "authority":  "User delegated approval for retrospective Dev parser sensitivity analysis",
+    "git_commit":  "1232c4e734e4f898e3f56925986a28531060bb6a",
+    "dirty_state":  true,
+    "inputs":  {
+                   "scripts/s410_dev04_verify.py":  "49e4876e3cbe3264a0ff3f6f2990f1fbe675c3d2d5406960dc615e7dffff8129",
+                   "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/claim_trace.csv":  "7bd2065b590a402bbd7c7e0f185d3dd34903212c533cbb18494274135c43de04",
+                   "docs/audit/S410-DEV-02/arm1_r2_seed20261129_8d5778a0/sv_recovery_candidates.csv":  "d224589bcbb7b944c30956f3f79ade6ede9a6553fb69b66453952556ce02484a",
+                   "docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/claim_trace.csv":  "1cdaeb6416a38eda878d2fb0b26b38b6fb4fc57b2bd9d80b0daab06a27311428",
+                   "docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/request_log.jsonl":  "839471a3580e6974be131ce5773ca67990e0d3c735267ee94b061bc50e9892d6",
+                   "src/kg_pipeline/inventory.py":  "3ba529d4c1718ffa472699421673fb7e809062a5d3f41041af50966c8b28f1f0",
+                   "docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/scope_lock.json":  "ab6655134b7be84ac2b7273cdef98bcc89897350580e9d18d2808a3c148634a4",
+                   "scripts/s410_dev04_archive_probe.py":  "7c854fa9682ba0b81db5e928a597f652315095362a0062aafe44e2c7e465175d"
+               },
+    "population":  "36 locked claims on 18 URLs; all 28 distinct DEV-04 saved wire bodies, including repeated known captures. DEV-02 33 control versions only.",
+    "parser":  "vne-title-sapo-article-v1: title h1.title-detail, sapo p.description, and legacy article body. External title and sapo prepended once in that order separated by spaces. Within article use original legacy text. Reject ambiguous multiple external title or sapo; no broad DOM fallback. Legacy whitespace + NFC. gzip by magic. UTF-8.",
+    "rule":  "All required exact spans unique within the same normalized capture, matching UTF-8 SHA-256 of audited R*.txt slices. Earliest passing capture within locked DEV-04 responses. Validate Memento time, original URL, raw bytes. Two passes, including reversed order. Report 33 DEV-02 legacy hash controls and expanded-body containment/repeatability; expanded hash intentionally version-specific.",
+    "network_requests":  0,
+    "limits":  "Design informed by DEV-04 failure; retrospective Dev analysis only. No Gate/production change. No bisection: content may disappear across revisions."
+}

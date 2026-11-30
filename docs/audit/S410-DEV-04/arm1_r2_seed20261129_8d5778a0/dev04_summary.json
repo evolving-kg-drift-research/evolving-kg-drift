@@ -1,0 +1,53 @@
+{
+  "audit_id": "S410-DEV-04",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "verifier": {
+    "path": "scripts/s410_dev04_verify.py",
+    "sha256": "49e4876e3cbe3264a0ff3f6f2990f1fbe675c3d2d5406960dc615e7dffff8129"
+  },
+  "probe_script_sha256_locked": "7c854fa9682ba0b81db5e928a597f652315095362a0062aafe44e2c7e465175d",
+  "scope_lock_sha256": "ab6655134b7be84ac2b7273cdef98bcc89897350580e9d18d2808a3c148634a4",
+  "request_log_sha256": "839471a3580e6974be131ce5773ca67990e0d3c735267ee94b061bc50e9892d6",
+  "claim_trace_sha256": "1cdaeb6416a38eda878d2fb0b26b38b6fb4fc57b2bd9d80b0daab06a27311428",
+  "raw_responses_count": 28,
+  "decoded_html_count": 28,
+  "self_check_reextraction": {
+    "candidates": 33,
+    "reproduced": 33,
+    "mismatches": []
+  },
+  "primary_probes_planned": 36,
+  "primary_probes_terminal": 36,
+  "attempts_logged": 36,
+  "attempt_ceiling": 54,
+  "outcome_counts": {
+    "CAPTURE_FOUND": 36
+  },
+  "captures_new": 20,
+  "captures_duplicate": 16,
+  "wire_encoding_counts": {
+    "gzip": 29,
+    "identity": 7
+  },
+  "captures_with_body_text": 36,
+  "claims_planned": 36,
+  "claims_verified_k": 0,
+  "claims_still_unverified": 36,
+  "reason_counts": {
+    "SPAN_ABSENT_IN_ALL_NEW_CAPTURES": 26,
+    "NO_NEW_CAPTURE_FOR_URL": 9,
+    "SPAN_AMBIGUOUS_IN_NEW_CAPTURE": 1
+  },
+  "eligible_verified_claims_by_cutoff": {
+    "Dev-T1": 0,
+    "Dev-T2": 0,
+    "Dev-T3": 0
+  },
+  "headline": {
+    "k_of_36": "0/36",
+    "vnexpress_after": "149/185",
+    "dev_total_after": "276/319"
+  },
+  "tuoitre_claims_untouched": 7,
+  "superseded_first_pass": "superseded_verify_v1/ (probe script verify mode; gzip not decoded, failures counted as absent)"
+}

@@ -1,0 +1,45 @@
+{
+  "audit_id": "S410-DEV-01",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "sample_lock_sha256": "64fab37a2d7c6f8dae8af521bbaf6b3d05f3b861384a932841e5abe9a3533fb3",
+  "claim_trace_csv_sha256": "7bd2065b590a402bbd7c7e0f185d3dd34903212c533cbb18494274135c43de04",
+  "story_group_count": 60,
+  "reading_with_claim_count": 60,
+  "zero_claim_reading_count": 0,
+  "locked_claim_count": 319,
+  "inspected_claim_count": 319,
+  "verified_trace_count": 0,
+  "missing_evidence_count": 319,
+  "integrity_violation_count": 0,
+  "uninspected_count": 0,
+  "primary_missing_reason_counts": {
+    "PRIMARY_LIVE_CRAWL_NO_ARCHIVE_CAPTURE": 134,
+    "PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_AND_SPAN_MISSING": 36,
+    "PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_FILE_MISSING": 149
+  },
+  "by_source_reason_counts": {
+    "tuoitre_congnghe|PRIMARY_LIVE_CRAWL_NO_ARCHIVE_CAPTURE": 134,
+    "vnexpress_sohoa|PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_AND_SPAN_MISSING": 36,
+    "vnexpress_sohoa|PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_FILE_MISSING": 149
+  },
+  "by_window_reason_counts": {
+    "CW1|PRIMARY_LIVE_CRAWL_NO_ARCHIVE_CAPTURE": 38,
+    "CW1|PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_AND_SPAN_MISSING": 18,
+    "CW1|PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_FILE_MISSING": 41,
+    "CW2|PRIMARY_LIVE_CRAWL_NO_ARCHIVE_CAPTURE": 65,
+    "CW2|PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_AND_SPAN_MISSING": 10,
+    "CW2|PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_FILE_MISSING": 43,
+    "CW3|PRIMARY_LIVE_CRAWL_NO_ARCHIVE_CAPTURE": 31,
+    "CW3|PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_AND_SPAN_MISSING": 8,
+    "CW3|PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_FILE_MISSING": 65
+  },
+  "alt_archive_readings_count": 30,
+  "alt_archive_later_than_old_count": 30,
+  "alt_archive_lag_days_min_median_max": [
+    0.0219,
+    1.09,
+    55.7186
+  ],
+  "audit_tier": "EXECUTED",
+  "trace_verified_count_note": "0 claims verified with complete capture proof; two-pass re-check independently confirmed 319/319 byte/hash consistency on present files and exact missing-link classification."
+}

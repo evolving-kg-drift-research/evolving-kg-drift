@@ -1,0 +1,1613 @@
+{
+  "audit_id": "S410-DEV-04",
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "locked_at_real": "2026-11-30T13:16:37+00:00",
+  "git_commit": "1232c4e734e4f898e3f56925986a28531060bb6a",
+  "dirty_state": true,
+  "dirty_paths_count": 97,
+  "script": {
+    "path": "scripts/s410_dev04_archive_probe.py",
+    "sha256": "7c854fa9682ba0b81db5e928a597f652315095362a0062aafe44e2c7e465175d"
+  },
+  "scope": {
+    "source_id": "vnexpress_sohoa",
+    "claim_selection_rule": "claim_trace.csv rows with primary_missing_reason == PRIMARY_NO_CAPTURE_ALT_ARCHIVE_PROOF_AND_SPAN_MISSING",
+    "claim_count": 36,
+    "url_count": 18,
+    "denominators": {
+      "dev_claims": 319,
+      "vnexpress_claims": 185,
+      "verified_before_dev_total": 276,
+      "verified_before_vnexpress": 149
+    }
+  },
+  "budget": {
+    "primary_probes": 36,
+    "max_attempts_including_retries": 54,
+    "retry_policy": "at most one retry per primary probe, only after a transport error",
+    "pacing_seconds": 5,
+    "retry_pause_seconds": 30,
+    "timeout_seconds": 60,
+    "user_agent": "evolving-kg-drift-audit/S410-DEV-04",
+    "endpoint": "https://web.archive.org/web/{timestamp}id_/{url} (HTTP GET only; no CDX or search API)"
+  },
+  "cutoffs": [
+    {
+      "label": "Dev-T1",
+      "utc": "2025-08-31T23:59:59+00:00"
+    },
+    {
+      "label": "Dev-T2",
+      "utc": "2026-02-28T23:59:59+00:00"
+    },
+    {
+      "label": "Dev-T3",
+      "utc": "2026-08-31T23:59:59+00:00"
+    }
+  ],
+  "audit_notes": {
+    "dev01_span_text_hash_reproduced": "0/36",
+    "span_text_source": "adjudicated evidence_spans text; equals R*.txt[start:end] for every locked claim",
+    "hash_definition": "SHA-256 (utf-8) of the exact R*.txt substring, the same definition as S410-DEV-02 audit_computed_span_hashes"
+  },
+  "decision_rules": [
+    "Unit of lookup: article URL. Unit of acceptance: each claim, all of its evidence spans inside one NEW capture.",
+    "A capture counts only if HTTP 200, the archived original URL equals the primary URL, the raw bytes hash to the logged SHA-256, and the body is extracted by kg_pipeline.inventory.extract_body (html_body_extract_v1).",
+    "Span search runs on NFC clean text (clean-text-nfc-v1). Each span must occur exactly once and its SHA-256 must equal the DEV-01 locked span hash.",
+    "A capture whose Memento time equals a known DEV-02 capture or an earlier NEW capture of the same URL is DUPLICATE_OF_KNOWN_CAPTURE and is not proof.",
+    "verified_evidence_observed_at = Memento time of the earliest NEW capture carrying all spans of the claim. Otherwise the claim stays TIME_BASIS_UNVERIFIED.",
+    "Denominators stay 319 (Dev) and 185 (VnExpress). No relabeling, no Stage 4.11, no change to Dev originals or to the 149 recovered claims.",
+    "Failure to recover within this budget is reported as not recovered within budget, never as absence of archived evidence."
+  ],
+  "inputs_sha256": {
+    "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/claim_trace.csv": "7bd2065b590a402bbd7c7e0f185d3dd34903212c533cbb18494274135c43de04",
+    "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/sample_lock.json": "64fab37a2d7c6f8dae8af521bbaf6b3d05f3b861384a932841e5abe9a3533fb3",
+    "docs/audit/S410-DEV-02/arm1_r2_seed20261129_8d5778a0/sv_recovery_candidates.csv": "d224589bcbb7b944c30956f3f79ade6ede9a6553fb69b66453952556ce02484a",
+    "docs/audit/S410-DEV-02/arm1_r2_seed20261129_8d5778a0/recovery_trace.csv": "f5dfc4337f448504c52b7e303833e62fb8b4998be76c03b6fdea26b4a07bfaec",
+    "docs/audit/S410-DEV-02/arm1_r2_seed20261129_8d5778a0/scope_lock.json": "8f095112aef44a3f2201fdb1a1fdd5ebb063fc87706b9e57aefb0eeeb841da96",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/labels/adjudicated.jsonl": "a1406251f5d6aa216057c46e831517f1c06759b222313859ae7f2f94b3605f15",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/reading_id_mapping.csv": "3773b4b79f161d28407ae4818d57671b1a74da606c99fb73753b215a0bb95176",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R07.txt": "83569f83209fff350d60e33f52de4da47f2d083c186dcb9e97160de2fde20ef7",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R09.txt": "89c4780bd84314e22e59aba2204d050879ea5353b6cc0c9c399ca92e837a1f73",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R12.txt": "25abf2579f9daa45f06d13398ca138feb5ed15a16db357e0453b09b7c1785e66",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R14.txt": "d514c0642c34e963824352890d406f149ec599a83694cdd33a945f0c4f0ddcea",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R15.txt": "40f9fc473bed2d00ae57bc72e1ad2711151826e72a04a9d75f34c2f80b41a5aa",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R18.txt": "a665a6190535326744f466a0cc0dfa04a701385fc7c4929a107ec37e15ef6c9d",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R19.txt": "e9ed36b0b83750205691aad543e65dcb4831fe4f1ca6c2a87c8e09811c0aa4a2",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R21.txt": "b418afb100cb1c5984ddf7941b7c11abc1f62e8fd78c46741a68fdaf0553c82e",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R25.txt": "0a05f97f0ae11807d47c99744efa22e36b40caa189857e9a88734802eabc5494",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R26.txt": "4371a60ddc07229d05a20f913fbbda85b3709b1c4e9d60064b195e8e2fb1b0e1",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R28.txt": "8d5a7fa933ff9cd29238aaf7bf73f71caa3995df64237b558e7df816c6ba1f09",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R29.txt": "2a47c8382afffe1cdd1a73226650cbd5fe889ec2c43a8eacb87fb0a389824b0e",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R30.txt": "b1c52b71ab7783833061441bff2da5f89dee54f75b2005736595031528f5e9c4",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R32.txt": "69892a77bd9a3fe6a8a25705ec20670a6be99da9a313f5ed4dcb40576d64995a",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R35.txt": "44aac959afc93ad643b4d810b32b77f5e5b8c722065cee0c38b71b3878c46121",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R37.txt": "b1c38a488430da5af649a8909dd94eb73f60d051d0cd33196f96a814facb2d79",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R41.txt": "45a3bcde614c68646b6ed9aeaab9328ff0c56f3e14a57462eb2490de52d00119",
+    "outputs/v4_confirmation_arm1_r2/arm1_r2_seed20261129_8d5778a0/annotator_package/articles/R58.txt": "b6f68ca48d853ecb0d0745877e147a3b0b476e7186a6ba88ce970b062ef14077"
+  },
+  "urls": [
+    {
+      "url": "https://vnexpress.net/49-robot-hinh-nguoi-trung-quoc-nhao-lon-mua-vo-5043676.html",
+      "reading_ids": [
+        "R14"
+      ],
+      "claim_ids": [
+        "R14::c002"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_191be577df8c401614fb65b420543880",
+          "archive_or_revision_datetime": "2026-02-26T02:21:47+00:00",
+          "raw_blob_sha256": "df91d7b6699601f3c32794b07308d0473765655f1c9fb85bba828ed54cb8b664",
+          "body_text_sha256": "790cfc8e409b961544883c355f9f3d34dc75acc22a30362c2292e8395ea39871"
+        }
+      ],
+      "latest_known_capture_utc": "2026-02-26T02:21:47+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html",
+      "reading_ids": [
+        "R09"
+      ],
+      "claim_ids": [
+        "R09::c001",
+        "R09::c003"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_be3562f73211796eeffa25d2715010e3",
+          "archive_or_revision_datetime": "2026-01-31T03:08:55+00:00",
+          "raw_blob_sha256": "8dde329eb95f24fae33b759906aec1b51fd1b599b26fe780d511c7233b604726",
+          "body_text_sha256": "28365a55d6b0f6586aac325bcee0cf62ce69f2fa9ecc84de28d5ad35382e7181"
+        },
+        {
+          "source_version_id": "sourceversion_edd6efd463bae6d9f0f70d0d589de5c6",
+          "archive_or_revision_datetime": "2026-02-01T07:27:48+00:00",
+          "raw_blob_sha256": "4080dbf18d83ef89b6a33a59a4ef63cc32c7ed549ce28a3e1c681037afa519d0",
+          "body_text_sha256": "28365a55d6b0f6586aac325bcee0cf62ce69f2fa9ecc84de28d5ad35382e7181"
+        }
+      ],
+      "latest_known_capture_utc": "2026-02-01T07:27:48+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/ceo-google-vibe-coding-khien-phat-trien-phan-mem-hap-dan-hon-4987721.html",
+      "reading_ids": [
+        "R25"
+      ],
+      "claim_ids": [
+        "R25::c001"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_b87dd6124aa6c08cfda182b03c84cc79",
+          "archive_or_revision_datetime": "2025-11-29T23:34:53+00:00",
+          "raw_blob_sha256": "09bb738df735de907d0769783b853fb67811f8c8e03c01c48e0c04d28ad82986",
+          "body_text_sha256": "90446b2c97c4fd2e8a9c707d9c9a078efb867178eae8a033d0de32d918e7c863"
+        }
+      ],
+      "latest_known_capture_utc": "2025-11-29T23:34:53+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/ceo-nvidia-cach-mang-robot-hinh-nguoi-gan-hon-tuong-tuong-4863674.html",
+      "reading_ids": [
+        "R28"
+      ],
+      "claim_ids": [
+        "R28::c001"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_7b8883cd593249119239144f8c9fba9a",
+          "archive_or_revision_datetime": "2025-03-21T20:04:33+00:00",
+          "raw_blob_sha256": "f6b63819a756374b21b0efe60d7637429172857c021d53d3fb10fd8ef3221eb7",
+          "body_text_sha256": "00b8527944bbafc52843e6dca3f65569ccbe52bbbc5dbdb78b0c71e6ce7b259c"
+        }
+      ],
+      "latest_known_capture_utc": "2025-03-21T20:04:33+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/giai-thuong-ai-awards-2025-mo-cong-nhan-de-cu-4890359.html",
+      "reading_ids": [
+        "R07"
+      ],
+      "claim_ids": [
+        "R07::c001"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_750bb02a18f4c7e2151127033b6fbb4f",
+          "archive_or_revision_datetime": "2025-06-19T01:37:58+00:00",
+          "raw_blob_sha256": "7b0f15ff52cd423cf1cfa3c47a0e4546f4341ae6ca15d1b44f2eab73d010dc09",
+          "body_text_sha256": "945955dcd3a00df08df829fd9a45a2a51798ed96677332043b3064ec15a94eaf"
+        }
+      ],
+      "latest_known_capture_utc": "2025-06-19T01:37:58+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html",
+      "reading_ids": [
+        "R35"
+      ],
+      "claim_ids": [
+        "R35::c003",
+        "R35::c005"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_1e7bf6e663f6d616862e41d2f1331964",
+          "archive_or_revision_datetime": "2026-06-16T18:16:26+00:00",
+          "raw_blob_sha256": "4fda66169eb3c40185650f8b06118b6fe3978585e0d2c62b6c4b84577ddf4d9a",
+          "body_text_sha256": "2cb4303819399f43cd9515f5e437c12a3db4b29695e36b575878ed078b823e5b"
+        }
+      ],
+      "latest_known_capture_utc": "2026-06-16T18:16:26+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "reading_ids": [
+        "R41"
+      ],
+      "claim_ids": [
+        "R41::c006",
+        "R41::c007",
+        "R41::c009"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_debc074d45bb4718be6f65ca6ea5de17",
+          "archive_or_revision_datetime": "2026-03-28T07:09:40+00:00",
+          "raw_blob_sha256": "d7636f3899101964b581c2a121a9866b38e1648261fc815a503df5b97454f59d",
+          "body_text_sha256": "347f2eff042845e88171b2c1e1b6af7d26b8fb74eca3f8f690922b0ec1f3f31c"
+        }
+      ],
+      "latest_known_capture_utc": "2026-03-28T07:09:40+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "reading_ids": [
+        "R12"
+      ],
+      "claim_ids": [
+        "R12::c001",
+        "R12::c002",
+        "R12::c004",
+        "R12::c005",
+        "R12::c010",
+        "R12::c011"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_f103d48820164e41a53ee9fe806ada0a",
+          "archive_or_revision_datetime": "2025-09-09T08:32:06+00:00",
+          "raw_blob_sha256": "77cdc819a08eb8ab0f3467f6277727f4667bd313c440636c25a4e144d5a058c7",
+          "body_text_sha256": "2ca0e2d16776f8875ad69226787b39b5f8a11437bfcec234a40145d1896ff905"
+        }
+      ],
+      "latest_known_capture_utc": "2025-09-09T08:32:06+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/meta-va-google-bi-buoc-toi-tao-nen-tang-gay-hai-cho-gioi-tre-5054925.html",
+      "reading_ids": [
+        "R19"
+      ],
+      "claim_ids": [
+        "R19::c002"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_e30c1f71fae761fd2ec2df6b268b24c3",
+          "archive_or_revision_datetime": "2026-03-31T04:31:43+00:00",
+          "raw_blob_sha256": "e117356932cb6d1b4fb0768c1ee056ae70f877efffbe342732229457c36cd765",
+          "body_text_sha256": "7462c7eba58035c9f2359c1a25749e5bf07bcaab37d8a2f98f9914516887e311"
+        }
+      ],
+      "latest_known_capture_utc": "2026-03-31T04:31:43+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html",
+      "reading_ids": [
+        "R26"
+      ],
+      "claim_ids": [
+        "R26::c001",
+        "R26::c002"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_64c9793689de1a406d3b724e492424a8",
+          "archive_or_revision_datetime": "2025-09-30T08:04:59+00:00",
+          "raw_blob_sha256": "a0bf20d1fe2e400a9bb6ef6989f38d4ee53878278a326ca2b8a88a33d9356ae0",
+          "body_text_sha256": "b81547b71b62b8ab1869a2d1393ebfa81b823ee92b0214f6bd8e8e5268d636b4"
+        }
+      ],
+      "latest_known_capture_utc": "2025-09-30T08:04:59+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/my-bi-mat-gan-thiet-bi-theo-doi-vao-lo-hang-chip-ai-4926600.html",
+      "reading_ids": [
+        "R18"
+      ],
+      "claim_ids": [
+        "R18::c002"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_543e621524fc24debd5ce4e07ca0fb00",
+          "archive_or_revision_datetime": "2025-08-14T05:09:10+00:00",
+          "raw_blob_sha256": "dec2348a018b9240798b3a9ef633b9b5535a2e5d29274dedc24c2e8922f8c59c",
+          "body_text_sha256": "16f697609391d138959f3af2508e956ea519104eb3aa818300de6b3f68083243"
+        }
+      ],
+      "latest_known_capture_utc": "2025-08-14T05:09:10+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/nha-sang-lap-reddit-gioi-tre-dang-chon-kieu-mang-xa-hoi-moi-4961807.html",
+      "reading_ids": [
+        "R58"
+      ],
+      "claim_ids": [
+        "R58::c001"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_0e1450bd74af549ef93d8b6349ff4ae4",
+          "archive_or_revision_datetime": "2025-11-12T08:37:02+00:00",
+          "raw_blob_sha256": "ca4541209b496586abcb40692db97c6e7e07e31b3ca96cc404197cff66da2cc5",
+          "body_text_sha256": "da4fdce01bd65078d02d25c2e0416b782b777827daf3efbbfff518454f084769"
+        }
+      ],
+      "latest_known_capture_utc": "2025-11-12T08:37:02+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/startup-robot-hinh-nguoi-bi-boc-me-vi-dung-nguoi-that-5084523.html",
+      "reading_ids": [
+        "R29"
+      ],
+      "claim_ids": [
+        "R29::c002"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_ceaa74c703a455e0755662f6c5bd6b83",
+          "archive_or_revision_datetime": "2026-06-13T07:01:31+00:00",
+          "raw_blob_sha256": "294cf0d48787088fcbda71b573a9a6fd5bdeb489a01850a8f58a4929b0b03e4d",
+          "body_text_sha256": "b097e9fc33fd0ba8c52ae2add5a105e448ea628832c8eb5ee566c0e8cdc716ab"
+        }
+      ],
+      "latest_known_capture_utc": "2026-06-13T07:01:31+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "reading_ids": [
+        "R21"
+      ],
+      "claim_ids": [
+        "R21::c002",
+        "R21::c004",
+        "R21::c006",
+        "R21::c007",
+        "R21::c008"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_c524843df410f9f075f8470c052cfe0b",
+          "archive_or_revision_datetime": "2025-03-28T11:04:18+00:00",
+          "raw_blob_sha256": "b7e8ece6d1e2ffc790bddc3bbfa042633ce2bab503f5a23bc9d044cd84e80737",
+          "body_text_sha256": "8d1a0b9d766b0d3da60657796e3222ddfd4fa1adb89578c266a56b6701be2657"
+        }
+      ],
+      "latest_known_capture_utc": "2025-03-28T11:04:18+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/trung-quoc-kich-hoat-mang-luoi-dien-toan-ai-trai-dai-2-000-km-4992791.html",
+      "reading_ids": [
+        "R32"
+      ],
+      "claim_ids": [
+        "R32::c003"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_3071b0984277aa3a311d082942a70436",
+          "archive_or_revision_datetime": "2025-12-12T00:30:28+00:00",
+          "raw_blob_sha256": "faa14deb23489e7e4aa94ed96c39894810053402a597472fcee84139a8a0d697",
+          "body_text_sha256": "2420b1101a4cf55e7b63993432326b3720916c0c74d0b09649d94bd90765c967"
+        }
+      ],
+      "latest_known_capture_utc": "2025-12-12T00:30:28+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "reading_ids": [
+        "R37"
+      ],
+      "claim_ids": [
+        "R37::c001",
+        "R37::c002",
+        "R37::c004",
+        "R37::c005"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_72720f0785e3c10c34a806d9026eb98d",
+          "archive_or_revision_datetime": "2025-07-29T06:52:20+00:00",
+          "raw_blob_sha256": "22d2e25301c8095cb2d61cd59a29fc565e655bdfb0742a7ca768fd5708e0fd9f",
+          "body_text_sha256": "934f7e490fabc1e265e670c4c6286b2aad41e46ece2058fb6b2667d530819b3b"
+        }
+      ],
+      "latest_known_capture_utc": "2025-07-29T06:52:20+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html",
+      "reading_ids": [
+        "R30"
+      ],
+      "claim_ids": [
+        "R30::c001",
+        "R30::c003"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_9642850533337a04012ce8d9e3a7e755",
+          "archive_or_revision_datetime": "2025-10-17T14:53:45+00:00",
+          "raw_blob_sha256": "3a9f5eeac8d73f1ba40a4a16a7f3aecbcc26b22a68fc60e20f3c2e933661445c",
+          "body_text_sha256": "9ab7ef58e2c393ad4653e61fc4b993a76eb30020fe78947b30f8a8b879741f7a"
+        }
+      ],
+      "latest_known_capture_utc": "2025-10-17T14:53:45+00:00"
+    },
+    {
+      "url": "https://vnexpress.net/wikipedia-cam-noi-dung-ai-5056352.html",
+      "reading_ids": [
+        "R15"
+      ],
+      "claim_ids": [
+        "R15::c001"
+      ],
+      "known_captures": [
+        {
+          "source_version_id": "sourceversion_d35b02cdc7bc21ee177a150072f6512a",
+          "archive_or_revision_datetime": "2026-03-31T04:37:44+00:00",
+          "raw_blob_sha256": "dc3583e099e4bdce62a1494091cc07ca4511d2f31c96ef44b50870245564e121",
+          "body_text_sha256": "1c294d3dc01d7cf96403f4142654ec10397bab6716039cadfb95b67656b5f314"
+        }
+      ],
+      "latest_known_capture_utc": "2026-03-31T04:37:44+00:00"
+    }
+  ],
+  "probe_plan": [
+    {
+      "probe_index": 1,
+      "url": "https://vnexpress.net/49-robot-hinh-nguoi-trung-quoc-nhao-lon-mua-vo-5043676.html",
+      "probe_role": "plus7d",
+      "target_utc": "2026-03-05T02:21:47+00:00",
+      "target_ts14": "20260305022147",
+      "requested_url": "https://web.archive.org/web/20260305022147id_/https://vnexpress.net/49-robot-hinh-nguoi-trung-quoc-nhao-lon-mua-vo-5043676.html"
+    },
+    {
+      "probe_index": 2,
+      "url": "https://vnexpress.net/49-robot-hinh-nguoi-trung-quoc-nhao-lon-mua-vo-5043676.html",
+      "probe_role": "plus30d",
+      "target_utc": "2026-03-28T02:21:47+00:00",
+      "target_ts14": "20260328022147",
+      "requested_url": "https://web.archive.org/web/20260328022147id_/https://vnexpress.net/49-robot-hinh-nguoi-trung-quoc-nhao-lon-mua-vo-5043676.html"
+    },
+    {
+      "probe_index": 3,
+      "url": "https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html",
+      "probe_role": "plus7d",
+      "target_utc": "2026-02-08T07:27:48+00:00",
+      "target_ts14": "20260208072748",
+      "requested_url": "https://web.archive.org/web/20260208072748id_/https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html"
+    },
+    {
+      "probe_index": 4,
+      "url": "https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html",
+      "probe_role": "plus30d",
+      "target_utc": "2026-03-03T07:27:48+00:00",
+      "target_ts14": "20260303072748",
+      "requested_url": "https://web.archive.org/web/20260303072748id_/https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html"
+    },
+    {
+      "probe_index": 5,
+      "url": "https://vnexpress.net/ceo-google-vibe-coding-khien-phat-trien-phan-mem-hap-dan-hon-4987721.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-12-06T23:34:53+00:00",
+      "target_ts14": "20251206233453",
+      "requested_url": "https://web.archive.org/web/20251206233453id_/https://vnexpress.net/ceo-google-vibe-coding-khien-phat-trien-phan-mem-hap-dan-hon-4987721.html"
+    },
+    {
+      "probe_index": 6,
+      "url": "https://vnexpress.net/ceo-google-vibe-coding-khien-phat-trien-phan-mem-hap-dan-hon-4987721.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-12-29T23:34:53+00:00",
+      "target_ts14": "20251229233453",
+      "requested_url": "https://web.archive.org/web/20251229233453id_/https://vnexpress.net/ceo-google-vibe-coding-khien-phat-trien-phan-mem-hap-dan-hon-4987721.html"
+    },
+    {
+      "probe_index": 7,
+      "url": "https://vnexpress.net/ceo-nvidia-cach-mang-robot-hinh-nguoi-gan-hon-tuong-tuong-4863674.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-03-28T20:04:33+00:00",
+      "target_ts14": "20250328200433",
+      "requested_url": "https://web.archive.org/web/20250328200433id_/https://vnexpress.net/ceo-nvidia-cach-mang-robot-hinh-nguoi-gan-hon-tuong-tuong-4863674.html"
+    },
+    {
+      "probe_index": 8,
+      "url": "https://vnexpress.net/ceo-nvidia-cach-mang-robot-hinh-nguoi-gan-hon-tuong-tuong-4863674.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-04-20T20:04:33+00:00",
+      "target_ts14": "20250420200433",
+      "requested_url": "https://web.archive.org/web/20250420200433id_/https://vnexpress.net/ceo-nvidia-cach-mang-robot-hinh-nguoi-gan-hon-tuong-tuong-4863674.html"
+    },
+    {
+      "probe_index": 9,
+      "url": "https://vnexpress.net/giai-thuong-ai-awards-2025-mo-cong-nhan-de-cu-4890359.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-06-26T01:37:58+00:00",
+      "target_ts14": "20250626013758",
+      "requested_url": "https://web.archive.org/web/20250626013758id_/https://vnexpress.net/giai-thuong-ai-awards-2025-mo-cong-nhan-de-cu-4890359.html"
+    },
+    {
+      "probe_index": 10,
+      "url": "https://vnexpress.net/giai-thuong-ai-awards-2025-mo-cong-nhan-de-cu-4890359.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-07-19T01:37:58+00:00",
+      "target_ts14": "20250719013758",
+      "requested_url": "https://web.archive.org/web/20250719013758id_/https://vnexpress.net/giai-thuong-ai-awards-2025-mo-cong-nhan-de-cu-4890359.html"
+    },
+    {
+      "probe_index": 11,
+      "url": "https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html",
+      "probe_role": "plus7d",
+      "target_utc": "2026-06-23T18:16:26+00:00",
+      "target_ts14": "20260623181626",
+      "requested_url": "https://web.archive.org/web/20260623181626id_/https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html"
+    },
+    {
+      "probe_index": 12,
+      "url": "https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html",
+      "probe_role": "plus30d",
+      "target_utc": "2026-07-16T18:16:26+00:00",
+      "target_ts14": "20260716181626",
+      "requested_url": "https://web.archive.org/web/20260716181626id_/https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html"
+    },
+    {
+      "probe_index": 13,
+      "url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "probe_role": "plus7d",
+      "target_utc": "2026-04-04T07:09:40+00:00",
+      "target_ts14": "20260404070940",
+      "requested_url": "https://web.archive.org/web/20260404070940id_/https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html"
+    },
+    {
+      "probe_index": 14,
+      "url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "probe_role": "plus30d",
+      "target_utc": "2026-04-27T07:09:40+00:00",
+      "target_ts14": "20260427070940",
+      "requested_url": "https://web.archive.org/web/20260427070940id_/https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html"
+    },
+    {
+      "probe_index": 15,
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-09-16T08:32:06+00:00",
+      "target_ts14": "20250916083206",
+      "requested_url": "https://web.archive.org/web/20250916083206id_/https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html"
+    },
+    {
+      "probe_index": 16,
+      "url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-10-09T08:32:06+00:00",
+      "target_ts14": "20251009083206",
+      "requested_url": "https://web.archive.org/web/20251009083206id_/https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html"
+    },
+    {
+      "probe_index": 17,
+      "url": "https://vnexpress.net/meta-va-google-bi-buoc-toi-tao-nen-tang-gay-hai-cho-gioi-tre-5054925.html",
+      "probe_role": "plus7d",
+      "target_utc": "2026-04-07T04:31:43+00:00",
+      "target_ts14": "20260407043143",
+      "requested_url": "https://web.archive.org/web/20260407043143id_/https://vnexpress.net/meta-va-google-bi-buoc-toi-tao-nen-tang-gay-hai-cho-gioi-tre-5054925.html"
+    },
+    {
+      "probe_index": 18,
+      "url": "https://vnexpress.net/meta-va-google-bi-buoc-toi-tao-nen-tang-gay-hai-cho-gioi-tre-5054925.html",
+      "probe_role": "plus30d",
+      "target_utc": "2026-04-30T04:31:43+00:00",
+      "target_ts14": "20260430043143",
+      "requested_url": "https://web.archive.org/web/20260430043143id_/https://vnexpress.net/meta-va-google-bi-buoc-toi-tao-nen-tang-gay-hai-cho-gioi-tre-5054925.html"
+    },
+    {
+      "probe_index": 19,
+      "url": "https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-10-07T08:04:59+00:00",
+      "target_ts14": "20251007080459",
+      "requested_url": "https://web.archive.org/web/20251007080459id_/https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html"
+    },
+    {
+      "probe_index": 20,
+      "url": "https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-10-30T08:04:59+00:00",
+      "target_ts14": "20251030080459",
+      "requested_url": "https://web.archive.org/web/20251030080459id_/https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html"
+    },
+    {
+      "probe_index": 21,
+      "url": "https://vnexpress.net/my-bi-mat-gan-thiet-bi-theo-doi-vao-lo-hang-chip-ai-4926600.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-08-21T05:09:10+00:00",
+      "target_ts14": "20250821050910",
+      "requested_url": "https://web.archive.org/web/20250821050910id_/https://vnexpress.net/my-bi-mat-gan-thiet-bi-theo-doi-vao-lo-hang-chip-ai-4926600.html"
+    },
+    {
+      "probe_index": 22,
+      "url": "https://vnexpress.net/my-bi-mat-gan-thiet-bi-theo-doi-vao-lo-hang-chip-ai-4926600.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-09-13T05:09:10+00:00",
+      "target_ts14": "20250913050910",
+      "requested_url": "https://web.archive.org/web/20250913050910id_/https://vnexpress.net/my-bi-mat-gan-thiet-bi-theo-doi-vao-lo-hang-chip-ai-4926600.html"
+    },
+    {
+      "probe_index": 23,
+      "url": "https://vnexpress.net/nha-sang-lap-reddit-gioi-tre-dang-chon-kieu-mang-xa-hoi-moi-4961807.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-11-19T08:37:02+00:00",
+      "target_ts14": "20251119083702",
+      "requested_url": "https://web.archive.org/web/20251119083702id_/https://vnexpress.net/nha-sang-lap-reddit-gioi-tre-dang-chon-kieu-mang-xa-hoi-moi-4961807.html"
+    },
+    {
+      "probe_index": 24,
+      "url": "https://vnexpress.net/nha-sang-lap-reddit-gioi-tre-dang-chon-kieu-mang-xa-hoi-moi-4961807.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-12-12T08:37:02+00:00",
+      "target_ts14": "20251212083702",
+      "requested_url": "https://web.archive.org/web/20251212083702id_/https://vnexpress.net/nha-sang-lap-reddit-gioi-tre-dang-chon-kieu-mang-xa-hoi-moi-4961807.html"
+    },
+    {
+      "probe_index": 25,
+      "url": "https://vnexpress.net/startup-robot-hinh-nguoi-bi-boc-me-vi-dung-nguoi-that-5084523.html",
+      "probe_role": "plus7d",
+      "target_utc": "2026-06-20T07:01:31+00:00",
+      "target_ts14": "20260620070131",
+      "requested_url": "https://web.archive.org/web/20260620070131id_/https://vnexpress.net/startup-robot-hinh-nguoi-bi-boc-me-vi-dung-nguoi-that-5084523.html"
+    },
+    {
+      "probe_index": 26,
+      "url": "https://vnexpress.net/startup-robot-hinh-nguoi-bi-boc-me-vi-dung-nguoi-that-5084523.html",
+      "probe_role": "plus30d",
+      "target_utc": "2026-07-13T07:01:31+00:00",
+      "target_ts14": "20260713070131",
+      "requested_url": "https://web.archive.org/web/20260713070131id_/https://vnexpress.net/startup-robot-hinh-nguoi-bi-boc-me-vi-dung-nguoi-that-5084523.html"
+    },
+    {
+      "probe_index": 27,
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-04-04T11:04:18+00:00",
+      "target_ts14": "20250404110418",
+      "requested_url": "https://web.archive.org/web/20250404110418id_/https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html"
+    },
+    {
+      "probe_index": 28,
+      "url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-04-27T11:04:18+00:00",
+      "target_ts14": "20250427110418",
+      "requested_url": "https://web.archive.org/web/20250427110418id_/https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html"
+    },
+    {
+      "probe_index": 29,
+      "url": "https://vnexpress.net/trung-quoc-kich-hoat-mang-luoi-dien-toan-ai-trai-dai-2-000-km-4992791.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-12-19T00:30:28+00:00",
+      "target_ts14": "20251219003028",
+      "requested_url": "https://web.archive.org/web/20251219003028id_/https://vnexpress.net/trung-quoc-kich-hoat-mang-luoi-dien-toan-ai-trai-dai-2-000-km-4992791.html"
+    },
+    {
+      "probe_index": 30,
+      "url": "https://vnexpress.net/trung-quoc-kich-hoat-mang-luoi-dien-toan-ai-trai-dai-2-000-km-4992791.html",
+      "probe_role": "plus30d",
+      "target_utc": "2026-01-11T00:30:28+00:00",
+      "target_ts14": "20260111003028",
+      "requested_url": "https://web.archive.org/web/20260111003028id_/https://vnexpress.net/trung-quoc-kich-hoat-mang-luoi-dien-toan-ai-trai-dai-2-000-km-4992791.html"
+    },
+    {
+      "probe_index": 31,
+      "url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-08-05T06:52:20+00:00",
+      "target_ts14": "20250805065220",
+      "requested_url": "https://web.archive.org/web/20250805065220id_/https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html"
+    },
+    {
+      "probe_index": 32,
+      "url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-08-28T06:52:20+00:00",
+      "target_ts14": "20250828065220",
+      "requested_url": "https://web.archive.org/web/20250828065220id_/https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html"
+    },
+    {
+      "probe_index": 33,
+      "url": "https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html",
+      "probe_role": "plus7d",
+      "target_utc": "2025-10-24T14:53:45+00:00",
+      "target_ts14": "20251024145345",
+      "requested_url": "https://web.archive.org/web/20251024145345id_/https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html"
+    },
+    {
+      "probe_index": 34,
+      "url": "https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html",
+      "probe_role": "plus30d",
+      "target_utc": "2025-11-16T14:53:45+00:00",
+      "target_ts14": "20251116145345",
+      "requested_url": "https://web.archive.org/web/20251116145345id_/https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html"
+    },
+    {
+      "probe_index": 35,
+      "url": "https://vnexpress.net/wikipedia-cam-noi-dung-ai-5056352.html",
+      "probe_role": "plus7d",
+      "target_utc": "2026-04-07T04:37:44+00:00",
+      "target_ts14": "20260407043744",
+      "requested_url": "https://web.archive.org/web/20260407043744id_/https://vnexpress.net/wikipedia-cam-noi-dung-ai-5056352.html"
+    },
+    {
+      "probe_index": 36,
+      "url": "https://vnexpress.net/wikipedia-cam-noi-dung-ai-5056352.html",
+      "probe_role": "plus30d",
+      "target_utc": "2026-04-30T04:37:44+00:00",
+      "target_ts14": "20260430043744",
+      "requested_url": "https://web.archive.org/web/20260430043744id_/https://vnexpress.net/wikipedia-cam-noi-dung-ai-5056352.html"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "R07::c001",
+      "reading_id": "R07",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/giai-thuong-ai-awards-2025-mo-cong-nhan-de-cu-4890359.html",
+      "old_dev_evidence_observed_at": "2025-05-26T11:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "53bde57011bdd82c6b93e0f12cab0cca815680e08701b546eae68e0bd02dfeca",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 192,
+          "text": "Giải thưởng AI Awards 2025 mở cổng nhận đề cử Giải thưởng AI Awards 2025, do VnExpress tổ chức, bắt đầu nhận hồ sơ đăng ký sản phẩm, giải pháp, cá nhân, doanh nghiệp AI tiêu biểu tại Việt Nam.",
+          "text_sha256": "5c1472ce46d8eb5406c6f85aad0da9dafeeb8e8173d3086b5a1021ba48e036ee"
+        }
+      ]
+    },
+    {
+      "claim_id": "R09::c001",
+      "reading_id": "R09",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html",
+      "old_dev_evidence_observed_at": "2026-01-31T02:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "3def898bd2bcbe22f1403af68cfd9ddb51e7cfe342ea56c0c5879f984a6b6680",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 228,
+          "text": "CEO Anthropic: 'AI có thể gây gián đoạn đau đớn trên thị trường việc làm' Dario Amodei, CEO của công ty AI Anthropic, cảnh báo trí tuệ nhân tạo có thể gây xáo trộn thị trường việc làm, dẫn đến sự gián đoạn \"đau đớn khác thường\".",
+          "text_sha256": "8e80d0e0368d2b8453194a69a14655b6a70bacdd19ca54dc7ef465b2943c9cdc"
+        }
+      ]
+    },
+    {
+      "claim_id": "R09::c003",
+      "reading_id": "R09",
+      "claim_index": 3,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/ceo-anthropic-ai-co-the-gay-gian-doan-dau-don-tren-thi-truong-viec-lam-5011866.html",
+      "old_dev_evidence_observed_at": "2026-01-31T02:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "3def898bd2bcbe22f1403af68cfd9ddb51e7cfe342ea56c0c5879f984a6b6680",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 228,
+          "text": "CEO Anthropic: 'AI có thể gây gián đoạn đau đớn trên thị trường việc làm' Dario Amodei, CEO của công ty AI Anthropic, cảnh báo trí tuệ nhân tạo có thể gây xáo trộn thị trường việc làm, dẫn đến sự gián đoạn \"đau đớn khác thường\".",
+          "text_sha256": "8e80d0e0368d2b8453194a69a14655b6a70bacdd19ca54dc7ef465b2943c9cdc"
+        }
+      ]
+    },
+    {
+      "claim_id": "R12::c001",
+      "reading_id": "R12",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "9b4f301db9e4d17278254587e49ef75f3b17dbb622cbae7d38f0d56ec6a035b6",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 194,
+          "text": "Mark Zuckerberg tuyên bố đầu tư hàng trăm tỷ USD cho siêu trí tuệ CEO Meta Mark Zuckerberg cho biết công ty đang tập trung xây dựng đội ngũ nhân tài hàng đầu và sẽ chi mạnh tay cho siêu trí tuệ.",
+          "text_sha256": "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68"
+        }
+      ]
+    },
+    {
+      "claim_id": "R12::c002",
+      "reading_id": "R12",
+      "claim_index": 2,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "span_count": 3,
+      "dev01_span_hash_recorded": "c05fab2b155f9fbae79efd57c1a5e4b9b2db2a6f4e524d572040ef9ea1e0291c",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 194,
+          "text": "Mark Zuckerberg tuyên bố đầu tư hàng trăm tỷ USD cho siêu trí tuệ CEO Meta Mark Zuckerberg cho biết công ty đang tập trung xây dựng đội ngũ nhân tài hàng đầu và sẽ chi mạnh tay cho siêu trí tuệ.",
+          "text_sha256": "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68"
+        },
+        {
+          "start": 603,
+          "end": 733,
+          "text": "Ảnh: Theo Von/YouTube Theo công ty phân tích thị trường SemiAnalysis, Meta sắp vận hành trung tâm dữ liệu với công suất vượt 1 GW.",
+          "text_sha256": "0850af77d3e7face23f88176f1b16c3392c9757d81673b57800b884247b690ec"
+        },
+        {
+          "start": 799,
+          "end": 858,
+          "text": "Trung tâm đầu tiên, Prometheus, dự kiến hoạt động năm 2026.",
+          "text_sha256": "fe7d57e4be00caf1c63c6ffcca0d8f60b845f45b7d6b33e13010c1117ca62fa1"
+        }
+      ]
+    },
+    {
+      "claim_id": "R12::c004",
+      "reading_id": "R12",
+      "claim_index": 4,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "d27827489e87a1c3c48fabe1865e1edf13b14065a01e545d307daf2bed34dffb",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 1187,
+          "end": 1396,
+          "text": "Trước đó, theo CNBC , Zuckerberg tỏ ra không hài lòng với tốc độ phát triển AI của công ty, đặc biệt sau khi mô hình Llama 4 phát hành vào tháng 4 nhưng không nhận được phản hồi tích cực từ các nhà phát triển.",
+          "text_sha256": "e6814bd41848f838ca838001e424b57e2b2a2f379ea6b4c7c9d16cb1d209f23a"
+        },
+        {
+          "start": 0,
+          "end": 194,
+          "text": "Mark Zuckerberg tuyên bố đầu tư hàng trăm tỷ USD cho siêu trí tuệ CEO Meta Mark Zuckerberg cho biết công ty đang tập trung xây dựng đội ngũ nhân tài hàng đầu và sẽ chi mạnh tay cho siêu trí tuệ.",
+          "text_sha256": "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68"
+        }
+      ]
+    },
+    {
+      "claim_id": "R12::c005",
+      "reading_id": "R12",
+      "claim_index": 5,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "span_count": 3,
+      "dev01_span_hash_recorded": "eb229a17fe3ec284158b633445f96d557b4975e85f1d95e925eacfc19c851c97",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 194,
+          "text": "Mark Zuckerberg tuyên bố đầu tư hàng trăm tỷ USD cho siêu trí tuệ CEO Meta Mark Zuckerberg cho biết công ty đang tập trung xây dựng đội ngũ nhân tài hàng đầu và sẽ chi mạnh tay cho siêu trí tuệ.",
+          "text_sha256": "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68"
+        },
+        {
+          "start": 1496,
+          "end": 1640,
+          "text": "Những tuần qua, Zuckerberg thực hiện chiến dịch lớn nhằm lôi kéo các nhân tài AI, như khoản đầu tư 14,3 tỷ USD vào startup Scale AI đầu tháng 6.",
+          "text_sha256": "81796fcd9f0bb72da45d49295556431baae10c7950ec62dda74064813d97dc9b"
+        },
+        {
+          "start": 1641,
+          "end": 1735,
+          "text": "Nhờ đó, Meta mời được tỷ phú Alexandr Wang , nhà sáng lập kiêm CEO Scale AI, gia nhập công ty.",
+          "text_sha256": "693c435acf6d79e47bcc47377be1e1ad800c14c07b96f36970837a79e90ebdc3"
+        }
+      ]
+    },
+    {
+      "claim_id": "R12::c010",
+      "reading_id": "R12",
+      "claim_index": 10,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "span_count": 3,
+      "dev01_span_hash_recorded": "2559fa8386275627ba242c1aa28578d5e225a1e4554c9fe646e3b7ddafa81c77",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 194,
+          "text": "Mark Zuckerberg tuyên bố đầu tư hàng trăm tỷ USD cho siêu trí tuệ CEO Meta Mark Zuckerberg cho biết công ty đang tập trung xây dựng đội ngũ nhân tài hàng đầu và sẽ chi mạnh tay cho siêu trí tuệ.",
+          "text_sha256": "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68"
+        },
+        {
+          "start": 306,
+          "end": 381,
+          "text": "Chúng tôi sẽ đầu tư hàng trăm tỷ USD vào điện toán để tạo nên siêu trí tuệ.",
+          "text_sha256": "5599f07167a23471ed256f380db5a7c0f40bb8d5c6c0ba38dc38e7f8b74bcd2b"
+        },
+        {
+          "start": 382,
+          "end": 492,
+          "text": "Chúng tôi có vốn từ hoạt động kinh doanh để thực hiện điều này\", Mark Zuckerberg viết trên Facebook ngày 14/7.",
+          "text_sha256": "faee4d6ca74cc639fd269342b90505365389d285b8e3409ec0857602b71528b2"
+        }
+      ]
+    },
+    {
+      "claim_id": "R12::c011",
+      "reading_id": "R12",
+      "claim_index": 11,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/mark-zuckerberg-tuyen-bo-dau-tu-hang-tram-ty-usd-cho-sieu-tri-tue-4914637.html",
+      "old_dev_evidence_observed_at": "2025-07-15T15:17:15+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "cd8ee4c4e89b085d34d864ef242cc20330d805649319d3b22e9a69bad8f8d121",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 194,
+          "text": "Mark Zuckerberg tuyên bố đầu tư hàng trăm tỷ USD cho siêu trí tuệ CEO Meta Mark Zuckerberg cho biết công ty đang tập trung xây dựng đội ngũ nhân tài hàng đầu và sẽ chi mạnh tay cho siêu trí tuệ.",
+          "text_sha256": "94a0214310c10c81b38afe07f003c3d26ed1f67e772438b725bbf340cc030b68"
+        },
+        {
+          "start": 1736,
+          "end": 1881,
+          "text": "Cũng trong tháng trước, ông công bố bộ phận mới MSL gồm các nhà nghiên cứu và kỹ sư AI hàng đầu do Wang và Nat Friedman, cựu CEO GitHub, dẫn dắt.",
+          "text_sha256": "c483ad7fde58add1e38f44899e9a85b12c67844b29745611c4793dbeaa36d3e6"
+        }
+      ]
+    },
+    {
+      "claim_id": "R14::c002",
+      "reading_id": "R14",
+      "claim_index": 2,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/49-robot-hinh-nguoi-trung-quoc-nhao-lon-mua-vo-5043676.html",
+      "old_dev_evidence_observed_at": "2026-02-24T17:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "53834d5ace17125cbc54a25ab1cd3047a524a6a54c43e9d40297418250eb58f2",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 170,
+          "text": "49 robot hình người Trung Quốc nhào lộn, múa võ Robot hình người G1 của công ty Trung Quốc Unitree đồng diễn những động tác võ thuật như đấm, đá, nhào lộn với độ khó cao.",
+          "text_sha256": "8af65b349466fd39678a0b6f5561f660f055b5f228c8fbee9485bd14e5facbed"
+        },
+        {
+          "start": 422,
+          "end": 496,
+          "text": "Robot cũng có khả năng tự điều chỉnh tư thế thông qua thuật toán tích hợp.",
+          "text_sha256": "1cd7f4cebc652b55fb3d86df0e90f94a9ef42b06529da345ea45a5322ff579e7"
+        }
+      ]
+    },
+    {
+      "claim_id": "R15::c001",
+      "reading_id": "R15",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_url": "https://vnexpress.net/wikipedia-cam-noi-dung-ai-5056352.html",
+      "old_dev_evidence_observed_at": "2026-03-30T11:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "d597568a6e8018e91ba9935dfff672f1e8478e4eb29fb5ef0180845ad2d69430",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 155,
+          "text": "Wikipedia cấm nội dung AI Wikipedia chặn nội dung do cộng tác viên cung cấp nếu được tạo bằng AI, đồng thời xây dựng đội ngũ con người để kiểm soát vấn đề.",
+          "text_sha256": "3c3e592579124d727f980218e888670dd61f3bd32c8377f26ecf55c11b5f64c8"
+        },
+        {
+          "start": 156,
+          "end": 437,
+          "text": "Theo Wikimedia Foundation, tổ chức phi lợi nhuận điều hành Wikipedia, nhóm tình nguyện viên cốt lõi của website đã thông qua việc cấm tình nguyện viên sử dụng mô hình ngôn ngữ lớn (LLM) như ChatGPT cung cấp nội dung với lý do lo ngại về độ chính xác, nguồn thông tin và độ tin cậy.",
+          "text_sha256": "9c864c4fc82ea3d534b571153262184a8a7cabe3152132188336ce32fd67403c"
+        }
+      ]
+    },
+    {
+      "claim_id": "R18::c002",
+      "reading_id": "R18",
+      "claim_index": 2,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/my-bi-mat-gan-thiet-bi-theo-doi-vao-lo-hang-chip-ai-4926600.html",
+      "old_dev_evidence_observed_at": "2025-08-14T03:16:08+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "11cea7924797c9803993f70dd709b44924a172d10dcf541717b1897c344b70ec",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 189,
+          "text": "'Mỹ bí mật gắn thiết bị theo dõi vào lô hàng chip AI' Chính phủ Mỹ được cho là đã bí mật lắp thiết bị theo dõi vị trí vào các lô hàng chip AI nguy cơ buôn lậu sang Trung Quốc, theo Reuters.",
+          "text_sha256": "1472341a6dcf58b57518fe0558a65992f1dabfbf09bbde181452379a55e1baf1"
+        }
+      ]
+    },
+    {
+      "claim_id": "R19::c002",
+      "reading_id": "R19",
+      "claim_index": 2,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_url": "https://vnexpress.net/meta-va-google-bi-buoc-toi-tao-nen-tang-gay-hai-cho-gioi-tre-5054925.html",
+      "old_dev_evidence_observed_at": "2026-03-26T07:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "828810972c3a43b414c0a2c021368ab53a268671d52bca0c423ad351031f9ad4",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 219,
+          "text": "Meta và Google bị buộc tội 'tạo nền tảng gây hại cho giới trẻ' Mỹ Tòa án cấp cao Los Angeles ra phán quyết Meta và Google đã tạo nền tảng gây hại cho giới trẻ, điều được cho là sẽ tạo tiền lệ cho những vụ kiện tương tự.",
+          "text_sha256": "6e09699a6a052b8be35cf5b74d73e7323d19863b1b3724bfc17c0c6ad07c7731"
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c002",
+      "reading_id": "R21",
+      "claim_index": 2,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "d326cd5b2764a96e29e2465e9992d9a070bd5bc524b8bf81f9feeef7700270a0",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 259,
+          "text": "Tineco S9 Artist - máy hút bụi lau nhà có lực hút mạnh nhất Tineco S9 Artist - máy hút bụi lau nhà có lực hút mạnh nhất Tineco Floor One S9 Artist bản nâng cấp có lực hút 22.000 Pa, khả năng gập 180 độ để vệ sinh gầm tủ, dock tích hợp hệ thống giặt nước nóng.",
+          "text_sha256": "e23bb2963c4adc38ee99dcb2a8a8c6371a0afd53171c05dc18cb40d79c54a0ff"
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c004",
+      "reading_id": "R21",
+      "claim_index": 4,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "3cf1b6a0207d1991d880c839317fc79023f859bfd18ff40ca3b6534e4de8f350",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 1272,
+          "end": 1323,
+          "text": "S9 Artist là model có lực hút mạnh nhất thị trường.",
+          "text_sha256": "4c08adb11670dad79e1090000b63f0798bbd058d111278ad41e2ca0ab4a72c8e"
+        },
+        {
+          "start": 1324,
+          "end": 1512,
+          "text": "Model đầu tiên được bán đầu năm nay với lực hút 18.000 Pa, tuy nhiên bản nâng cấp Gen 2 sản xuất từ tháng 2 tăng lực hút lên 22.000 Pa, vượt qua Dreame H14 Ultra/H14 Station với 20.000 Pa.",
+          "text_sha256": "48451052769f2e8512b94a412d6bfa7f11532d4fdaf9a556725ba54bb948b1fd"
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c006",
+      "reading_id": "R21",
+      "claim_index": 6,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "3c854e77868eba5ced1a553b1e4e9de7162ab211f16549e8054be2da2eb6a386",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 4496,
+          "end": 4637,
+          "text": "Trong khi hầu hết đối thủ sử dụng thiết kế truyền thống với bình nước sạch và bẩn đặt trên thân cây lau, S9 Artist dặt bình nước sạch ở dưới.",
+          "text_sha256": "4de3d2dddbe08a5624c4a4fe14c7f6c8db466b2ddef9984e55da5ca91d05a280"
+        },
+        {
+          "start": 6367,
+          "end": 6503,
+          "text": "Model mới cũng có cơ chế răng thép chống rối DualBlock Anti-tangle để giữ lại tóc thay vì bị quấn chặt vào con lăn như kiểu thiết kế cũ.",
+          "text_sha256": "0fa9d001fed2929f3b33d33606295a7918acb9e6009be41042abf9253d1d7e3c"
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c007",
+      "reading_id": "R21",
+      "claim_index": 7,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "fb6f36648ac1b35683e450915c080acdb6058927f18c32af43c01c586d355987",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 1324,
+          "end": 1512,
+          "text": "Model đầu tiên được bán đầu năm nay với lực hút 18.000 Pa, tuy nhiên bản nâng cấp Gen 2 sản xuất từ tháng 2 tăng lực hút lên 22.000 Pa, vượt qua Dreame H14 Ultra/H14 Station với 20.000 Pa.",
+          "text_sha256": "48451052769f2e8512b94a412d6bfa7f11532d4fdaf9a556725ba54bb948b1fd"
+        },
+        {
+          "start": 0,
+          "end": 259,
+          "text": "Tineco S9 Artist - máy hút bụi lau nhà có lực hút mạnh nhất Tineco S9 Artist - máy hút bụi lau nhà có lực hút mạnh nhất Tineco Floor One S9 Artist bản nâng cấp có lực hút 22.000 Pa, khả năng gập 180 độ để vệ sinh gầm tủ, dock tích hợp hệ thống giặt nước nóng.",
+          "text_sha256": "e23bb2963c4adc38ee99dcb2a8a8c6371a0afd53171c05dc18cb40d79c54a0ff"
+        }
+      ]
+    },
+    {
+      "claim_id": "R21::c008",
+      "reading_id": "R21",
+      "claim_index": 8,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tineco-s9-artist-may-hut-bui-lau-nha-co-luc-hut-manh-nhat-4866214.html",
+      "old_dev_evidence_observed_at": "2025-03-27T12:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "2f40d0c43b3639ed4f89c99068240ad8ff5530d317a62e52f41dadb321b610d5",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 1738,
+          "end": 1834,
+          "text": "Ngoài S9 Artist, Tineco cũng nâng cấp lực hút cho mẫu Stretch S6 Pro từ 18.000 Pa lên 20.000 Pa.",
+          "text_sha256": "693faec8cc37f90db9b69dd5c1ed478e7b433af4af3dc69ee42314b44f31dafc"
+        }
+      ]
+    },
+    {
+      "claim_id": "R25::c001",
+      "reading_id": "R25",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/ceo-google-vibe-coding-khien-phat-trien-phan-mem-hap-dan-hon-4987721.html",
+      "old_dev_evidence_observed_at": "2025-11-29T22:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "3d1c48edd41752769bdcada366deaeace8c2ab0e714bc6edda331633808919c7",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 204,
+          "text": "CEO Google: Vibe coding khiến phát triển phần mềm hấp dẫn hơn CEO Google Sundar Pichai cho rằng các công cụ AI hỗ trợ lập trình sẽ khiến công việc này hấp dẫn và dễ tiếp cận với nhiều người hơn trước đây.",
+          "text_sha256": "c0806434617e08e9ee4419460e2a24d00013120d7001b37d47ef747e46342628"
+        }
+      ]
+    },
+    {
+      "claim_id": "R26::c001",
+      "reading_id": "R26",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "0e00c1bf075357a68504af02e06f0867a3f0068c2ea0ca63cbc8d1b6ed5229c1",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 162,
+          "text": "Mô hình AI lập trình 30 tiếng liên tục Claude Sonnet 4.5, mô hình AI mới nhất của Anthropic, cho phép viết code liên tục trong 30 tiếng, cao nhất trên thị trường.",
+          "text_sha256": "84f2eb481ec7ef8aed01d3c0db48d0344f21980d85f438b04ee1d8006cbf9862"
+        },
+        {
+          "start": 1893,
+          "end": 2022,
+          "text": "Claude Sonnet 4.5 ra mắt chỉ thời gian ngắn sau khi Anthropic công bố Claude Opus 4.1 hồi tháng 8 và Claude Sonnet 4 vào tháng 5.",
+          "text_sha256": "380983bc6aaa9b8b776fee2b10a2c8cd6e8626a18b9c070f9d00e39e97691391"
+        }
+      ]
+    },
+    {
+      "claim_id": "R26::c002",
+      "reading_id": "R26",
+      "claim_index": 2,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/mo-hinh-ai-lap-trinh-30-tieng-lien-tuc-4945300.html",
+      "old_dev_evidence_observed_at": "2025-09-30T07:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "2cefc599dd40752abbe2734cba1b097b6266e02f0fd0833b3a811fb178ff1e6b",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 162,
+          "text": "Mô hình AI lập trình 30 tiếng liên tục Claude Sonnet 4.5, mô hình AI mới nhất của Anthropic, cho phép viết code liên tục trong 30 tiếng, cao nhất trên thị trường.",
+          "text_sha256": "84f2eb481ec7ef8aed01d3c0db48d0344f21980d85f438b04ee1d8006cbf9862"
+        },
+        {
+          "start": 163,
+          "end": 419,
+          "text": "\"Claude Sonnet 4.5 có thể hoạt động độc lập trong 30 tiếng, tập trung vào các tác vụ phức tạp, nhiều bước trong suốt thời gian đó\", Jared Kaplan, nhà đồng sáng lập kiêm giám đốc khoa học của Anthropic, cho biết tại buổi công bố Claude Sonnet 4.5 ngày 29/9.",
+          "text_sha256": "f018ee69741b4d3d99bae8455e7e1facbda0e2953645fa5bd3baffa2eea57e05"
+        }
+      ]
+    },
+    {
+      "claim_id": "R28::c001",
+      "reading_id": "R28",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/ceo-nvidia-cach-mang-robot-hinh-nguoi-gan-hon-tuong-tuong-4863674.html",
+      "old_dev_evidence_observed_at": "2025-03-21T12:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "ad372bd59400fbfd32dc58a6102b7fdf60c8afa1c989dcfd7532177b2c55fd36",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 188,
+          "text": "CEO Nvidia: 'Cách mạng robot hình người gần hơn tưởng tượng' Jensen Huang, CEO Nvidia, tin trong vòng chưa đầy 5 năm nữa, robot hình người sẽ được sử dụng rộng rãi, \"lang thang quanh bạn\".",
+          "text_sha256": "5c87bf7170b79c1ccff101d8eb81c0cfb1188d90294e887640552f47dbd5972a"
+        }
+      ]
+    },
+    {
+      "claim_id": "R29::c002",
+      "reading_id": "R29",
+      "claim_index": 2,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_url": "https://vnexpress.net/startup-robot-hinh-nguoi-bi-boc-me-vi-dung-nguoi-that-5084523.html",
+      "old_dev_evidence_observed_at": "2026-06-11T12:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "718a368cf703a148b0eaa147555194ebe29e7819439b0e4e98e81ef6ecf7eb94",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 163,
+          "text": "Startup robot hình người bị 'bóc mẽ' vì dùng người thật Qualia, đối tác của Google DeepMind tại châu Âu, bị phát hiện dùng người thật để quảng bá robot hình người.",
+          "text_sha256": "bcab1efe043de74c5793be4e3937327ec5ba58d4513fcaa83ddf3e830ac34343"
+        },
+        {
+          "start": 2295,
+          "end": 2395,
+          "text": "Công ty tuyên bố là đối tác chương trình Robotics Program, do Google DeepMind thực hiện tại châu Âu.",
+          "text_sha256": "9b84c2c83d0789357e83d3e688c06f2c41b7302e30065d25030839b0cac635bd"
+        }
+      ]
+    },
+    {
+      "claim_id": "R30::c001",
+      "reading_id": "R30",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html",
+      "old_dev_evidence_observed_at": "2025-10-13T08:28:42+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "11a97c2a3d36e435535029856962aad3f5722082bd444aa44d8ed223209bab4d",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 243,
+          "text": "Việt Nam xây dựng cổng dữ liệu mở về khoa học và công nghệ Bộ Khoa học và Công nghệ phê duyệt Chiến lược, đặt mục tiêu đến năm 2030 đưa vào sử dụng Cổng dữ liệu mở, với 5.000 bộ dữ liệu về khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số.",
+          "text_sha256": "3137f1cae75010580047b8bb382d1344b123e3390d3858bd98ee583183e2d0bc"
+        }
+      ]
+    },
+    {
+      "claim_id": "R30::c003",
+      "reading_id": "R30",
+      "claim_index": 3,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/viet-nam-xay-dung-cong-du-lieu-mo-ve-khoa-hoc-va-cong-nghe-4950697.html",
+      "old_dev_evidence_observed_at": "2025-10-13T08:28:42+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "4b56e09d203852b26ede0bad1eb5f9feab9c1998c14f11028123db5102cbf006",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 1544,
+          "end": 1728,
+          "text": "Bộ sẽ xây dựng mô hình hợp tác công - tư trong thu thập, xử lý và chia sẻ dữ liệu khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số nhằm tạo sức mạnh tổng hợp về dữ liệu quốc gia.",
+          "text_sha256": "0ec4eb2966a22d17ffc360376209165feeaa9fd194c5954f941badeb700acd7e"
+        },
+        {
+          "start": 0,
+          "end": 243,
+          "text": "Việt Nam xây dựng cổng dữ liệu mở về khoa học và công nghệ Bộ Khoa học và Công nghệ phê duyệt Chiến lược, đặt mục tiêu đến năm 2030 đưa vào sử dụng Cổng dữ liệu mở, với 5.000 bộ dữ liệu về khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số.",
+          "text_sha256": "3137f1cae75010580047b8bb382d1344b123e3390d3858bd98ee583183e2d0bc"
+        }
+      ]
+    },
+    {
+      "claim_id": "R32::c003",
+      "reading_id": "R32",
+      "claim_index": 3,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/trung-quoc-kich-hoat-mang-luoi-dien-toan-ai-trai-dai-2-000-km-4992791.html",
+      "old_dev_evidence_observed_at": "2025-12-11T22:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "ce6db9234d4fbbdd58830b30e28ea9044904564f570321eac07b1f942ba95cea",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 196,
+          "text": "Trung Quốc kích hoạt mạng lưới điện toán AI trải dài 2.000 km Mạng lưới mới giúp kết nối các trung tâm điện toán vốn cách xa nhau, cho phép chúng cùng hoạt động hiệu quả như một máy tính khổng lồ.",
+          "text_sha256": "a8e3fa170ce40169f8e48ae72751f2e498337c40e120aeb2c1361ee83845a68f"
+        },
+        {
+          "start": 556,
+          "end": 683,
+          "text": "Ảnh: Bloom Energy FNTF được coi là bước tiến quan trọng trong chiến lược phát triển năng lực điện toán quốc gia của Trung Quốc.",
+          "text_sha256": "59ed25c9674135f68099607341837b4fbfdf3822d532a032dc3b1f1e9e421405"
+        }
+      ]
+    },
+    {
+      "claim_id": "R35::c003",
+      "reading_id": "R35",
+      "claim_index": 3,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_url": "https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html",
+      "old_dev_evidence_observed_at": "2026-06-12T14:39:41+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "a12bf030a0ec87293f6024051d44109c8ec4ff22f74ba5b5cbcb698c93790f73",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 219,
+          "text": "Intel đã sản xuất hơn bốn tỷ đơn vị sản phẩm tại Việt Nam TP HCM Đại diện Intel cho biết nhà máy Intel Products Vietnam (IPV) sau 20 năm đã sản xuất hơn bốn tỷ đơn vị sản phẩm, đóng góp hơn 110 tỷ USD giá trị xuất khẩu.",
+          "text_sha256": "fa679479c9950fd7a1ebae3c95fe73031fcc563891bf35ae566d673e92c745f2"
+        }
+      ]
+    },
+    {
+      "claim_id": "R35::c005",
+      "reading_id": "R35",
+      "claim_index": 5,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_url": "https://vnexpress.net/intel-da-san-xuat-hon-bon-ty-don-vi-san-pham-tai-viet-nam-5085129.html",
+      "old_dev_evidence_observed_at": "2026-06-12T14:39:41+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "e5e67b883e5637d8cf827ec84c76996c434680341aa2bc5dcc2cc6bf6628509b",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 219,
+          "text": "Intel đã sản xuất hơn bốn tỷ đơn vị sản phẩm tại Việt Nam TP HCM Đại diện Intel cho biết nhà máy Intel Products Vietnam (IPV) sau 20 năm đã sản xuất hơn bốn tỷ đơn vị sản phẩm, đóng góp hơn 110 tỷ USD giá trị xuất khẩu.",
+          "text_sha256": "fa679479c9950fd7a1ebae3c95fe73031fcc563891bf35ae566d673e92c745f2"
+        },
+        {
+          "start": 2949,
+          "end": 3123,
+          "text": "Được cấp phép đầu tư từ năm 2006, nhà máy là dự án công nghệ cao đầu tiên quy mô lớn của Mỹ tại Việt Nam, trở thành mắt xích quan trọng trong chuỗi cung ứng bán dẫn toàn cầu.",
+          "text_sha256": "6634b8b82a736788ba3551af9773138b0c2987e42bbbaf2dec0f4de0f6d5f0b9"
+        }
+      ]
+    },
+    {
+      "claim_id": "R37::c001",
+      "reading_id": "R37",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "old_dev_evidence_observed_at": "2025-07-29T00:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "2c96f1ff61dcce160a8d6fa21dba56a3a3dac8c9f4fbc0e2f14655904cadcecc",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 218,
+          "text": "Từ doanh nhân triệu USD đến người viết phần mềm Tòa án điện tử miễn phí TP HCM Từng sở hữu công ty hàng triệu USD, anh Nguyễn Cao Trí rẽ sang ngành luật, viết phần mềm Tòa án điện tử - bước đột phá trong chuyển đổi số.",
+          "text_sha256": "20b3cabc1b4bc831c43b44bd56585d29099ef6a9698592217ded3c7d61e5bbb3"
+        }
+      ]
+    },
+    {
+      "claim_id": "R37::c002",
+      "reading_id": "R37",
+      "claim_index": 2,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "old_dev_evidence_observed_at": "2025-07-29T00:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "5ec054a8e540625319f1e3df51169c8a0b712d20f2f4af29cb7a511702e2ac20",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 218,
+          "text": "Từ doanh nhân triệu USD đến người viết phần mềm Tòa án điện tử miễn phí TP HCM Từng sở hữu công ty hàng triệu USD, anh Nguyễn Cao Trí rẽ sang ngành luật, viết phần mềm Tòa án điện tử - bước đột phá trong chuyển đổi số.",
+          "text_sha256": "20b3cabc1b4bc831c43b44bd56585d29099ef6a9698592217ded3c7d61e5bbb3"
+        },
+        {
+          "start": 4277,
+          "end": 4359,
+          "text": "Sau 6 tháng, phần mềm tòa án điện tử tại TAND quận 1 bắt đầu được đưa vào sử dụng.",
+          "text_sha256": "f7971431d1abc6771182355dc62f3badb548fbcf7b70a9232f4cd1a8f6bdcfb7"
+        }
+      ]
+    },
+    {
+      "claim_id": "R37::c004",
+      "reading_id": "R37",
+      "claim_index": 4,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "old_dev_evidence_observed_at": "2025-07-29T00:00:00+00:00",
+      "span_count": 3,
+      "dev01_span_hash_recorded": "013d4ceafd1fe16deaaa7eedec35e18b806b30f31ff8489bff2737e71eab4d0a",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 218,
+          "text": "Từ doanh nhân triệu USD đến người viết phần mềm Tòa án điện tử miễn phí TP HCM Từng sở hữu công ty hàng triệu USD, anh Nguyễn Cao Trí rẽ sang ngành luật, viết phần mềm Tòa án điện tử - bước đột phá trong chuyển đổi số.",
+          "text_sha256": "20b3cabc1b4bc831c43b44bd56585d29099ef6a9698592217ded3c7d61e5bbb3"
+        },
+        {
+          "start": 4277,
+          "end": 4359,
+          "text": "Sau 6 tháng, phần mềm tòa án điện tử tại TAND quận 1 bắt đầu được đưa vào sử dụng.",
+          "text_sha256": "f7971431d1abc6771182355dc62f3badb548fbcf7b70a9232f4cd1a8f6bdcfb7"
+        },
+        {
+          "start": 4542,
+          "end": 4621,
+          "text": "Sau hợp nhất các quận, dữ liệu của TAND quận 3 và 4 cũ cũng đang được tích hợp.",
+          "text_sha256": "fa4fa039336fe4571a5ceb97d5dacfebb4023a74a3e536993776b87843267f20"
+        }
+      ]
+    },
+    {
+      "claim_id": "R37::c005",
+      "reading_id": "R37",
+      "claim_index": 5,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW1",
+      "primary_url": "https://vnexpress.net/tu-doanh-nhan-trieu-usd-den-nguoi-viet-phan-mem-toa-an-dien-tu-mien-phi-4917053.html",
+      "old_dev_evidence_observed_at": "2025-07-29T00:00:00+00:00",
+      "span_count": 2,
+      "dev01_span_hash_recorded": "b98043660ecdac7fcea66e79642b3b9d3e22a3652abaff05e19c5c966c246030",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 218,
+          "text": "Từ doanh nhân triệu USD đến người viết phần mềm Tòa án điện tử miễn phí TP HCM Từng sở hữu công ty hàng triệu USD, anh Nguyễn Cao Trí rẽ sang ngành luật, viết phần mềm Tòa án điện tử - bước đột phá trong chuyển đổi số.",
+          "text_sha256": "20b3cabc1b4bc831c43b44bd56585d29099ef6a9698592217ded3c7d61e5bbb3"
+        },
+        {
+          "start": 2574,
+          "end": 2843,
+          "text": "Đến tháng 10/2023, khi ngành phát động phong trào chuyển đổi số, Chánh án TAND quận 1 chính thức khởi động dự án Tòa án điện tử, giao cho anh Trí viết phần mềm. 'Bản chất của số hóa là tạo ra tài liệu' Để bắt đầu chuyển đổi số, theo anh Trí, trước tiên phải có dữ liệu.",
+          "text_sha256": "39b07690533858cd045070a6a870819d22e9dce349539adaaddbf2899c8c790e"
+        }
+      ]
+    },
+    {
+      "claim_id": "R41::c006",
+      "reading_id": "R41",
+      "claim_index": 6,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "span_count": 3,
+      "dev01_span_hash_recorded": "a362dd2a1ea5d1160de6586eee60976b95247dca0e38ae8ca86ac90f69b55a05",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 224,
+          "text": "Loạt tính năng mới trên iOS 26.4 Loạt tính năng mới trên iOS 26.4 iOS 26.4 bật mặc định tính năng bảo vệ thiết bị khi bị đánh cắp, tạo danh sách phát nhạc bằng AI trên Apple Music hay hiển thị thêm dữ liệu chi tiết giấc ngủ.",
+          "text_sha256": "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7"
+        },
+        {
+          "start": 649,
+          "end": 715,
+          "text": "Dịch vụ Apple Music có nhiều thay đổi nhất trong lần cập nhật này.",
+          "text_sha256": "b774f6261a74ddd5239ad053c3b705d9425e1772a2fab91afb5033a1ab0d6533"
+        },
+        {
+          "start": 716,
+          "end": 813,
+          "text": "Người dùng có thể sử dụng AI, gõ lệnh để tạo playlist nhạc theo mong muốn như cảm xúc, nhịp điệu.",
+          "text_sha256": "7540511f54afaec98802f07d38eb067840227b146d8dc5142a8e1ffaacb8f65c"
+        }
+      ]
+    },
+    {
+      "claim_id": "R41::c007",
+      "reading_id": "R41",
+      "claim_index": 7,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "b83e2632735a944bdf7f273480afb08d26dd87000b68b19683d59daffe7cf8e7",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 224,
+          "text": "Loạt tính năng mới trên iOS 26.4 Loạt tính năng mới trên iOS 26.4 iOS 26.4 bật mặc định tính năng bảo vệ thiết bị khi bị đánh cắp, tạo danh sách phát nhạc bằng AI trên Apple Music hay hiển thị thêm dữ liệu chi tiết giấc ngủ.",
+          "text_sha256": "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7"
+        }
+      ]
+    },
+    {
+      "claim_id": "R41::c009",
+      "reading_id": "R41",
+      "claim_index": 9,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW3",
+      "primary_url": "https://vnexpress.net/loat-tinh-nang-moi-tren-ios-26-4-5055425.html",
+      "old_dev_evidence_observed_at": "2026-03-27T05:00:00+00:00",
+      "span_count": 3,
+      "dev01_span_hash_recorded": "c85ff88fc84609bb8cc9bbab40076cbeae072ae98381511a5569537e20737077",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 224,
+          "text": "Loạt tính năng mới trên iOS 26.4 Loạt tính năng mới trên iOS 26.4 iOS 26.4 bật mặc định tính năng bảo vệ thiết bị khi bị đánh cắp, tạo danh sách phát nhạc bằng AI trên Apple Music hay hiển thị thêm dữ liệu chi tiết giấc ngủ.",
+          "text_sha256": "5c8e7487491ec89b3695eed941b027692bb8bc891badc62228a67d22c0805dd7"
+        },
+        {
+          "start": 649,
+          "end": 715,
+          "text": "Dịch vụ Apple Music có nhiều thay đổi nhất trong lần cập nhật này.",
+          "text_sha256": "b774f6261a74ddd5239ad053c3b705d9425e1772a2fab91afb5033a1ab0d6533"
+        },
+        {
+          "start": 888,
+          "end": 1043,
+          "text": "Tính năng Reduce Bright Effects cho phép điều chỉnh hiệu ứng Liquid Glass, cho phép bật tùy chọn đơn giản hơn khi bấm vào các nút điều khiển trên màn hình.",
+          "text_sha256": "754a672f8dda519764c778806d697a64d7b8c22cc44e5ffbd84b92d1bc82ad5d"
+        }
+      ]
+    },
+    {
+      "claim_id": "R58::c001",
+      "reading_id": "R58",
+      "claim_index": 1,
+      "story_group_id": "sg_0853b69245420157",
+      "window_id": "CW2",
+      "primary_url": "https://vnexpress.net/nha-sang-lap-reddit-gioi-tre-dang-chon-kieu-mang-xa-hoi-moi-4961807.html",
+      "old_dev_evidence_observed_at": "2025-11-09T06:01:55+00:00",
+      "span_count": 1,
+      "dev01_span_hash_recorded": "a3a2a6f90ca277efdd762851f7e521453e8f57bafd093a5bac2f08764059ce3d",
+      "dev01_span_hash_reproduced": false,
+      "spans": [
+        {
+          "start": 0,
+          "end": 246,
+          "text": "Nhà sáng lập Reddit: 'Giới trẻ đang chọn kiểu mạng xã hội mới' Alexis Ohanian, đồng sáng lập Reddit, cho rằng thế hệ trẻ ngày nay đã học hỏi và ưa chuộng một cuộc sống ít 'game hóa' hơn, không còn chạy theo số lượng người theo dõi hay lượt thích.",
+          "text_sha256": "b65153753dafb4cc2a1343393f061e1a6e7ae91e10955dfae08f20f749ab896f"
+        }
+      ]
+    }
+  ]
+}

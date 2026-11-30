@@ -1,0 +1,165 @@
+{
+  "acceptance_counts": {
+    "eligible_by_cutoff": {
+      "Dev-T1": 81,
+      "Dev-T2": 203,
+      "Dev-T3": 304
+    },
+    "r12_excluded_at_dev_t1": [
+      "R12::c003",
+      "R12::c006",
+      "R12::c007",
+      "R12::c008",
+      "R12::c009"
+    ],
+    "raw_hash_checks": {
+      "DEV-02": {
+        "raw_hash": 149
+      },
+      "DEV-03": {
+        "raw_hash": 127,
+        "request_index": 127
+      },
+      "DEV-04B": {
+        "probe_match": 28,
+        "raw_hash": 28
+      }
+    },
+    "rows": 319,
+    "source_flags_agree_all": true,
+    "tuoitre_verified": 127,
+    "unique_keys": 319,
+    "unverified": 15,
+    "unverified_by_reading": {
+      "R21": 5,
+      "R41": 3,
+      "R45": 7
+    },
+    "verified": 304,
+    "verified_by_source": {
+      "DEV-02": 149,
+      "DEV-03": 127,
+      "DEV-04B": 28
+    },
+    "verified_share_percent": 95.3,
+    "vnexpress_verified": 177
+  },
+  "config": {
+    "cutoff_rule": "eligible if verified_evidence_observed_at_utc <= cutoff_utc (inclusive)",
+    "cutoffs": [
+      {
+        "cutoff_utc": "2025-08-31T23:59:59+00:00",
+        "snapshot_id": "Dev-T1"
+      },
+      {
+        "cutoff_utc": "2026-02-28T23:59:59+00:00",
+        "snapshot_id": "Dev-T2"
+      },
+      {
+        "cutoff_utc": "2026-08-31T23:59:59+00:00",
+        "snapshot_id": "Dev-T3"
+      }
+    ],
+    "replay_manifest": "outputs/v4_stage7_dev_replay/20261125_v2_0_d1/replay_manifest.json",
+    "replay_manifest_sha256": "e0579645aa2d38fd71ae632486e8cb8b4bb7bf40104702d6c638f75b2bd9bcbb"
+  },
+  "consolidator": {
+    "path": "scripts/s410_dev06_consolidate.py",
+    "pyarrow": "23.0.0",
+    "python": "3.11.18",
+    "sha256": "df8a25f71cfbb6c7d90fc28c9ce2bdb4b151f4b318e40e4b00354217bf943208",
+    "version": "s410_dev06_consolidate_v1"
+  },
+  "git": {
+    "dirty_paths_count": 107,
+    "dirty_state": true,
+    "head": "1232c4e734e4f898e3f56925986a28531060bb6a"
+  },
+  "handoff_id": "S410-DEV-06",
+  "inputs": [
+    {
+      "bytes": 178992,
+      "path": "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/sample_lock.json",
+      "sha256": "64fab37a2d7c6f8dae8af521bbaf6b3d05f3b861384a932841e5abe9a3533fb3"
+    },
+    {
+      "bytes": 303176,
+      "path": "docs/audit/S410-DEV-01/arm1_r2_seed20261129_8d5778a0/claim_trace.csv",
+      "sha256": "7bd2065b590a402bbd7c7e0f185d3dd34903212c533cbb18494274135c43de04"
+    },
+    {
+      "bytes": 159801,
+      "path": "docs/audit/S410-DEV-02/arm1_r2_seed20261129_8d5778a0/recovery_trace.csv",
+      "sha256": "f5dfc4337f448504c52b7e303833e62fb8b4998be76c03b6fdea26b4a07bfaec"
+    },
+    {
+      "bytes": 25015,
+      "path": "docs/audit/S410-DEV-02/arm1_r2_seed20261129_8d5778a0/sv_recovery_candidates.csv",
+      "sha256": "d224589bcbb7b944c30956f3f79ade6ede9a6553fb69b66453952556ce02484a"
+    },
+    {
+      "bytes": 125538,
+      "path": "docs/audit/S410-DEV-03/arm1_r2_seed20261129_8d5778a0/claim_trace.csv",
+      "sha256": "36c4aeb66ee07a364c2fa8a5562739d2f1f518363a77285534e63ef495900daf"
+    },
+    {
+      "bytes": 286443,
+      "path": "docs/audit/S410-DEV-03/arm1_r2_seed20261129_8d5778a0/request_log.jsonl",
+      "sha256": "cdf671f13838a3db8c410789a223ad06403618a187b92514028f45230a183265"
+    },
+    {
+      "bytes": 37738,
+      "path": "docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/request_log.jsonl",
+      "sha256": "839471a3580e6974be131ce5773ca67990e0d3c735267ee94b061bc50e9892d6"
+    },
+    {
+      "bytes": 141300,
+      "path": "docs/audit/S410-DEV-04B/arm1_r2_seed20261129_8d5778a0/offline_trace.json",
+      "sha256": "757dcccfcaf36268e8da99e65cdb794f09a577d96acefc1e4596bbb319995d46"
+    },
+    {
+      "bytes": 2616,
+      "path": "docs/audit/S410-DEV-04B/arm1_r2_seed20261129_8d5778a0/scope_lock.json",
+      "sha256": "dd994004a73c83c4ae4075df596e59b7ab00bd8a6449c202155f31fec75efd50"
+    },
+    {
+      "bytes": 2731,
+      "path": "docs/audit/S410-DEV-05/arm1_r2_seed20261129_8d5778a0/claim_trace.csv",
+      "sha256": "64d64fa404c9f3947cdb536bddf28f387d5ca46d488a2ba563162fb754269b7f"
+    },
+    {
+      "bytes": 16497,
+      "path": "docs/audit/S410-DEV-05/arm1_r2_seed20261129_8d5778a0/scope_lock.json",
+      "sha256": "853c254f297061424870ac1e49c5df8bfc28e84ad610f6bc5deb4d1bf32429ac"
+    },
+    {
+      "bytes": 2351,
+      "path": "docs/audit/S410-DEV-05/arm1_r2_seed20261129_8d5778a0/dev05_summary.json",
+      "sha256": "9c85b088b9866165b245774488599e3da5c84acbaa3fc87f799e0c533fb7b1f8"
+    },
+    {
+      "bytes": 6269,
+      "path": "outputs/v4_stage7_dev_replay/20261125_v2_0_d1/replay_manifest.json",
+      "sha256": "e0579645aa2d38fd71ae632486e8cb8b4bb7bf40104702d6c638f75b2bd9bcbb"
+    },
+    {
+      "bytes": 25916,
+      "path": "scripts/s410_dev06_consolidate.py",
+      "sha256": "df8a25f71cfbb6c7d90fc28c9ce2bdb4b151f4b318e40e4b00354217bf943208"
+    },
+    {
+      "bytes": 9974,
+      "path": "docs/audit/S410-DEV-05/arm1_r2_seed20261129_8d5778a0/artifacts/s410_dev05_offline.py.txt",
+      "sha256": "8a5fee532d74a571a966865503e67c9995210b0d5f21c0403a13909e1e2e05cd"
+    }
+  ],
+  "output": {
+    "bytes": 36181,
+    "path": "outputs/s410_dev06_handoff/arm1_r2_seed20261129_8d5778a0/claim_temporal_evidence.parquet",
+    "rows": 319,
+    "sha256": "c09e99ea468c9b563f4ccb695c8196ec155d9f84d1f99aa22b4391186abc7bc1",
+    "sort_key": "(reading_id, claim_index)"
+  },
+  "run_id": "arm1_r2_seed20261129_8d5778a0",
+  "scope_statement": "The 95.30% figure is temporal-evidence coverage on the 319-claim Arm 1 R2 Dev sample. It does not confirm corpus quality and does not open Gate A, G1/G2 or Stage 4.11 production."
+}
