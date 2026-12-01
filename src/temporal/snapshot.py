@@ -12,6 +12,7 @@ from .schema import ContractError, FactVersion, EntityMappingVersion
 
 SNAPSHOT_BUILDER_VERSION = "snapshot-builder-bitemporal-v2"
 SNAPSHOT_MANIFEST_CONTRACT_VERSION = "snapshot-manifest-v2"
+LOGICAL_FACT_ID_RULE_VERSION = "logical_fact_id_v2"
 
 
 @dataclass(frozen=True)
@@ -319,32 +320,44 @@ def compute_logical_fact_id(
     object_: str,
     ontology_rules: dict[str, Any] | None = None,
     key_attributes: dict[str, Any] | None = None,
+    rule_version: str = LOGICAL_FACT_ID_RULE_VERSION,
 ) -> str:
     """Compute deterministic LogicalFactID respecting relation-specific functional dependency."""
+    if not isinstance(rule_version, str) or not rule_version.strip():
+        raise ContractError("LogicalFactID requires a non-empty rule_version.")
     rules = (ontology_rules or {}).get(relation, {})
-    logical_key = rules.get("logical_key")
-    if logical_key:
-        components = []
-        attrs = key_attributes or {}
-        for k in logical_key:
-            if k == "subject":
-                components.append(subject)
-            elif k == "relation":
-                components.append(relation)
-            elif k == "object":
-                components.append(object_)
-            else:
-                val = attrs.get(k)
-                if val is None or (isinstance(val, str) and not val.strip()):
-                    raise ContractError(
-                        f"Relation {relation!r} requires logical_key attribute {k!r}."
-                    )
-                components.append(str(val))
-        raw_key = "|".join(components)
-    else:
-        raw_key = f"{subject}|{relation}|{object_}"
-
-    return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()[:16]
+    eff_subject, eff_object = subject, object_
+    if rules.get("symmetric"):
+        eff_subject, eff_object = sorted((subject, object_))
+    logical_key = list(rules.get("logical_key") or ["subject", "relation", "object"])
+    components: list[str] = []
+    attrs = key_attributes or {}
+    for k in logical_key:
+        if k == "subject":
+            components.append(eff_subject)
+        elif k == "relation":
+            components.append(relation)
+        elif k == "object":
+            components.append(eff_object)
+        else:
+            val = attrs.get(k)
+            if val is None or (isinstance(val, str) and not val.strip()):
+                raise ContractError(
+                    f"Relation {relation!r} requires logical_key attribute {k!r}."
+                )
+            components.append(str(val))
+    payload = json.dumps(
+        {
+            "rule_version": rule_version,
+            "relation": relation,
+            "logical_key": logical_key,
+            "components": components,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
+    return f"{rule_version}__{digest}"
 
 
 def _is_v2_fact(fact: FactVersion, ontology_version: str | None = None) -> bool:
@@ -619,6 +632,21 @@ def build_snapshot_edges_and_support(
                         stage="snapshot_builder",
                         field="valid_to",
                         detail=f"valid_to {v.valid_to.isoformat()} <= cutoff {cutoff.isoformat()}",
+                    )
+                )
+                continue
+
+            if v.assertion_status is not None and v.assertion_status != "ASSERTED":
+                exclusions.append(
+                    SnapshotExclusion(
+                        exclusion_id=f"ex_{v.fact_version_id}_assertion_not_asserted",
+                        record_id=v.fact_version_id,
+                        fact_version_id=v.fact_version_id,
+                        reason_code="ASSERTION_NOT_ASSERTED",
+                        severity="INFO",
+                        stage="snapshot_builder",
+                        field="assertion_status",
+                        detail=f"assertion_status {v.assertion_status!r} != 'ASSERTED'",
                     )
                 )
                 continue

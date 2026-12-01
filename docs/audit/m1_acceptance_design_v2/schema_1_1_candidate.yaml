@@ -1099,7 +1099,7 @@ source_registry:
       arrow_type: string
       nullable: true
     rss:
-      arrow_type: 'list<item: string>'
+      arrow_type: string
       nullable: true
     source_id:
       arrow_type: string

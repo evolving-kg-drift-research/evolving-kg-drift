@@ -15,6 +15,13 @@ def test_strict_retrieval_requires_real_retrieval_time_and_final_url():
         requested_url="https://example.test/requested",
         final_url="https://example.test/final",
         retrieved_at_real=None,
+        recorded_event_at=None,
+        recorded_event_time_field="retrieved_at_real",
+        provenance_status="VERIFIED_ACQUISITION_EVIDENCE",
+        evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+        evidence_locator="line:1",
+        evidence_file_sha256="b" * 64,
+        evidence_record_sha256="c" * 64,
         strict_source_input_eligible=True,
     )
     with pytest.raises(ContractError, match="retrieved_at_real"):

@@ -25,6 +25,7 @@ def write_acquisition_log(repo_root: Path, digest: str, *, count: int = 2) -> No
         records.append(
             {
                 "event_id": f"retrieval-{index}",
+                "status": "SUCCESS",
                 "payload_sha256": digest,
                 "source_id": "fixture_source",
                 "requested_url": f"https://example.test/requested/{index}",

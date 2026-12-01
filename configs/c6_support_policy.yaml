@@ -1,0 +1,171 @@
+policy_id: C6-SUPPORT-01
+policy_version: c6_support_policy_v1
+decision_id: c6_support_01_approval_20261130
+migration_mode: NEW_RUN_ONLY
+ontology_version: "2.0"
+
+dependencies_for_production_data:
+  - Q7_assertion_status
+  - stage_4_10_temporal_evidence_artifacts
+
+independence_rule:
+  rule_version: c6_independence_v1
+  max_origins_per_publisher: 1
+  max_origins_per_shared_upstream: 1
+  forbid_url_count_as_independence: true
+  forbid_embedding_only_merge: true
+  require_origin_basis_ref_for_multi_origin: true
+  story_group_merge_requires_approved_basis: true
+  unknown_independence_status: UNKNOWN
+  unknown_independence_blocks_auto_accept: true
+
+acceptance_modes:
+  POLICY_AUTO_ACCEPT:
+    require_registered_enabled_source: true
+    require_temporal_evidence: true
+    require_basis_ref: true
+    require_sufficient_support_claim_ids: true
+  REVIEWER_ACCEPT:
+    require_reviewer_id: true
+    require_basis_ref: true
+    require_sufficient_support_claim_ids: true
+    require_temporal_evidence: true
+    require_attested_origins: true
+
+attestation_policy_group2_a1:
+  allowed_attestation_types:
+    - OFFICIAL_STATEMENT
+    - FILING_OR_REGISTRY
+    - NAMED_SPEAKER_CONFIRMATION
+  disallowed_attestation_types:
+    - RUMOR
+    - UNATTRIBUTED
+    - SPECULATION
+  require_non_empty_attesting_actor: true
+  require_attestation_basis_ref: true
+
+relation_policies:
+  # Group 1: Six product & technical relations (A1)
+  developed_by:
+    group: product_technical
+    min_independent_origins: 1
+    require_direct_source_attestation: false
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    allowed_event_stages: [ONGOING, COMPLETED]
+    disallowed_event_stages: []
+    snapshot_projection_stages: [COMPLETED]
+    require_no_open_conflict: true
+
+  released_by:
+    group: product_technical
+    min_independent_origins: 1
+    require_direct_source_attestation: false
+    required_assertion_status: [ASSERTED]
+    required_attributes: [event_stage, org_role, release_edition_key]
+    allowed_event_stages: [ANNOUNCED, COMPLETED]
+    allowed_org_roles: [ANNOUNCER, PUBLISHER]
+    disallowed_event_stages: []
+    snapshot_projection_stages: [COMPLETED]
+    snapshot_projection_org_roles: [PUBLISHER]
+    require_no_open_conflict: true
+
+  version_of:
+    group: product_technical
+    min_independent_origins: 1
+    require_direct_source_attestation: false
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    disallowed_event_stages: []
+    require_no_open_conflict: true
+
+  succeeded_by:
+    group: product_technical
+    min_independent_origins: 1
+    require_direct_source_attestation: false
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    disallowed_event_stages: []
+    require_no_open_conflict: true
+
+  based_on:
+    group: product_technical
+    min_independent_origins: 1
+    require_direct_source_attestation: false
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    disallowed_event_stages: []
+    require_no_open_conflict: true
+
+  integrated_into:
+    group: product_technical
+    min_independent_origins: 1
+    require_direct_source_attestation: false
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    allowed_event_stages: [EFFECTIVE]
+    disallowed_event_stages: [ONGOING, PLANNED, ANNOUNCED]
+    snapshot_projection_stages: [EFFECTIVE]
+    require_no_open_conflict: true
+
+  # Group 2: Five organization, personnel & transaction relations (A1)
+  is_CEO_of:
+    group: org_personnel_transaction
+    min_independent_origins: 1
+    require_direct_source_attestation: true
+    required_assertion_status: [ASSERTED]
+    required_attributes: [role_qualifier, tenure_cycle_id]
+    allowed_role_qualifiers: [REGULAR, CO_CEO, INTERIM]
+    disallowed_event_stages: [FORMER, RUMOR]
+    disallow_former_holder_without_active_tenure: true
+    active_regular_holder_max_per_org: 1
+    require_no_open_conflict: true
+
+  works_at:
+    group: org_personnel_transaction
+    min_independent_origins: 1
+    require_direct_source_attestation: true
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    disallowed_event_stages: [FORMER, RUMOR]
+    disallow_former_holder_without_active_tenure: true
+    require_no_open_conflict: true
+
+  partners_with:
+    group: org_personnel_transaction
+    min_independent_origins: 1
+    require_direct_source_attestation: true
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    symmetric: true
+    disallowed_event_stages: [NEGOTIATING, EXPLORATORY, RUMOR, CANCELLED]
+    require_no_open_conflict: true
+
+  acquired_by:
+    group: org_personnel_transaction
+    min_independent_origins: 1
+    require_direct_source_attestation: true
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    allowed_event_stages: [COMPLETED, CLOSED, EFFECTIVE]
+    disallowed_event_stages: [NEGOTIATING, OFFERED, ANNOUNCED, CANCELLED, RUMOR]
+    require_no_open_conflict: true
+
+  invested_in:
+    group: org_personnel_transaction
+    min_independent_origins: 1
+    require_direct_source_attestation: true
+    required_assertion_status: [ASSERTED]
+    required_attributes: []
+    allowed_event_stages: [COMPLETED, CLOSED, EFFECTIVE, CONFIRMED]
+    disallowed_event_stages: [NEGOTIATING, OFFERED, PLANNED, CANCELLED, RUMOR]
+    require_no_open_conflict: true
+
+support_and_revision:
+  corroboration_event_type: CORROBORATION
+  forbid_prior_fact_mutation: true
+  corroboration_must_not_increase_kge_edges: true
+  allowed_revision_types: [creation, correction, closure, retraction]
+  require_explicit_parent_same_logical_fact_id: true
+  require_explicit_replacement_or_negation_basis: true
+  conflict_without_replacement_basis_decision: PENDING_REVIEW

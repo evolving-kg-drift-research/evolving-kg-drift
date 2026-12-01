@@ -1,0 +1,122 @@
+amendment_id: AMEND-2026-004
+status: APPROVED
+date: '2026-11-28'
+author: Codex (approval recorder)
+approved_by: PI (project owner speaking directly in this session; personal name not
+  supplied)
+approved_at_real: '2026-11-28T10:43:45+00:00'
+reason_type: implementation_bug
+failure_reason: S44-004 ("every attempted target has success OR explicit failure",
+  data_pipeline_spec.md 8.12) only reads the project's attempt-WAL format (ATTEMPT_STARTED/ATTEMPT_OUTCOME
+  by attempt_id) or a legacy attempts JSONL inside the run directory. The historical
+  v3.1 acquisition used the append-only JSONL log that spec 8.8 itself recommends
+  (one started header with target_count, one raw_acquisition line per target, one
+  completed footer with event_count), so the gate reports GAP_NO_PRODUCER although
+  target-level outcome evidence exists. Related finding S44-V31-002 (61 failure events
+  had entered v3.1 as strict retrievals) is fixed separately by eligibility rule acquisition_success_v2,
+  IMPLEMENTED / TESTED (docs/audit/S44-V31-002/REPORT.md); that rule is now approved
+  separately in decision_log; the historical exception does not replace it.
+affected_paths:
+- src/kg_pipeline/gates.py
+- src/kg_pipeline/historical_acquisition.py
+- tests/kg_pipeline/test_historical_acquisition.py
+- docs/audit/m1_pi_proposals_20261127/s44_004_reconcile.py
+- docs/data_pipeline_spec.md
+- decisions/decision_log.jsonl
+- docs/audit/S44-004/
+- docs/PROGRESS.md
+- docs/audit/S44-V31-002/REPORT.md
+- docs/audit/m1_pi_proposals_20261127/AMEND-2026-004_trinh_PI.md
+- docs/audit/m1_pi_proposals_20261127/S44-004_AMENDMENT_GIAI_TRINH.md
+evidence:
+  failing_test: 'tests/kg_pipeline/test_historical_acquisition.py::test_new_run_target_only_success_without_attempt_id_wal_is_blocked
+    (before fix: PASS instead of FAIL); historical branch absent before implementation.'
+  reproduction_steps: python docs/audit/m1_pi_proposals_20261127/s44_004_reconcile.py
+    ARCHIVE NEW_OUT_DIR with ARCHIVE = kg-data-pre-gate-a-audit-v1.tar.zst (release
+    data/pre-gate-a-audit-v1). Read-only, in memory; output written with mode "x".
+  old_artifact_hashes:
+  - role: pre_gate_a_audit_archive
+    path: kg-data-pre-gate-a-audit-v1.tar.zst
+    sha256: 9d72dfce30a63a1048e4e20cc08784a900e3de5d22401f6fe51af96cbedb5184
+  - role: v3_1_retrievals
+    path: data/evolving_kg_downstream_v3_1/tables/retrievals.parquet
+    sha256: 23d67689080d7c10dfd4db32d409698459c048baa1ed6d281fc74b8cab29e5da
+  - role: reconciliation_report
+    path: docs/audit/m1_pi_proposals_20261127/s44_004_reconciliation.json
+    sha256: 764ad2b0f4f66f40910bd4c8bbe778d4bddef56aa0081363954e035582842da3
+  - role: strict_receipts_all
+    path: docs/audit/s44_v31_all_receipts/results.json
+    sha256: bb052dca9efae38d150f7e19132778966a015ae393b0a69778a906dcb7c2739b
+  measured:
+    full_plan_targets: 5270
+    targets_with_explicit_outcome: 5270
+    plan_targets_without_outcome: 0
+    outcome_targets_outside_plan: 0
+    logs: 27
+    logs_header_footer_plan_consistent: 27
+    outcome_lines: 5271
+    final_target_outcomes:
+      SUCCESS: 5210
+      FAILURE: 60
+    outcome_classes:
+      SUCCESS: 5210
+      FAILURE_historical_archive_http_or_content_failure: 44
+      FAILURE_SOFT404_RECLASSIFIED_V2: 9
+      FAILURE_current_http_or_content_failure: 7
+      FAILURE_historical_archive_original_mismatch: 1
+    canonical_v2_cross_check: events and failures equal the 23 production-batch log
+      lines
+    v3_1_strict_retrievals: 5271
+    v3_1_strict_on_failure_outcomes: 61
+    events_with_request_attempts_gt_1: 14
+  not_reconstructable:
+  - Per-try outcome of the 14 events with request_attempts 2-3 (only the final outcome
+    is logged).
+  - Runs started and abandoned without writing a log (no external run registry to
+    prove absence).
+  - Error detail for 7 failures labelled current_http_or_content_failure with HTTP
+    200.
+  input_member_hashes_reference:
+    path: docs/audit/m1_pi_proposals_20261127/s44_004_reconciliation.json
+    sha256: 764ad2b0f4f66f40910bd4c8bbe778d4bddef56aa0081363954e035582842da3
+    field: inputs
+change:
+  description: Approved option A. Reuse read-only reconciliation in a shared historical
+    adapter, verify archive/retrieval and archived member hashes against the locked
+    reconciliation, count every target and final outcome, and preserve repeated outcome
+    rows. Return HISTORICAL_TARGET_LEVEL only for the pinned v3.1 retrieval table.
+    Every new acquisition run remains subject to attempt_id WAL checks; no new-run
+    target-only log can use this exception.
+  new_tests:
+  - archive or retrievals hash mismatch -> FAIL
+  - historical log missing header or footer -> FAIL
+  - target_count != outcome lines or plan targets -> FAIL
+  - plan target without outcome -> FAIL; outcome outside plan -> FAIL
+  - repeated target keeps both events; final outcome counted once per target
+  - new run without attempt WAL still FAILs (historical path not applicable)
+  - tests/kg_pipeline/test_historical_acquisition.py (15 cases)
+  - tests/kg_pipeline/test_acquisition_attempts.py (7 existing WAL regressions)
+  new_version: S44-004 historical_target_level_v1
+  new_run_requirement: ATTEMPT_STARTED and exactly one ATTEMPT_OUTCOME per attempt_id;
+    failures explicit, open/orphan/conflicting attempts block. No historical exception
+    for new-run retrieval tables.
+audit:
+  old_run_retained: true
+  previous_run_reference: data/evolving_kg_downstream_v3_1 (immutable; rebuild goes
+    to a new run)
+  data_used_for_selection: Archived Stage 4.4 plans, logs and canonical v2 only; no
+    downstream outcome.
+  downstream_impact_checked: 20 blobs seen only in failure outcomes reached BODY_EXTRACTED
+    in v3.1; 0 extracted_claims on them, so no v3.1 fact_versions derive from failure
+    payloads.
+  verification_scope: Approval is recorded; IMPLEMENTED/TESTED/EXECUTED/VERIFIED evidence
+    is tracked in docs/audit/S44-004/REPORT.md. No production gate is opened by this
+    amendment.
+recorded_at_real: '2026-11-28T10:43:45+00:00'
+approval_basis: Direct project owner approval in this session, explicitly reaffirmed
+  in the instruction to continue S44-004 in the current workspace.
+approval_time_basis: Actual recording time for direct PI approval in this session;
+  not the proposal drafting date.
+decision_ids:
+- m1_acquisition_success_v2_approval_20261128
+- s44_004_historical_target_level_v1_approval_20261128

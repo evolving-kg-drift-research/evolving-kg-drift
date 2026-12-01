@@ -1655,7 +1655,7 @@ tables:
       source_event: explicit_producer_or_reviewer_artifact_required
     - domain: typed_value
       migration: NEW_RUN_ONLY
-      proposed_arrow_type: 'list<item: string>'
+      proposed_arrow_type: string
       proposed_nullable: true
       public_field: rss
       runtime_field: rss

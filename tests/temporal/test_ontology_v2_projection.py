@@ -8,6 +8,7 @@ import pytest
 from kg_pipeline.acceptance_temporal import snapshot_triples
 from temporal.schema import ContractError, EntityMappingVersion, FactVersion
 from temporal.snapshot import (
+    LOGICAL_FACT_ID_RULE_VERSION,
     build_snapshot_edges_and_support,
     compute_graph_semantic_hash,
     compute_logical_fact_id,
@@ -439,4 +440,43 @@ def test_query_q2_multi_org_exclusions_isolated_with_as_of_mapping() -> None:
         ("fv_org_c1", "AMBIGUOUS_INCUMBENCY_CONFLICT"),
         ("fv_org_c2", "AMBIGUOUS_INCUMBENCY_CONFLICT"),
     ]
+
+
+def test_q9_logical_fact_id_ontology_v2_symmetric_versioning_and_key_order():
+    from pathlib import Path
+    import yaml
+
+    ontology_path = Path(__file__).resolve().parents[2] / "config/ontology.yaml"
+    relations = yaml.safe_load(ontology_path.read_text(encoding="utf-8"))["relations"]
+
+    assert LOGICAL_FACT_ID_RULE_VERSION == "logical_fact_id_v2"
+
+    # Symmetric relation (partners_with) canonicalizes (subject, object) ordering.
+    p_ab = compute_logical_fact_id("Org_Zeta", "partners_with", "Org_Alpha", relations)
+    p_ba = compute_logical_fact_id("Org_Alpha", "partners_with", "Org_Zeta", relations)
+    assert p_ab == p_ba
+    assert p_ab.startswith(f"{LOGICAL_FACT_ID_RULE_VERSION}__")
+
+    # Asymmetric relation preserves direction.
+    acq_ab = compute_logical_fact_id("Org_Zeta", "acquired_by", "Org_Alpha", relations)
+    acq_ba = compute_logical_fact_id("Org_Alpha", "acquired_by", "Org_Zeta", relations)
+    assert acq_ab != acq_ba
+
+    # Changing rule_version changes LogicalFactID cleanly; empty rule_version fails closed.
+    p_v3 = compute_logical_fact_id(
+        "Org_Alpha", "partners_with", "Org_Zeta", relations, rule_version="logical_fact_id_v3"
+    )
+    assert p_v3 != p_ab
+    assert p_v3.startswith("logical_fact_id_v3__")
+    with pytest.raises(ContractError, match="rule_version"):
+        compute_logical_fact_id("Org_Alpha", "partners_with", "Org_Zeta", relations, rule_version="  ")
+
+    # Changing logical_key ordering changes ID even with matching values.
+    k_ord1 = compute_logical_fact_id(
+        "OrgSame", "custom_rel", "OrgSame", {"custom_rel": {"logical_key": ["subject", "relation", "object"]}}
+    )
+    k_ord2 = compute_logical_fact_id(
+        "OrgSame", "custom_rel", "OrgSame", {"custom_rel": {"logical_key": ["object", "relation", "subject"]}}
+    )
+    assert k_ord1 != k_ord2
 

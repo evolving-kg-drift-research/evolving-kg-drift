@@ -62,6 +62,32 @@ def _required_int(row: dict[str, Any], field: str) -> int:
     return value
 
 
+def _claim_for_provenance(row: dict[str, Any]) -> ClaimCandidate:
+    """Replay a stored claim exactly; missing or invalid evidence fails closed (AGENTS §4.3)."""
+    claim_id = row.get("claim_id")
+    try:
+        body_variant_id = _required(row, "body_variant_id")
+        evidence_hash = _required(row, "evidence_text_hash")
+        span_start = _required_int(row, "evidence_span_start")
+        span_end = _required_int(row, "evidence_span_end")
+    except ValueError as exc:
+        raise ValueError(f"Claim {claim_id}: {exc}") from exc
+    if evidence_hash in {"placeholder", "placeholder_hash"}:
+        raise ValueError(f"Claim {claim_id}: invalid evidence_text_hash")
+    if span_start >= span_end:
+        raise ValueError(f"Claim {claim_id}: invalid evidence span ({span_start}, {span_end})")
+    return ClaimCandidate(
+        claim_id=claim_id,
+        body_variant_id=body_variant_id,
+        subject_mention=row.get("subject_mention") or "",
+        relation_name=row.get("relation_name") or "",
+        object_mention=row.get("object_mention") or "",
+        evidence_span_start=span_start,
+        evidence_span_end=span_end,
+        evidence_text_hash=evidence_hash,
+    )
+
+
 def run_snapshot(
     repo_root: Path,
     run_id: str,
@@ -204,6 +230,8 @@ def run_snapshot(
                 announced_at=_parse_tz_datetime(row.get("announced_at"), field="announced_at"),
                 valid_from_inferred=bool(row.get("valid_from_inferred") or False),
                 ontology_version=row.get("ontology_version") or "",
+                logical_fact_id_rule_version=row.get("logical_fact_id_rule_version") or "",
+                assertion_status=row.get("assertion_status"),
             )
         )
 
@@ -233,23 +261,7 @@ def run_snapshot(
             f"Fact-version supporting claim IDs are missing from extracted_claims: {sorted(missing_claim_ids)}"
         )
     expected_provenance = resolve_claim_provenance(
-        claims=[
-            ClaimCandidate(
-                claim_id=row["claim_id"],
-                body_variant_id=row.get("body_variant_id") or "",
-                subject_mention=row.get("subject_mention") or "",
-                relation_name=row.get("relation_name") or "",
-                object_mention=row.get("object_mention") or "",
-                evidence_span_start=int(row["evidence_span_start"]) if row.get("evidence_span_start") is not None else 0,
-                evidence_span_end=(
-                    int(row["evidence_span_end"])
-                    if row.get("evidence_span_end") is not None and int(row["evidence_span_end"]) > (int(row["evidence_span_start"]) if row.get("evidence_span_start") is not None else 0)
-                    else ((int(row["evidence_span_start"]) if row.get("evidence_span_start") is not None else 0) + 1)
-                ),
-                evidence_text_hash=row.get("evidence_text_hash") or ("a" * 64),
-            )
-            for row in claim_rows
-        ],
+        claims=[_claim_for_provenance(row) for row in claim_rows],
         memberships=memberships,
         retrievals=retrievals,
         source_versions=source_versions,

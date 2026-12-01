@@ -1,0 +1,29 @@
+{
+  "amendments": [
+    "AMEND-2026-003"
+  ],
+  "approved_decisions": [
+    "c3_q5_valid_from_nullable_approval_20261130"
+  ],
+  "candidate_semantic_sha256": "df082539bd25704f1944e07ba511cf5b90e2e124ae7d00fdd66dd1a08e3a9c35",
+  "files_sha256": {
+    "boundaries.md": "071b126b325f8524afe455fcd7501d772473829188776c2d00b1027f81538db7",
+    "contract.md": "5f74b7d93e38e0e40a4e1501b2773fd645b37c55014c7307137d24eccdd0c538",
+    "contract_field_matrix_v3.yaml": "2752a8ac4cc6ca0c9d9235b779cb769823774068d4156d26059297396d48bd5a",
+    "identity.md": "e235c95147c43f353c06a3799922277e0d10f97d51fbe1f7a2bbb8f66f2d910d",
+    "quality.md": "53e409164d88924f5a199415a8922895f8348129488d601a8ed1b0d65dffd281",
+    "schema_1_1_candidate.yaml": "64ce5c8fa1fe97b3492847c962b5de043e3ac06210efbabbe6d635291515b934",
+    "support_revision.md": "afd0a08250682ce55cdf78c10e7f03e6d97c823eeccefdc2662ce2cc5629942c",
+    "temporal.md": "b2a31898f0f0a3e7606299e718507ea04d639fbe5b3f54460628ac12d965bd4a"
+  },
+  "package_version": "m1-acceptance-design-v3",
+  "previous_matrix_actual_sha256": "9cc5e6079fb5f3635cb6bf25593e7b9a3312a12465efe7b3b72c6250371de6c3",
+  "previous_matrix_binding_status": "MISMATCH_PRESERVED",
+  "previous_matrix_manifest_sha256": "716eaf74a1915fff4d39349b6071cd0a03cb7610ed8a3accb73ca151bbd2948c",
+  "runtime_apply_allowed": false,
+  "scope": "typed_contract_and_auxiliary_field_review",
+  "status": "REVIEW_REQUIRED",
+  "supersedes_matrix_v2_sha256": "28303791bf1f1e7885dee8394bd25f606145bff0df4b49563cad438647d0ca5a",
+  "supersedes_package_manifest_sha256": "a13ff947026338558dc52b576d5f393cac402d616aecf8ba2e3f81ece53e9a11",
+  "supersedes_package_version": "m1-acceptance-design-v2"
+}

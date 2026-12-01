@@ -1,13 +1,45 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any, Iterable
 
-from temporal.schema import Claim, FactVersion
-from temporal.schema import EntityMappingVersion
-from temporal.snapshot import compute_logical_fact_id, resolve_entity_mapping_at_cutoff
+from temporal.evidence_time import parse_aware
+from temporal.schema import Claim, ContractError, EntityMappingVersion, FactVersion, derive_assertion_status
+from temporal.snapshot import (
+    LOGICAL_FACT_ID_RULE_VERSION,
+    compute_logical_fact_id,
+    resolve_entity_mapping_at_cutoff,
+)
 from .hashing import stable_id
+from .support_policy import (
+    C6AdjudicationResult,
+    LoadedSupportPolicy,
+    adjudicate_claims_c6,
+    evaluate_source_independence,
+    load_c6_support_policy,
+    load_source_registry,
+)
 
+# Deprecated legacy fixture compatibility only; production runs via adjudicate.py use C6-SUPPORT-01.
 WHITELIST_SOURCES = {"trusted_registry_1", "official_feed"}
+
+__all__ = [
+    "C6AdjudicationResult",
+    "LoadedSupportPolicy",
+    "SourceClaim",
+    "WHITELIST_SOURCES",
+    "adjudicate_claims",
+    "adjudicate_claims_c6",
+    "build_source_claims",
+    "evaluate_source_independence",
+    "fuzzy_match_entity",
+    "load_c6_support_policy",
+    "load_source_registry",
+    "parse_extracted_date",
+    "select_decisive_fact_support",
+    "validate_append_only_fact_versions",
+]
 
 
 @dataclass(frozen=True)
@@ -58,6 +90,95 @@ def build_source_claims(
             source_url=row["source_url"],
         ))
     return sorted(result, key=lambda item: (item.claim_id, item.source_version_id, item.source_claim_id))
+
+
+def _coerce_utc_datetime(value: Any, *, field: str) -> datetime:
+    if isinstance(value, str):
+        parsed = parse_aware(value)
+        if parsed is None:
+            raise ContractError(f"Support record missing {field}.")
+        return parsed.astimezone(timezone.utc)
+    if isinstance(value, datetime):
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ContractError(f"Support record {field} must be timezone-aware.")
+        return value.astimezone(timezone.utc)
+    raise ContractError(f"Support record missing or invalid {field}.")
+
+
+def select_decisive_fact_support(
+    supports: Iterable[dict[str, Any]],
+    *,
+    acceptance_time: datetime,
+    mappings: Iterable[dict[str, Any] | EntityMappingVersion] | None = None,
+    sufficient_claim_ids: Iterable[str] | None = None,
+    required_mapping_ids: Iterable[str] | None = None,
+) -> dict[str, Any]:
+    """Select source lineage from the sufficient set and verify the separate Q14 clock."""
+    acc_utc = _coerce_utc_datetime(acceptance_time, field="acceptance_time")
+    claim_ids = None if sufficient_claim_ids is None else set(sufficient_claim_ids)
+    seen_claims: set[str] = set()
+    validated: list[tuple[datetime, str, str, dict[str, Any]]] = []
+    for record in supports:
+        claim_id = record.get("claim_id")
+        if claim_ids is not None and claim_id not in claim_ids:
+            continue
+        obs_utc = _coerce_utc_datetime(record.get("evidence_observed_at"), field="evidence_observed_at")
+        if obs_utc > acc_utc:
+            if claim_ids is not None:
+                continue
+            raise ContractError("Source observed after acceptance_time.")
+        retrieval_id = record.get("retrieval_id")
+        if not isinstance(retrieval_id, str) or not retrieval_id.strip():
+            raise ContractError("Support record requires non-empty retrieval_id.")
+        prov_id = record.get("provenance_id")
+        if not isinstance(prov_id, str) or not prov_id.strip() or not isinstance(claim_id, str) or not claim_id.strip():
+            raise ContractError("Support record requires provenance_id and claim_id.")
+        seen_claims.add(claim_id)
+        validated.append((obs_utc, retrieval_id, prov_id, record))
+
+    if not validated or (claim_ids is not None and seen_claims != claim_ids):
+        raise ContractError("Missing sufficient support at acceptance_time.")
+    latest_source = max(entry[0] for entry in validated)
+    latest_required = latest_source
+    mapping_ids = None if required_mapping_ids is None else set(required_mapping_ids)
+    seen_mappings: set[str] = set()
+    for mapping in mappings or ():
+        if isinstance(mapping, EntityMappingVersion):
+            mapping_id = mapping.entity_mapping_id
+            available = mapping.mapping_available_at
+            basis = mapping.mapping_basis
+        else:
+            mapping_id = mapping.get("entity_mapping_id")
+            available = mapping.get("mapping_available_at")
+            basis = mapping.get("availability_basis_ref") or mapping.get("mapping_basis")
+        if mapping_ids is not None and mapping_id not in mapping_ids:
+            continue
+        if not isinstance(mapping_id, str) or not mapping_id.strip() or mapping_id in seen_mappings:
+            raise ContractError("Missing or duplicate required mapping identity.")
+        if not isinstance(basis, str) or not basis.strip():
+            raise ContractError("Required mapping lacks availability evidence.")
+        seen_mappings.add(mapping_id)
+        latest_required = max(latest_required, _coerce_utc_datetime(available, field="mapping_available_at"))
+    if mapping_ids is not None and seen_mappings != mapping_ids:
+        raise ContractError("Missing required mapping.")
+    if latest_required != acc_utc:
+        raise ContractError("Source and mapping availability do not establish acceptance_time.")
+    matching = [entry for entry in validated if entry[0] == latest_source]
+    _, _, _, winner = min(matching, key=lambda entry: (entry[1], entry[2]))
+    return winner
+
+
+def _canonical_proposition_key(
+    subject_id: str,
+    relation_name: str,
+    object_id: str,
+    ontology_rules: dict[str, Any] | None,
+) -> tuple[str, str, str]:
+    rules = (ontology_rules or {}).get(relation_name, {})
+    if rules.get("symmetric"):
+        s_id, o_id = sorted((subject_id, object_id))
+        return (s_id, relation_name, o_id)
+    return (subject_id, relation_name, object_id)
 
 
 def validate_append_only_fact_versions(
@@ -125,11 +246,31 @@ def adjudicate_claims(
     ontology_rules: dict[str, Any] | None = None,
     existing_facts: Iterable[FactVersion] | None = None,
     entity_mappings: Iterable[EntityMappingVersion] | None = None,
+    *,
+    support_policy: LoadedSupportPolicy | None = None,
+    source_registry: dict[str, dict[str, Any]] | None = None,
+    claim_evidence: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[FactVersion], list[dict[str, Any]]]:
     """
     Adjudicate extracted claims into FactVersions.
     Returns (accepted_facts, queued_for_review)
     """
+    if support_policy is not None:
+        result = adjudicate_claims_c6(
+            claims=claims,
+            observation_times=observation_times,
+            ingested_at=ingested_at,
+            support_policy=support_policy,
+            source_registry=source_registry or {},
+            ontology_rules=ontology_rules or {},
+            entity_mappings=entity_mappings or (),
+            body_to_sources=body_to_sources,
+            claim_evidence=claim_evidence,
+            existing_facts=existing_facts,
+            extractor_version=extractor_version,
+            entity_map_version=entity_map_version,
+        )
+        return result.accepted_facts, result.review_queue
     accepted = []
     review_queue = []
     if ingested_at.tzinfo is None or ingested_at.utcoffset() is None:
@@ -207,6 +348,10 @@ def adjudicate_claims(
         # Use extracted dates if available - strictly decoupled from observation time (A07)
         valid_from = parse_extracted_date(claim.valid_from_extracted, None) if claim.valid_from_extracted else None
         valid_to = parse_extracted_date(claim.valid_to_extracted, None) if claim.valid_to_extracted else None
+        if bool(getattr(claim, "valid_from_inferred", False)) and valid_from is None:
+            raise ContractError(
+                f"Claim {claim.claim_id} sets valid_from_inferred=True with missing valid_from."
+            )
 
         # Ignore speculative claims for auto-accept
         if claim.is_speculative:
@@ -249,11 +394,17 @@ def adjudicate_claims(
             })
             continue
 
-        if prior_fact is not None and (
+        if prior_fact is not None and _canonical_proposition_key(
             prior_fact.subject_id,
             prior_fact.relation_id,
             prior_fact.object_id,
-        ) == (subject_id, claim.relation_name, object_id):
+            ontology_rules,
+        ) == _canonical_proposition_key(
+            subject_id,
+            claim.relation_name,
+            object_id,
+            ontology_rules,
+        ):
             # Same proposition from another claim is additional support, not a
             # correction. Persisting cross-run support still needs its own schema.
             if not has_trusted_source:
@@ -294,6 +445,7 @@ def adjudicate_claims(
                     ),
                     valid_from_inferred=bool(getattr(claim, "valid_from_inferred", False)),
                     ontology_version=getattr(claim, "ontology_version", "") or "",
+                    logical_fact_id_rule_version=LOGICAL_FACT_ID_RULE_VERSION,
                 )
                 review_queue.append({
                     "claim_id": claim.claim_id,
@@ -351,6 +503,12 @@ def adjudicate_claims(
         supersedes_version_id = None
         revision_type = "creation"
 
+        claim_assertion = derive_assertion_status(
+            claim.is_negative,
+            claim.is_speculative,
+            assertion_status=getattr(claim, "assertion_status", None),
+            context=f"Claim {claim.claim_id}",
+        )
         fact = FactVersion(
             fact_version_id=fact_version_id,
             logical_fact_id=logical_fact_id,
@@ -385,6 +543,8 @@ def adjudicate_claims(
             ),
             valid_from_inferred=bool(getattr(claim, "valid_from_inferred", False)),
             ontology_version=getattr(claim, "ontology_version", "") or "",
+            logical_fact_id_rule_version=LOGICAL_FACT_ID_RULE_VERSION,
+            assertion_status=claim_assertion,
         )
 
         if fact.adjudication_status == "AUTO_ACCEPTED":

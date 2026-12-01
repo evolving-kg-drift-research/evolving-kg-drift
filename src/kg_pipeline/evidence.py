@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import unicodedata
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from temporal.schema import ContractError
 
@@ -58,3 +60,34 @@ class EvidenceSpan:
             clean_text_sha256=sha256_text(clean_text),
             normalization_version=normalization_version,
         )
+
+
+def certify_body_variant_span(
+    body_variant_row: Mapping[str, Any],
+    clean_text: str,
+    start: int,
+    end: int,
+) -> EvidenceSpan:
+    """Certify a span against a body_variants row only with explicit provenance."""
+    body_id = body_variant_row.get("body_variant_id") or "<unknown>"
+    normalization_version = body_variant_row.get("normalization_version")
+    if not isinstance(normalization_version, str) or not normalization_version.strip():
+        raise ContractError(
+            f"Body variant {body_id} is missing explicit body_variants.normalization_version evidence."
+        )
+    if not isinstance(clean_text, str):
+        raise ContractError("Clean text must be a string.")
+    expected_hash = body_variant_row.get("body_text_sha256")
+    actual_hash = sha256_text(clean_text)
+    if not isinstance(expected_hash, str) or actual_hash != expected_hash:
+        raise ContractError(
+            f"Body variant {body_id} clean-text hash mismatch: expected {expected_hash!r}, got {actual_hash!r}."
+        )
+    text_char_count = body_variant_row.get("text_char_count")
+    if text_char_count is not None and (
+        type(text_char_count) is not int or text_char_count <= 0 or text_char_count != len(clean_text)
+    ):
+        raise ContractError(
+            f"Body variant {body_id} text_char_count mismatch: expected {text_char_count!r}, got {len(clean_text)}."
+        )
+    return EvidenceSpan.from_text(clean_text, start, end, normalization_version)

@@ -71,35 +71,40 @@ def _setup_run(
     body_path = run_dir / "body_blobs" / "body.txt"
     body_path.parent.mkdir()
     body_path.write_text("Alpha is CEO of Beta", encoding="utf-8")
-    write_parquet_immutable(
-        tables / "body_variants.parquet",
-        "body_variants",
-        [make_row(
+    bv_row = {
+        "schema_version": "ticket_a_v1",
+        "body_variant_id": "bv_test",
+        "body_text_sha256": sha256_text("Alpha is CEO of Beta"),
+        "body_blob_relative_path": "body_blobs/body.txt",
+        "parser_version": "parser-v1",
+        "parser_fingerprint_sha256": "b" * 64,
+        "decoder": "utf-8",
+        "selector": "article",
+        "text_char_count": 20,
+        "extraction_status": "EXTRACTED",
+        "quality_flags_json": "[]",
+    }
+    if normalization_version is not None:
+        write_parquet_immutable(
+            tables / "body_variants.parquet",
             "body_variants",
-            body_variant_id="bv_test",
-            body_text_sha256=sha256_text("Alpha is CEO of Beta"),
-            body_blob_relative_path="body_blobs/body.txt",
-            parser_version="parser-v1",
-            parser_fingerprint_sha256="b" * 64,
-            decoder="utf-8",
-            selector="article",
-            text_char_count=20,
-            extraction_status="OK",
-            quality_flags_json="[]",
-        )],
-    )
-    original_read_table = extract.pq.read_table
-
-    def read_table(path, *args, **kwargs):
-        table = original_read_table(path, *args, **kwargs)
-        if Path(path) == tables / "body_variants.parquet" and normalization_version is not None:
-            table = table.append_column(
-                "normalization_version",
-                pa.array([normalization_version] * table.num_rows, type=pa.string()),
-            )
-        return table
-
-    monkeypatch.setattr(extract.pq, "read_table", read_table)
+            [make_row("body_variants", **bv_row, normalization_version=normalization_version)],
+        )
+    else:
+        legacy_schema = pa.schema([
+            pa.field("schema_version", pa.string()),
+            pa.field("body_variant_id", pa.string()),
+            pa.field("body_text_sha256", pa.string()),
+            pa.field("body_blob_relative_path", pa.string()),
+            pa.field("parser_version", pa.string()),
+            pa.field("parser_fingerprint_sha256", pa.string()),
+            pa.field("decoder", pa.string()),
+            pa.field("selector", pa.string()),
+            pa.field("text_char_count", pa.int64()),
+            pa.field("extraction_status", pa.string()),
+            pa.field("quality_flags_json", pa.string()),
+        ])
+        pq.write_table(pa.Table.from_pylist([bv_row], schema=legacy_schema), tables / "body_variants.parquet")
     candidates = [_claim()] if claims is None else claims
     monkeypatch.setattr(extract, "extract_claims", lambda **_: (candidates, []))
     return run_dir
@@ -138,14 +143,14 @@ def _valid_rows():
         final_url="https://example.test/article",
         retrieved_at_real="2025-01-01T00:00:00Z",
         archive_datetime=None,
-        recorded_event_at=None,
-        recorded_event_time_field=None,
-        provenance_status="STRICT",
+        recorded_event_at="2025-01-01T00:00:00Z",
+        recorded_event_time_field="retrieved_at_real",
+        provenance_status="VERIFIED_ACQUISITION_EVIDENCE",
         strict_source_input_eligible=True,
-        evidence_path=None,
-        evidence_locator=None,
-        evidence_file_sha256=None,
-        evidence_record_sha256=None,
+        evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+        evidence_locator="line:1",
+        evidence_file_sha256="b" * 64,
+        evidence_record_sha256="c" * 64,
     )
     source_version = make_row(
         "source_versions",
@@ -156,10 +161,10 @@ def _valid_rows():
         canonical_or_final_url="https://example.test/article",
         retrieved_at_real="2025-01-01T00:00:00Z",
         archive_datetime=None,
-        source_version_status="STRICT",
+        source_version_status="VERIFIED_ACQUISITION_EVIDENCE",
         strict_source_input_eligible=True,
-        evidence_path=None,
-        evidence_locator=None,
+        evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+        evidence_locator="line:1",
     )
     return [membership], [retrieval], [source_version]
 
@@ -287,14 +292,14 @@ def test_extraction_writes_one_provenance_row_per_source_path(tmp_path: Path, mo
         final_url="https://example.test/other",
         retrieved_at_real="2025-01-02T00:00:00Z",
         archive_datetime=None,
-        recorded_event_at=None,
-        recorded_event_time_field=None,
-        provenance_status="STRICT",
+        recorded_event_at="2025-01-02T00:00:00Z",
+        recorded_event_time_field="retrieved_at_real",
+        provenance_status="VERIFIED_ACQUISITION_EVIDENCE",
         strict_source_input_eligible=True,
-        evidence_path=None,
-        evidence_locator=None,
-        evidence_file_sha256=None,
-        evidence_record_sha256=None,
+        evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+        evidence_locator="line:2",
+        evidence_file_sha256="e" * 64,
+        evidence_record_sha256="f" * 64,
     ))
     source_versions.append(make_row(
         "source_versions",
@@ -305,10 +310,10 @@ def test_extraction_writes_one_provenance_row_per_source_path(tmp_path: Path, mo
         canonical_or_final_url="https://example.test/other",
         retrieved_at_real="2025-01-02T00:00:00Z",
         archive_datetime=None,
-        source_version_status="STRICT",
+        source_version_status="VERIFIED_ACQUISITION_EVIDENCE",
         strict_source_input_eligible=True,
-        evidence_path=None,
-        evidence_locator=None,
+        evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+        evidence_locator="line:2",
     ))
     _write_provenance_inputs(
         run_dir,

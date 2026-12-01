@@ -19,6 +19,37 @@ source_registry:
     - trust_notes
     - archive_availability
     - robots_legal_notes
+  columns:
+    source_id:
+      arrow_type: string
+      nullable: false
+    name:
+      arrow_type: string
+      nullable: false
+    domain:
+      arrow_type: string
+      nullable: false
+    source_type:
+      arrow_type: string
+      nullable: false
+    rss:
+      arrow_type: string
+      nullable: true
+    enabled:
+      arrow_type: bool
+      nullable: false
+    trust_notes:
+      arrow_type: string
+      nullable: true
+    archive_availability:
+      arrow_type: string
+      nullable: true
+    robots_legal_notes:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - source_id
+  foreign_keys: {}
 
 # =========================================================
 # 2. RAW SOURCE VERSION
@@ -35,6 +66,43 @@ raw_source_versions:
     - archive_or_revision_datetime
     - source_version_relation
     - raw_blob_path
+  columns:
+    raw_source_id:
+      arrow_type: string
+      nullable: false
+    source_id:
+      arrow_type: string
+      nullable: false
+    url:
+      arrow_type: string
+      nullable: false
+    content_hash_sha256:
+      arrow_type: string
+      nullable: false
+    retrieved_at_real:
+      arrow_type: string
+      nullable: false
+    published_at_declared:
+      arrow_type: string
+      nullable: true
+    updated_at_declared:
+      arrow_type: string
+      nullable: true
+    archive_or_revision_datetime:
+      arrow_type: string
+      nullable: true
+    source_version_relation:
+      arrow_type: string
+      nullable: false
+    raw_blob_path:
+      arrow_type: string
+      nullable: false
+  primary_key:
+    - raw_source_id
+  foreign_keys:
+    source_id:
+      - source_registry
+      - source_id
 
 retrievals:
   fields:
@@ -53,6 +121,63 @@ retrievals:
     - evidence_locator
     - evidence_file_sha256
     - evidence_record_sha256
+  # Physical nullability mirrors the Parquet flag of the existing immutable parts, so every column
+  # stays nullable here (changing it needs a versioned contract, see the header of this file).
+  # M1-RETRIEVAL-01: every row requires raw_blob_sha256, provenance_status and a boolean strict flag.
+  # Strict rows also require VERIFIED_ACQUISITION_EVIDENCE, acquisition time and complete evidence
+  # references. Gate A verifies the referenced file, record and linked source version.
+  columns:
+    retrieval_id:
+      arrow_type: string
+      nullable: true
+    raw_blob_sha256:
+      arrow_type: string
+      nullable: true
+    source_id:
+      arrow_type: string
+      nullable: true
+    requested_url:
+      arrow_type: string
+      nullable: true
+    final_url:
+      arrow_type: string
+      nullable: true
+    retrieved_at_real:
+      arrow_type: string
+      nullable: true
+    archive_datetime:
+      arrow_type: string
+      nullable: true
+    recorded_event_at:
+      arrow_type: string
+      nullable: true
+    recorded_event_time_field:
+      arrow_type: string
+      nullable: true
+    provenance_status:
+      arrow_type: string
+      nullable: true
+    strict_source_input_eligible:
+      arrow_type: bool
+      nullable: true
+    evidence_path:
+      arrow_type: string
+      nullable: true
+    evidence_locator:
+      arrow_type: string
+      nullable: true
+    evidence_file_sha256:
+      arrow_type: string
+      nullable: true
+    evidence_record_sha256:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - retrieval_id
+  foreign_keys:
+    raw_blob_sha256:
+      - raw_inventory
+      - raw_blob_sha256
 
 source_versions:
   fields:
@@ -67,6 +192,130 @@ source_versions:
     - strict_source_input_eligible
     - evidence_path
     - evidence_locator
+  # Every row requires raw_blob_sha256, retrieval_id, source_version_status and a boolean strict flag.
+  # Strict rows require verified status, source, URL, acquisition time and evidence references.
+  # Gate A checks agreement with the referenced strict retrieval.
+  columns:
+    source_version_id:
+      arrow_type: string
+      nullable: true
+    raw_blob_sha256:
+      arrow_type: string
+      nullable: true
+    retrieval_id:
+      arrow_type: string
+      nullable: true
+    source_id:
+      arrow_type: string
+      nullable: true
+    canonical_or_final_url:
+      arrow_type: string
+      nullable: true
+    retrieved_at_real:
+      arrow_type: string
+      nullable: true
+    archive_datetime:
+      arrow_type: string
+      nullable: true
+    source_version_status:
+      arrow_type: string
+      nullable: true
+    strict_source_input_eligible:
+      arrow_type: bool
+      nullable: true
+    evidence_path:
+      arrow_type: string
+      nullable: true
+    evidence_locator:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - source_version_id
+  foreign_keys:
+    raw_blob_sha256:
+      - raw_inventory
+      - raw_blob_sha256
+    retrieval_id:
+      - retrievals
+      - retrieval_id
+
+# Stage 4.4 §8.5/§8.11: observed byte change at one (source_id, final_url) locator.
+# Rule observed_hash_change_v1 (docs/audit/m1_c3_decision_package.md item 8);
+# not a publisher revision, so source_version_relation stays "unknown".
+source_revision_edges:
+  fields:
+    - revision_edge_id
+    - rule_version
+    - edge_type
+    - source_version_relation
+    - source_id
+    - locator_url
+    - from_raw_source_id
+    - to_raw_source_id
+    - from_content_hash_sha256
+    - to_content_hash_sha256
+    - from_retrieval_id
+    - to_retrieval_id
+    - from_retrieved_at_real
+    - to_retrieved_at_real
+  columns:
+    revision_edge_id:
+      arrow_type: string
+      nullable: false
+    rule_version:
+      arrow_type: string
+      nullable: false
+    edge_type:
+      arrow_type: string
+      nullable: false
+    source_version_relation:
+      arrow_type: string
+      nullable: false
+    source_id:
+      arrow_type: string
+      nullable: false
+    locator_url:
+      arrow_type: string
+      nullable: false
+    from_raw_source_id:
+      arrow_type: string
+      nullable: false
+    to_raw_source_id:
+      arrow_type: string
+      nullable: false
+    from_content_hash_sha256:
+      arrow_type: string
+      nullable: false
+    to_content_hash_sha256:
+      arrow_type: string
+      nullable: false
+    from_retrieval_id:
+      arrow_type: string
+      nullable: false
+    to_retrieval_id:
+      arrow_type: string
+      nullable: false
+    from_retrieved_at_real:
+      arrow_type: string
+      nullable: false
+    to_retrieved_at_real:
+      arrow_type: string
+      nullable: false
+  primary_key:
+    - revision_edge_id
+  foreign_keys:
+    from_raw_source_id:
+      - raw_source_versions
+      - raw_source_id
+    to_raw_source_id:
+      - raw_source_versions
+      - raw_source_id
+    from_retrieval_id:
+      - retrievals
+      - retrieval_id
+    to_retrieval_id:
+      - retrievals
+      - retrieval_id
 
 body_variants:
   fields:
@@ -80,6 +329,44 @@ body_variants:
     - text_char_count
     - extraction_status
     - quality_flags_json
+    - normalization_version
+  columns:
+    body_variant_id:
+      arrow_type: string
+      nullable: false
+    body_text_sha256:
+      arrow_type: string
+      nullable: false
+    body_blob_relative_path:
+      arrow_type: string
+      nullable: false
+    parser_version:
+      arrow_type: string
+      nullable: false
+    parser_fingerprint_sha256:
+      arrow_type: string
+      nullable: false
+    decoder:
+      arrow_type: string
+      nullable: false
+    selector:
+      arrow_type: string
+      nullable: false
+    text_char_count:
+      arrow_type: int64
+      nullable: false
+    extraction_status:
+      arrow_type: string
+      nullable: false
+    quality_flags_json:
+      arrow_type: string
+      nullable: false
+    normalization_version:
+      arrow_type: string
+      nullable: false
+  primary_key:
+    - body_variant_id
+  foreign_keys: {}
 
 # =========================================================
 # 3. DOCUMENT CLUSTER / SOURCE LINEAGE
@@ -146,12 +433,13 @@ claims:
     - evidence_span_end
     - evidence_text_hash
 
-    - valid_from
+    - valid_from  # nullable per C3 Q5(a) (c3_q5_valid_from_nullable_approval_20261130, NEW_RUN_ONLY)
     - valid_to
     - evidence_observed_at
     - evidence_time_basis
     - evidence_time_confidence
-    - valid_from_inferred
+    - valid_from_inferred  # True allowed only when valid_from is non-null with approved basis
+    - assertion_status  # Q7 (c3_q7_assertion_status_approval_20261130, NEW_RUN_ONLY): ASSERTED/NEGATED/HEDGED
     - event_stage
     - org_role
     - role_qualifier
@@ -162,6 +450,190 @@ claims:
     - extractor_version
     - ontology_version
     - extraction_confidence
+
+# =========================================================
+# 6B. STAGE 4.10 CLAIMS TEMPORAL & PROVENANCE (C3 Q2(a))
+# =========================================================
+claims_temporal:
+  fields:
+    - run_id
+    - claim_id
+    - body_variant_id
+    - provenance_id
+    - source_version_id
+    - retrieval_id
+    - source_url
+    - body_sha256
+    - valid_from
+    - valid_from_inferred
+    - valid_to
+    - assertion_status
+    - evidence_observed_at
+    - evidence_time_basis
+    - evidence_time_confidence
+    - temporal_eligible
+    - temporal_reason_code
+    - evidence_time_inferred
+    - proof_ref
+    - temporal_rule_version
+    - temporal_policy_sha256
+    - input_claims_sha256
+  columns:
+    run_id:
+      arrow_type: string
+      nullable: false
+    claim_id:
+      arrow_type: string
+      nullable: false
+    body_variant_id:
+      arrow_type: string
+      nullable: false
+    provenance_id:
+      arrow_type: string
+      nullable: true
+    source_version_id:
+      arrow_type: string
+      nullable: true
+    retrieval_id:
+      arrow_type: string
+      nullable: true
+    source_url:
+      arrow_type: string
+      nullable: true
+    body_sha256:
+      arrow_type: string
+      nullable: true
+    valid_from:
+      arrow_type: string
+      nullable: true
+    valid_from_inferred:
+      arrow_type: bool
+      nullable: false
+    valid_to:
+      arrow_type: string
+      nullable: true
+    assertion_status:
+      arrow_type: string
+      nullable: false
+    evidence_observed_at:
+      arrow_type: string
+      nullable: true
+    evidence_time_basis:
+      arrow_type: string
+      nullable: false
+    evidence_time_confidence:
+      arrow_type: double
+      nullable: true
+    temporal_eligible:
+      arrow_type: bool
+      nullable: false
+    temporal_reason_code:
+      arrow_type: string
+      nullable: false
+    evidence_time_inferred:
+      arrow_type: bool
+      nullable: false
+    proof_ref:
+      arrow_type: string
+      nullable: true
+    temporal_rule_version:
+      arrow_type: string
+      nullable: false
+    temporal_policy_sha256:
+      arrow_type: string
+      nullable: false
+    input_claims_sha256:
+      arrow_type: string
+      nullable: false
+  primary_key:
+    - claim_id
+  foreign_keys: {}
+
+evidence_time_provenance:
+  fields:
+    - run_id
+    - claim_id
+    - winning_provenance_id
+    - source_version_id
+    - retrieval_id
+    - proof_id
+    - proof_path
+    - proof_sha256
+    - observed_at
+    - body_sha256
+    - basis
+    - confidence
+    - temporal_eligible
+    - reason_code
+    - candidate_provenance_count
+    - verified_candidate_count
+    - rule_version
+    - policy_sha256
+    - input_claims_sha256
+  columns:
+    run_id:
+      arrow_type: string
+      nullable: false
+    claim_id:
+      arrow_type: string
+      nullable: false
+    winning_provenance_id:
+      arrow_type: string
+      nullable: true
+    source_version_id:
+      arrow_type: string
+      nullable: true
+    retrieval_id:
+      arrow_type: string
+      nullable: true
+    proof_id:
+      arrow_type: string
+      nullable: true
+    proof_path:
+      arrow_type: string
+      nullable: true
+    proof_sha256:
+      arrow_type: string
+      nullable: true
+    observed_at:
+      arrow_type: string
+      nullable: true
+    body_sha256:
+      arrow_type: string
+      nullable: true
+    basis:
+      arrow_type: string
+      nullable: false
+    confidence:
+      arrow_type: double
+      nullable: true
+    temporal_eligible:
+      arrow_type: bool
+      nullable: false
+    reason_code:
+      arrow_type: string
+      nullable: false
+    candidate_provenance_count:
+      arrow_type: int64
+      nullable: false
+    verified_candidate_count:
+      arrow_type: int64
+      nullable: false
+    rule_version:
+      arrow_type: string
+      nullable: false
+    policy_sha256:
+      arrow_type: string
+      nullable: false
+    input_claims_sha256:
+      arrow_type: string
+      nullable: false
+  primary_key:
+    - claim_id
+  foreign_keys:
+    claim_id:
+      - claims_temporal
+      - claim_id
 
 # =========================================================
 # 7. DOCUMENT MEMBERSHIP
@@ -202,6 +674,7 @@ fact_versions:
   fields:
     - FactVersionID
     - LogicalFactID
+    - logical_fact_id_rule_version  # Q9 (c3_q9_logical_fact_id_rule_v2_approval_20261130, NEW_RUN_ONLY)
 
     - subject_id
     - relation_id
@@ -209,7 +682,7 @@ fact_versions:
     - object_value
     - scope
 
-    - valid_from
+    - valid_from  # nullable per C3 Q5(a) (c3_q5_valid_from_nullable_approval_20261130, NEW_RUN_ONLY)
     - valid_to
     - evidence_observed_at
     - accepted_into_kg_at
@@ -223,7 +696,8 @@ fact_versions:
     - tenure_cycle_id
     - release_edition_key
     - announced_at
-    - valid_from_inferred
+    - valid_from_inferred  # True allowed only when valid_from is non-null with approved basis
+    - assertion_status  # Q7 (c3_q7_assertion_status_approval_20261130, NEW_RUN_ONLY): ASSERTED/NEGATED/HEDGED
 
     - supersedes_version_id
     - revision_type

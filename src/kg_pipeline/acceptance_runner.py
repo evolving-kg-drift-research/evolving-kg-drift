@@ -30,7 +30,7 @@ STAGES = {
     "4.7": StageSpec("4.6", ("sampling_plan", "annotation_guideline", "pilot_gold", "ontology"), ("pilot_report", "ontology_freeze")),
     "4.8": StageSpec("4.7", ("mention_occurrences", "identity_policy", "mapping_reviews"), ("entity_mentions", "entity_mapping_versions")),
     "4.9": StageSpec("4.8", ("article_inventory", "extractor_config", "hosted_registration"), ("claims", "claim_evidence", "extractor_manifest")),
-    "4.10": StageSpec("4.9", ("claims", "observation_proofs", "temporal_policy"), ("claims_temporal", "evidence_time_provenance")),
+    "4.10": StageSpec("4.9", ("claims", "observation_proofs", "temporal_policy"), ("claims_temporal", "evidence_time_provenance", "temporal_extraction_audit")),
     "4.11": StageSpec("4.10", ("claims_temporal", "mapping_reviews", "support_reviews"), ("adjudication_decisions", "pending_conflicts")),
     "4.12": StageSpec("4.11", ("adjudication_decisions", "reviewed_fact_rows", "fact_store_policy"), ("fact_versions", "fact_version_lineage")),
     "4.13": StageSpec("4.12", ("quality_inputs", "threshold_annex", "gold"), ("quality_gate_report",)),
@@ -46,7 +46,9 @@ def readiness(root: Path) -> dict[str, Any]:
     """Read-only engineering/authority inventory; never create a run or certificate."""
     source = inspect_source_lock(root)
     schema = audit_machine_contract(root)
-    package_path = root / "docs/audit/m1_acceptance_design_v2/manifest.json"
+    v3_path = root / "docs/audit/m1_acceptance_design_v3/manifest.json"
+    v2_path = root / "docs/audit/m1_acceptance_design_v2/manifest.json"
+    package_path = v3_path if v3_path.is_file() else v2_path
     package = read_json(package_path) if package_path.is_file() else {}
     package_checks = []
     for name, expected in package.get("files_sha256", {}).items():
@@ -57,7 +59,10 @@ def readiness(root: Path) -> dict[str, Any]:
     if candidate.is_file():
         candidate_count = len(PublicContract.load(candidate).schemas)
     return {"scope": "engineering_readiness_only", "status": "BLOCKED", "sources": source,
-            "runtime_schema": schema, "candidate_table_count": candidate_count,
+            "runtime_schema": schema,
+            "candidate_package_version": package.get("package_version"),
+            "candidate_manifest_path": package_path.relative_to(root).as_posix() if package_path.is_file() else None,
+            "candidate_table_count": candidate_count,
             "candidate_hash_checks": package_checks, "candidate_activation": "NOT_APPROVED_NOT_APPLIED",
             "prerequisites": {"gold": "REQUIRED", "threshold_annex": "REQUIRED",
                               "gemini_budget": "REQUIRED", "neo4j_readback": "NOT_EXECUTED"},

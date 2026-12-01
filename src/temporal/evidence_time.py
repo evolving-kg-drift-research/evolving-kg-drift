@@ -15,6 +15,10 @@ from typing import Any, Sequence
 
 BASIS_WAYBACK = "wayback_archive_datetime"
 BASIS_PUBLISHER = "publisher_declared_published_at"
+BASIS_PUBLIC_CAPTURE = "public_capture"
+BASIS_PUBLIC_REVISION = "public_revision"
+BASIS_UNVERIFIED = "TIME_BASIS_UNVERIFIED"
+STAGE_410_RULE_VERSION = "stage4_10_q2a_v1"
 CONF_HIGH = "high"
 CONF_MEDIUM = "medium"
 

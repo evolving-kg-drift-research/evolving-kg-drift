@@ -2,11 +2,57 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
 
 class ContractError(Exception):
     pass
+
+
+ASSERTION_STATUSES = ("ASSERTED", "NEGATED", "HEDGED")
+_ALLOWED_ASSERTION_SET = frozenset(ASSERTION_STATUSES)
+
+
+def derive_assertion_status(
+    is_negative: Any,
+    is_speculative: Any,
+    *,
+    assertion_status: Any = None,
+    context: str = "claim",
+) -> str:
+    """Deterministically derive Q7 assertion_status from strict Boolean flags."""
+    if type(is_negative) is not bool or type(is_speculative) is not bool:
+        raise ContractError(
+            f"{context} requires strict boolean is_negative and is_speculative flags; "
+            f"got is_negative={is_negative!r}, is_speculative={is_speculative!r}."
+        )
+    if is_negative and is_speculative:
+        raise ContractError(f"{context} sets both is_negative=True and is_speculative=True.")
+    derived = "NEGATED" if is_negative else ("HEDGED" if is_speculative else "ASSERTED")
+    if assertion_status is not None:
+        if not isinstance(assertion_status, str) or assertion_status not in _ALLOWED_ASSERTION_SET:
+            raise ContractError(f"{context} has invalid assertion_status={assertion_status!r}.")
+        if assertion_status != derived:
+            raise ContractError(
+                f"{context} has contradictory assertion_status={assertion_status!r} for flags "
+                f"(is_negative={is_negative}, is_speculative={is_speculative})."
+            )
+    return derived
+
+
+def try_derive_assertion_status_from_row(row: dict[str, Any]) -> tuple[str | None, str | None]:
+    """Validate Q7 flags on a raw row without coercing missing/null/string values to False."""
+    if "is_negative" not in row or "is_speculative" not in row:
+        return None, "MISSING_OR_INVALID_ASSERTION_FLAGS"
+    is_neg = row["is_negative"]
+    is_spec = row["is_speculative"]
+    if type(is_neg) is not bool or type(is_spec) is not bool:
+        return None, "MISSING_OR_INVALID_ASSERTION_FLAGS"
+    explicit = row["assertion_status"] if "assertion_status" in row else None
+    try:
+        return derive_assertion_status(is_neg, is_spec, assertion_status=explicit), None
+    except ContractError:
+        return None, "CONTRADICTORY_ASSERTION_STATUS"
 
 
 @dataclass(frozen=True, init=False)
@@ -32,6 +78,7 @@ class ClaimCandidate:
     announced_at_extracted: Optional[str] = None
     valid_from_inferred: bool = False
     ontology_version: str = ""
+    assertion_status: Optional[str] = None
 
     def __init__(
         self,
@@ -56,8 +103,15 @@ class ClaimCandidate:
         announced_at_extracted: Optional[str] = None,
         valid_from_inferred: bool = False,
         ontology_version: str = "",
+        assertion_status: Optional[str] = None,
     ):
         bv_id = body_variant_id or source_id or ""
+        resolved_assertion = derive_assertion_status(
+            is_negative,
+            is_speculative,
+            assertion_status=assertion_status,
+            context=f"ClaimCandidate {claim_id}",
+        )
         object.__setattr__(self, "claim_id", claim_id)
         object.__setattr__(self, "body_variant_id", bv_id)
         object.__setattr__(self, "subject_mention", subject_mention)
@@ -78,6 +132,7 @@ class ClaimCandidate:
         object.__setattr__(self, "announced_at_extracted", announced_at_extracted)
         object.__setattr__(self, "valid_from_inferred", valid_from_inferred)
         object.__setattr__(self, "ontology_version", ontology_version)
+        object.__setattr__(self, "assertion_status", resolved_assertion)
 
         if self.evidence_span_start is None or self.evidence_span_end is None:
             raise ContractError("Evidence span offsets are mandatory to prevent hallucinations.")
@@ -85,6 +140,13 @@ class ClaimCandidate:
             raise ContractError("Evidence span start must be strictly less than end.")
         if not self.evidence_text_hash:
             raise ContractError("Evidence text hash is mandatory.")
+        if bool(self.valid_from_inferred) and (
+            self.valid_from_extracted is None
+            or (isinstance(self.valid_from_extracted, str) and not self.valid_from_extracted.strip())
+        ):
+            raise ContractError(
+                "ClaimCandidate rejects valid_from_inferred=True when valid_from_extracted is missing."
+            )
 
     @property
     def source_id(self) -> str:
@@ -151,8 +213,14 @@ class FactVersion:
     announced_at: Optional[datetime] = None
     valid_from_inferred: bool = False
     ontology_version: str = ""
+    logical_fact_id_rule_version: str = "logical_fact_id_v2"
+    assertion_status: Optional[str] = None
 
     def __post_init__(self):
+        if self.assertion_status is not None and (
+            not isinstance(self.assertion_status, str) or self.assertion_status not in _ALLOWED_ASSERTION_SET
+        ):
+            raise ContractError(f"FactVersion has invalid assertion_status={self.assertion_status!r}.")
         if self.valid_from is not None and (self.valid_from.tzinfo is None or self.valid_from.utcoffset() is None):
             raise ContractError("valid_from must be timezone-aware.")
         if self.valid_to is not None and (self.valid_to.tzinfo is None or self.valid_to.utcoffset() is None):
@@ -171,6 +239,8 @@ class FactVersion:
             raise ContractError("FactVersion rejects fabricated placeholder evidence text hash.")
         if self.evidence_span_start == 0 and self.evidence_span_end == 1 and "placeholder" in self.evidence_text_hash:
             raise ContractError("FactVersion rejects fabricated dummy span [0, 1).")
+        if self.valid_from_inferred and self.valid_from is None:
+            raise ContractError("FactVersion rejects valid_from_inferred=True when valid_from is None.")
 
 
 @dataclass(frozen=True)

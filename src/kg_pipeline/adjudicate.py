@@ -5,15 +5,18 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pyarrow.parquet as pq
 
 from .adjudication import (
-    adjudicate_claims,
+    adjudicate_claims_c6,
     build_source_claims,
+    load_c6_support_policy,
+    load_source_registry,
     validate_append_only_fact_versions,
 )
 from .claims import resolve_claim_provenance
@@ -22,7 +25,13 @@ from .hashing import sha256_json, stable_id, utc_now_iso
 from .run import create_stage_manifest, get_run_dir, load_run_manifest, resolve_run_table_path
 from .locked_mode import scientific_locked_flag, validate_locked_baseline
 from .storage import read_yaml, write_json_immutable, write_parquet_immutable
-from temporal.schema import Claim, ContractError, EntityMappingVersion, FactVersion
+from temporal.schema import (
+    Claim,
+    ContractError,
+    EntityMappingVersion,
+    FactVersion,
+    try_derive_assertion_status_from_row,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +116,8 @@ def _fact_version_from_row(row: dict[str, Any]) -> FactVersion:
         announced_at=_parse_fact_datetime(row.get("announced_at"), field="announced_at", required=False),
         valid_from_inferred=bool(row.get("valid_from_inferred") or False),
         ontology_version=row.get("ontology_version") or "",
+        logical_fact_id_rule_version=row.get("logical_fact_id_rule_version") or "",
+        assertion_status=row.get("assertion_status"),
     )
 
 
@@ -163,12 +174,24 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
 
     table = pq.read_table(extracted_claims_path)
     claim_rows = table.to_pylist()
-    claims = []
+    claims: list[Claim] = []
+    provenance_anchors: list[Any] = []
+    invalid_flag_reviews: list[dict[str, Any]] = []
     for row in claim_rows:
         bv_id = row.get("body_variant_id")
         if not bv_id:
             raise ContractError(f"Extracted claim {row.get('claim_id')} has no body_variant_id.")
-        claims.append(Claim(
+        q7_status, q7_err = try_derive_assertion_status_from_row(row)
+        if q7_status is None:
+            anchor = SimpleNamespace(claim_id=row["claim_id"], body_variant_id=bv_id)
+            provenance_anchors.append(anchor)
+            invalid_flag_reviews.append({
+                "claim_id": row["claim_id"],
+                "reason": q7_err or "MISSING_OR_INVALID_ASSERTION_FLAGS",
+                "claim": anchor,
+            })
+            continue
+        claim_obj = Claim(
             claim_id=row["claim_id"],
             body_variant_id=bv_id,
             source_id=row.get("source_id") or bv_id,
@@ -180,8 +203,8 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
             evidence_text_hash=row["evidence_text_hash"],
             valid_from_extracted=row.get("valid_from_extracted"),
             valid_to_extracted=row.get("valid_to_extracted"),
-            is_negative=row.get("is_negative", False),
-            is_speculative=row.get("is_speculative", False),
+            is_negative=row["is_negative"],
+            is_speculative=row["is_speculative"],
             event_stage=row.get("event_stage"),
             org_role=row.get("org_role"),
             role_qualifier=row.get("role_qualifier"),
@@ -190,7 +213,10 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
             announced_at_extracted=row.get("announced_at_extracted"),
             valid_from_inferred=bool(row.get("valid_from_inferred") or False),
             ontology_version=row.get("ontology_version") or "",
-        ))
+            assertion_status=q7_status,
+        )
+        claims.append(claim_obj)
+        provenance_anchors.append(claim_obj)
 
     provenance_path = resolve_run_table_path(repo_root, run_id, "claim_provenance")
     memberships_path = resolve_run_table_path(repo_root, run_id, "document_memberships")
@@ -210,7 +236,7 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
     retrieval_rows = pq.read_table(retrievals_path).to_pylist()
     source_version_rows = pq.read_table(source_versions_path).to_pylist()
     expected_provenance = resolve_claim_provenance(
-        claims=claims,
+        claims=provenance_anchors,
         memberships=membership_rows,
         retrievals=retrieval_rows,
         source_versions=source_version_rows,
@@ -242,7 +268,7 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
         raise ContractError("claim_provenance does not match extracted claim IDs and upstream provenance links.")
 
     try:
-        source_claims = build_source_claims(claims, provenance_rows)
+        source_claims = build_source_claims(provenance_anchors, provenance_rows)
     except ValueError as exc:
         raise ContractError(f"Cannot construct source-level claim lineage: {exc}") from exc
 
@@ -263,7 +289,7 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
                 "retrieved_at_real": r.get("retrieved_at_real") if r else None,
             })
 
-    observation_times, ingested_at = _approved_temporal_inputs(run_dir, claims)
+    observation_times, ingested_at = _approved_temporal_inputs(run_dir, provenance_anchors)
 
     mapping_path = resolve_run_table_path(repo_root, run_id, "entity_mapping_versions")
     if not mapping_path.is_file():
@@ -292,16 +318,57 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
     previous_fact_path, previous_fact_rows, previous_facts = _load_previous_fact_store(
         repo_root, run_id
     )
-    accepted, review_queue = adjudicate_claims(
+    policy_path = repo_root / "configs" / "c6_support_policy.yaml"
+    if not policy_path.is_file():
+        policy_path = Path(__file__).resolve().parents[2] / "configs" / "c6_support_policy.yaml"
+    support_policy = load_c6_support_policy(policy_path)
+
+    registry_table = run_dir / "tables" / "source_registry.parquet"
+    sources_yaml = repo_root / "config" / "sources.yaml"
+    if registry_table.is_file():
+        source_registry = load_source_registry(rows=pq.read_table(registry_table).to_pylist())
+    elif sources_yaml.is_file():
+        source_registry = load_source_registry(sources_yaml)
+    else:
+        source_registry = {}
+
+    c6_result = adjudicate_claims_c6(
         claims=claims,
         observation_times=observation_times,
         ingested_at=ingested_at,
-        entity_catalog={},
-        body_to_sources=body_to_sources,
+        support_policy=support_policy,
+        source_registry=source_registry,
         ontology_rules=ontology_rules,
-        existing_facts=previous_facts,
         entity_mappings=entity_mappings,
+        body_to_sources=body_to_sources,
+        existing_facts=previous_facts,
     )
+    accepted = c6_result.accepted_facts
+    q7_clock = ingested_at.astimezone(timezone.utc).isoformat()
+    q7_decisions = [
+        {
+            "decision_id": stable_id("decision", {"claim_id": item["claim_id"], "reason": item["reason"], "status": "PENDING_REVIEW"}),
+            "claim_id": item["claim_id"],
+            "fact_version_id": "",
+            "logical_fact_id": "",
+            "decision_type": "PENDING_REVIEW",
+            "acceptance_mode": None,
+            "policy_id": support_policy.policy_id,
+            "policy_version": support_policy.policy_version,
+            "policy_sha256": support_policy.policy_sha256,
+            "basis_ref": "",
+            "sufficient_support_claim_ids": [],
+            "independent_origin_ids": [],
+            "reviewer_id": None,
+            "rule_id": f"q7_{str(item['reason']).lower()}",
+            "decider": support_policy.policy_version,
+            "evaluated_at_real": q7_clock,
+            "reason": item["reason"],
+        }
+        for item in invalid_flag_reviews
+    ]
+    all_decisions = [*q7_decisions, *c6_result.decisions]
+    review_queue = [*invalid_flag_reviews, *c6_result.review_queue]
 
     fact_versions_rows = [dict(row) for row in previous_fact_rows]
     validate_append_only_fact_versions(previous_facts, [*previous_facts, *accepted])
@@ -311,6 +378,7 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
             "fact_version_id": f.fact_version_id,
             "supporting_claim_ids": list(f.supporting_claim_ids),
             "logical_fact_id": f.logical_fact_id,
+            "logical_fact_id_rule_version": f.logical_fact_id_rule_version,
             "subject_id": f.subject_id,
             "relation_id": f.relation_id,
             "object_id": f.object_id,
@@ -336,37 +404,23 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
             "release_edition_key": f.release_edition_key,
             "announced_at": f.announced_at.isoformat() if f.announced_at else None,
             "valid_from_inferred": f.valid_from_inferred,
+            "assertion_status": f.assertion_status,
         })
 
-    decisions_rows = []
-    for f in accepted:
-        for cid in f.supporting_claim_ids:
-            decisions_rows.append({
-                "schema_version": CONTRACT_VERSION,
-                "decision_id": f"dec_acc_{cid}",
-                "claim_id": cid,
-                "fact_version_id": f.fact_version_id,
-                "decision_type": "ACCEPTED",
-                "rule_id": "rule_auto_accepted",
-                "decider": "rule_engine_v1",
-                "evaluated_at_real": utc_now_iso(),
-                "reason": "Entity resolved and observation time proven",
-            })
-    for r in review_queue:
-        cid = r.get("claim_id")
-        prov_fact = r.get("provisional_fact")
-        fact_vid = getattr(prov_fact, "fact_version_id", "") if prov_fact is not None else ""
-        decisions_rows.append({
+    decisions_rows = [
+        {
             "schema_version": CONTRACT_VERSION,
-            "decision_id": f"dec_rej_{cid}",
-            "claim_id": cid,
-            "fact_version_id": fact_vid,
-            "decision_type": "PENDING_REVIEW",
-            "rule_id": f"rule_{str(r.get('reason', '')).lower()}",
-            "decider": "rule_engine_v1",
-            "evaluated_at_real": utc_now_iso(),
-            "reason": r.get("reason", "UNKNOWN"),
-        })
+            "decision_id": d["decision_id"],
+            "claim_id": d["claim_id"],
+            "fact_version_id": d["fact_version_id"],
+            "decision_type": d["decision_type"],
+            "rule_id": f"{d['rule_id']}:{d['policy_sha256'][:12]}",
+            "decider": d["decider"],
+            "evaluated_at_real": d["evaluated_at_real"],
+            "reason": d["reason"],
+        }
+        for d in all_decisions
+    ]
 
     write_parquet_immutable(
         run_dir / "tables" / "fact_versions.parquet",
@@ -389,6 +443,28 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
         {
             **source_claims_semantic,
             "semantic_sha256": sha256_json(source_claims_semantic),
+        },
+    )
+    write_json_immutable(
+        run_dir / "reports" / "source_support_events.json",
+        {
+            "schema_version": CONTRACT_VERSION,
+            "run_id": run_id,
+            "policy_version": support_policy.policy_version,
+            "policy_sha256": support_policy.policy_sha256,
+            "support_events_count": len(c6_result.support_events),
+            "support_events": c6_result.support_events,
+        },
+    )
+    write_json_immutable(
+        run_dir / "reports" / "c6_adjudication_decisions.json",
+        {
+            "schema_version": CONTRACT_VERSION,
+            "run_id": run_id,
+            "policy_version": support_policy.policy_version,
+            "policy_sha256": support_policy.policy_sha256,
+            "decisions_count": len(all_decisions),
+            "decisions": all_decisions,
         },
     )
     write_json_immutable(
@@ -430,12 +506,15 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
             "contract_version": "source-claims-v1",
         }],
         conservation_metrics={
-            "claims_count": len(claims),
+            "claims_count": len(provenance_anchors),
             "source_claims_count": len(source_claims),
             "accepted_facts_count": len(accepted),
             "review_queue_count": len(review_queue),
             "decisions_count": len(decisions_rows),
-            "adjudication_engine_version": "adjudication-v2-pending-conflicts",
+            "support_events_count": len(c6_result.support_events),
+            "support_policy_version": support_policy.policy_version,
+            "support_policy_sha256": support_policy.policy_sha256,
+            "adjudication_engine_version": "adjudication-c6-support-01-v1",
         },
         gate_a_ref=gate_a_ref,
     )
@@ -447,4 +526,7 @@ def run_adjudication(repo_root: Path, run_id: str) -> dict[str, Any]:
         "source_claims_count": len(source_claims),
         "review_queue_count": len(review_queue),
         "decisions_count": len(decisions_rows),
+        "support_events_count": len(c6_result.support_events),
+        "support_policy_version": support_policy.policy_version,
+        "support_policy_sha256": support_policy.policy_sha256,
     }

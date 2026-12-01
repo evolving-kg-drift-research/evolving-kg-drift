@@ -188,6 +188,10 @@ def snapshot_triples(
         if not all(isinstance(fact.get(f), str) and fact[f] for f in ("subject_id", "relation_id", "object_id")):
             raise RebuildBlocked("Missing canonical triple identifier")
 
+        if fact.get("assertion_status") is not None and fact.get("assertion_status") != "ASSERTED":
+            excluded.append({"FactVersionID": fact["FactVersionID"], "reason_code": "ASSERTION_NOT_ASSERTED"})
+            continue
+
         if _is_v2_record(fact):
             rel = fact["relation_id"]
             stage = fact.get("event_stage")

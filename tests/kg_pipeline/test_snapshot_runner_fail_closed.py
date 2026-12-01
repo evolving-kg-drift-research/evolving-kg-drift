@@ -42,7 +42,20 @@ def valid_fact_row():
     }
 
 
-def setup_snapshot_io(monkeypatch, tmp_path: Path, rows, *, mapping_rows=None):
+def valid_claim_row():
+    return {
+        "claim_id": "claim_1",
+        "body_variant_id": "bv_1",
+        "subject_mention": "Alpha",
+        "relation_name": "REL",
+        "object_mention": "Beta",
+        "evidence_span_start": 10,
+        "evidence_span_end": 20,
+        "evidence_text_hash": "sha256:evidence",
+    }
+
+
+def setup_snapshot_io(monkeypatch, tmp_path: Path, rows, *, mapping_rows=None, claim_rows=None):
     run_dir = tmp_path / "runs" / "run1"
     run_dir.mkdir(parents=True)
     config_path = run_dir / "inputs" / "proposed_config_bundle.yaml"
@@ -80,16 +93,8 @@ def setup_snapshot_io(monkeypatch, tmp_path: Path, rows, *, mapping_rows=None):
         "publisher_source_id": "publisher_1",
         "source_url": "https://publisher.test/item",
     }]
-    claim_rows = [{
-        "claim_id": "claim_1",
-        "body_variant_id": "bv_1",
-        "subject_mention": "Alpha",
-        "relation_name": "REL",
-        "object_mention": "Beta",
-        "evidence_span_start": 10,
-        "evidence_span_end": 20,
-        "evidence_text_hash": "sha256:evidence",
-    }]
+    if claim_rows is None:
+        claim_rows = [valid_claim_row()]
     membership_rows = [{
         "membership_id": "membership_1",
         "raw_blob_sha256": digest,
@@ -177,6 +182,45 @@ def test_snapshot_runner_rejects_missing_fact_fields(monkeypatch, tmp_path, fiel
     _, writes = setup_snapshot_io(monkeypatch, tmp_path, [row])
 
     with pytest.raises(ValueError, match=field):
+        snapshot_runner.run_snapshot(
+            tmp_path, "run1", cutoff_iso="2021-01-01T00:00:00Z", snapshot_id="S1"
+        )
+    assert writes == []
+
+
+def _drop(field):
+    def mutate(row):
+        del row[field]
+    return mutate
+
+
+def _set(field, value):
+    def mutate(row):
+        row[field] = value
+    return mutate
+
+
+@pytest.mark.parametrize(
+    ("mutate", "message"),
+    [
+        (_drop("evidence_span_start"), "evidence_span_start"),
+        (_drop("evidence_span_end"), "evidence_span_end"),
+        (_drop("evidence_text_hash"), "evidence_text_hash"),
+        (_drop("body_variant_id"), "body_variant_id"),
+        (_set("evidence_span_end", 10), "evidence span"),
+        (_set("evidence_span_end", 5), "evidence span"),
+        (_set("evidence_text_hash", "placeholder_hash"), "evidence_text_hash"),
+    ],
+    ids=["no_start", "no_end", "no_hash", "no_body_variant", "empty_span", "reversed_span", "placeholder_hash"],
+)
+def test_snapshot_runner_rejects_supporting_claim_without_real_evidence(monkeypatch, tmp_path, mutate, message):
+    """C3-F4: provenance replay must not invent a [0, 1) span or an 'a' * 64 hash for a stored claim."""
+    claim = valid_claim_row()
+    mutate(claim)
+    _, writes = setup_snapshot_io(monkeypatch, tmp_path, [valid_fact_row()], claim_rows=[claim])
+    monkeypatch.setattr(snapshot_runner, "build_snapshot_edges_and_support", lambda **kwargs: ([], [], []))
+
+    with pytest.raises(ValueError, match=rf"claim_1.*{message}"):
         snapshot_runner.run_snapshot(
             tmp_path, "run1", cutoff_iso="2021-01-01T00:00:00Z", snapshot_id="S1"
         )

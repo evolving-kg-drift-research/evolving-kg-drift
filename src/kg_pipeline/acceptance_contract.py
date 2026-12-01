@@ -129,6 +129,12 @@ class PublicContract:
             if any(v in (None, "") for v in key) or key in seen:
                 raise PublicContractError(f"Invalid/duplicate primary key: {name}")
             seen.add(key)
+            if name in {"claims", "fact_versions"} and "valid_from_inferred" in row and "valid_from" in row:
+                vf = row.get("valid_from")
+                if row.get("valid_from_inferred") and (vf is None or (isinstance(vf, str) and not vf.strip())):
+                    raise PublicContractError(
+                        f"{name}.valid_from_inferred=True requires non-null valid_from"
+                    )
         return deepcopy(rows)
 
     def table(self, name: str, rows: list[dict[str, Any]]) -> pa.Table:

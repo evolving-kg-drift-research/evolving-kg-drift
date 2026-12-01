@@ -101,3 +101,114 @@ def test_boundaries_keep_atomic_ties_and_input_permutation():
     assert result == event_boundaries(list(reversed(events)), target=2, allowed=(2, 3))
     with pytest.raises(RebuildBlocked, match="INSUFFICIENT"):
         event_boundaries(events[:2], target=2, allowed=(2, 3))
+
+
+def test_snapshot_triples_rejects_competing_closure_through_future_revision():
+    fact, mappings = fixture()
+    future = {**fact, "FactVersionID": "future", "revision_type": "correction",
+              "supersedes_version_id": "f1", "valid_from": T3}
+    closed = {**fact, "FactVersionID": "closed", "revision_type": "correction",
+              "supersedes_version_id": "future", "valid_to": T2}
+    competing = {**fact, "FactVersionID": "competing", "revision_type": "correction",
+                 "supersedes_version_id": "f1"}
+
+    for facts in ([fact, future, closed, competing], [competing, closed, future, fact]):
+        with pytest.raises(RebuildBlocked, match="Competing"):
+            snapshot_triples(facts, mappings, T2, policy=POLICY)
+
+
+def test_snapshot_triples_rejects_parent_not_accepted_at_cutoff():
+    fact, mappings = fixture()
+    pending = {**fact, "FactVersionID": "pending", "revision_type": "correction",
+               "supersedes_version_id": "f1", "valid_from": T3, "accepted_into_kg_at": T3}
+    child = {**fact, "FactVersionID": "child", "revision_type": "correction",
+             "supersedes_version_id": "pending", "accepted_into_kg_at": T2}
+
+    with pytest.raises(RebuildBlocked, match="parent.*not yet known"):
+        snapshot_triples([fact, pending, child], mappings, T2, policy=POLICY)
+
+
+def test_snapshot_triples_closed_correction_and_multistep_chain():
+    fact, mappings = fixture()
+    closed = {
+        **fact,
+        "FactVersionID": "f2",
+        "revision_type": "correction",
+        "supersedes_version_id": "f1",
+        "valid_from": T1,
+        "valid_to": T2,
+        "evidence_observed_at": T1,
+        "accepted_into_kg_at": T1,
+    }
+    assert snapshot_triples([fact, closed], mappings, T1, policy=POLICY)[0] == [("a", "r", "b")]
+    assert snapshot_triples([fact, closed], mappings, T2, policy=POLICY)[0] == []
+    assert snapshot_triples([fact, closed], mappings, T3, policy=POLICY)[0] == []
+
+    successor = {
+        **fact,
+        "FactVersionID": "f3",
+        "revision_type": "correction",
+        "supersedes_version_id": "f2",
+        "valid_from": T2,
+        "valid_to": None,
+        "evidence_observed_at": T2,
+        "accepted_into_kg_at": T2,
+        "object_id": "c",
+        "object_mapping_id": "mc",
+    }
+    mappings.append(
+        {"entity_mapping_id": "mc", "canonical_entity_id": "c", "mapping_available_at": T2, "availability_basis_ref": "p"}
+    )
+    assert snapshot_triples([fact, closed, successor], mappings, T3, policy=POLICY)[0] == [("a", "r", "c")]
+
+
+def test_snapshot_triples_retraction_with_valid_to_and_restoration():
+    fact, mappings = fixture()
+    retraction = {
+        **fact,
+        "FactVersionID": "f2",
+        "revision_type": "retraction",
+        "supersedes_version_id": "f1",
+        "valid_from": T1,
+        "valid_to": T2,
+        "evidence_observed_at": T2,
+        "accepted_into_kg_at": T2,
+    }
+    assert snapshot_triples([fact, retraction], mappings, T3, policy=POLICY)[0] == []
+
+    restored = {
+        **fact,
+        "FactVersionID": "f3",
+        "revision_type": "correction",
+        "supersedes_version_id": "f2",
+        "valid_from": T1,
+        "valid_to": None,
+        "evidence_observed_at": T3,
+        "accepted_into_kg_at": T3,
+    }
+    assert snapshot_triples([fact, retraction, restored], mappings, T3, policy=POLICY)[0] == [("a", "r", "b")]
+
+
+def test_snapshot_triples_correction_pulling_future_replacement_earlier():
+    fact, mappings = fixture()
+    future_child = {
+        **fact,
+        "FactVersionID": "f2",
+        "revision_type": "correction",
+        "supersedes_version_id": "f1",
+        "valid_from": T3,
+        "evidence_observed_at": T2,
+        "accepted_into_kg_at": T2,
+        "object_id": "c",
+        "object_mapping_id": "mc",
+    }
+    earlier_child = {
+        **future_child,
+        "FactVersionID": "f3",
+        "supersedes_version_id": "f2",
+        "valid_from": T2,
+    }
+    mappings.append(
+        {"entity_mapping_id": "mc", "canonical_entity_id": "c", "mapping_available_at": T2, "availability_basis_ref": "p"}
+    )
+    assert snapshot_triples([fact, future_child, earlier_child], mappings, T2, policy=POLICY)[0] == [("a", "r", "c")]

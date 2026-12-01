@@ -23,13 +23,21 @@ def _table(columns: dict[str, tuple[str, bool]], primary: str,
             "primary_key": [primary], "foreign_keys": foreign or {}}
 
 
-def prepare(root: Path, output: Path) -> dict:
+def prepare(root: Path, output: Path, *, package_version: str = "m1-acceptance-design-v4") -> dict:
+    for locked_name in ("m1_acceptance_design_v2", "m1_acceptance_design_v3"):
+        locked_dir = (root / "docs/audit" / locked_name).resolve()
+        if output.resolve() == locked_dir:
+            raise ValueError(f"Refusing to overwrite immutable {locked_name} package")
+    if package_version not in {"m1-acceptance-design-v2", "m1-acceptance-design-v3", "m1-acceptance-design-v4"}:
+        raise ValueError(f"Unsupported package_version: {package_version}")
+
     previous = root / "docs/audit/m1_implementation_20261004/policies"
     matrix_path = previous / "contract_field_matrix.yaml"
     matrix = yaml.safe_load(matrix_path.read_text(encoding="utf-8"))
     old_manifest = json.loads((previous / "manifest.json").read_text(encoding="utf-8"))
     revision = deepcopy(matrix)
-    revision.update({"revision": 2, "status": "REVIEW_REQUIRED", "runtime_apply_allowed": False,
+    revision_num = {"m1-acceptance-design-v2": 2, "m1-acceptance-design-v3": 3, "m1-acceptance-design-v4": 4}[package_version]
+    revision.update({"revision": revision_num, "status": "REVIEW_REQUIRED", "runtime_apply_allowed": False,
                      "supersedes_physical_sha256": sha256_file(matrix_path)})
     contract = {"schema_version": "1.1.0"}
     for name, table in matrix["tables"].items():
@@ -85,6 +93,146 @@ def prepare(root: Path, output: Path) -> dict:
     contract["body_variants"]["fields"].append("normalization_version")
     contract["body_variants"]["columns"]["normalization_version"] = {"arrow_type": "string", "nullable": False}
     contract.update(aux)
+
+    if package_version in {"m1-acceptance-design-v3", "m1-acceptance-design-v4"}:
+        # Q5(a) + Ontology 2.0 (AMEND-2026-003): nullable valid_from, valid_from_inferred
+        # on fact_versions, and Ontology 2.0 metadata columns.
+        contract["claims"]["columns"]["valid_from"]["nullable"] = True
+        contract["fact_versions"]["columns"]["valid_from"]["nullable"] = True
+        if "valid_from_inferred" not in contract["fact_versions"]["fields"]:
+            contract["fact_versions"]["fields"].append("valid_from_inferred")
+        contract["fact_versions"]["columns"]["valid_from_inferred"] = {"arrow_type": "bool", "nullable": False}
+
+        ont2_common = ("event_stage", "org_role", "role_qualifier", "tenure_cycle_id", "release_edition_key")
+        for col in (*ont2_common, "announced_at_extracted"):
+            if col not in contract["claims"]["fields"]:
+                contract["claims"]["fields"].append(col)
+            contract["claims"]["columns"][col] = {"arrow_type": "string", "nullable": True}
+        contract["claims"]["domains"]["announced_at_extracted"] = "utc_timestamp"
+
+        for col in (*ont2_common, "announced_at"):
+            if col not in contract["fact_versions"]["fields"]:
+                contract["fact_versions"]["fields"].append(col)
+            contract["fact_versions"]["columns"][col] = {"arrow_type": "string", "nullable": True}
+        contract["fact_versions"]["domains"]["announced_at"] = "utc_timestamp"
+
+    if package_version == "m1-acceptance-design-v4":
+        # Q7 (c3_q7_assertion_status_approval_20261130): non-null assertion_status on claims & fact_versions.
+        for table_name in ("claims", "fact_versions"):
+            if "assertion_status" not in contract[table_name]["fields"]:
+                contract[table_name]["fields"].append("assertion_status")
+            contract[table_name]["columns"]["assertion_status"] = {"arrow_type": "string", "nullable": False}
+        # Q2(a) Stage 4.10 (c3_q2_stage410_temporal_evidence_approval_20261130):
+        # claims_temporal + 1-1 evidence_time_provenance allowing explicit TIME_BASIS_UNVERIFIED rows.
+        contract["claims_temporal"] = {
+            "fields": [
+                "run_id",
+                "claim_id",
+                "body_variant_id",
+                "provenance_id",
+                "source_version_id",
+                "retrieval_id",
+                "source_url",
+                "body_sha256",
+                "valid_from",
+                "valid_from_inferred",
+                "valid_to",
+                "assertion_status",
+                "evidence_observed_at",
+                "evidence_time_basis",
+                "evidence_time_confidence",
+                "temporal_eligible",
+                "temporal_reason_code",
+                "evidence_time_inferred",
+                "proof_ref",
+                "temporal_rule_version",
+                "temporal_policy_sha256",
+                "input_claims_sha256",
+            ],
+            "columns": {
+                "run_id": {"arrow_type": "string", "nullable": False},
+                "claim_id": {"arrow_type": "string", "nullable": False},
+                "body_variant_id": {"arrow_type": "string", "nullable": False},
+                "provenance_id": {"arrow_type": "string", "nullable": True},
+                "source_version_id": {"arrow_type": "string", "nullable": True},
+                "retrieval_id": {"arrow_type": "string", "nullable": True},
+                "source_url": {"arrow_type": "string", "nullable": True},
+                "body_sha256": {"arrow_type": "string", "nullable": True},
+                "valid_from": {"arrow_type": "string", "nullable": True},
+                "valid_from_inferred": {"arrow_type": "bool", "nullable": False},
+                "valid_to": {"arrow_type": "string", "nullable": True},
+                "assertion_status": {"arrow_type": "string", "nullable": False},
+                "evidence_observed_at": {"arrow_type": "string", "nullable": True},
+                "evidence_time_basis": {"arrow_type": "string", "nullable": False},
+                "evidence_time_confidence": {"arrow_type": "double", "nullable": True},
+                "temporal_eligible": {"arrow_type": "bool", "nullable": False},
+                "temporal_reason_code": {"arrow_type": "string", "nullable": False},
+                "evidence_time_inferred": {"arrow_type": "bool", "nullable": False},
+                "proof_ref": {"arrow_type": "string", "nullable": True},
+                "temporal_rule_version": {"arrow_type": "string", "nullable": False},
+                "temporal_policy_sha256": {"arrow_type": "string", "nullable": False},
+                "input_claims_sha256": {"arrow_type": "string", "nullable": False},
+            },
+            "primary_key": ["claim_id"],
+            "foreign_keys": {"claim_id": ["claims", "claim_id"]},
+            "domains": {
+                "valid_from": "utc_timestamp",
+                "valid_to": "utc_timestamp",
+                "evidence_observed_at": "utc_timestamp",
+                "evidence_time_confidence": "confidence",
+            },
+        }
+        contract["evidence_time_provenance"] = {
+            "fields": [
+                "run_id",
+                "claim_id",
+                "winning_provenance_id",
+                "source_version_id",
+                "retrieval_id",
+                "proof_id",
+                "proof_path",
+                "proof_sha256",
+                "observed_at",
+                "body_sha256",
+                "basis",
+                "confidence",
+                "temporal_eligible",
+                "reason_code",
+                "candidate_provenance_count",
+                "verified_candidate_count",
+                "rule_version",
+                "policy_sha256",
+                "input_claims_sha256",
+            ],
+            "columns": {
+                "run_id": {"arrow_type": "string", "nullable": False},
+                "claim_id": {"arrow_type": "string", "nullable": False},
+                "winning_provenance_id": {"arrow_type": "string", "nullable": True},
+                "source_version_id": {"arrow_type": "string", "nullable": True},
+                "retrieval_id": {"arrow_type": "string", "nullable": True},
+                "proof_id": {"arrow_type": "string", "nullable": True},
+                "proof_path": {"arrow_type": "string", "nullable": True},
+                "proof_sha256": {"arrow_type": "string", "nullable": True},
+                "observed_at": {"arrow_type": "string", "nullable": True},
+                "body_sha256": {"arrow_type": "string", "nullable": True},
+                "basis": {"arrow_type": "string", "nullable": False},
+                "confidence": {"arrow_type": "double", "nullable": True},
+                "temporal_eligible": {"arrow_type": "bool", "nullable": False},
+                "reason_code": {"arrow_type": "string", "nullable": False},
+                "candidate_provenance_count": {"arrow_type": "int64", "nullable": False},
+                "verified_candidate_count": {"arrow_type": "int64", "nullable": False},
+                "rule_version": {"arrow_type": "string", "nullable": False},
+                "policy_sha256": {"arrow_type": "string", "nullable": False},
+                "input_claims_sha256": {"arrow_type": "string", "nullable": False},
+            },
+            "primary_key": ["claim_id"],
+            "foreign_keys": {"claim_id": ["claims_temporal", "claim_id"]},
+            "domains": {
+                "observed_at": "utc_timestamp",
+                "confidence": "confidence",
+            },
+        }
+
     for definition in contract.values():
         if not isinstance(definition, dict):
             continue
@@ -104,11 +252,22 @@ def prepare(root: Path, output: Path) -> dict:
                           for field in definition["fields"]]}
         for name, definition in contract.items() if name != "schema_version"
     }
+    if package_version == "m1-acceptance-design-v3":
+        revision["approved_decisions"] = ["c3_q5_valid_from_nullable_approval_20261130"]
+        revision["amendments"] = ["AMEND-2026-003"]
+    elif package_version == "m1-acceptance-design-v4":
+        revision["approved_decisions"] = [
+            "c3_q5_valid_from_nullable_approval_20261130",
+            "c3_q7_assertion_status_approval_20261130",
+            "c3_q2_stage410_temporal_evidence_approval_20261130",
+        ]
+        revision["amendments"] = ["AMEND-2026-003"]
     revision["remaining_review"] = ["source event and eligibility for every new field",
                                     "auxiliary PK/FK and temporal proof contracts",
                                     "exact candidate activation approval"]
     output.mkdir(parents=True, exist_ok=True)
-    write_yaml_immutable(output / "contract_field_matrix_v2.yaml", revision)
+    matrix_filename = f"contract_field_matrix_v{revision_num}.yaml"
+    write_yaml_immutable(output / matrix_filename, revision)
     write_yaml_immutable(output / "schema_1_1_candidate.yaml", contract)
     for name in ("identity.md", "temporal.md", "support_revision.md", "quality.md", "boundaries.md", "contract.md"):
         target = output / name
@@ -118,7 +277,7 @@ def prepare(root: Path, output: Path) -> dict:
         if not target.exists():
             with target.open("xb") as stream:
                 stream.write(content)
-    manifest = {"package_version": "m1-acceptance-design-v2", "status": "REVIEW_REQUIRED",
+    manifest = {"package_version": package_version, "status": "REVIEW_REQUIRED",
                 "runtime_apply_allowed": False, "scope": "typed_contract_and_auxiliary_field_review",
                 "previous_matrix_manifest_sha256": old_manifest["files_sha256"]["contract_field_matrix.yaml"],
                 "previous_matrix_actual_sha256": sha256_file(matrix_path),
@@ -126,6 +285,28 @@ def prepare(root: Path, output: Path) -> dict:
                 "files_sha256": {p.name: sha256_file(p) for p in sorted(output.iterdir())
                                  if p.is_file() and p.name != "manifest.json"},
                 "candidate_semantic_sha256": sha256_json(contract)}
+    immutable_v2 = (root / "docs/audit/m1_acceptance_design_v2").resolve()
+    immutable_v3 = (root / "docs/audit/m1_acceptance_design_v3").resolve()
+    if package_version == "m1-acceptance-design-v3":
+        manifest["approved_decisions"] = ["c3_q5_valid_from_nullable_approval_20261130"]
+        manifest["amendments"] = ["AMEND-2026-003"]
+        manifest["supersedes_package_version"] = "m1-acceptance-design-v2"
+        if (immutable_v2 / "manifest.json").is_file():
+            manifest["supersedes_package_manifest_sha256"] = sha256_file(immutable_v2 / "manifest.json")
+        if (immutable_v2 / "contract_field_matrix_v2.yaml").is_file():
+            manifest["supersedes_matrix_v2_sha256"] = sha256_file(immutable_v2 / "contract_field_matrix_v2.yaml")
+    elif package_version == "m1-acceptance-design-v4":
+        manifest["approved_decisions"] = [
+            "c3_q5_valid_from_nullable_approval_20261130",
+            "c3_q7_assertion_status_approval_20261130",
+            "c3_q2_stage410_temporal_evidence_approval_20261130",
+        ]
+        manifest["amendments"] = ["AMEND-2026-003"]
+        manifest["supersedes_package_version"] = "m1-acceptance-design-v3"
+        if (immutable_v3 / "manifest.json").is_file():
+            manifest["supersedes_package_manifest_sha256"] = sha256_file(immutable_v3 / "manifest.json")
+        if (immutable_v3 / "contract_field_matrix_v3.yaml").is_file():
+            manifest["supersedes_matrix_v3_sha256"] = sha256_file(immutable_v3 / "contract_field_matrix_v3.yaml")
     write_json_immutable(output / "manifest.json", manifest)
     return manifest
 
@@ -133,8 +314,10 @@ def prepare(root: Path, output: Path) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--package-version", default="m1-acceptance-design-v4",
+                        choices=["m1-acceptance-design-v2", "m1-acceptance-design-v3", "m1-acceptance-design-v4"])
     args = parser.parse_args()
     target = args.output.resolve()
     if ROOT.resolve() not in target.parents:
         parser.error("Review package must be inside the workspace")
-    print(json.dumps(prepare(ROOT, target), indent=2))
+    print(json.dumps(prepare(ROOT, target, package_version=args.package_version), indent=2))

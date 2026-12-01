@@ -2,7 +2,11 @@ from datetime import datetime, timezone
 
 import pytest
 from temporal.schema import FactVersion, Claim, ContractError
-from temporal.snapshot import build_snapshot, build_snapshot_edges_and_support
+from temporal.snapshot import (
+    build_snapshot,
+    build_snapshot_edges_and_support,
+    compute_graph_semantic_hash,
+)
 
 
 def dt(year, month, day, hour=0, minute=0, second=0):
@@ -300,3 +304,340 @@ def test_production_snapshot_requires_acceptance_clock():
 
     with pytest.raises(ContractError, match="Missing accepted_into_kg_at"):
         build_edge_view([fact], dt(2021, 1, 1), acceptance={})
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_closed_correction_supersedes_open_parent_after_valid_to(builder):
+    open_fact = make_fact(
+        "a0",
+        evidence_at=dt(2020, 1, 1),
+        valid_from=dt(2020, 1, 1),
+        valid_to=None,
+    )
+    closing_correction = make_fact(
+        "a1",
+        evidence_at=dt(2020, 5, 15),
+        valid_from=dt(2020, 1, 1),
+        valid_to=dt(2020, 6, 1),
+        parent_id="a0",
+        revision_type="correction",
+    )
+
+    before_obs = builder([open_fact, closing_correction], dt(2020, 5, 1))
+    while_valid = builder([open_fact, closing_correction], dt(2020, 5, 20))
+    at_valid_to = builder([open_fact, closing_correction], dt(2020, 6, 1))
+    after_valid_to = builder([open_fact, closing_correction], dt(2020, 7, 1))
+
+    if builder is build_snapshot:
+        assert [f.fact_version_id for f in before_obs[0]] == ["a0"]
+        assert [f.fact_version_id for f in while_valid[0]] == ["a1"]
+        assert at_valid_to[0] == []
+        assert after_valid_to[0] == []
+    else:
+        assert len(before_obs) == 1
+        assert len(while_valid) == 1
+        assert at_valid_to == []
+        assert after_valid_to == []
+
+        edges, _, exclusions = build_snapshot_edges_and_support(
+            [open_fact, closing_correction],
+            dt(2020, 7, 1),
+            accepted_at_by_fact_id={
+                "a0": open_fact.evidence_observed_at,
+                "a1": closing_correction.evidence_observed_at,
+            },
+            require_accepted_clock=True,
+        )
+        assert edges == []
+        reasons = {ex.fact_version_id: ex.reason_code for ex in exclusions}
+        assert reasons == {
+            "a0": "SUPERSEDED_BY_REVISION",
+            "a1": "EXPIRED_WORLD_VALIDITY",
+        }
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_late_closed_correction_preserves_past_replay_and_closes_later(builder):
+    open_fact = make_fact(
+        "a0",
+        evidence_at=dt(2020, 1, 1),
+        valid_from=dt(2020, 1, 1),
+        valid_to=None,
+    )
+    late_close = make_fact(
+        "a1",
+        evidence_at=dt(2020, 6, 5),
+        valid_from=dt(2020, 1, 1),
+        valid_to=dt(2020, 6, 1),
+        parent_id="a0",
+        revision_type="correction",
+    )
+
+    before_observed = builder([open_fact, late_close], dt(2020, 6, 2))
+    after_observed = builder([open_fact, late_close], dt(2020, 6, 6))
+
+    if builder is build_snapshot:
+        assert [f.fact_version_id for f in before_observed[0]] == ["a0"]
+        assert after_observed[0] == []
+    else:
+        assert len(before_observed) == 1
+        assert after_observed == []
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_retraction_with_valid_to_removes_fact_at_and_after_cutoff(builder):
+    rumor = make_fact(
+        "fv1",
+        evidence_at=dt(2024, 1, 2),
+        valid_from=dt(2024, 1, 1),
+        valid_to=None,
+    )
+    retraction = make_fact(
+        "fv_retract",
+        evidence_at=dt(2024, 1, 10),
+        valid_from=dt(2024, 1, 1),
+        valid_to=dt(2024, 1, 10),
+        parent_id="fv1",
+        revision_type="retraction",
+    )
+
+    after_retract = builder([rumor, retraction], dt(2024, 1, 15))
+    if builder is build_snapshot:
+        assert after_retract[0] == []
+    else:
+        assert after_retract == []
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_early_announced_replacement_with_confirmed_expiry_has_unknown_gap(builder):
+    a0 = make_fact(
+        "a0",
+        evidence_at=dt(2020, 5, 1),
+        valid_from=dt(2020, 5, 1),
+        valid_to=None,
+        object_id="A",
+    )
+    a1_closed = make_fact(
+        "a1",
+        evidence_at=dt(2020, 5, 10),
+        valid_from=dt(2020, 5, 1),
+        valid_to=dt(2020, 5, 20),
+        parent_id="a0",
+        revision_type="correction",
+        object_id="A",
+    )
+    b1_future = make_fact(
+        "b1",
+        evidence_at=dt(2020, 5, 10),
+        valid_from=dt(2020, 5, 25),
+        valid_to=None,
+        parent_id="a1",
+        revision_type="state_change",
+        object_id="B",
+    )
+
+    facts = [a0, a1_closed, b1_future]
+    at_may15 = builder(facts, dt(2020, 5, 15))
+    at_may21 = builder(facts, dt(2020, 5, 21))
+    at_may25 = builder(facts, dt(2020, 5, 25))
+
+    if builder is build_snapshot:
+        assert [(f.fact_version_id, f.object_id) for f in at_may15[0]] == [("a1", "A")]
+        assert at_may21[0] == []
+        assert [(f.fact_version_id, f.object_id) for f in at_may25[0]] == [("b1", "B")]
+    else:
+        assert [e.object_id for e in at_may15] == ["A"]
+        assert at_may21 == []
+        assert [e.object_id for e in at_may25] == ["B"]
+
+
+def test_delayed_replacement_acceptance_preserves_replay_hash_and_gap():
+    a0 = make_fact(
+        "a0",
+        evidence_at=dt(2020, 5, 1),
+        valid_from=dt(2020, 5, 1),
+        valid_to=None,
+        object_id="A",
+    )
+    a1_closed = make_fact(
+        "a1",
+        evidence_at=dt(2020, 5, 10),
+        valid_from=dt(2020, 5, 1),
+        valid_to=dt(2020, 5, 20),
+        parent_id="a0",
+        revision_type="correction",
+        object_id="A",
+    )
+    b1_late = make_fact(
+        "b1",
+        evidence_at=dt(2020, 5, 23),
+        valid_from=dt(2020, 5, 20),
+        valid_to=None,
+        parent_id="a1",
+        revision_type="state_change",
+        object_id="B",
+    )
+    acceptance = {
+        "a0": dt(2020, 5, 1),
+        "a1": dt(2020, 5, 10),
+        "b1": dt(2020, 5, 25),
+    }
+
+    edges_21_without_b = build_edge_view([a0, a1_closed], dt(2020, 5, 21), acceptance={"a0": dt(2020, 5, 1), "a1": dt(2020, 5, 10)})
+    edges_21_with_b = build_edge_view([a0, a1_closed, b1_late], dt(2020, 5, 21), acceptance=acceptance)
+    edges_24 = build_edge_view([a0, a1_closed, b1_late], dt(2020, 5, 24), acceptance=acceptance)
+    edges_25 = build_edge_view([a0, a1_closed, b1_late], dt(2020, 5, 25), acceptance=acceptance)
+
+    assert edges_21_without_b == []
+    assert edges_21_with_b == []
+    assert compute_graph_semantic_hash(edges_21_without_b) == compute_graph_semantic_hash(edges_21_with_b)
+    assert edges_24 == []
+    assert [e.object_id for e in edges_25] == ["B"]
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_multistep_chain_with_expired_intermediate_resolves_latest_valid(builder):
+    a0 = make_fact("a0", evidence_at=dt(2020, 1, 1), valid_from=dt(2020, 1, 1), valid_to=None, object_id="A")
+    a1 = make_fact(
+        "a1",
+        evidence_at=dt(2020, 2, 1),
+        valid_from=dt(2020, 1, 1),
+        valid_to=dt(2020, 3, 1),
+        parent_id="a0",
+        revision_type="correction",
+        object_id="A",
+    )
+    a2 = make_fact(
+        "a2",
+        evidence_at=dt(2020, 3, 1),
+        valid_from=dt(2020, 3, 1),
+        valid_to=None,
+        parent_id="a1",
+        revision_type="state_change",
+        object_id="C",
+    )
+
+    at_mar15 = builder([a0, a1, a2], dt(2020, 3, 15))
+    if builder is build_snapshot:
+        assert [(f.fact_version_id, f.object_id) for f in at_mar15[0]] == [("a2", "C")]
+    else:
+        assert [e.object_id for e in at_mar15] == ["C"]
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_competing_expired_revisions_still_rejected(builder):
+    a0 = make_fact("a0", evidence_at=dt(2020, 1, 1), valid_from=dt(2020, 1, 1), valid_to=None)
+    a1 = make_fact(
+        "a1",
+        evidence_at=dt(2020, 2, 1),
+        valid_from=dt(2020, 1, 1),
+        valid_to=dt(2020, 3, 1),
+        parent_id="a0",
+        revision_type="correction",
+    )
+    a2 = make_fact(
+        "a2",
+        evidence_at=dt(2020, 2, 2),
+        valid_from=dt(2020, 1, 1),
+        valid_to=dt(2020, 4, 1),
+        parent_id="a0",
+        revision_type="correction",
+    )
+    with pytest.raises(ContractError, match="Competing effective revisions"):
+        builder([a0, a1, a2], dt(2020, 5, 1))
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_retraction_followed_by_restoring_correction_across_cutoffs(builder):
+    a0 = make_fact("a0", evidence_at=dt(2020, 1, 1), valid_from=dt(2020, 1, 1), object_id="A")
+    a1_retract = make_fact(
+        "a1",
+        evidence_at=dt(2020, 2, 1),
+        valid_from=dt(2020, 1, 1),
+        valid_to=dt(2020, 2, 1),
+        parent_id="a0",
+        revision_type="retraction",
+        object_id="A",
+    )
+    a2_restore = make_fact(
+        "a2",
+        evidence_at=dt(2020, 3, 1),
+        valid_from=dt(2020, 1, 1),
+        valid_to=None,
+        parent_id="a1",
+        revision_type="correction",
+        object_id="A",
+    )
+
+    facts = [a0, a1_retract, a2_restore]
+    at_jan15 = builder(facts, dt(2020, 1, 15))
+    at_feb15 = builder(facts, dt(2020, 2, 15))
+    at_mar15 = builder(facts, dt(2020, 3, 15))
+
+    if builder is build_snapshot:
+        assert [f.fact_version_id for f in at_jan15[0]] == ["a0"]
+        assert at_feb15[0] == []
+        assert [f.fact_version_id for f in at_mar15[0]] == ["a2"]
+    else:
+        assert [e.object_id for e in at_jan15] == ["A"]
+        assert at_feb15 == []
+        assert [e.object_id for e in at_mar15] == ["A"]
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_correction_pulling_future_replacement_earlier_supersedes_open_parent(builder):
+    a0 = make_fact("a0", evidence_at=dt(2020, 1, 1), valid_from=dt(2020, 1, 1), object_id="A")
+    a1_future = make_fact(
+        "a1",
+        evidence_at=dt(2020, 2, 1),
+        valid_from=dt(2020, 3, 1),
+        parent_id="a0",
+        revision_type="state_change",
+        object_id="B",
+    )
+    a2_earlier = make_fact(
+        "a2",
+        evidence_at=dt(2020, 2, 5),
+        valid_from=dt(2020, 2, 10),
+        parent_id="a1",
+        revision_type="correction",
+        object_id="B",
+    )
+
+    at_feb15 = builder([a0, a1_future, a2_earlier], dt(2020, 2, 15))
+    if builder is build_snapshot:
+        assert [(f.fact_version_id, f.object_id) for f in at_feb15[0]] == [("a2", "B")]
+    else:
+        assert [e.object_id for e in at_feb15] == ["B"]
+
+
+@pytest.mark.parametrize("builder", [build_snapshot, build_edge_view])
+def test_competing_effective_branch_through_future_intermediate_rejected(builder):
+    a0 = make_fact("a0", evidence_at=dt(2020, 1, 1), valid_from=dt(2020, 1, 1), object_id="A")
+    a1_future = make_fact(
+        "a1",
+        evidence_at=dt(2020, 2, 1),
+        valid_from=dt(2020, 3, 1),
+        parent_id="a0",
+        revision_type="state_change",
+        object_id="B",
+    )
+    a2_earlier = make_fact(
+        "a2",
+        evidence_at=dt(2020, 2, 5),
+        valid_from=dt(2020, 2, 10),
+        parent_id="a1",
+        revision_type="correction",
+        object_id="B",
+    )
+    b1_branch = make_fact(
+        "b1",
+        evidence_at=dt(2020, 2, 6),
+        valid_from=dt(2020, 2, 12),
+        parent_id="a0",
+        revision_type="state_change",
+        object_id="C",
+    )
+
+    with pytest.raises(ContractError, match="Competing effective revisions"):
+        builder([a0, a1_future, a2_earlier, b1_branch], dt(2020, 2, 15))

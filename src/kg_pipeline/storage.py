@@ -197,6 +197,20 @@ def write_text_cas(path: Path, text: str, expected_sha256: str) -> str:
         return "CREATED"
 
 
+def write_bytes_cas(path: Path, payload: bytes, expected_sha256: str) -> str:
+    """Store raw payload bytes by SHA-256 without ever overwriting existing bytes."""
+
+    with exclusive_artifact_lock(path):
+        if path.exists():
+            if sha256_file(path) != expected_sha256:
+                raise ArtifactConflict(f"Raw CAS hash conflict at {path}")
+            return "REUSED"
+        _atomic_write_bytes(path, payload)
+        if sha256_file(path) != expected_sha256:
+            raise RuntimeError(f"Raw CAS verification failed after write: {path}")
+        return "CREATED"
+
+
 def append_jsonl(path: Path, payload: dict[str, Any]) -> None:
     """Operational log only; tables/manifests remain the scientific artifacts."""
 

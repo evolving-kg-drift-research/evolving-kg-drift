@@ -133,6 +133,10 @@ def run_extraction(repo_root: Path, run_id: str) -> dict[str, Any]:
     body_blobs = table.column("body_blob_relative_path").to_pylist()
     body_hashes = table.column("body_text_sha256").to_pylist()
     body_parser_versions = table.column("parser_version").to_pylist()
+    body_char_counts = (
+        table.column("text_char_count").to_pylist()
+        if "text_char_count" in table.column_names else [None] * len(body_variant_ids)
+    )
     body_parser_fingerprints = (
         table.column("parser_fingerprint_sha256").to_pylist()
         if "parser_fingerprint_sha256" in table.column_names else [None] * len(body_variant_ids)
@@ -158,9 +162,9 @@ def run_extraction(repo_root: Path, run_id: str) -> dict[str, Any]:
     all_candidates: list[ClaimCandidate] = []
     all_dlq: list[dict[str, Any]] = []
 
-    for b_id, b_path, expected_body_hash, parser_version, parser_fingerprint, normalization_version in zip(
+    for b_id, b_path, expected_body_hash, parser_version, expected_char_count, parser_fingerprint, normalization_version in zip(
         body_variant_ids, body_blobs, body_hashes, body_parser_versions,
-        body_parser_fingerprints, normalization_versions, strict=True
+        body_char_counts, body_parser_fingerprints, normalization_versions, strict=True
     ):
         full_path = run_dir / b_path
         if not full_path.is_file() and body_variants_path.parent.parent != run_dir:
@@ -176,6 +180,13 @@ def run_extraction(repo_root: Path, run_id: str) -> dict[str, Any]:
             raise ValueError(
                 f"Clean-text hash mismatch for body variant {b_id}: "
                 f"expected {expected_body_hash}, got {actual_body_hash}"
+            )
+        if expected_char_count is not None and (
+            type(expected_char_count) is not int or expected_char_count <= 0 or expected_char_count != len(text)
+        ):
+            raise ContractError(
+                f"Clean-text char count mismatch for body variant {b_id}: "
+                f"expected {expected_char_count!r}, got {len(text)}"
             )
         if locked_mode and (
             not isinstance(parser_fingerprint, str)
@@ -217,7 +228,8 @@ def run_extraction(repo_root: Path, run_id: str) -> dict[str, Any]:
                 "valid_from_extracted": claim.valid_from_extracted,
                 "valid_to_extracted": claim.valid_to_extracted,
                 "is_negative": claim.is_negative,
-                "is_speculative": claim.is_speculative
+                "is_speculative": claim.is_speculative,
+                "assertion_status": claim.assertion_status,
             })
 
     # 2. Resolve the complete evidence chain before committing either extraction artifact.

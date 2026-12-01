@@ -1,0 +1,71 @@
+amendment_id: AMEND-2026-005
+status: APPROVED
+date: '2026-11-28'
+author: Codex (approval recorder)
+approved_by: PI (project owner speaking directly in this session; personal name not
+  supplied)
+approved_at_real: '2026-11-28T12:03:55+00:00'
+recorded_at_real: '2026-11-28T12:03:55+00:00'
+approval_time_basis: Actual recording time for direct PI approval in this session;
+  not an inferred utterance time or proposal drafting date.
+decision_id: st_01_supersession_before_valid_to_approval_20261128
+reason_type: implementation_bug
+failure_reason: Filtering valid_to before supersession could discard an expired closing
+  revision and resurrect its older open predecessor. The current implementation and
+  existing regression tests already use the correct ordering, but ST-01 had no explicit
+  PI decision or amendment.
+affected_paths:
+- decisions/decision_log.jsonl
+- docs/data_pipeline_spec.md
+- docs/PROGRESS.md
+- docs/audit/ST-01/
+evidence:
+  failing_test: Existing regression tests/temporal/test_snapshot.py::test_closed_correction_supersedes_open_parent_after_valid_to
+    guards the former expired-closure resurrection failure. No current failure is
+    asserted before the fresh test run.
+  reproduction_steps: Run Python 3.11 pytest on tests/temporal/test_snapshot.py and
+    tests/kg_pipeline/test_acceptance_temporal.py; inspect at and after valid_to as
+    well as before late evidence becomes observable.
+  old_artifact_hashes:
+  - role: inspected_temporal_contract
+    path: src/temporal/snapshot.py
+    sha256: 94f40091864464b9177e40948bae976f25fea55c97ee86abdcc321aa762f73b2
+  - role: inspected_temporal_contract
+    path: src/kg_pipeline/acceptance_temporal.py
+    sha256: 8e603746f66ef7af085dee69d55a13958a263a63e52f52d101680381383a2816
+  - role: inspected_temporal_contract
+    path: tests/temporal/test_snapshot.py
+    sha256: 47312d5e83653c5d5bf8dd781a63b40991df749d3a8ed29e572b5c45b993c63e
+  - role: inspected_temporal_contract
+    path: tests/kg_pipeline/test_acceptance_temporal.py
+    sha256: 522cd3199f6da44b5c0a7048f9130a2df1741aab1e15d40667fc1d2f5511764f
+change:
+  description: Register the PI-approved existing five-step ordering; cite approval
+    in section 4.17 and reconcile code/spec/regressions. Preserve current algorithm
+    and existing tests when coverage is sufficient. No schema or valid_from=null rule
+    is approved.
+  approved_steps:
+  - Filter evidence_observed_at and accepted_into_kg_at at known_at cutoff.
+  - Exclude future-effective revisions using valid_from while retaining known lineage.
+  - Resolve supersession transitively; reject competing effective branches.
+  - Apply retract/tombstone after revision resolution.
+  - Filter expiration using valid_to is null OR valid_at < valid_to.
+  new_tests:
+  - Reuse existing expired-closing-revision, late-evidence, transitive-chain, future-effective,
+    competing-branch and tombstone regressions; add a case only if inspection reveals
+    a gap.
+  new_version: supersession_before_valid_to_v1 (registration of existing snapshot-builder-bitemporal-v2
+    behavior; no producer version bump)
+audit:
+  old_run_retained: true
+  previous_run_reference: All historical snapshots, fact stores and S44-004 artifacts
+    retained; this task runs fixtures only.
+  verification_scope: IMPLEMENTED/TESTED registration and fixtures; no production
+    EXECUTED/VERIFIED certification.
+  deferred_decisions:
+  - C3 rule for valid_from = null
+  - Q4
+  - Q14
+  - C6-SUPPORT-01
+  requires_reprocess: false
+  new_run_required_for_any_future_production_replay: true

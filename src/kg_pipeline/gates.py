@@ -12,9 +12,23 @@ from uuid import uuid4
 import pyarrow.parquet as pq
 
 from .baseline import inspect_config_approval, inspect_source_lock
-from .contracts import TABLE_SCHEMAS, FOREIGN_KEYS, validate_retrieval_rows
-from .hashing import sha256_json, sha256_text, utc_now_iso
+from .contracts import CONTRACT_VERSION, TABLE_SCHEMAS, validate_foreign_keys, validate_retrieval_rows
+from .evidence import certify_body_variant_span
+from .hashing import sha256_file, sha256_json, stable_id, utc_now_iso
+from .inventory import (
+    BLOB_SCOPE_RELATIVE,
+    RAW_HASH_MANIFEST_RELATIVE,
+    RAW_HASH_MANIFEST_VERSION,
+    RAW_SOURCE_ID_RULE_VERSION,
+    SOURCE_REVISION_EDGE_RULE_VERSION,
+    SOURCE_REVISION_EDGES_MANIFEST_RELATIVE,
+    SOURCE_REVISION_EDGES_MANIFEST_VERSION,
+    _parse_aware_utc,
+    derive_source_revision_edges,
+)
+from temporal.schema import ContractError as TemporalContractError
 from .readiness import raw_input_blockers
+from .retrieval_evidence import verify_retrieval_evidence
 from .run import config_fingerprints, get_run_dir, load_run_manifest, resolve_run_table_path, verified_run_ancestry
 from .storage import read_json, read_yaml, verify_parquet_artifact, write_json_immutable
 
@@ -36,6 +50,20 @@ REQUIRED_TABLES = (
 
 def _check(check_id: str, status: str, detail: str, evidence_path: str) -> dict[str, str]:
     return {"check_id": check_id, "status": status, "detail": detail, "evidence_path": evidence_path}
+
+
+def _required_tables_for_run(repo_root: Path, manifest: dict[str, Any]) -> tuple[str, ...]:
+    required = list(REQUIRED_TABLES)
+    machine_schema = manifest.get("machine_schema") or {}
+    schema_path = repo_root / "config" / "schema.yaml"
+    if machine_schema.get("status") == "PRESENT" and schema_path.is_file():
+        document = read_yaml(schema_path)
+        for table_name in ("source_registry", "raw_source_versions"):
+            table_def = document.get(table_name) if isinstance(document, dict) else None
+            if isinstance(table_def, dict) and table_def.get("columns") is not None:
+                if table_name not in required:
+                    required.append(table_name)
+    return tuple(required)
 
 
 def _read_table(run_dir: Path, table_name: str) -> list[dict[str, Any]]:
@@ -127,7 +155,7 @@ def evaluate_gate_a(repo_root: Path, run_id: str) -> dict[str, Any]:
 
     table_rows: dict[str, list[dict[str, Any]]] = {}
     table_errors: list[str] = []
-    for table_name in REQUIRED_TABLES:
+    for table_name in _required_tables_for_run(repo_root, manifest):
         path = run_dir / "tables" / f"{table_name}.parquet"
         manifest_path = path.with_suffix(path.suffix + ".manifest.json")
         try:
@@ -165,11 +193,18 @@ def evaluate_gate_a(repo_root: Path, run_id: str) -> dict[str, Any]:
     try:
         validate_retrieval_rows(retrieval_rows)
         duplicate_ids = len({row["retrieval_id"] for row in retrieval_rows}) != len(retrieval_rows)
+        evidence_issues = verify_retrieval_evidence(
+            repo_root,
+            retrieval_rows,
+            table_rows.get("source_versions", []),
+            provenance_recovery_ledger=table_rows.get("provenance_recovery_ledger"),
+        )
+        first_issue = f"; first_issue={evidence_issues[0]}" if evidence_issues else ""
         checks.append(
             _check(
                 "A-004",
-                "FAIL" if duplicate_ids else "PASS",
-                f"retrieval_records={len(retrieval_rows)}; unique_retrieval_ids={len({row['retrieval_id'] for row in retrieval_rows})}",
+                "FAIL" if duplicate_ids or evidence_issues else "PASS",
+                f"retrieval_records={len(retrieval_rows)}; unique_retrieval_ids={len({row['retrieval_id'] for row in retrieval_rows})}; evidence_issues={len(evidence_issues)}{first_issue}",
                 "tables/retrievals.parquet",
             )
         )
@@ -239,19 +274,7 @@ def evaluate_gate_a(repo_root: Path, run_id: str) -> dict[str, Any]:
         )
     )
 
-    fk_errors = []
-    for child_table, fks in FOREIGN_KEYS.items():
-        if child_table not in table_rows:
-            continue
-        for child_col, (parent_table, parent_col) in fks.items():
-            if parent_table not in table_rows:
-                fk_errors.append(f"Missing parent table {parent_table} required by {child_table}.{child_col}")
-                continue
-            parent_keys = {row.get(parent_col) for row in table_rows[parent_table] if row.get(parent_col) is not None}
-            for index, row in enumerate(table_rows[child_table]):
-                val = row.get(child_col)
-                if val is not None and val not in parent_keys:
-                    fk_errors.append(f"{child_table}[{index}].{child_col}='{val}' not found in {parent_table}.{parent_col}")
+    fk_errors = validate_foreign_keys(table_rows)
 
     checks.append(
         _check(
@@ -358,7 +381,7 @@ def evaluate_m1_structure(repo_root: Path, run_id: str) -> dict[str, Any]:
 
     # G2-002: Evidence Span & Hash Cryptographic Integrity
     span_errors: list[str] = []
-    bv_text_cache: dict[str, str] = {}
+    bv_cache: dict[str, tuple[dict[str, Any], str]] = {}
     bv_path = run_dir / "tables" / "body_variants.parquet"
     if bv_path.is_file():
         try:
@@ -369,7 +392,7 @@ def evaluate_m1_structure(repo_root: Path, run_id: str) -> dict[str, Any]:
                 if b_id and rel_p:
                     full_p = run_dir / rel_p
                     if full_p.is_file():
-                        bv_text_cache[b_id] = full_p.read_text(encoding="utf-8")
+                        bv_cache[b_id] = (b_row, full_p.read_bytes().decode("utf-8"))
         except Exception:
             pass
 
@@ -385,14 +408,15 @@ def evaluate_m1_structure(repo_root: Path, run_id: str) -> dict[str, Any]:
         if start is None or end is None or start >= end:
             span_errors.append(f"Claim {cid} has invalid span [{start}, {end})")
             continue
-        if b_id in bv_text_cache:
-            text = bv_text_cache[b_id]
-            if end > len(text) or start < 0:
-                span_errors.append(f"Claim {cid} span [{start}, {end}) exceeds text length {len(text)}")
+        if b_id in bv_cache:
+            b_row, text = bv_cache[b_id]
+            try:
+                span = certify_body_variant_span(b_row, text, start, end)
+            except TemporalContractError as exc:
+                span_errors.append(f"Claim {cid} failed span certification: {exc}")
             else:
-                expected_hash = sha256_text(text[start:end])
-                if h != expected_hash:
-                    span_errors.append(f"Claim {cid} hash mismatch: expected {expected_hash}, got {h}")
+                if h != span.text_sha256:
+                    span_errors.append(f"Claim {cid} hash mismatch: expected {span.text_sha256}, got {h}")
         else:
             span_errors.append(f"Claim {cid} referenced body_variant {b_id} text blob not found in text cache")
 
@@ -676,3 +700,591 @@ def evaluate_scientific_gate(repo_root: Path, run_id: str | None, gate: str) -> 
 
 def evaluate_gate_g2(repo_root: Path, run_id: str | None) -> dict[str, Any]:
     return evaluate_scientific_gate(repo_root, run_id, "G2")
+
+
+def _table_semantic_sha256(table_name: str, rows: list[dict[str, Any]]) -> str:
+    return sha256_json({"table_name": table_name, "contract_version": CONTRACT_VERSION, "rows": rows})
+
+
+def _inventory_declares(run_dir: Path, relative: str) -> bool:
+    """True when this run's inventory stage bound the JSON artifact, i.e. it is a required output."""
+    stage_path = run_dir / "reports" / "inventory_manifest.yaml"
+    stage = (read_yaml(stage_path) if stage_path.is_file() else None) or {}
+    return any(ref.get("path") == relative for ref in stage.get("output_manifests") or [])
+
+
+def _read_pinned_table(run_dir: Path, ref: dict[str, Any], errors: list[str]) -> list[dict[str, Any]] | None:
+    """Read a table pinned by path + hashes in a run-local JSON manifest, recomputing both hashes."""
+    relative = Path(str(ref.get("path") or ""))
+    path = (run_dir / relative).resolve()
+    if relative.is_absolute() or run_dir.resolve() not in path.parents or not path.is_file():
+        errors.append(f"pinned table reference invalid or missing: {ref.get('path')!r}")
+        return None
+    rows = pq.read_table(path).to_pylist()
+    if sha256_file(path) != ref.get("physical_sha256"):
+        errors.append(f"{ref.get('table_name')} physical_sha256 mismatch")
+    if _table_semantic_sha256(str(ref.get("table_name")), rows) != ref.get("semantic_sha256"):
+        errors.append(f"{ref.get('table_name')} semantic_sha256 mismatch")
+    return rows
+
+
+def _validate_source_revision_edges(
+    run_dir: Path,
+    rsv_rows: list[dict[str, Any]],
+    ledger_rows: list[dict[str, Any]],
+    override_edges: list[dict[str, Any]] | None,
+) -> dict[str, str]:
+    """S44-003: edge endpoints, per-endpoint retrieval evidence, and completeness against re-derived transitions."""
+    evidence = "tables/source_revision_edges.parquet"
+    retrieval_path = run_dir / "tables" / "retrievals.parquet"
+    retrieval_rows = pq.read_table(retrieval_path).to_pylist() if retrieval_path.is_file() else []
+    errors: list[str] = []
+    manifest: dict[str, Any] | None = None
+    if override_edges is not None:
+        edges = override_edges
+    else:
+        manifest_rel = SOURCE_REVISION_EDGES_MANIFEST_RELATIVE.as_posix()
+        manifest_path = run_dir / SOURCE_REVISION_EDGES_MANIFEST_RELATIVE
+        if not manifest_path.is_file():
+            if _inventory_declares(run_dir, manifest_rel):
+                return _check("S44-003", "FAIL", f"required {manifest_rel} is declared by the inventory stage but missing", evidence)
+            return _check(
+                "S44-003",
+                "GAP_NO_PRODUCER",
+                f"historical run: no {manifest_rel} producer output; revision edges unproven, prior artifacts left unchanged",
+                evidence,
+            )
+        manifest = read_json(manifest_path)
+        semantic = {key: value for key, value in manifest.items() if key != "semantic_sha256"}
+        if manifest.get("semantic_sha256") != sha256_json(semantic):
+            errors.append("edge manifest semantic hash mismatch")
+        if manifest.get("manifest_version") != SOURCE_REVISION_EDGES_MANIFEST_VERSION:
+            errors.append(f"unsupported manifest_version={manifest.get('manifest_version')!r}")
+        if manifest.get("rule_version") != SOURCE_REVISION_EDGE_RULE_VERSION:
+            errors.append(f"rule_version={manifest.get('rule_version')!r} != {SOURCE_REVISION_EDGE_RULE_VERSION}")
+        if manifest.get("run_id") != run_dir.name:
+            errors.append(f"manifest run_id={manifest.get('run_id')!r} != {run_dir.name!r}")
+        if errors:
+            return _check("S44-003", "FAIL", "; ".join(errors), evidence)
+        lock_path = run_dir / "inputs" / "input_lock.json"
+        locked = (read_json(lock_path).get("table_semantic_hashes") or {}) if lock_path.is_file() else {}
+        for name, ref in sorted((manifest.get("input_tables") or {}).items()):
+            _read_pinned_table(run_dir, ref, errors)
+            if ref.get("semantic_sha256") != locked.get(name):
+                errors.append(f"input {name} is not the table sealed in input_lock.json")
+        if set(manifest.get("input_tables") or {}) != {"retrievals", "raw_source_versions"}:
+            errors.append("edge manifest must pin retrievals and raw_source_versions")
+        edges = _read_pinned_table(run_dir, manifest.get("output_table") or {}, errors) or []
+        if errors:
+            return _check("S44-003", "FAIL", "; ".join(errors[:4]), evidence)
+        strict_count = sum(row.get("strict_source_input_eligible") is True for row in retrieval_rows)
+        if manifest.get("strict_observation_count") != strict_count:
+            errors.append(f"strict_observation_count {manifest.get('strict_observation_count')} != {strict_count}")
+
+    # Endpoint existence and no self-edges.
+    rsv_by_id = {str(row["raw_source_id"]): row for row in rsv_rows if row.get("raw_source_id")}
+    for idx, edge in enumerate(edges):
+        src_id, dst_id = edge.get("from_raw_source_id"), edge.get("to_raw_source_id")
+        if not src_id or not dst_id:
+            errors.append(f"edge[{idx}] missing endpoint")
+            continue
+        if src_id == dst_id:
+            errors.append(f"edge[{idx}] self revision edge {src_id!r}")
+        if src_id not in rsv_by_id or dst_id not in rsv_by_id:
+            errors.append(f"edge[{idx}] dangling endpoint ({src_id!r} -> {dst_id!r})")
+
+    # Each endpoint must be proven by a strict retrieval of exactly that state at the recorded UTC time.
+    retrieval_by_id = {str(row["retrieval_id"]): row for row in retrieval_rows}
+    for idx, edge in enumerate(edges):
+        for side in ("from", "to"):
+            retrieval = retrieval_by_id.get(str(edge.get(f"{side}_retrieval_id")))
+            state = rsv_by_id.get(str(edge.get(f"{side}_raw_source_id")))
+            if retrieval is None or state is None or retrieval.get("strict_source_input_eligible") is not True:
+                errors.append(f"edge[{idx}] {side} endpoint lacks strict retrieval evidence")
+                continue
+            if (retrieval.get("source_id"), retrieval.get("raw_blob_sha256"), retrieval.get("final_url")) != (
+                state["source_id"], state["content_hash_sha256"], state["url"]
+            ) or _parse_aware_utc(str(retrieval.get("retrieved_at_real"))).isoformat() != edge.get(f"{side}_retrieved_at_real"):
+                errors.append(f"edge[{idx}] {side} retrieval evidence does not match its raw_source_id state/time")
+
+    # Completeness: the persisted table must equal the transitions re-derived from the sealed inputs.
+    expected_edges, expected_unresolved = derive_source_revision_edges(retrieval_rows, rsv_rows)
+    expected = {row["revision_edge_id"]: row for row in expected_edges}
+    actual: dict[str, dict[str, Any]] = {}
+    for edge in edges:
+        edge_id = str(edge.get("revision_edge_id"))
+        if edge_id in actual:
+            errors.append(f"duplicate revision edge {edge_id}")
+        actual[edge_id] = edge
+    for edge_id in sorted(set(expected) - set(actual)):
+        row = expected[edge_id]
+        errors.append(f"missing revision edge {edge_id} ({row['from_retrieval_id']} -> {row['to_retrieval_id']})")
+    errors.extend(f"unexpected revision edge {edge_id}" for edge_id in sorted(set(actual) - set(expected)))
+    errors.extend(
+        f"revision edge {edge_id} differs from re-derived transition"
+        for edge_id in sorted(set(actual) & set(expected))
+        if {k: actual[edge_id].get(k) for k in expected[edge_id]} != expected[edge_id]
+    )
+
+    unresolved_ids = [row["issue_id"] for row in expected_unresolved]
+    if manifest is not None and manifest.get("unresolved_order_issue_ids") != unresolved_ids:
+        errors.append("edge manifest unresolved_order_issue_ids differ from re-derived ties")
+    ledger_ids = {row.get("issue_id") for row in ledger_rows}
+    errors.extend(f"unresolved order {issue_id} missing from missing_coverage_ledger" for issue_id in unresolved_ids if issue_id not in ledger_ids)
+
+    if errors:
+        return _check("S44-003", "FAIL", "; ".join(errors[:4]), evidence)
+    if unresolved_ids:
+        return _check(
+            "S44-003",
+            "BLOCKED",
+            f"{len(expected)} edges complete but {len(unresolved_ids)} locator instant(s) have unresolved observation order",
+            evidence,
+        )
+    return _check("S44-003", "PASS", f"verified {len(edges)} revision edges complete against re-derived transitions", evidence)
+
+
+def _validate_raw_hash_manifest(repo_root: Path, run_dir: Path, rsv_rows: list[dict[str, Any]]) -> dict[str, str]:
+    """S44-006: manifest coverage vs the run's locked RAW_BLOB inventory, then byte-level re-hash of every entry."""
+    evidence = RAW_HASH_MANIFEST_RELATIVE.as_posix()
+    manifest_path = run_dir / RAW_HASH_MANIFEST_RELATIVE
+    if not manifest_path.is_file():
+        if _inventory_declares(run_dir, evidence):
+            return _check("S44-006", "FAIL", f"required {evidence} is declared by the inventory stage but missing", evidence)
+        return _check(
+            "S44-006",
+            "MISSING_EVIDENCE",
+            f"historical run: inventory stage predates {evidence}; raw blob coverage is unproven, prior artifacts left unchanged",
+            evidence,
+        )
+
+    errors: list[str] = []
+    manifest = read_json(manifest_path)
+    semantic = {key: value for key, value in manifest.items() if key != "semantic_sha256"}
+    if manifest.get("semantic_sha256") != sha256_json(semantic):
+        errors.append("manifest semantic hash mismatch")
+    if manifest.get("manifest_version") != RAW_HASH_MANIFEST_VERSION:
+        errors.append(f"unsupported manifest_version={manifest.get('manifest_version')!r}")
+    if manifest.get("run_id") != run_dir.name:
+        errors.append(f"manifest run_id={manifest.get('run_id')!r} != {run_dir.name!r}")
+    if manifest.get("raw_blob_scope") != BLOB_SCOPE_RELATIVE.as_posix():
+        errors.append(f"unexpected raw_blob_scope={manifest.get('raw_blob_scope')!r}")
+    if errors:
+        return _check("S44-006", "FAIL", "; ".join(errors), evidence)
+
+    # Detail table must be exactly the one the manifest pins (recomputed, sidecar not trusted).
+    detail_ref = manifest.get("detail_table") or {}
+    detail_rel = Path(str(detail_ref.get("path") or ""))
+    detail_path = (run_dir / detail_rel).resolve()
+    if detail_rel.is_absolute() or run_dir.resolve() not in detail_path.parents or not detail_path.is_file():
+        return _check("S44-006", "FAIL", f"detail table reference invalid or missing: {detail_ref.get('path')!r}", evidence)
+    if sha256_file(detail_path) != detail_ref.get("physical_sha256"):
+        errors.append("detail table physical_sha256 mismatch")
+    detail_rows = pq.read_table(detail_path).to_pylist()
+    if _table_semantic_sha256("raw_hash_audit", detail_rows) != detail_ref.get("semantic_sha256"):
+        errors.append("detail table semantic_sha256 mismatch")
+    if len(detail_rows) != detail_ref.get("row_count"):
+        errors.append(f"detail table row_count {len(detail_rows)} != {detail_ref.get('row_count')}")
+
+    # Scope = RAW_BLOB rows of this run's inventory, as sealed in input_lock.json.
+    inventory_path = run_dir / "tables" / "raw_inventory.parquet"
+    lock_path = run_dir / "inputs" / "input_lock.json"
+    if not inventory_path.is_file() or not lock_path.is_file():
+        errors.append("raw_inventory.parquet or input_lock.json missing; RAW_BLOB scope unknown")
+        return _check("S44-006", "FAIL", "; ".join(errors), evidence)
+    inventory_rows = pq.read_table(inventory_path).to_pylist()
+    locked = (read_json(lock_path).get("table_semantic_hashes") or {}).get("raw_inventory")
+    if _table_semantic_sha256("raw_inventory", inventory_rows) != locked:
+        errors.append("raw_inventory.parquet does not match input_lock.json")
+    inventory_blobs = {row["relative_path"]: row for row in inventory_rows if row["raw_kind"] == "RAW_BLOB"}
+
+    scope_prefix = BLOB_SCOPE_RELATIVE.as_posix() + "/"
+    entries = [row for row in detail_rows if str(row["relative_path"]).startswith(scope_prefix)]
+    seen: set[str] = set()
+    for row in entries:
+        if row["relative_path"] in seen:
+            errors.append(f"duplicate manifest entry: {row['relative_path']}")
+        seen.add(row["relative_path"])
+    errors.extend(f"missing from manifest: {path}" for path in sorted(set(inventory_blobs) - seen))
+    errors.extend(f"not in locked RAW_BLOB inventory: {path}" for path in sorted(seen - set(inventory_blobs)))
+    if len(entries) != manifest.get("raw_blob_entry_count"):
+        errors.append(f"raw_blob_entry_count {manifest.get('raw_blob_entry_count')} != {len(entries)} entries")
+
+    # Re-open every readable entry; unreadable entries must keep their error trace.
+    blob_root = (repo_root / BLOB_SCOPE_RELATIVE).resolve()
+    verified: set[str] = set()
+    for row in entries:
+        rel = row["relative_path"]
+        inv = inventory_blobs.get(rel)
+        if inv and (inv["read_status"], inv["raw_blob_sha256"]) != (row["read_status"], row["computed_sha256"]):
+            errors.append(f"{rel}: manifest entry disagrees with inventory")
+        if row["read_status"] != "OK":
+            if not row.get("read_error") or row.get("computed_sha256") is not None:
+                errors.append(f"{rel}: unreadable entry lacks read_error trace")
+            continue
+        blob_path = (repo_root / rel).resolve()
+        if blob_root not in blob_path.parents:
+            errors.append(f"{rel}: path escapes raw blob scope")
+        elif not blob_path.is_file():
+            errors.append(f"{rel}: missing blob file")
+        elif blob_path.stat().st_size != row["bytes"]:
+            errors.append(f"{rel}: size {blob_path.stat().st_size} != {row['bytes']}")
+        elif (actual := sha256_file(blob_path)) != row["computed_sha256"]:
+            errors.append(f"{rel}: recomputed sha256 {actual} != manifest {row['computed_sha256']}")
+        else:
+            verified.add(rel)
+    for row in rsv_rows:
+        if row.get("raw_blob_path") not in verified:
+            errors.append(f"{row.get('raw_source_id')}: raw_blob_path {row.get('raw_blob_path')!r} not hash-verified by manifest")
+
+    unreadable = sum(row["read_status"] != "OK" for row in entries)
+    return _check(
+        "S44-006",
+        "FAIL" if errors else "PASS",
+        "; ".join(errors[:4])
+        if errors
+        else f"manifest covers {len(entries)} raw blob path(s); {len(verified)} re-hashed, {unreadable} unreadable with error trace",
+        evidence,
+    )
+
+
+def validate_stage_4_4_gate(
+    repo_root: Path,
+    run_id: str,
+    *,
+    revision_edges: list[dict[str, Any]] | None = None,
+    attempted_targets: list[dict[str, Any]] | None = None,
+    historical_archive: Path | None = None,
+) -> dict[str, Any]:
+    """Validate Stage 4.4 §8.12 criteria independently from stored raw bytes and Parquet tables."""
+    run_dir = get_run_dir(repo_root, run_id)
+    rsv_path = run_dir / "tables" / "raw_source_versions.parquet"
+    ledger_path = run_dir / "tables" / "missing_coverage_ledger.parquet"
+    rsv_rows = pq.read_table(rsv_path).to_pylist() if rsv_path.is_file() else []
+    ledger_rows = pq.read_table(ledger_path).to_pylist() if ledger_path.is_file() else []
+
+    checks: list[dict[str, str]] = []
+
+    # S44-001: raw_source_id uniqueness & deterministic (source_id, sha256, url) mapping
+    identity_errors: list[str] = []
+    seen_ids: set[str] = set()
+    for idx, row in enumerate(rsv_rows):
+        raw_source_id = row.get("raw_source_id")
+        if not isinstance(raw_source_id, str) or not raw_source_id:
+            identity_errors.append(f"row[{idx}] missing raw_source_id")
+            continue
+        if raw_source_id in seen_ids:
+            identity_errors.append(f"duplicate raw_source_id={raw_source_id}")
+        seen_ids.add(raw_source_id)
+        expected_id = stable_id(
+            "rawsource",
+            {
+                "rule_version": RAW_SOURCE_ID_RULE_VERSION,
+                "source_id": row.get("source_id"),
+                "raw_blob_sha256": row.get("content_hash_sha256"),
+                "url": row.get("url"),
+            },
+        )
+        if raw_source_id != expected_id:
+            identity_errors.append(f"non-deterministic raw_source_id={raw_source_id}, expected={expected_id}")
+    checks.append(
+        _check(
+            "S44-001",
+            "FAIL" if identity_errors else "PASS",
+            f"verified {len(rsv_rows)} raw_source_id states" if not identity_errors else "; ".join(identity_errors[:3]),
+            "tables/raw_source_versions.parquet",
+        )
+    )
+
+    # S44-002: independent byte-level blob existence & recomputed SHA-256 verification
+    blob_errors: list[str] = []
+    for row in rsv_rows:
+        raw_source_id = row.get("raw_source_id")
+        rel_path = row.get("raw_blob_path")
+        expected_hash = row.get("content_hash_sha256")
+        if not isinstance(rel_path, str) or not rel_path.strip():
+            blob_errors.append(f"{raw_source_id}: missing raw_blob_path")
+            continue
+        blob_path = repo_root / rel_path
+        if not blob_path.is_file():
+            blob_errors.append(f"{raw_source_id}: missing blob file {rel_path}")
+            continue
+        actual_hash = sha256_file(blob_path)
+        if actual_hash != expected_hash:
+            blob_errors.append(
+                f"{raw_source_id}: recomputed sha256 {actual_hash} != stored {expected_hash}"
+            )
+    checks.append(
+        _check(
+            "S44-002",
+            "FAIL" if blob_errors else "PASS",
+            f"recomputed sha256 matched {len(rsv_rows)} blobs" if not blob_errors else "; ".join(blob_errors[:3]),
+            "tables/raw_source_versions.parquet",
+        )
+    )
+
+    # S44-003: revision edges re-derived from locked retrievals/states; endpoints, evidence, completeness
+    checks.append(_validate_source_revision_edges(run_dir, rsv_rows, ledger_rows, revision_edges))
+
+    # S44-004: every attempted target has success OR explicit failure, reconciled by attempt_id
+    wal_path = run_dir / "logs" / "acquisition_attempts_wal.jsonl"
+    legacy_attempts_path = run_dir / "reports" / "acquisition_attempts.jsonl"
+    retrievals_path = run_dir / "tables" / "retrievals.parquet"
+    retrieval_rows = pq.read_table(retrievals_path).to_pylist() if retrievals_path.is_file() else []
+
+    raw_events: list[dict[str, Any]] | None = attempted_targets
+    attempt_evidence_path = "reports/acquisition_attempts.jsonl"
+    if raw_events is None:
+        if wal_path.is_file():
+            attempt_evidence_path = "logs/acquisition_attempts_wal.jsonl"
+            raw_events = [
+                json.loads(line)
+                for line in wal_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+        elif legacy_attempts_path.is_file():
+            attempt_evidence_path = "reports/acquisition_attempts.jsonl"
+            raw_events = [
+                json.loads(line)
+                for line in legacy_attempts_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+
+    reconciliation_summary: dict[str, Any] = {
+        "started_count": 0,
+        "succeeded_count": 0,
+        "failed_count": 0,
+        "started_without_outcome": [],
+        "outcome_without_start": [],
+        "conflicting_outcomes": [],
+        "outcome_errors": [],
+        "explicit_zero_scope": False,
+    }
+    historical_reconciliation: dict[str, Any] | None = None
+    if raw_events is None and historical_archive is not None:
+        from .historical_acquisition import EVIDENCE_LIMITATIONS, REFERENCE_RELATIVE, reconcile_historical_acquisition
+
+        try:
+            historical_reconciliation = reconcile_historical_acquisition(
+                historical_archive, retrievals_path, repo_root / REFERENCE_RELATIVE,
+            )
+            errors = historical_reconciliation["structural_errors"]
+            check = _check(
+                "S44-004", "FAIL" if errors else "HISTORICAL_TARGET_LEVEL",
+                "; ".join(errors[:3]) if errors else (
+                    f"historical targets={historical_reconciliation['targets_with_outcome']}; "
+                    f"outcome lines={historical_reconciliation['outcome_lines']}; not attempt-level WAL PASS. "
+                    + " ".join(EVIDENCE_LIMITATIONS)
+                ),
+                str(historical_archive),
+            )
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            check = _check("S44-004", "FAIL", f"historical evidence rejected: {exc}", str(historical_archive))
+        checks.append(check)
+    elif raw_events is None:
+        checks.append(
+            _check(
+                "S44-004",
+                "GAP_NO_PRODUCER",
+                "No persisted acquisition attempt WAL exists yet; historical attempts are not reconstructed from blobs.",
+                attempt_evidence_path,
+            )
+        )
+    elif any("event_type" in item for item in raw_events) or (
+        raw_events == [] and (wal_path.is_file() or legacy_attempts_path.is_file() or attempted_targets == [])
+    ):
+        started_by_id: dict[str, dict[str, Any]] = {}
+        outcomes_by_id: dict[str, list[dict[str, Any]]] = {}
+        duplicate_starts: list[str] = []
+        explicit_zero_scope = False
+
+        for idx, item in enumerate(raw_events):
+            etype = item.get("event_type")
+            aid = item.get("attempt_id")
+            if etype == "RUN_ATTEMPT_SCOPE":
+                if item.get("explicit_empty_scope") is True and item.get("planned_attempt_count") == 0:
+                    explicit_zero_scope = True
+                continue
+            if etype == "ATTEMPT_STARTED":
+                if not isinstance(aid, str) or not aid.strip():
+                    reconciliation_summary["outcome_errors"].append(f"event[{idx}] ATTEMPT_STARTED missing attempt_id")
+                elif aid in started_by_id:
+                    duplicate_starts.append(aid)
+                else:
+                    started_by_id[aid] = item
+            elif etype == "ATTEMPT_OUTCOME":
+                if not isinstance(aid, str) or not aid.strip():
+                    reconciliation_summary["outcome_errors"].append(f"event[{idx}] ATTEMPT_OUTCOME missing attempt_id")
+                else:
+                    outcomes_by_id.setdefault(aid, []).append(item)
+            else:
+                reconciliation_summary["outcome_errors"].append(f"event[{idx}] unknown event_type={etype!r}")
+
+        started_without_outcome = sorted(aid for aid in started_by_id if aid not in outcomes_by_id)
+        outcome_without_start = sorted(aid for aid in outcomes_by_id if aid not in started_by_id)
+        conflicting_outcomes = sorted(aid for aid, outs in outcomes_by_id.items() if len(outs) > 1)
+
+        strict_retrievals_by_key: dict[tuple[str, str, str], list[datetime]] = {}
+        for r in retrieval_rows:
+            if r.get("strict_source_input_eligible") is True:
+                key = (str(r.get("source_id", "")), str(r.get("raw_blob_sha256", "")), str(r.get("final_url", "")))
+                try:
+                    ts = _parse_aware_utc(str(r.get("retrieved_at_real") or ""))
+                    strict_retrievals_by_key.setdefault(key, []).append(ts)
+                except Exception:  # noqa: BLE001
+                    pass
+
+        succeeded_count = 0
+        failed_count = 0
+        outcome_errors = list(reconciliation_summary["outcome_errors"])
+        for aid in duplicate_starts:
+            outcome_errors.append(f"duplicate ATTEMPT_STARTED for attempt_id={aid}")
+
+        for aid, outs in sorted(outcomes_by_id.items()):
+            if len(outs) != 1:
+                continue
+            out = outs[0]
+            status_val = out.get("status")
+            if status_val == "SUCCESS":
+                succeeded_count += 1
+                expected_hash = out.get("content_hash_sha256")
+                rel_blob = out.get("raw_blob_path")
+                src_id = out.get("source_id")
+                final_url = out.get("final_url")
+                if not isinstance(expected_hash, str) or len(expected_hash) != 64 or any(
+                    ch not in "0123456789abcdef" for ch in expected_hash
+                ):
+                    outcome_errors.append(f"{aid}: SUCCESS invalid content_hash_sha256={expected_hash!r}")
+                    continue
+                if not isinstance(rel_blob, str) or not (repo_root / rel_blob).is_file():
+                    outcome_errors.append(f"{aid}: SUCCESS missing raw_blob_path={rel_blob!r}")
+                    continue
+                if sha256_file(repo_root / rel_blob) != expected_hash:
+                    outcome_errors.append(f"{aid}: SUCCESS blob sha256 mismatch at {rel_blob!r}")
+                    continue
+                try:
+                    ret_utc = _parse_aware_utc(str(out.get("retrieved_at_real") or ""))
+                except Exception as exc:  # noqa: BLE001
+                    outcome_errors.append(f"{aid}: SUCCESS invalid retrieved_at_real ({exc})")
+                    continue
+                r_key = (str(src_id or ""), expected_hash, str(final_url or ""))
+                matched_times = strict_retrievals_by_key.get(r_key, [])
+                if not any(abs((candidate - ret_utc).total_seconds()) < 1e-6 for candidate in matched_times):
+                    outcome_errors.append(
+                        f"{aid}: SUCCESS has no matching strict retrieval in retrievals.parquet for {r_key}"
+                    )
+            elif status_val == "FAILURE":
+                failed_count += 1
+                reason = out.get("failure_reason")
+                if not isinstance(reason, str) or not reason.strip():
+                    outcome_errors.append(f"{aid}: FAILURE missing explicit failure_reason")
+            else:
+                outcome_errors.append(f"{aid}: invalid outcome status={status_val!r}")
+
+        if len(started_by_id) == 0 and len(outcomes_by_id) == 0:
+            if not (explicit_zero_scope and len(rsv_rows) == 0 and len(retrieval_rows) == 0):
+                outcome_errors.append(
+                    "empty acquisition attempt log without explicit zero-attempt scope (planned_attempt_count=0)"
+                )
+
+        reconciliation_summary.update(
+            {
+                "started_count": len(started_by_id),
+                "succeeded_count": succeeded_count,
+                "failed_count": failed_count,
+                "started_without_outcome": started_without_outcome,
+                "outcome_without_start": outcome_without_start,
+                "conflicting_outcomes": conflicting_outcomes,
+                "outcome_errors": outcome_errors,
+                "explicit_zero_scope": explicit_zero_scope,
+            }
+        )
+        all_errors: list[str] = []
+        if started_without_outcome:
+            all_errors.append(f"started_without_outcome={started_without_outcome}")
+        if outcome_without_start:
+            all_errors.append(f"outcome_without_start={outcome_without_start}")
+        if conflicting_outcomes:
+            all_errors.append(f"conflicting_outcomes={conflicting_outcomes}")
+        all_errors.extend(outcome_errors)
+        checks.append(
+            _check(
+                "S44-004",
+                "FAIL" if all_errors else "PASS",
+                (
+                    f"reconciled started={len(started_by_id)} (success={succeeded_count}, failure={failed_count})"
+                    if not all_errors
+                    else "; ".join(all_errors[:4])
+                ),
+                attempt_evidence_path,
+            )
+        )
+    else:
+        attempt_errors: list[str] = ["attempt_id WAL required for new runs; target-only outcomes are insufficient"]
+        for idx, attempt in enumerate(raw_events):
+            target = attempt.get("target_url") or f"attempt[{idx}]"
+            status_val = attempt.get("status")
+            if status_val == "SUCCESS":
+                if not attempt.get("retrieved_at_real") or not attempt.get("content_hash_sha256"):
+                    attempt_errors.append(f"{target}: SUCCESS missing retrieved_at_real or content_hash_sha256")
+            elif status_val == "FAILURE":
+                reason = attempt.get("failure_reason")
+                if not isinstance(reason, str) or not reason.strip():
+                    attempt_errors.append(f"{target}: FAILURE missing explicit failure_reason")
+            else:
+                attempt_errors.append(f"{target}: missing neither SUCCESS nor explicit FAILURE status ({status_val!r})")
+        checks.append(
+            _check(
+                "S44-004",
+                "FAIL" if attempt_errors else "PASS",
+                f"verified {len(raw_events)} attempted targets" if not attempt_errors else "; ".join(attempt_errors[:3]),
+                attempt_evidence_path,
+            )
+        )
+
+    # S44-005: retrieved_at_real present/tz-aware, evidence_observed_at absent, no archive conflicts
+    temporal_errors: list[str] = []
+    for row in rsv_rows:
+        raw_source_id = row.get("raw_source_id")
+        if row.get("evidence_observed_at") is not None:
+            temporal_errors.append(f"{raw_source_id}: evidence_observed_at must be absent/null in Stage 4.4")
+        try:
+            _parse_aware_utc(str(row.get("retrieved_at_real") or ""))
+        except Exception as exc:  # noqa: BLE001
+            temporal_errors.append(f"{raw_source_id}: invalid retrieved_at_real ({exc})")
+    archive_conflicts = [
+        row for row in ledger_rows if row.get("issue_type") == "CONFLICTING_ARCHIVE_DATETIME"
+    ]
+    if archive_conflicts:
+        temporal_errors.append(
+            f"{len(archive_conflicts)} conflicting archive_datetime blocker(s): {archive_conflicts[0].get('reason')}"
+        )
+    checks.append(
+        _check(
+            "S44-005",
+            "FAIL" if temporal_errors else "PASS",
+            "retrieved_at_real valid, evidence_observed_at absent, and no conflicting archive_datetime blockers"
+            if not temporal_errors
+            else "; ".join(temporal_errors[:3]),
+            "tables/raw_source_versions.parquet",
+        )
+    )
+
+    checks.append(_validate_raw_hash_manifest(repo_root, run_dir, rsv_rows))
+
+    statuses = {c["status"] for c in checks}
+    overall = (
+        "FAIL"
+        if "FAIL" in statuses
+        else "BLOCKED"
+        if statuses & {"BLOCKED", "GAP_NO_PRODUCER", "MISSING_EVIDENCE", "HISTORICAL_TARGET_LEVEL"}
+        else "PASS"
+    )
+    return {
+        "gate": "STAGE_4_4",
+        "run_id": run_id,
+        "status": overall,
+        "checks": checks,
+        "attempt_reconciliation": reconciliation_summary,
+        "historical_reconciliation": historical_reconciliation,
+    }

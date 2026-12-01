@@ -21,10 +21,10 @@
 
 | Hạng mục | Trạng thái | Chi tiết |
 |---|---|---|
-| Giả thuyết H1 trên v3.3 | **NOT_TESTABLE** theo luật đã đăng ký | Cả quần thể (S6) lẫn nhóm bậc ≥ 3 (N1) đều không cho kết luận E-robust; MDE₈₀ = 0,36–0,57 RR |
+| Giả thuyết H1 trên v3.3 | **NOT_TESTABLE** theo luật đã đăng ký | Cả quần thể (S6) lẫn nhóm bậc ≥ 3 (N1) đều không cho kết luận E-robust. MDE₈₀ của N1 là 0,36–0,57 điểm RR trên mỗi đơn vị SED⁺ cấp câu hỏi |
 | Báo cáo | Đã viết lại theo hướng K1: kết luận phương pháp; kết quả 28/10 bị đánh dấu không dùng | Kế hoạch §11 |
 | M1, G1, G2 | **BLOCKED** | 9/17 bảng lệch `config/schema.yaml` |
-| Pilot X1 (trích xuất lại bằng Gemini) | Đã đăng ký và duyệt một phần; đã lấy mẫu; **chưa gán nhãn, chưa gọi API** | Chờ O3 (người gán) và API key |
+| Pilot X1 (trích xuất lại bằng Gemini) | Gold đã phân xử và khóa ở `b29f522b...`. **Giai đoạn 2, Bước 1 PASS (Dev)** sau hai lần sửa. Prompt v3 đạt 10/10 JSON, 31/31 span và 0 mention chung chung. | Khóa prompt v3 ở bước tiếp theo. Số lượt trích xuất Gold là 0. [Tiến độ X1](PROGRESS.md) |
 | Khung chuẩn bộ dữ liệu mới | v1.1-draft, đã review | Chưa duyệt; chưa có gì trong khung được áp dụng |
 | Môi trường | **Python trong `.venv` bị Windows Application Control chặn** (không nạp được `_ctypes`, nên pandas/pyarrow lỗi) từ 2026-11-22 | Không tìm đường vòng; cần người dùng hoặc quản trị máy gỡ chặn |
 
@@ -32,7 +32,7 @@
 
 ## 2. Những gì đã CHỐT
 
-### 2.1 Mục trong decision log (`decisions/decision_log.jsonl`, 23 mục)
+### 2.1 Các quyết định liên quan trong `decisions/decision_log.jsonl`
 
 | decision_id | Nội dung chốt |
 |---|---|
@@ -51,6 +51,8 @@
 | `s5_s6_drift_measurement_preregistration_20261118` | Đo drift S4–S6 (`configs/s5_drift_v33.yaml`): Procrustes trừ tâm, cross-fit 5 fold; null 6 quan sát; SED⁺; đối chứng âm và dương |
 | `n1_h1_degree3_stratum_preregistration_20261118` | N1 (`configs/n1_h1_deg3_v33.yaml`): H1 trên nhóm bậc ≥ 3; luật `testable_large`, `testable_moderate`, `testable_if`; luật E-robust |
 | `x1_pilot_registration_approved_20261118` | Pilot X1: O1 (40 bài VnExpress + 10 bài Tuổi Trẻ, parser v2, luật từ khóa), O2 (ngưỡng GO giữ nguyên), trần ngân sách 10 USD. Ghi hash của config X1 và guideline |
+| `x1_o3_annotation_roles_20261122` | G và C gán độc lập. Chủ dự án xử lý bất đồng còn lại sau thảo luận |
+| `v4_g0_design_direction_20261122` | Chọn trạng thái tại T. SESOI 0,05 RR/IQR là dự thảo có điều kiện. Thêm Staleness Rate ở Top‑1 làm phép chẩn đoán |
 
 ### 2.2 Quyết định của người dùng ghi trong kế hoạch (không có mục riêng trong decision log)
 - **K1** (kế hoạch §11): dừng đo, viết kết quả như một kết luận về phương pháp, đánh dấu kết quả cũ là không dùng được.
@@ -60,7 +62,7 @@
 - Config `configs/x1_reextraction_pilot_v34.yaml`, sha256 `c4f94cf062bb34d77a4a5741bc6cbf67df5ffcc5f980be9630761253f6621a59`.
 - Guideline `docs/x1_gold_annotation_guideline_v1.md`, sha256 `dc5f8d218e283874ede2ccc41e1587d4f33f9e31922a6b1de77f93b90621e075`.
 - Mô hình `gemini-3.8-flash`; nhiệt độ 0; không cắt bài; trường bắt buộc `evidence_text`.
-- Giá tham chiếu: 0,75 USD/1 triệu token vào, 3,75 USD/1 triệu token ra. Trường hợp xấu nhất 0,041 USD mỗi lần gọi; tối đa 190 lần gọi ≈ 7,62 USD; trần cứng 10 USD. **Giá phải kiểm lại ngay trước khi gọi.**
+- Giá tham chiếu là 0,75 USD/1 triệu token vào và 3,75 USD/1 triệu token ra. Mức dự phòng theo ước lượng trong đăng ký là 0,041 USD/lần. Với 190 lượt, dự phòng là 7,79 USD. Trần cứng là 10 USD. Kiểm lại giá và biên token có căn cứ trước khi gọi.
 - Luật GO: precision ≥ 0,85 và cận dưới CI ≥ 0,75; recall ≥ 0,60; ≥ 2,5 fact đúng mỗi bài; ≤ 2/50 bài lỗi cuối; câu bằng chứng khớp ≥ 0,95. Nếu F1 giữa hai người gán < 0,70 thì dừng.
 - Mẫu đã lấy: `outputs/x1_reextraction_pilot/20261118T054022Z_c4f94cf0/`.
   - Gold 50 bài: VnExpress 40 (tam phân độ dài 14/13/13), Tuổi Trẻ 10 (4/3/3).
@@ -197,9 +199,9 @@ Các điểm sau được nói trong hội thoại ngày 2026-11-22 nhưng sai h
 
 | # | Việc | Chặn cái gì | Ghi chú |
 |---|---|---|---|
-| 1 | **O3**: tên và vai trò của 2 người gán nhãn và 1 người phân xử | Gán gold X1 (G6a) | Người gán nhận `gold/G01–G50.txt`, `gold_template.csv` và guideline; không được xem kết quả của mô hình |
-| 2 | **API key** có quyền dùng `gemini-3.8-flash`; kiểm lại giá | Gọi Gemini | Viết lớp gọi cho chế độ Dev (dùng lại `request_payload` và `validate_response`), có bộ nhớ đệm bền |
-| 3 | Gỡ chặn Python (Windows Application Control) | Mọi bước có dữ liệu và test | Không tìm đường vòng |
+| 1 | **Giai đoạn 1 X1 đã khóa**. Hai bản nhãn độc lập đạt agreement F1 = 0,7395 và đã phân xử 18 bài bất đồng | Điều kiện vào Dev đã đạt | Gold SHA-256 `b29f522b...` |
+| 2 | **Dev prompt đã đạt** trên Gemini 3.1 Flash‑Lite, `temperature = 0` | Khóa prompt v3 chính thức | [Amendment](../amendments/AMEND-2026-002.yaml) · [Tiến độ và ngân sách](PROGRESS.md) |
+| 3 | Python 3.11.9 chạy runner X1 trong phiên đã cấp quyền | X1 đã chạy, test mục tiêu đạt 36/36 | Giữ kiểm môi trường theo từng giai đoạn |
 | 4 | Thêm chỉ số chẩn đoán vào X1 (fact ngoài ontology; tỷ lệ fact nối vào thực thể cũ) | Nên làm trước khi gán | Là sửa một đăng ký đã duyệt, cần decision log |
 | 5 | Hạn nộp hoặc hạn bảo vệ | Chọn giữa làm A1 + C và chỉ làm C | Đã hỏi hai lần, chưa có trả lời |
 | 6 | SESOI (thang chuẩn hóa) và MDE mục tiêu | G1 | — |
@@ -212,7 +214,7 @@ Các điểm sau được nói trong hội thoại ngày 2026-11-22 nhưng sai h
 
 ## 5. Bước tiếp theo đề xuất
 
-1. Khi có O3 và API key: chạy G6a (pilot X1). Thứ tự: gán gold → dùng tập dev để thử prompt → khóa prompt → trích gold → chấm → báo GO hoặc NO-GO.
+1. G6a (pilot X1) đã xong Dev. Khóa prompt v3 bằng hồ sơ Bước 1 trước khi trích và chấm Gold, rồi báo GO hoặc NO-GO.
 2. Song song: viết bộ huấn luyện vector hóa, kèm kiểm tương đương trên v3.3. Cần cho G1.
 3. G1: mô phỏng khả năng phát hiện → điền các giá trị [MP].
 4. Cổng đầu tư (khung, mục 2.3): quyết định giữa nhánh A, nhánh A cộng nguồn mới, hoặc chỉ nhánh C.
@@ -222,7 +224,7 @@ Các điểm sau được nói trong hội thoại ngày 2026-11-22 nhưng sai h
 
 ## 6. File và artifact (theo AGENTS.md §7.2)
 
-**Tạo trong các phiên 2026-11-18 → 2026-11-22, chưa commit:**
+**Tạo trong các phiên 2026-11-18 → 2026-11-22 và ghi vào mốc bàn giao `5a7972f`:**
 
 | File | Nội dung | Mức xác nhận |
 |---|---|---|

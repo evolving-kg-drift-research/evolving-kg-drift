@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import pytest
 from kg_pipeline.contracts import make_row
+from kg_pipeline.evidence import IDENTITY_NORMALIZATION_VERSION
 from kg_pipeline.hashing import sha256_text, stable_id, utc_now_iso
 from kg_pipeline.snapshot_runner import run_snapshot
 from kg_pipeline.storage import ArtifactConflict, write_parquet_immutable, write_yaml_immutable
@@ -83,8 +84,9 @@ def test_vertical_slice_blocks_snapshot_until_acceptance_clock_contract_exists(t
             decoder="utf-8",
             selector="body",
             text_char_count=len(text),
-            extraction_status="OK",
+            extraction_status="EXTRACTED",
             quality_flags_json="{}",
+            normalization_version=IDENTITY_NORMALIZATION_VERSION,
         )
     ]
     retrievals = [
@@ -97,14 +99,14 @@ def test_vertical_slice_blocks_snapshot_until_acceptance_clock_contract_exists(t
             final_url="https://registry.gov.vn/vinfast",
             retrieved_at_real="2020-01-02T10:00:00+00:00",
             archive_datetime=None,
-            recorded_event_at="2020-01-01T08:00:00+00:00",
-            recorded_event_time_field="published_at",
-            provenance_status="STRICT",
+            recorded_event_at="2020-01-02T10:00:00+00:00",
+            recorded_event_time_field="retrieved_at_real",
+            provenance_status="VERIFIED_ACQUISITION_EVIDENCE",
             strict_source_input_eligible=True,
-            evidence_path=None,
-            evidence_locator=None,
-            evidence_file_sha256=None,
-            evidence_record_sha256=None,
+            evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+            evidence_locator="line:1",
+            evidence_file_sha256="b" * 64,
+            evidence_record_sha256="c" * 64,
         )
     ]
     source_versions = [
@@ -117,10 +119,10 @@ def test_vertical_slice_blocks_snapshot_until_acceptance_clock_contract_exists(t
             canonical_or_final_url="https://registry.gov.vn/vinfast",
             retrieved_at_real="2020-01-02T10:00:00+00:00",
             archive_datetime=None,
-            source_version_status="STRICT",
+            source_version_status="VERIFIED_ACQUISITION_EVIDENCE",
             strict_source_input_eligible=True,
-            evidence_path=None,
-            evidence_locator=None,
+            evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+            evidence_locator="line:1",
         )
     ]
     document_memberships = [

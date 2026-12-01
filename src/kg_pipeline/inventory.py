@@ -5,15 +5,17 @@ from __future__ import annotations
 import json
 import re
 from collections import defaultdict
-from collections.abc import Iterable
-from pathlib import Path
+from collections.abc import Iterable, Mapping
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
 from typing import Any
 
+import pyarrow.parquet as pq
 from bs4 import BeautifulSoup
 
-from datetime import datetime
 from .baseline import inspect_source_lock
-from .contracts import make_row
+from .contracts import ContractError, make_row
+from .evidence import IDENTITY_NORMALIZATION_VERSION, normalize_clean_text
 from .hashing import (
     canonical_json,
     repo_relative,
@@ -42,7 +44,17 @@ from .storage import (
 
 RAW_SCOPE_RELATIVE = Path("data/raw/stage_4_4")
 BLOB_SCOPE_RELATIVE = RAW_SCOPE_RELATIVE / "blobs" / "sha256"
+CANONICAL_REVIEW = Path("data/stage_4_4_runs/stage4_4_final_canonical_v2/reclassification_decisions.parquet")
+V31_REVIEW_SHA256 = "aa16f2e83acd7cae4ae1b6d8f035a3e78f732ea93d98a68c20201631b58c3e27"
+ELIGIBILITY_RULE = "acquisition_success_v2"
+RETRIEVAL_IDENTITY_RULE_VERSION = "retrieval_event_identity_v1"
 PARSER_VERSION = "html_body_extract_v1"
+RAW_SOURCE_ID_RULE_VERSION = "raw_source_state_v1"
+RAW_HASH_MANIFEST_VERSION = "raw_hash_manifest_v1"
+RAW_HASH_MANIFEST_RELATIVE = Path("reports/raw_hash_manifest.json")
+SOURCE_REVISION_EDGE_RULE_VERSION = "observed_hash_change_v1"
+SOURCE_REVISION_EDGES_MANIFEST_VERSION = "source_revision_edges_manifest_v1"
+SOURCE_REVISION_EDGES_MANIFEST_RELATIVE = Path("reports/source_revision_edges_manifest.json")
 HASH_FIELDS = {"payload_sha256", "raw_payload_sha256", "content_hash_sha256", "blob_sha256", "sha256"}
 EVIDENCE_ROOTS = (
     Path("data/stage_4_3_runs"),
@@ -61,6 +73,334 @@ def _sorted_files(root: Path) -> list[Path]:
     if not root.is_dir():
         return []
     return sorted((path for path in root.rglob("*") if path.is_file()), key=lambda path: path.as_posix())
+
+
+def load_source_registry_rows(repo_root: Path) -> list[dict[str, Any]]:
+    """Build deterministic source_registry rows from config/sources.yaml."""
+    sources_path = repo_root / "config" / "sources.yaml"
+    if not sources_path.is_file():
+        return []
+    document = read_yaml(sources_path)
+    if not isinstance(document, dict) or not isinstance(document.get("sources"), dict):
+        raise ContractError("config/sources.yaml must contain a 'sources' mapping")
+    rows: list[dict[str, Any]] = []
+    for key, spec in document["sources"].items():
+        if not isinstance(spec, dict):
+            raise ContractError(f"Source entry {key!r} in config/sources.yaml must be a mapping")
+        declared_id = spec.get("source_id")
+        if declared_id is not None and declared_id != key:
+            raise ContractError(f"Source entry {key!r} mismatches declared source_id={declared_id!r}")
+        source_id = declared_id or key
+        trust_notes = spec.get("trust_notes")
+        archive_availability = spec.get("archive_availability")
+        robots_legal_notes = spec.get("robots_legal_notes")
+        rows.append(
+            make_row(
+                "source_registry",
+                source_id=source_id,
+                name=spec.get("name"),
+                domain=spec.get("domain"),
+                source_type=spec.get("source_type"),
+                rss=spec.get("rss"),
+                enabled=spec.get("enabled"),
+                trust_notes=trust_notes.strip() if isinstance(trust_notes, str) else trust_notes,
+                archive_availability=(
+                    archive_availability.strip()
+                    if isinstance(archive_availability, str)
+                    else archive_availability
+                ),
+                robots_legal_notes=(
+                    robots_legal_notes.strip()
+                    if isinstance(robots_legal_notes, str)
+                    else robots_legal_notes
+                ),
+            )
+        )
+    return sorted(rows, key=lambda row: str(row["source_id"]))
+
+
+def _parse_aware_utc(value: str) -> datetime:
+    normalized = f"{value[:-1]}+00:00" if value.endswith(("Z", "z")) else value
+    parsed = datetime.fromisoformat(normalized)
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ContractError(f"Timezone-aware ISO timestamp required, got {value!r}")
+    return parsed.astimezone(timezone.utc)
+
+
+def _has_unclassified_archive_or_revision(record: Mapping[str, Any]) -> bool:
+    if record.get("archive_datetime") is not None:
+        return False
+    legacy_value = record.get("archive_or_revision_datetime")
+    if legacy_value is None:
+        return False
+    return not isinstance(legacy_value, str) or bool(legacy_value.strip())
+
+
+def _normalize_capture_datetime(
+    record: Mapping[str, Any],
+    *,
+    evidence_path: str,
+    evidence_locator: str,
+) -> str | None:
+    """Read and UTC-normalize explicit archive_datetime; never infer from archive_or_revision_datetime."""
+    raw_capture = record.get("archive_datetime")
+    if raw_capture is None:
+        return None
+    if not isinstance(raw_capture, str) or not raw_capture.strip():
+        raise ContractError(
+            f"Invalid archive_datetime at {evidence_path} ({evidence_locator}): "
+            f"timezone-aware ISO timestamp required, got {raw_capture!r}"
+        )
+    try:
+        return _parse_aware_utc(raw_capture.strip()).isoformat()
+    except (ContractError, ValueError) as exc:
+        raise ContractError(
+            f"Invalid archive_datetime at {evidence_path} ({evidence_locator}): {exc}"
+        ) from exc
+
+
+def build_raw_source_version_rows(
+    recovery_rows: Iterable[Mapping[str, Any]],
+    raw_inventory_rows: Iterable[Mapping[str, Any]],
+    source_registry_rows: Iterable[Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Group strict registered retrievals by (source_id, sha256, final_url) using min UTC time."""
+    registered_sources = {str(row["source_id"]) for row in source_registry_rows if row.get("source_id")}
+    ok_blob_paths: dict[str, str] = {}
+    for inv in sorted(raw_inventory_rows, key=lambda item: str(item.get("relative_path", ""))):
+        raw_hash = inv.get("raw_blob_sha256")
+        if inv.get("raw_kind") == "RAW_BLOB" and inv.get("read_status") == "OK" and isinstance(raw_hash, str):
+            ok_blob_paths.setdefault(raw_hash, str(inv["relative_path"]))
+
+    grouped: dict[tuple[str, str, str], list[Mapping[str, Any]]] = defaultdict(list)
+    missing_issues: list[dict[str, Any]] = []
+    for row in recovery_rows:
+        if row.get("strict_source_input_eligible") is not True:
+            continue
+        source_id = row.get("source_id")
+        raw_hash = row.get("raw_blob_sha256")
+        final_url = row.get("final_url")
+        retrieval_id = row.get("retrieval_id")
+        if not isinstance(source_id, str) or source_id not in registered_sources:
+            missing_issues.append(
+                make_row(
+                    "missing_coverage_ledger",
+                    issue_id=stable_id(
+                        "issue",
+                        {"kind": "unregistered_source_id", "retrieval_id": retrieval_id, "source_id": source_id},
+                    ),
+                    issue_type="UNREGISTERED_SOURCE_ID",
+                    raw_candidate_id=None,
+                    raw_blob_sha256=raw_hash if isinstance(raw_hash, str) else None,
+                    severity="BLOCKER",
+                    blocks_strict_input=True,
+                    reason=(
+                        f"Strict retrieval {retrieval_id} references unregistered source_id={source_id!r}; "
+                        "excluded from raw_source_versions."
+                    ),
+                    recommended_next_action="Register source_id in config/sources.yaml or exclude unregistered source.",
+                )
+            )
+            continue
+        if not isinstance(raw_hash, str) or raw_hash not in ok_blob_paths:
+            missing_issues.append(
+                make_row(
+                    "missing_coverage_ledger",
+                    issue_id=stable_id(
+                        "issue",
+                        {"kind": "unverified_blob_for_raw_source", "retrieval_id": retrieval_id, "raw_blob_sha256": raw_hash},
+                    ),
+                    issue_type="UNVERIFIED_RAW_BLOB_FOR_SOURCE_VERSION",
+                    raw_candidate_id=None,
+                    raw_blob_sha256=raw_hash if isinstance(raw_hash, str) else None,
+                    severity="BLOCKER",
+                    blocks_strict_input=True,
+                    reason=f"Strict retrieval {retrieval_id} references missing or unreadable raw blob {raw_hash!r}.",
+                    recommended_next_action="Verify raw blob bytes in data/raw/stage_4_4 before materializing raw_source_versions.",
+                )
+            )
+            continue
+        if not isinstance(final_url, str) or not final_url.strip():
+            raise ContractError(f"Strict retrieval {retrieval_id} is missing final_url")
+        grouped[(source_id, raw_hash, final_url)].append(row)
+
+    rows: list[dict[str, Any]] = []
+    for (source_id, raw_hash, final_url), group in sorted(grouped.items()):
+        raw_source_id = stable_id(
+            "rawsource",
+            {
+                "rule_version": RAW_SOURCE_ID_RULE_VERSION,
+                "source_id": source_id,
+                "raw_blob_sha256": raw_hash,
+                "url": final_url,
+            },
+        )
+        distinct_archive_times = sorted(
+            {
+                _parse_aware_utc(str(item["archive_datetime"]))
+                for item in group
+                if isinstance(item.get("archive_datetime"), str) and item["archive_datetime"].strip()
+            }
+        )
+        if len(distinct_archive_times) > 1:
+            retrieval_ids = sorted(str(item["retrieval_id"]) for item in group)
+            conflicting_utc = [ts.isoformat() for ts in distinct_archive_times]
+            missing_issues.append(
+                make_row(
+                    "missing_coverage_ledger",
+                    issue_id=stable_id(
+                        "issue",
+                        {
+                            "kind": "conflicting_archive_datetime",
+                            "raw_source_id": raw_source_id,
+                            "conflicting_utc": conflicting_utc,
+                            "retrieval_ids": retrieval_ids,
+                        },
+                    ),
+                    issue_type="CONFLICTING_ARCHIVE_DATETIME",
+                    raw_candidate_id=None,
+                    raw_blob_sha256=raw_hash,
+                    severity="BLOCKER",
+                    blocks_strict_input=True,
+                    reason=(
+                        f"raw_source_id={raw_source_id} has conflicting archive_datetime values "
+                        f"{canonical_json(conflicting_utc)} across retrievals {canonical_json(retrieval_ids)}; "
+                        "certification blocked fail-closed."
+                    ),
+                    recommended_next_action=(
+                        "Inspect all cited retrieval_ids for this (source_id, raw_blob_sha256, final_url) state "
+                        "before certifying archive_or_revision_datetime."
+                    ),
+                )
+            )
+            continue
+        min_retrieved = min(_parse_aware_utc(str(item["retrieved_at_real"])) for item in group).isoformat()
+        archive_value = distinct_archive_times[0].isoformat() if distinct_archive_times else None
+        rows.append(
+            make_row(
+                "raw_source_versions",
+                raw_source_id=raw_source_id,
+                source_id=source_id,
+                url=final_url,
+                content_hash_sha256=raw_hash,
+                retrieved_at_real=min_retrieved,
+                published_at_declared=None,
+                updated_at_declared=None,
+                archive_or_revision_datetime=archive_value,
+                source_version_relation="unknown",
+                raw_blob_path=ok_blob_paths[raw_hash],
+            )
+        )
+    return sorted(rows, key=lambda row: str(row["raw_source_id"])), missing_issues
+
+
+def derive_source_revision_edges(
+    retrieval_rows: Iterable[Mapping[str, Any]],
+    raw_source_rows: Iterable[Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Policy observed_hash_change_v1 (decision package item 8): consecutive UTC observations of one
+    (source_id, final_url) locator whose certified states differ. Returns (edges, unresolved-order blockers)."""
+    state_ids = {
+        (str(row["source_id"]), str(row["content_hash_sha256"]), str(row["url"])): str(row["raw_source_id"])
+        for row in raw_source_rows
+    }
+    by_locator: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
+    for row in retrieval_rows:
+        if row.get("strict_source_input_eligible") is True or str(row.get("provenance_status")).startswith(ELIGIBILITY_RULE + ":"):
+            by_locator[(str(row.get("source_id")), str(row.get("final_url")))].append(row)
+
+    edges: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
+    for (source_id, url), group in sorted(by_locator.items()):
+        buckets: dict[datetime, list[Mapping[str, Any]]] = defaultdict(list)
+        for row in group:
+            buckets[_parse_aware_utc(str(row["retrieved_at_real"]))].append(row)
+        previous: tuple[str, Mapping[str, Any], datetime] | None = None
+        for instant in sorted(buckets):
+            at_instant = sorted(buckets[instant], key=lambda item: str(item["retrieval_id"]))
+            if any(not item["strict_source_input_eligible"] for item in at_instant):
+                previous = None
+                continue
+            hashes = sorted({str(item["raw_blob_sha256"]) for item in at_instant})
+            if len(hashes) > 1:
+                retrieval_ids = [str(item["retrieval_id"]) for item in at_instant]
+                unresolved.append(
+                    make_row(
+                        "missing_coverage_ledger",
+                        issue_id=stable_id(
+                            "issue",
+                            {"kind": "unresolved_observation_order", "source_id": source_id, "url": url,
+                             "instant": instant.isoformat(), "retrieval_ids": retrieval_ids},
+                        ),
+                        issue_type="UNRESOLVED_OBSERVATION_ORDER",
+                        raw_candidate_id=None,
+                        raw_blob_sha256=None,
+                        severity="BLOCKER",
+                        blocks_strict_input=True,
+                        reason=(
+                            f"Locator ({source_id}, {url}) has {len(hashes)} different hashes {canonical_json(hashes)} "
+                            f"at the same UTC instant {instant.isoformat()} across retrievals {canonical_json(retrieval_ids)}; "
+                            "no revision edge enters, leaves, or bridges this instant."
+                        ),
+                        recommended_next_action="Recover ordering evidence for these retrievals; do not infer order from ids or mtime.",
+                    )
+                )
+                previous = None
+                continue
+            observation = at_instant[0]
+            raw_source_id = state_ids.get((source_id, hashes[0], url))
+            if raw_source_id is None:
+                previous = None  # uncertified state: never bridge across it
+                continue
+            if previous is not None and previous[0] != raw_source_id:
+                from_id, from_obs, from_instant = previous
+                edges.append(
+                    make_row(
+                        "source_revision_edges",
+                        revision_edge_id=stable_id(
+                            "revisionedge",
+                            {"rule_version": SOURCE_REVISION_EDGE_RULE_VERSION,
+                             "from_retrieval_id": from_obs["retrieval_id"], "to_retrieval_id": observation["retrieval_id"]},
+                        ),
+                        rule_version=SOURCE_REVISION_EDGE_RULE_VERSION,
+                        edge_type="observed_hash_change",
+                        source_version_relation="unknown",
+                        source_id=source_id,
+                        locator_url=url,
+                        from_raw_source_id=from_id,
+                        to_raw_source_id=raw_source_id,
+                        from_content_hash_sha256=str(from_obs["raw_blob_sha256"]),
+                        to_content_hash_sha256=hashes[0],
+                        from_retrieval_id=str(from_obs["retrieval_id"]),
+                        to_retrieval_id=str(observation["retrieval_id"]),
+                        from_retrieved_at_real=from_instant.isoformat(),
+                        to_retrieved_at_real=instant.isoformat(),
+                    )
+                )
+            previous = (raw_source_id, observation, instant)
+    return (
+        sorted(edges, key=lambda row: row["revision_edge_id"]),
+        sorted(unresolved, key=lambda row: row["issue_id"]),
+    )
+
+
+def trace_raw_source_retrievals(
+    raw_source_row: Mapping[str, Any],
+    retrieval_rows: Iterable[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    """Deterministically trace a raw_source_versions row back to every proving strict retrieval."""
+    source_id = raw_source_row.get("source_id")
+    raw_hash = raw_source_row.get("content_hash_sha256")
+    final_url = raw_source_row.get("url")
+    matches = [
+        dict(row)
+        for row in retrieval_rows
+        if row.get("strict_source_input_eligible") is True
+        and row.get("source_id") == source_id
+        and row.get("raw_blob_sha256") == raw_hash
+        and row.get("final_url") == final_url
+    ]
+    return sorted(matches, key=lambda row: str(row.get("retrieval_id", "")))
 
 
 def _filename_hash(path: Path) -> tuple[str | None, str]:
@@ -210,12 +550,282 @@ def _matched_hashes(record: dict[str, Any], raw_hashes: set[str]) -> set[str]:
     return matches
 
 
-def _first_string(record: dict[str, Any], *names: str) -> tuple[str | None, str | None]:
+def _first_string(record: Mapping[str, Any], *names: str) -> tuple[str | None, str | None]:
     for name in names:
         value = record.get(name)
         if isinstance(value, str) and value.strip():
             return value.strip(), name
     return None, None
+
+
+NON_FETCH_RECORD_TYPES = {
+    "attempt_started",
+    "audit",
+    "candidate",
+    "discovery",
+    "discovery_candidate",
+    "discovery_log",
+    "hash_inventory",
+    "hash_manifest",
+    "inventory",
+    "manifest",
+    "metadata",
+    "migration",
+    "migration_transfer",
+    "raw_hash_audit",
+    "raw_inventory",
+    "summary",
+    "transfer",
+    "transfer_report",
+}
+FETCH_RECORD_TYPES = {
+    "acquisition",
+    "acquisition_event",
+    "archive_fetch",
+    "attempt_outcome",
+    "fetch",
+    "fetch_event",
+    "http_fetch",
+    "retrieval",
+    "retrieval_event",
+}
+NON_FETCH_STATUSES = {
+    "cataloged",
+    "discovered",
+    "indexed",
+    "inventoried",
+    "manifest_recorded",
+    "migrated",
+    "transferred",
+}
+ACQUISITION_STATUSES = {
+    "blocked",
+    "error",
+    "failed",
+    "failure",
+    "http_error",
+    "soft_404",
+    "success",
+    "timeout",
+}
+ACQUISITION_PROVENANCE_STATUSES = {"complete", "error", "failed", "soft_404"}
+
+
+def _non_fetch_category_from_tag(tag: str) -> str:
+    if tag == "attempt_started":
+        return "WAL_ATTEMPT_STARTED"
+    if "discovery" in tag or "candidate" in tag:
+        return "DISCOVERY_METADATA"
+    if "migration" in tag or "transfer" in tag:
+        return "MIGRATION_OR_TRANSFER_REPORT"
+    if "inventory" in tag or "manifest" in tag or "hash" in tag:
+        return "INVENTORY_OR_HASH_MANIFEST"
+    return "NON_FETCH_METADATA"
+
+
+def _is_known_acquisition_filename(filename: str) -> bool:
+    return filename in {
+        "acquisition.json",
+        "acquisition.jsonl",
+        "acquisition_attempts_wal.jsonl",
+        "acquisition_log.jsonl",
+        "raw_acquisition_log.jsonl",
+    } or (
+        filename.startswith(("acquisition", "raw_acquisition"))
+        and filename.endswith((".json", ".jsonl"))
+    )
+
+
+def _artifact_contract_role(relative_path: str, payload: Any) -> tuple[str | None, str | None]:
+    filename = Path(relative_path).name.lower()
+    rel_lower = relative_path.lower()
+
+    if (
+        filename in {"discovery_log.jsonl", "discovery_log.json", "discovered_urls.json", "discovered_urls.jsonl", "archive_candidates.json", "archive_candidates.jsonl"}
+        or (rel_lower.startswith("data/stage_4_3_runs/") and not _is_known_acquisition_filename(filename))
+    ):
+        return "NON_FETCH_ARTIFACT", "DISCOVERY_METADATA"
+
+    is_manifest_payload = isinstance(payload, dict) and (
+        str(payload.get("manifest_version", "")).startswith("raw_hash_manifest")
+        or ("entry_scope_rule" in payload and "raw_blob_scope" in payload)
+    )
+    if (
+        filename in {"raw_hash_manifest.json", "raw_hash_audit.json", "raw_inventory.json"}
+        or filename.startswith(("raw_hash_manifest_", "raw_hash_audit_"))
+        or is_manifest_payload
+    ):
+        return "NON_FETCH_ARTIFACT", "INVENTORY_OR_HASH_MANIFEST"
+
+    is_migration_payload = isinstance(payload, dict) and (
+        "files_sample" in payload and not _is_known_acquisition_filename(filename)
+    )
+    if (
+        filename in {
+            "migration_transfer_report.json",
+            "migration_transfer_report.jsonl",
+            "stage_4_3_reconciliation.json",
+            "stage_4_3_validation_report.json",
+            "input_readiness_report.json",
+            "attempt_reconciliation.json",
+        }
+        or filename.startswith(("migration_transfer", "transfer_report"))
+        or is_migration_payload
+    ):
+        return "NON_FETCH_ARTIFACT", "MIGRATION_OR_TRANSFER_REPORT"
+
+    if _is_known_acquisition_filename(filename):
+        return "ACQUISITION_ARTIFACT", "ACQUISITION_ARTIFACT"
+
+    return None, None
+
+
+def _classify_evidence_record(
+    relative_path: str,
+    locator: str,
+    record: Mapping[str, Any],
+    payload: Any = None,
+) -> tuple[bool, str, str, str]:
+    """Classify a hash-matched record into FETCH_EVENT, CONFIRMED_NON_FETCH, UNVERIFIED_INSUFFICIENT_BASIS, or CONFLICTING_EVIDENCE."""
+    artifact_role, artifact_category = _artifact_contract_role(relative_path, payload)
+
+    non_fetch_tags: list[str] = []
+    fetch_tags: list[str] = []
+    for key in ("event_type", "record_type", "entry_type", "kind", "artifact_type", "log_type"):
+        raw_tag = record.get(key)
+        if isinstance(raw_tag, str) and raw_tag.strip():
+            tag = raw_tag.strip().lower()
+            if tag in NON_FETCH_RECORD_TYPES:
+                non_fetch_tags.append(tag)
+            elif tag in FETCH_RECORD_TYPES:
+                fetch_tags.append(tag)
+
+    status_val, _ = _first_string(record, "status")
+    prov_val, _ = _first_string(record, "provenance_status")
+    status_lower = status_val.lower() if status_val else None
+    prov_lower = prov_val.lower() if prov_val else None
+
+    is_non_fetch_status = (status_lower in NON_FETCH_STATUSES) or (prov_lower in NON_FETCH_STATUSES)
+    is_acq_status = status_lower in ACQUISITION_STATUSES
+    is_acq_prov_status = prov_lower in ACQUISITION_PROVENANCE_STATUSES
+
+    has_strong_acq_id = _first_string(record, "acquisition_event_id", "retrieval_id")[0] is not None
+    has_wal_or_req_id = _first_string(record, "attempt_id", "request_id")[0] is not None
+    has_generic_event_id = _first_string(record, "event_id")[0] is not None
+    has_source_id = _first_string(record, "source_id")[0] is not None
+    has_final_url = _first_string(record, "final_url")[0] is not None
+    has_any_url = has_final_url or _first_string(record, "requested_url", "url", "archive_uri")[0] is not None
+    has_retrieved_at = _first_string(record, "retrieved_at_real")[0] is not None
+    has_http_or_err = (record.get("http_status") is not None) or (
+        _first_string(record, "error", "failure_reason")[0] is not None
+    )
+
+    non_fetch_time_field = next(
+        (
+            field
+            for field in (
+                "discovered_at_real",
+                "migrated_at_real",
+                "transferred_at_real",
+                "inventoried_at_real",
+                "ingested_at_real",
+            )
+            if _first_string(record, field)[0] is not None
+        ),
+        None,
+    )
+
+    has_fetch_contract = any(
+        [
+            bool(fetch_tags)
+            and (has_strong_acq_id or has_wal_or_req_id or has_source_id or has_any_url or has_retrieved_at or is_acq_status or has_http_or_err),
+            has_strong_acq_id
+            and (has_source_id or has_any_url or has_retrieved_at or is_acq_status or is_acq_prov_status or has_http_or_err),
+            is_acq_prov_status and (has_strong_acq_id or has_wal_or_req_id or has_source_id or has_any_url or has_retrieved_at),
+            has_retrieved_at and (has_source_id or has_any_url or is_acq_status or has_http_or_err or has_wal_or_req_id or has_generic_event_id),
+            (is_acq_status or has_http_or_err) and has_source_id and has_any_url,
+            artifact_role == "ACQUISITION_ARTIFACT" and has_source_id and has_any_url and (has_wal_or_req_id or has_generic_event_id),
+        ]
+    )
+    has_explicit_non_fetch_type = bool(non_fetch_tags) or is_non_fetch_status
+    has_non_fetch_time_only = (non_fetch_time_field is not None) and not has_fetch_contract
+    is_wal_start_only = non_fetch_tags == ["attempt_started"] and not is_non_fetch_status
+
+    if has_explicit_non_fetch_type and has_fetch_contract:
+        return (
+            False,
+            "CONFLICTING_EVIDENCE",
+            "CONFLICTING_EVIDENCE_MARKERS",
+            f"Conflicting fetch and non-fetch markers in record at {relative_path} ({locator})",
+        )
+
+    if artifact_role == "NON_FETCH_ARTIFACT" and has_fetch_contract:
+        return (
+            False,
+            "CONFLICTING_EVIDENCE",
+            "ARTIFACT_RECORD_CONFLICT",
+            f"Fetch-contract record found inside non-fetch artifact {relative_path} ({locator})",
+        )
+
+    if artifact_role == "ACQUISITION_ARTIFACT" and has_explicit_non_fetch_type and not is_wal_start_only:
+        return (
+            False,
+            "CONFLICTING_EVIDENCE",
+            "ARTIFACT_RECORD_CONFLICT",
+            f"Non-fetch metadata markers found inside acquisition artifact {relative_path} ({locator})",
+        )
+
+    if has_fetch_contract:
+        return True, "FETCH_EVENT", "FETCH_EVENT", "acquisition/fetch event"
+
+    if has_explicit_non_fetch_type or has_non_fetch_time_only:
+        tag = non_fetch_tags[0] if non_fetch_tags else (status_lower or prov_lower or non_fetch_time_field or "metadata")
+        if non_fetch_time_field == "discovered_at_real":
+            category = "DISCOVERY_METADATA"
+        elif non_fetch_time_field in {"migrated_at_real", "transferred_at_real"}:
+            category = "MIGRATION_OR_TRANSFER_REPORT"
+        elif non_fetch_time_field == "inventoried_at_real":
+            category = "INVENTORY_OR_HASH_MANIFEST"
+        else:
+            category = _non_fetch_category_from_tag(tag)
+        return (
+            False,
+            "CONFIRMED_NON_FETCH",
+            category,
+            f"Confirmed non-fetch metadata ({category}) at {relative_path} ({locator})",
+        )
+
+    if artifact_role == "NON_FETCH_ARTIFACT" and artifact_category is not None:
+        return (
+            False,
+            "CONFIRMED_NON_FETCH",
+            artifact_category,
+            f"Confirmed non-fetch artifact {relative_path} ({locator}) excluded from retrievals",
+        )
+
+    return (
+        False,
+        "UNVERIFIED_INSUFFICIENT_BASIS",
+        "INSUFFICIENT_FETCH_EVIDENCE",
+        f"Unverified hash-matched record lacking fetch contract or correlated acquisition evidence at {relative_path} ({locator})",
+    )
+
+
+def outcome_block(record: Mapping[str, Any], reclassified: set[str], *, missing_review: bool) -> str | None:
+    if record.get("acquisition_event_id") in reclassified:
+        return "SOFT404_CANONICAL_V2"
+    historical = record.get("provenance_status")
+    status = record.get("status")
+    http = record.get("http_status")
+    if historical not in (None, "complete") or status not in (None, "SUCCESS"):
+        return "FAILURE_OR_CONFLICT"
+    if record.get("error") or record.get("failure_reason") or (
+        http is not None and (type(http) is not int or not 200 <= http < 300)
+    ):
+        return "FAILURE_OR_CONFLICT"
+    if missing_review or (historical != "complete" and status != "SUCCESS"):
+        return "MISSING_OUTCOME_EVIDENCE"
+    return None
 
 
 def _recovery_row(
@@ -224,12 +834,16 @@ def _recovery_row(
     evidence_path: str,
     evidence_locator: str,
     evidence_file_sha256: str,
+    reclassified: set[str],
+    missing_review: bool,
 ) -> dict[str, Any]:
     source_id, _ = _first_string(record, "source_id")
     requested_url, _ = _first_string(record, "requested_url", "url", "archive_uri")
     final_url, _ = _first_string(record, "final_url")
     retrieved_at_real, _ = _first_string(record, "retrieved_at_real")
-    archive_datetime, _ = _first_string(record, "archive_datetime", "archive_or_revision_datetime")
+    archive_datetime = _normalize_capture_datetime(
+        record, evidence_path=evidence_path, evidence_locator=evidence_locator
+    )
     recorded_event_at, recorded_event_time_field = _first_string(
         record, "retrieved_at_real", "ingested_at_real", "discovered_at_real", "event_at_real"
     )
@@ -254,8 +868,9 @@ def _recovery_row(
             if timestamp.tzinfo is None or timestamp.utcoffset() is None:
                 provenance_status = "INVALID_ACQUISITION_TIME_MISSING_TZ"
             else:
-                strict = True
-                provenance_status = "VERIFIED_ACQUISITION_EVIDENCE"
+                block = outcome_block(record, reclassified, missing_review=missing_review)
+                strict = block is None
+                provenance_status = f"{ELIGIBILITY_RULE}:{block}" if block else "VERIFIED_ACQUISITION_EVIDENCE"
         except ValueError:
             provenance_status = "INVALID_ACQUISITION_TIME_FORMAT"
     elif source_id and (requested_url or final_url):
@@ -281,13 +896,282 @@ def _recovery_row(
     )
 
 
-def scan_acquisition_evidence(repo_root: Path, raw_hashes: set[str]) -> tuple[list[dict[str, Any]], list[str]]:
+_EVENT_ID_NAMESPACE_MAP = {
+    "attempt_id": "attempt",
+    "acquisition_event_id": "acquisition_event",
+    "retrieval_id": "retrieval",
+    "request_id": "request",
+    "event_id": "event",
+}
+
+
+def _extract_event_identity(
+    relative_path: str,
+    record: Mapping[str, Any],
+) -> tuple[tuple[str, str, str] | None, str]:
+    """Return a versioned run-scoped producer identity key or an explicit reason if unmergable."""
+    run_scope, _ = _first_string(record, "run_id")
+    if run_scope is None:
+        parts = PurePosixPath(relative_path).parts
+        if len(parts) >= 4 and parts[0] == "data" and parts[1] == "stage_4_4_runs" and parts[2]:
+            run_scope = f"stage_4_4_runs/{parts[2]}"
+    event_identifier, id_field = _first_string(
+        record, "attempt_id", "acquisition_event_id", "retrieval_id", "request_id", "event_id"
+    )
+    if run_scope is None and event_identifier is None:
+        return None, "Record lacks both run_id scope and producer event identifier; kept separate."
+    if run_scope is None:
+        return (
+            None,
+            f"Record has {id_field}={event_identifier!r} without run_id scope; kept separate instead of guessing cross-log identity.",
+        )
+    if event_identifier is None:
+        return None, f"Record has run_scope={run_scope!r} without producer event identifier; kept separate."
+    return (run_scope, _EVENT_ID_NAMESPACE_MAP[id_field], event_identifier), "run_scoped_producer_identity"
+
+
+def _utc_comparable_timestamp(raw_value: str | None) -> tuple[str, str | None]:
+    if raw_value is None:
+        return ("NONE", None)
+    try:
+        return ("UTC", _parse_aware_utc(raw_value).isoformat())
+    except (ContractError, ValueError):
+        return ("RAW_INVALID", raw_value)
+
+
+def _candidate_consistency_fields(row: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str, Any]:
+    err_val, _ = _first_string(record, "error")
+    fail_val, _ = _first_string(record, "failure_reason")
+    return {
+        "raw_blob_sha256": row.get("raw_blob_sha256"),
+        "source_id": row.get("source_id"),
+        "requested_url": row.get("requested_url"),
+        "final_url": row.get("final_url"),
+        "retrieved_at_utc": _utc_comparable_timestamp(row.get("retrieved_at_real")),
+        "archive_utc": _utc_comparable_timestamp(row.get("archive_datetime")),
+        "outcome": (
+            row.get("strict_source_input_eligible"),
+            row.get("provenance_status"),
+            record.get("http_status"),
+            err_val,
+            fail_val,
+        ),
+    }
+
+
+def _reconcile_event_candidates(
+    candidates: list[dict[str, Any]],
+    *,
+    unclassified_archive_records: list[dict[str, Any]] | None,
+    event_merge_records: list[dict[str, Any]] | None,
+) -> list[dict[str, Any]]:
+    """Conditionally merge run-scoped producer records, fail-closing conflicts and preserving all locators."""
+    by_identity: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    recoveries: list[dict[str, Any]] = []
+
+    for candidate in candidates:
+        identity_key = candidate["identity_key"]
+        if identity_key is None:
+            row = candidate["row"]
+            recoveries.append(row)
+            if unclassified_archive_records is not None and candidate["has_unclassified_archive"]:
+                unclassified_archive_records.append(
+                    {
+                        "retrieval_id": row["retrieval_id"],
+                        "raw_blob_sha256": row["raw_blob_sha256"],
+                        "evidence_path": row["evidence_path"],
+                        "evidence_locator": row["evidence_locator"],
+                    }
+                )
+            if event_merge_records is not None:
+                event_merge_records.append(
+                    {
+                        "kind": "INSUFFICIENT_IDENTITY",
+                        "retrieval_id": row["retrieval_id"],
+                        "raw_blob_sha256": row["raw_blob_sha256"],
+                        "evidence_path": row["evidence_path"],
+                        "evidence_locator": row["evidence_locator"],
+                        "evidence_file_sha256": row["evidence_file_sha256"],
+                        "evidence_record_sha256": row["evidence_record_sha256"],
+                        "reason": candidate["identity_reason"],
+                    }
+                )
+        else:
+            by_identity[identity_key].append(candidate)
+
+    for identity_key, group in sorted(by_identity.items()):
+        run_scope, id_namespace, event_identifier = identity_key
+        event_key_str = canonical_json(
+            {
+                "rule_version": RETRIEVAL_IDENTITY_RULE_VERSION,
+                "run_scope": run_scope,
+                "id_namespace": id_namespace,
+                "event_identifier": event_identifier,
+            }
+        )
+        ordered = sorted(
+            group,
+            key=lambda item: (
+                item["row"]["evidence_path"],
+                item["row"]["evidence_locator"],
+                item["row"]["evidence_record_sha256"],
+            ),
+        )
+        signatures = [_candidate_consistency_fields(item["row"], item["record"]) for item in ordered]
+        conflicting_fields = [
+            field
+            for field in signatures[0]
+            if len({repr(sig[field]) for sig in signatures}) > 1
+        ]
+        if conflicting_fields:
+            blocked_rows: list[dict[str, Any]] = []
+            for item in ordered:
+                blocked = {
+                    **item["row"],
+                    "strict_source_input_eligible": False,
+                    "provenance_status": f"{ELIGIBILITY_RULE}:CONFLICTING_EVENT_EVIDENCE",
+                }
+                recoveries.append(blocked)
+                blocked_rows.append(blocked)
+                if unclassified_archive_records is not None and item["has_unclassified_archive"]:
+                    unclassified_archive_records.append(
+                        {
+                            "retrieval_id": blocked["retrieval_id"],
+                            "raw_blob_sha256": blocked["raw_blob_sha256"],
+                            "evidence_path": blocked["evidence_path"],
+                            "evidence_locator": blocked["evidence_locator"],
+                        }
+                    )
+            if event_merge_records is not None:
+                event_merge_records.append(
+                    {
+                        "kind": "CONFLICTING_EVENT",
+                        "event_identity_key": event_key_str,
+                        "run_scope": run_scope,
+                        "id_namespace": id_namespace,
+                        "event_identifier": event_identifier,
+                        "conflicting_fields": conflicting_fields,
+                        "records": [
+                            {
+                                "retrieval_id": row["retrieval_id"],
+                                "raw_blob_sha256": row["raw_blob_sha256"],
+                                "evidence_path": row["evidence_path"],
+                                "evidence_locator": row["evidence_locator"],
+                                "evidence_file_sha256": row["evidence_file_sha256"],
+                                "evidence_record_sha256": row["evidence_record_sha256"],
+                            }
+                            for row in blocked_rows
+                        ],
+                    }
+                )
+            continue
+
+        merged_rid = stable_id(
+            "retrieval",
+            {
+                "rule_version": RETRIEVAL_IDENTITY_RULE_VERSION,
+                "run_scope": run_scope,
+                "id_namespace": id_namespace,
+                "event_identifier": event_identifier,
+            },
+        )
+        representative = {**ordered[0]["row"], "retrieval_id": merged_rid}
+        recoveries.append(representative)
+        if unclassified_archive_records is not None and any(item["has_unclassified_archive"] for item in ordered):
+            unclassified_archive_records.append(
+                {
+                    "retrieval_id": merged_rid,
+                    "raw_blob_sha256": representative["raw_blob_sha256"],
+                    "evidence_path": representative["evidence_path"],
+                    "evidence_locator": representative["evidence_locator"],
+                }
+            )
+        if event_merge_records is not None and len(ordered) > 1:
+            event_merge_records.append(
+                {
+                    "kind": "MERGED_EVIDENCE_REFS",
+                    "retrieval_id": merged_rid,
+                    "raw_blob_sha256": representative["raw_blob_sha256"],
+                    "event_identity_key": event_key_str,
+                    "run_scope": run_scope,
+                    "id_namespace": id_namespace,
+                    "event_identifier": event_identifier,
+                    "refs": [
+                        {
+                            "role": "PRIMARY" if idx == 0 else "CORROBORATING",
+                            "evidence_path": item["row"]["evidence_path"],
+                            "evidence_locator": item["row"]["evidence_locator"],
+                            "evidence_file_sha256": item["row"]["evidence_file_sha256"],
+                            "evidence_record_sha256": item["row"]["evidence_record_sha256"],
+                        }
+                        for idx, item in enumerate(ordered)
+                    ],
+                }
+            )
+    return recoveries
+
+
+def scan_acquisition_evidence(
+    repo_root: Path,
+    raw_hashes: set[str],
+    *,
+    unclassified_archive_records: list[dict[str, Any]] | None = None,
+    non_fetch_metadata_records: list[dict[str, Any]] | None = None,
+    event_merge_records: list[dict[str, Any]] | None = None,
+) -> tuple[list[dict[str, Any]], list[str]]:
     """Recover only direct hash-linked evidence; mtime and page metadata are never consulted."""
 
-    recoveries: list[dict[str, Any]] = []
+    candidates: list[dict[str, Any]] = []
     scan_errors: list[str] = []
+    review = repo_root / CANONICAL_REVIEW
+    reviewed = review.is_file()
+    reclassified = set(pq.read_table(review, columns=["acquisition_event_id"]).column(0).to_pylist()) if reviewed else set()
+    historical_review_verified = reviewed and sha256_file(review) == V31_REVIEW_SHA256
+
+    def _collect(
+        raw_hash: str,
+        record: dict[str, Any],
+        relative: str,
+        locator: str,
+        evidence_sha256: str,
+        missing_review: bool,
+        *,
+        payload: Any = None,
+    ) -> None:
+        is_fetch, outcome, metadata_category, metadata_reason = _classify_evidence_record(
+            relative, locator, record, payload=payload
+        )
+        if not is_fetch:
+            if non_fetch_metadata_records is not None:
+                non_fetch_metadata_records.append(
+                    {
+                        "raw_blob_sha256": raw_hash,
+                        "classification_outcome": outcome,
+                        "metadata_category": metadata_category,
+                        "reason": metadata_reason,
+                        "evidence_path": relative,
+                        "evidence_locator": locator,
+                        "evidence_file_sha256": evidence_sha256,
+                        "evidence_record_sha256": sha256_json(record),
+                    }
+                )
+            return
+        row = _recovery_row(raw_hash, record, relative, locator, evidence_sha256, reclassified, missing_review)
+        identity_key, identity_reason = _extract_event_identity(relative, record)
+        candidates.append(
+            {
+                "row": row,
+                "record": record,
+                "identity_key": identity_key,
+                "identity_reason": identity_reason,
+                "has_unclassified_archive": _has_unclassified_archive_or_revision(record),
+            }
+        )
+
     for path in _evidence_files(repo_root):
         relative = repo_relative(path, repo_root)
+        batch = relative.startswith("data/stage_4_4_runs/stage4_4_prod_batch_")
+        missing_review = batch and not historical_review_verified
         try:
             evidence_sha256 = sha256_file(path)
             if path.suffix.lower() == ".jsonl":
@@ -302,14 +1186,27 @@ def scan_acquisition_evidence(repo_root: Path, raw_hashes: set[str]) -> tuple[li
                         if not isinstance(record, dict):
                             continue
                         for raw_hash in sorted(_matched_hashes(record, raw_hashes)):
-                            recoveries.append(_recovery_row(raw_hash, record, relative, f"line:{line_number}", evidence_sha256))
+                            _collect(raw_hash, record, relative, f"line:{line_number}", evidence_sha256, missing_review)
             else:
                 payload = json.loads(path.read_text(encoding="utf-8"))
                 for record, locator in _iter_json_records(payload):
                     for raw_hash in sorted(_matched_hashes(record, raw_hashes)):
-                        recoveries.append(_recovery_row(raw_hash, record, relative, locator, evidence_sha256))
+                        _collect(
+                            raw_hash,
+                            record,
+                            relative,
+                            locator,
+                            evidence_sha256,
+                            missing_review,
+                            payload=payload,
+                        )
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             scan_errors.append(f"{relative}: {type(exc).__name__}: {exc}")
+    recoveries = _reconcile_event_candidates(
+        candidates,
+        unclassified_archive_records=unclassified_archive_records,
+        event_merge_records=event_merge_records,
+    )
     recoveries.sort(key=lambda row: (row["raw_blob_sha256"], row["evidence_path"], row["evidence_locator"], row["retrieval_id"]))
     return recoveries, scan_errors
 
@@ -372,7 +1269,17 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
             }
         )
     raw_hashes = {info["raw_blob_sha256"] for info in raw_infos if info["raw_blob_sha256"]}
-    recovery_rows, recovery_scan_errors = scan_acquisition_evidence(repo_root, raw_hashes)
+    unclassified_archive_records: list[dict[str, Any]] = []
+    non_fetch_metadata_records: list[dict[str, Any]] = []
+    event_merge_records: list[dict[str, Any]] = []
+    recovery_rows, recovery_scan_errors = scan_acquisition_evidence(
+        repo_root,
+        raw_hashes,
+        unclassified_archive_records=unclassified_archive_records,
+        non_fetch_metadata_records=non_fetch_metadata_records,
+        event_merge_records=event_merge_records,
+    )
+    unclassified_archive_ids = {item["retrieval_id"] for item in unclassified_archive_records}
     recoveries_by_hash: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in recovery_rows:
         recoveries_by_hash[row["raw_blob_sha256"]].append(row)
@@ -398,7 +1305,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         elif recoveries:
             source_status = "PARTIAL_ACQUISITION_EVIDENCE"
             strict = False
-            unknown_reason = "Evidence record is hash-linked but lacks a required acquisition field"
+            unknown_reason = "No eligible acquisition: " + ", ".join(sorted({r["provenance_status"] for r in recoveries}))
         else:
             source_status = "UNRESOLVED_NO_ACQUISITION_EVIDENCE"
             strict = False
@@ -508,6 +1415,12 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
             )
             for field_name in ("source_id", "requested_url", "final_url", "retrieved_at_real", "archive_datetime"):
                 value = retrieval[field_name]
+                reason = retrieval["provenance_status"]
+                if field_name == "archive_datetime" and retrieval["retrieval_id"] in unclassified_archive_ids:
+                    reason = (
+                        f"{reason}: UNCLASSIFIED_ARCHIVE_OR_REVISION_DATETIME "
+                        "(archive_or_revision_datetime lacks capture/revision basis)"
+                    )
                 provenance_rows.append(
                     make_row(
                         "provenance_recovery_ledger",
@@ -516,7 +1429,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                         field_name=field_name,
                         recovered_value=value,
                         recovery_status="RECOVERED" if value else "UNKNOWN",
-                        reason=retrieval["provenance_status"],
+                        reason=reason,
                         evidence_path=retrieval["evidence_path"],
                         evidence_locator=retrieval["evidence_locator"],
                         evidence_file_sha256=retrieval["evidence_file_sha256"],
@@ -532,17 +1445,28 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         if info["raw_kind"] != "RAW_BLOB" or info["read_status"] != "OK":
             continue
         raw_hash = info["raw_blob_sha256"]
+        if not inventory["strict_input_eligible"] and any(
+            r["provenance_status"].startswith(ELIGIBILITY_RULE + ":") for r in recoveries_by_hash.get(raw_hash, [])
+        ):
+            continue
         if raw_hash not in extraction_cache:
             extraction_cache[raw_hash] = extract_body(info["path"], info["content_type_detected"])
         extraction = extraction_cache[raw_hash]
         body_variant_id = None
         exact_cluster_id = None
         if extraction["body_text"]:
-            body_sha256 = sha256_text(extraction["body_text"])
+            clean_text = normalize_clean_text(extraction["body_text"], IDENTITY_NORMALIZATION_VERSION)
+            body_sha256 = sha256_text(clean_text)
             body_blob_path = run_dir / "body_blobs" / "sha256" / body_sha256[:2] / f"{body_sha256}.txt"
-            write_text_cas(body_blob_path, extraction["body_text"], body_sha256)
+            write_text_cas(body_blob_path, clean_text, body_sha256)
             body_variant_id = stable_id(
-                "bodyvariant", {"body_text_sha256": body_sha256, "parser_version": PARSER_VERSION, "parser_fingerprint": _package_parser_fingerprint()}
+                "bodyvariant",
+                {
+                    "body_text_sha256": body_sha256,
+                    "parser_version": PARSER_VERSION,
+                    "parser_fingerprint": _package_parser_fingerprint(),
+                    "normalization_version": IDENTITY_NORMALIZATION_VERSION,
+                },
             )
             exact_cluster_id = stable_id("cluster", {"type": "EXACT_BODY_SHA256_V1", "body_text_sha256": body_sha256})
             body_variant_rows_by_id.setdefault(
@@ -556,9 +1480,10 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                     parser_fingerprint_sha256=_package_parser_fingerprint(),
                     decoder=extraction["decoder"],
                     selector=extraction["selector"],
-                    text_char_count=len(extraction["body_text"]),
+                    text_char_count=len(clean_text),
                     extraction_status=extraction["extraction_status"],
                     quality_flags_json=canonical_json(extraction["quality_flags"]),
+                    normalization_version=IDENTITY_NORMALIZATION_VERSION,
                 ),
             )
         else:
@@ -667,6 +1592,220 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                 recommended_next_action="Inspect the listed evidence file; no recovery was inferred from an unreadable record.",
             )
         )
+    for item in unclassified_archive_records:
+        missing_rows.append(
+            make_row(
+                "missing_coverage_ledger",
+                issue_id=stable_id(
+                    "issue",
+                    {"kind": "unclassified_archive_or_revision_datetime", "retrieval_id": item["retrieval_id"]},
+                ),
+                issue_type="UNCLASSIFIED_ARCHIVE_OR_REVISION_DATETIME",
+                raw_candidate_id=None,
+                raw_blob_sha256=item["raw_blob_sha256"],
+                severity="REVIEW",
+                blocks_strict_input=False,
+                reason=(
+                    f"Retrieval {item['retrieval_id']} at {item['evidence_path']} ({item['evidence_locator']}) "
+                    "carries archive_or_revision_datetime without capture-vs-revision classification basis; "
+                    "archive_datetime kept null."
+                ),
+                recommended_next_action=(
+                    "Do not promote archive_or_revision_datetime to archive_datetime without a versioned "
+                    "capture-vs-revision classification adapter."
+                ),
+            )
+        )
+    for item in non_fetch_metadata_records:
+        outcome = item["classification_outcome"]
+        if outcome == "CONFLICTING_EVIDENCE":
+            field_name = "conflicting_blob_reference"
+            recovery_status = "CONFLICTING_EVIDENCE_NEEDS_REVIEW"
+            missing_rows.append(
+                make_row(
+                    "missing_coverage_ledger",
+                    issue_id=stable_id(
+                        "issue",
+                        {
+                            "kind": "conflicting_fetch_vs_metadata_evidence",
+                            "raw_blob_sha256": item["raw_blob_sha256"],
+                            "evidence_path": item["evidence_path"],
+                            "evidence_locator": item["evidence_locator"],
+                            "record_sha256": item["evidence_record_sha256"],
+                        },
+                    ),
+                    issue_type="CONFLICTING_FETCH_VS_METADATA_EVIDENCE",
+                    raw_candidate_id=None,
+                    raw_blob_sha256=item["raw_blob_sha256"],
+                    severity="REVIEW",
+                    blocks_strict_input=False,
+                    reason=(
+                        f"{item['reason']} (record_sha256={item['evidence_record_sha256']}); "
+                        "excluded from retrievals pending review."
+                    ),
+                    recommended_next_action=(
+                        "Inspect the conflicting artifact and record evidence before certifying whether a fetch event occurred."
+                    ),
+                )
+            )
+        elif outcome == "UNVERIFIED_INSUFFICIENT_BASIS":
+            field_name = "unclassified_blob_reference"
+            recovery_status = "INSUFFICIENT_FETCH_EVIDENCE_UNVERIFIED"
+        else:
+            field_name = "non_fetch_blob_reference"
+            recovery_status = f"NON_FETCH_METADATA:{item['metadata_category']}"
+        provenance_rows.append(
+            make_row(
+                "provenance_recovery_ledger",
+                ledger_id=stable_id(
+                    "provenance",
+                    {
+                        "kind": field_name,
+                        "raw_blob_sha256": item["raw_blob_sha256"],
+                        "evidence_path": item["evidence_path"],
+                        "evidence_locator": item["evidence_locator"],
+                        "record_sha256": item["evidence_record_sha256"],
+                    },
+                ),
+                raw_blob_sha256=item["raw_blob_sha256"],
+                field_name=field_name,
+                recovered_value=item["raw_blob_sha256"],
+                recovery_status=recovery_status,
+                reason=(
+                    f"{item['reason']} (record_sha256={item['evidence_record_sha256']}); "
+                    "preserved for traceability and excluded from retrievals."
+                ),
+                evidence_path=item["evidence_path"],
+                evidence_locator=item["evidence_locator"],
+                evidence_file_sha256=item["evidence_file_sha256"],
+            )
+        )
+    for event_item in event_merge_records:
+        kind = event_item["kind"]
+        if kind == "MERGED_EVIDENCE_REFS":
+            for ref in event_item["refs"]:
+                role = ref["role"]
+                status = (
+                    "RETRIEVAL_EVIDENCE_PRIMARY" if role == "PRIMARY" else "RETRIEVAL_EVIDENCE_CORROBORATING"
+                )
+                metadata = canonical_json(
+                    {
+                        "rule_version": RETRIEVAL_IDENTITY_RULE_VERSION,
+                        "event_identity_key": event_item["event_identity_key"],
+                        "run_scope": event_item["run_scope"],
+                        "id_namespace": event_item["id_namespace"],
+                        "event_identifier": event_item["event_identifier"],
+                        "evidence_record_sha256": ref["evidence_record_sha256"],
+                        "role": role,
+                    }
+                )
+                provenance_rows.append(
+                    make_row(
+                        "provenance_recovery_ledger",
+                        ledger_id=stable_id(
+                            "provenance",
+                            {
+                                "kind": "retrieval_evidence_reference",
+                                "retrieval_id": event_item["retrieval_id"],
+                                "evidence_path": ref["evidence_path"],
+                                "evidence_locator": ref["evidence_locator"],
+                                "record_sha256": ref["evidence_record_sha256"],
+                            },
+                        ),
+                        raw_blob_sha256=event_item["raw_blob_sha256"],
+                        field_name="retrieval_evidence_reference",
+                        recovered_value=event_item["retrieval_id"],
+                        recovery_status=status,
+                        reason=metadata,
+                        evidence_path=ref["evidence_path"],
+                        evidence_locator=ref["evidence_locator"],
+                        evidence_file_sha256=ref["evidence_file_sha256"],
+                    )
+                )
+        elif kind == "INSUFFICIENT_IDENTITY":
+            provenance_rows.append(
+                make_row(
+                    "provenance_recovery_ledger",
+                    ledger_id=stable_id(
+                        "provenance",
+                        {
+                            "kind": "event_identity_basis",
+                            "retrieval_id": event_item["retrieval_id"],
+                            "evidence_path": event_item["evidence_path"],
+                            "evidence_locator": event_item["evidence_locator"],
+                            "record_sha256": event_item["evidence_record_sha256"],
+                        },
+                    ),
+                    raw_blob_sha256=event_item["raw_blob_sha256"],
+                    field_name="event_identity_basis",
+                    recovered_value=event_item["retrieval_id"],
+                    recovery_status="EVENT_IDENTITY_INSUFFICIENT_KEPT_SEPARATE",
+                    reason=event_item["reason"],
+                    evidence_path=event_item["evidence_path"],
+                    evidence_locator=event_item["evidence_locator"],
+                    evidence_file_sha256=event_item["evidence_file_sha256"],
+                )
+            )
+        elif kind == "CONFLICTING_EVENT":
+            locators = [f"{r['evidence_path']} ({r['evidence_locator']})" for r in event_item["records"]]
+            missing_rows.append(
+                make_row(
+                    "missing_coverage_ledger",
+                    issue_id=stable_id(
+                        "issue",
+                        {
+                            "kind": "conflicting_event_identity_evidence",
+                            "event_identity_key": event_item["event_identity_key"],
+                            "conflicting_fields": event_item["conflicting_fields"],
+                            "records": event_item["records"],
+                        },
+                    ),
+                    issue_type="CONFLICTING_EVENT_IDENTITY_EVIDENCE",
+                    raw_candidate_id=None,
+                    raw_blob_sha256=event_item["records"][0]["raw_blob_sha256"],
+                    severity="BLOCKER",
+                    blocks_strict_input=True,
+                    reason=(
+                        f"Event identity ({event_item['run_scope']}, {event_item['id_namespace']}={event_item['event_identifier']}) "
+                        f"has conflicting fields {canonical_json(event_item['conflicting_fields'])} across {canonical_json(locators)}; "
+                        "entire group blocked from strict input."
+                    ),
+                    recommended_next_action=(
+                        "Inspect all cited log records sharing this event identity; do not pick a winner."
+                    ),
+                )
+            )
+            for rec_ref in event_item["records"]:
+                provenance_rows.append(
+                    make_row(
+                        "provenance_recovery_ledger",
+                        ledger_id=stable_id(
+                            "provenance",
+                            {
+                                "kind": "conflicting_event_evidence",
+                                "retrieval_id": rec_ref["retrieval_id"],
+                                "evidence_path": rec_ref["evidence_path"],
+                                "evidence_locator": rec_ref["evidence_locator"],
+                                "record_sha256": rec_ref["evidence_record_sha256"],
+                            },
+                        ),
+                        raw_blob_sha256=rec_ref["raw_blob_sha256"],
+                        field_name="conflicting_event_evidence",
+                        recovered_value=rec_ref["retrieval_id"],
+                        recovery_status="CONFLICTING_EVENT_EVIDENCE_BLOCKED",
+                        reason=canonical_json(
+                            {
+                                "rule_version": RETRIEVAL_IDENTITY_RULE_VERSION,
+                                "event_identity_key": event_item["event_identity_key"],
+                                "conflicting_fields": event_item["conflicting_fields"],
+                                "evidence_record_sha256": rec_ref["evidence_record_sha256"],
+                            }
+                        ),
+                        evidence_path=rec_ref["evidence_path"],
+                        evidence_locator=rec_ref["evidence_locator"],
+                        evidence_file_sha256=rec_ref["evidence_file_sha256"],
+                    )
+                )
 
     raw_blob_count = len({row["raw_blob_sha256"] for row in raw_inventory_rows if row["raw_blob_sha256"]})
     coverage_rows = [
@@ -684,7 +1823,16 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         )
     ]
 
+    source_registry_rows = load_source_registry_rows(repo_root)
+    raw_source_version_rows, rsv_missing = build_raw_source_version_rows(
+        recovery_rows, raw_inventory_rows, source_registry_rows
+    )
+    missing_rows.extend(rsv_missing)
+    revision_edge_rows, unresolved_order_rows = derive_source_revision_edges(recovery_rows, raw_source_version_rows)
+    missing_rows.extend(unresolved_order_rows)
     table_rows = {
+        "source_registry": source_registry_rows,
+        "raw_source_versions": raw_source_version_rows,
         "raw_inventory": sorted(raw_inventory_rows, key=lambda row: row["relative_path"]),
         "raw_hash_audit": sorted(hash_audit_rows, key=lambda row: row["relative_path"]),
         "retrievals": recovery_rows,
@@ -694,6 +1842,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         "document_memberships": sorted(memberships, key=lambda row: row["membership_id"]),
         "document_clusters": cluster_rows,
         "lineage_edges": [],
+        "source_revision_edges": revision_edge_rows,
         "near_duplicate_candidates": near_duplicate_rows,
         "missing_coverage_ledger": sorted(missing_rows, key=lambda row: row["issue_id"]),
         "coverage_ledger": coverage_rows,
@@ -701,6 +1850,26 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
     table_manifests = {
         table_name: write_parquet_immutable(run_dir / "tables" / f"{table_name}.parquet", table_name, rows)
         for table_name, rows in table_rows.items()
+    }
+
+    # §8.11 raw_hash_manifest.json: per-path entries live in raw_hash_audit; this JSON pins that table and the scope.
+    blob_rows = [row for row in raw_inventory_rows if row["raw_kind"] == "RAW_BLOB"]
+    audit_manifest = table_manifests["raw_hash_audit"]
+    raw_hash_manifest_semantic = {
+        "manifest_version": RAW_HASH_MANIFEST_VERSION,
+        "run_id": run_id,
+        "raw_blob_scope": BLOB_SCOPE_RELATIVE.as_posix(),
+        "entry_scope_rule": "raw_inventory rows with raw_kind == RAW_BLOB; body text blobs are a separate artifact",
+        "detail_table": {
+            "path": "tables/raw_hash_audit.parquet",
+            "table_name": "raw_hash_audit",
+            "row_count": audit_manifest["row_count"],
+            "semantic_sha256": audit_manifest["semantic_sha256"],
+            "physical_sha256": audit_manifest["physical_sha256_computed_at_real"],
+        },
+        "raw_blob_entry_count": len(blob_rows),
+        "raw_blob_read_error_count": sum(row["read_status"] != "OK" for row in blob_rows),
+        "distinct_raw_blob_sha256_count": len({row["raw_blob_sha256"] for row in blob_rows if row["raw_blob_sha256"]}),
     }
 
     source_lock = inspect_source_lock(repo_root)
@@ -730,7 +1899,11 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         "config_bundle_status": proposed_bundle.get("status"),
         "stage_4_3_reconciliation_status": stage_4_3.get("status"),
         "table_semantic_hashes": {name: manifest["semantic_sha256"] for name, manifest in table_manifests.items()},
+        "eligibility_rule_version": ELIGIBILITY_RULE,
+        "canonical_review_sha256": sha256_file(repo_root / CANONICAL_REVIEW) if (repo_root / CANONICAL_REVIEW).is_file() else None,
         "raw_summary": {
+            "source_registry": len(source_registry_rows),
+            "raw_source_versions": len(raw_source_version_rows),
             "raw_paths": len(raw_inventory_rows),
             "distinct_raw_hashes": raw_blob_count,
             "strict_raw_paths": strict_raw_count,
@@ -763,11 +1936,47 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         "semantic_sha256": sha256_json(readiness_semantic),
     }
     write_json_immutable(run_dir / "reports" / "input_readiness_report.json", readiness)
+    # Written after input_lock so a conflicting rerun of a historical run adds nothing to it.
+    raw_hash_manifest_path = run_dir / RAW_HASH_MANIFEST_RELATIVE
+    raw_hash_manifest_write = write_json_immutable(
+        raw_hash_manifest_path,
+        {**raw_hash_manifest_semantic, "semantic_sha256": sha256_json(raw_hash_manifest_semantic)},
+    )
+
+    def _table_ref(name: str) -> dict[str, Any]:
+        return {
+            "path": f"tables/{name}.parquet",
+            "table_name": name,
+            "row_count": table_manifests[name]["row_count"],
+            "semantic_sha256": table_manifests[name]["semantic_sha256"],
+            "physical_sha256": table_manifests[name]["physical_sha256_computed_at_real"],
+        }
+
+    revision_manifest_semantic = {
+        "manifest_version": SOURCE_REVISION_EDGES_MANIFEST_VERSION,
+        "run_id": run_id,
+        "rule_version": SOURCE_REVISION_EDGE_RULE_VERSION,
+        "input_tables": {name: _table_ref(name) for name in ("retrievals", "raw_source_versions")},
+        "output_table": _table_ref("source_revision_edges"),
+        "eligibility_rule_version": ELIGIBILITY_RULE,
+        "strict_observation_count": sum(row.get("strict_source_input_eligible") is True for row in recovery_rows),
+        "edge_count": len(revision_edge_rows),
+        "unresolved_order_issue_ids": [row["issue_id"] for row in unresolved_order_rows],
+    }
+    revision_manifest_path = run_dir / SOURCE_REVISION_EDGES_MANIFEST_RELATIVE
+    write_json_immutable(
+        revision_manifest_path,
+        {**revision_manifest_semantic, "semantic_sha256": sha256_json(revision_manifest_semantic)},
+    )
     create_stage_manifest(
         repo_root, run_id, "inventory",
         output_artifacts=[
             {"table": name, "path": str(run_dir / "tables" / f"{name}.parquet"), "count": len(rows)}
             for name, rows in table_rows.items()
+        ],
+        output_manifests=[
+            {"path": str(raw_hash_manifest_path), "contract_version": RAW_HASH_MANIFEST_VERSION},
+            {"path": str(revision_manifest_path), "contract_version": SOURCE_REVISION_EDGES_MANIFEST_VERSION},
         ],
         conservation_metrics={"raw_paths": len(raw_inventory_rows), "retrievals": len(recovery_rows)},
     )
@@ -787,4 +1996,5 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         "raw_summary": input_lock_semantic["raw_summary"],
         "stage_4_3_status": stage_4_3.get("status"),
         "table_write_statuses": {name: manifest["write_status"] for name, manifest in table_manifests.items()},
+        "raw_hash_manifest_write_status": raw_hash_manifest_write["status"],
     }
