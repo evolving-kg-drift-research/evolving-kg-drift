@@ -1,0 +1,5 @@
+retrievals VERIFIED under M1-RETRIEVAL-01 row rules; row_count = 20698
+source_versions VERIFIED under M1-RETRIEVAL-01 row rules; row_count = 20698
+strict retrieval rows: 5271 | strict source versions: 5271
+link checks only (files=False): issues = 0 []
+file checks (files=True): issues = 5271 {'EVIDENCE_FILE_MISSING': 5271}

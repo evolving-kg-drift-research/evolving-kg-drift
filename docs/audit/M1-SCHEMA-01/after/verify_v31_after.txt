@@ -1,0 +1,3 @@
+retrievals VERIFIED; manifest row_count = 20698
+source_versions VERIFIED; manifest row_count = 20698
+Schema.equals distinguishes nullable flag: True

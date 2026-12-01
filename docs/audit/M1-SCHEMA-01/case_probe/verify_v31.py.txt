@@ -1,0 +1,22 @@
+"""Read-only: do existing v3.1 retrieval parts still pass verify_parquet_artifact? (M1-SCHEMA-01). Not part of the repo."""
+import sys
+from pathlib import Path
+
+REPO = Path("/mnt/d/User/HUCE/HK1_2627/3. MLOps+/Code/evolving-kg-drift")
+sys.path[:0] = [str(REPO / "src"), str(REPO)]
+
+import pyarrow as pa  # noqa: E402
+
+from kg_pipeline.storage import verify_parquet_artifact  # noqa: E402
+
+tables = REPO / "data/evolving_kg_downstream_v3_1/tables"
+for name in ("retrievals", "source_versions"):
+    try:
+        manifest = verify_parquet_artifact(tables / f"{name}.parquet", name)
+        print(name, "VERIFIED; manifest row_count =", manifest["row_count"])
+    except Exception as exc:  # noqa: BLE001 - probe reports the exact refusal
+        print(name, "REFUSED:", type(exc).__name__, str(exc)[:200])
+
+nullable_true = pa.schema([pa.field("x", pa.string(), nullable=True)])
+nullable_false = pa.schema([pa.field("x", pa.string(), nullable=False)])
+print("Schema.equals distinguishes nullable flag:", not nullable_true.equals(nullable_false, check_metadata=False))

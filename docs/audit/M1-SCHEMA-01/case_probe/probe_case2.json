@@ -1,0 +1,166 @@
+{
+  "blobs": 5168,
+  "strict_rows_per_blob_histogram": [
+    [
+      1,
+      5105
+    ],
+    [
+      2,
+      59
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      14,
+      1
+    ],
+    [
+      25,
+      1
+    ]
+  ],
+  "blobs_with_two_or_more_strict_rows": 63,
+  "distinct_final_urls_among_those": [
+    [
+      1,
+      61
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      22,
+      1
+    ]
+  ],
+  "distinct_source_ids_among_those": [
+    [
+      1,
+      63
+    ]
+  ],
+  "distinct_retrieved_at_among_those": [
+    [
+      2,
+      59
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      12,
+      1
+    ],
+    [
+      25,
+      1
+    ]
+  ],
+  "by_evidence_file_status_strict": [
+    [
+      [
+        "raw_hash_manifest.json",
+        "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+        false
+      ],
+      10235
+    ],
+    [
+      [
+        "raw_acquisition_log.jsonl",
+        "VERIFIED_ACQUISITION_EVIDENCE",
+        true
+      ],
+      5271
+    ],
+    [
+      [
+        "raw_hash_manifest.json",
+        "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+        false
+      ],
+      5172
+    ],
+    [
+      [
+        "migration_transfer_report.json",
+        "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+        false
+      ],
+      17
+    ],
+    [
+      [
+        "discovery_log.jsonl",
+        "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+        false
+      ],
+      3
+    ]
+  ],
+  "discovered_rows": [
+    {
+      "retrieval_id": "retrieval_3bf4dfd794e184351786949cc5979843",
+      "source_id": "vnexpress_sohoa",
+      "recorded_event_at": "2026-09-06T14:24:36+00:00",
+      "recorded_event_time_field": "discovered_at_real",
+      "retrieved_at_real": null,
+      "provenance_status": "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+      "strict_source_input_eligible": false,
+      "evidence_path": "data/stage_4_3_runs/stage4_3_consolidated_candidate_20260906T143429Z/discovery_log.jsonl"
+    },
+    {
+      "retrieval_id": "retrieval_fc47cb54306d726dd83852dd1f4c96ed",
+      "source_id": "vnexpress_sohoa",
+      "recorded_event_at": "2026-09-06T14:24:36+00:00",
+      "recorded_event_time_field": "discovered_at_real",
+      "retrieved_at_real": null,
+      "provenance_status": "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+      "strict_source_input_eligible": false,
+      "evidence_path": "data/stage_4_3_runs/stage4_3_final_20260906T144016Z/discovery_log.jsonl"
+    },
+    {
+      "retrieval_id": "retrieval_d56f62222a7af179cd9f451bd335b87d",
+      "source_id": "vnexpress_sohoa",
+      "recorded_event_at": "2026-09-06T14:24:36+00:00",
+      "recorded_event_time_field": "discovered_at_real",
+      "retrieved_at_real": null,
+      "provenance_status": "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+      "strict_source_input_eligible": false,
+      "evidence_path": "data/stage_4_3_runs/vnexpress_production_stage4_3_v1/discovery_log.jsonl"
+    }
+  ],
+  "example_same_url_two_strict_rows": [
+    {
+      "retrieval_id": "retrieval_204554d827a8d39059c6254c5ed0cccb",
+      "source_id": "vnexpress_sohoa",
+      "final_url": "https://web.archive.org/web/20260130185302id_/https://vnexpress.net/vingroup-ra-mat-sieu-ung-dung-v-app-5011472.html",
+      "retrieved_at_real": "2026-09-07T04:06:59+00:00",
+      "archive_datetime": "2026-01-30T18:53:02+00:00",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_locator": "line:157"
+    },
+    {
+      "retrieval_id": "retrieval_6e1eb23348a7eba91a142cf6d86406ee",
+      "source_id": "vnexpress_sohoa",
+      "final_url": "https://web.archive.org/web/20260130185302id_/https://vnexpress.net/vingroup-ra-mat-sieu-ung-dung-v-app-5011472.html",
+      "retrieved_at_real": "2026-09-07T04:07:59+00:00",
+      "archive_datetime": "2026-01-30T18:53:02+00:00",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_locator": "line:200"
+    }
+  ]
+}

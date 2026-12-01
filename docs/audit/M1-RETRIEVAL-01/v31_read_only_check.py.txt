@@ -1,0 +1,32 @@
+"""Read-only check of the v3.1 retrieval tables under the M1-RETRIEVAL-01 rules (not part of the repo)."""
+import sys
+from collections import Counter
+from pathlib import Path
+
+REPO = Path("/mnt/d/User/HUCE/HK1_2627/3. MLOps+/Code/evolving-kg-drift")
+sys.path[:0] = [str(REPO / "src"), str(REPO)]
+
+import pyarrow.parquet as pq  # noqa: E402
+
+from kg_pipeline.retrieval_evidence import verify_retrieval_evidence  # noqa: E402
+from kg_pipeline.storage import verify_parquet_artifact  # noqa: E402
+
+tables = REPO / "data/evolving_kg_downstream_v3_1/tables"
+for name in ("retrievals", "source_versions"):
+    try:
+        manifest = verify_parquet_artifact(tables / f"{name}.parquet", name)
+        print(name, "VERIFIED under M1-RETRIEVAL-01 row rules; row_count =", manifest["row_count"])
+    except Exception as exc:  # noqa: BLE001 - report the exact refusal
+        print(name, "REFUSED:", type(exc).__name__, str(exc)[:300])
+
+retrievals = pq.read_table(tables / "retrievals.parquet").to_pylist()
+versions = pq.read_table(tables / "source_versions.parquet").to_pylist()
+strict = [r for r in retrievals if r["strict_source_input_eligible"] is True]
+print("strict retrieval rows:", len(strict), "| strict source versions:", sum(v["strict_source_input_eligible"] is True for v in versions))
+
+links = verify_retrieval_evidence(REPO, retrievals, versions, files=False)
+print("link checks only (files=False): issues =", len(links), links[:3])
+
+full = verify_retrieval_evidence(REPO, retrievals, versions, files=True)
+codes = Counter(issue.split(": ", 1)[1].split()[0] for issue in full)
+print("file checks (files=True): issues =", len(full), dict(codes))

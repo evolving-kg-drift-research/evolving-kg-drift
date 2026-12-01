@@ -1,0 +1,46 @@
+"""Read-only: case-2 detail for the v3.1 retrievals table (M1-SCHEMA-01). Not part of the repo."""
+import collections
+import json
+import posixpath
+
+import pyarrow.parquet as pq
+
+REPO = "/mnt/d/User/HUCE/HK1_2627/3. MLOps+/Code/evolving-kg-drift"
+ret = pq.read_table(f"{REPO}/data/evolving_kg_downstream_v3_1/tables/retrievals.parquet").to_pylist()
+
+by_blob = collections.defaultdict(list)
+for r in ret:
+    by_blob[r["raw_blob_sha256"]].append(r)
+
+strict_per_blob = collections.Counter(sum(r["strict_source_input_eligible"] for r in rows) for rows in by_blob.values())
+multi_strict = [rows for rows in by_blob.values() if sum(r["strict_source_input_eligible"] for r in rows) >= 2]
+distinct_urls = collections.Counter(len({r["final_url"] for r in rows if r["strict_source_input_eligible"]}) for rows in multi_strict)
+distinct_sources = collections.Counter(len({r["source_id"] for r in rows if r["strict_source_input_eligible"]}) for rows in multi_strict)
+same_url_times = collections.Counter(len({r["retrieved_at_real"] for r in rows if r["strict_source_input_eligible"]}) for rows in multi_strict)
+
+by_file_status = collections.Counter(
+    (posixpath.basename(r["evidence_path"]), r["provenance_status"], bool(r["strict_source_input_eligible"]))
+    for r in ret
+)
+discovered = [
+    {k: r[k] for k in ("retrieval_id", "source_id", "recorded_event_at", "recorded_event_time_field", "retrieved_at_real",
+                        "provenance_status", "strict_source_input_eligible", "evidence_path")}
+    for r in ret if r["recorded_event_time_field"] == "discovered_at_real"
+]
+example = next(rows for rows in multi_strict if len({r["final_url"] for r in rows if r["strict_source_input_eligible"]}) == 1)
+out = {
+    "blobs": len(by_blob),
+    "strict_rows_per_blob_histogram": sorted(strict_per_blob.items()),
+    "blobs_with_two_or_more_strict_rows": len(multi_strict),
+    "distinct_final_urls_among_those": sorted(distinct_urls.items()),
+    "distinct_source_ids_among_those": sorted(distinct_sources.items()),
+    "distinct_retrieved_at_among_those": sorted(same_url_times.items()),
+    "by_evidence_file_status_strict": sorted(by_file_status.items(), key=lambda kv: -kv[1])[:12],
+    "discovered_rows": discovered,
+    "example_same_url_two_strict_rows": [
+        {k: r[k] for k in ("retrieval_id", "source_id", "final_url", "retrieved_at_real", "archive_datetime",
+                            "evidence_path", "evidence_locator")}
+        for r in example if r["strict_source_input_eligible"]
+    ],
+}
+print(json.dumps(out, ensure_ascii=True, indent=2, default=str))

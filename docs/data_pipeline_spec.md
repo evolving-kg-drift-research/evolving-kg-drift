@@ -526,6 +526,7 @@ Stage 4.10:
 - claims_temporal.parquet
 - temporal_extraction_audit.csv
 - evidence_time_provenance.parquet
+- temporal_normalization_manifest.json (gắn cùng `run_id`, `input_claims_sha256`, `temporal_policy_sha256`, `temporal_rule_version`)
 
 
 Stage 4.11:
@@ -1007,6 +1008,18 @@ Validate tối thiểu:
 - archive provenance preserved;
 - resume does not corrupt existing state.
 
+S44-004 evidence scope (AMEND-2026-004, PI approval recorded 2026-11-28):
+- New acquisition runs require ATTEMPT_STARTED / ATTEMPT_OUTCOME reconciled by
+  attempt_id; target-only success/failure records cannot replace that WAL.
+- Only the hash-bound v3.1 archive, plans/logs and retrieval table in the amendment
+  may receive HISTORICAL_TARGET_LEVEL under historical_target_level_v1. Verify all
+  targets, final outcomes, per-run header/footer counts and pinned member hashes;
+  retain both events of the repeated target. Carry all three evidence limitations.
+  This label is not attempt-level WAL PASS and does not open production gates.
+- Strict retrieval eligibility for all runs follows the separately approved
+  acquisition_success_v2 rule: complete provenance plus successful acquisition;
+  failures, missing or contradictory outcomes remain recorded but ineligible.
+
 FAIL:
 
     STOP
@@ -1178,6 +1191,8 @@ Phải lưu:
 - raw_source_id
 - evidence locator/span
 - evidence hash
+- is_negative (bool tường minh, không null/chuỗi) và is_speculative (bool tường minh, không null/chuỗi)
+- assertion_status (`ASSERTED` / `NEGATED` / `HEDGED` theo C3 Q7 `c3_q7_assertion_status_approval_20261130`, `NEW_RUN_ONLY`: `(false,false)->ASSERTED`, `(true,false)->NEGATED`, `(false,true)->HEDGED`, `(true,true)` chặn mâu thuẫn; thiếu/null/sai kiểu chặn auto-accept và không tự điền `false`; nếu có sẵn `assertion_status` phải khớp với hai cờ)
 - extractor_version
 - ontology_version
 - operational confidence
@@ -1201,7 +1216,7 @@ FAIL:
 
 Phân biệt:
 
-- valid_from
+- valid_from (nullable theo C3 Q5(a), quyết định c3_q5_valid_from_nullable_approval_20261130, NEW_RUN_ONLY)
 - valid_to
 - evidence_observed_at
 - retrieved_at_real
@@ -1209,19 +1224,55 @@ Phân biệt:
 
 Không backdate evidence vì event xảy ra trước.
 
+Quy tắc Q2(a) cho bằng chứng thời gian Stage 4.10 (quyết định `c3_q2_stage410_temporal_evidence_approval_20261130`, `NEW_RUN_ONLY`):
+
+1. Bảo toàn claim 1-1 theo `claim_id`: mọi claim đầu vào phải xuất hiện đúng 1 dòng trong
+   `claims_temporal.parquet`, 1 dòng trong `evidence_time_provenance.parquet` (PK `claim_id`,
+   FK -> `claims_temporal.claim_id`) và 1 dòng trong `temporal_extraction_audit.csv`. Cả 3 đầu ra
+   phải cùng gắn `run_id`, `input_claims_sha256`, `temporal_policy_sha256` và `temporal_rule_version`.
+2. Đủ bằng chứng xác minh (`temporal_eligible = true`): chỉ khi có bản lưu lịch sử hoặc bản sửa đổi
+   công khai với thời điểm quan sát có múi giờ (`tz-aware`), định danh bản ghi (`proof_id`,
+   `proof_path`/`proof_ref`), và liên kết hash (`body_sha256`, `source_version_id`, `original_url`)
+   khớp đúng phiên bản nội dung thực sự chứa claim. Với bản lưu lịch sử, dùng **thời điểm capture
+   thực tế** (không dùng replay request time hay `retrieved_at_real`). `evidence_time_confidence`
+   suy từ quy tắc phân bậc có phiên bản trong policy theo `basis`; không dùng hằng mặc định (như `0.9`).
+3. Thiếu bằng chứng quan sát hợp lệ (`temporal_eligible = false`): nếu chỉ có ngày bài báo tự khai
+   (`published_at_declared`), ngày sự kiện (`valid_from`), thời điểm yêu cầu archive replay, hoặc
+   thời điểm crawler tải trang hiện tại (`retrieved_at_real`), **vẫn giữ claim**, đặt
+   `evidence_observed_at = null`, `evidence_time_basis = TIME_BASIS_UNVERIFIED`,
+   `evidence_time_confidence = null`, `temporal_eligible = false` và ghi `temporal_reason_code`
+   tường minh (chặn adjudication auto-accept).
+4. Truy vết đa đường provenance / đa phiên bản cùng URL: nếu một claim có nhiều đường provenance hoặc
+   cùng URL có nhiều phiên bản nội dung, chỉ đường khớp đúng phiên bản chứa claim mới được tính là
+   xác minh; `evidence_time_provenance` phải ghi rõ `winning_provenance_id`, `source_version_id`,
+   `retrieval_id`, `proof_id`, `proof_path` và `body_sha256` (với claim nhiều bản lưu hợp lệ, chọn
+   bản có `observed_at` sớm nhất, hòa xử lý xác định theo `(retrieval_id, provenance_id, proof_id)`).
+5. Lỗi toàn vẹn bằng chứng (FAIL CLOSED): artifact/proof khai đã xác minh
+   (`evidence_time_basis != TIME_BASIS_UNVERIFIED`) nhưng thiếu `proof_path`/`proof_ref`, thiếu file,
+   sai `proof_sha256`, sai `body_sha256`, trỏ sang URL/phiên bản bài khác, hoặc timestamp naive
+   thiếu múi giờ -> **DỪNG xác thực artifact**.
+
+Quy tắc Q5(a) cho ngày bắt đầu bị thiếu (Ontology 2.0 `missing_date_rule` / `AMEND-2026-003`):
+khi nguồn thiếu ngày bắt đầu, giữ nguyên bằng chứng + `evidence_observed_at`, đặt `valid_from = null`
+và `valid_from_inferred = false`. Không điền `evidence_observed_at`, ngày đăng bài hoặc
+`retrieved_at_real` vào `valid_from`. `valid_from_inferred = true` chỉ hợp lệ khi `valid_from` khác
+null và có căn cứ được duyệt; `valid_from = null` với `valid_from_inferred = true` bị từ chối fail-closed.
+Truy vấn hỏi nhiệm kỳ đã bắt đầu ở mốc phải trả `UNKNOWN` khi thiếu ngày bắt đầu.
+Phân biệt trường đầu vào trích xuất (`valid_from_extracted`) với trường chuẩn hóa đầu ra (`valid_from`).
+
 Evidence time phải có:
 
-- basis
-- confidence
-- inferred/fallback flag nếu applicable
+- basis (`evidence_time_basis`, gồm `TIME_BASIS_UNVERIFIED`)
+- confidence (`evidence_time_confidence`, nullable; suy theo policy khi verified, `null` khi unverified)
+- inferred/fallback flag (`evidence_time_inferred`, never silent fabricate)
 
 retrieved_at_real = project provenance,
 không tự động là scientific known-time.
 
 Nếu historical provenance thiếu:
 
-- ghi reason;
-- eligibility flag;
+- ghi reason (`temporal_reason_code`);
+- eligibility flag (`temporal_eligible = false`);
 - không im lặng fabricate.
 
 FAIL:
@@ -1235,7 +1286,7 @@ FAIL:
 
 Group claims theo:
 
-- LogicalFactID
+- LogicalFactID (tạo theo quy tắc Q9 `logical_fact_id_v2`, quyết định `c3_q9_logical_fact_id_rule_v2_approval_20261130`: `config/ontology.yaml` v2.0 + `C4-IDENTITY-01`, sắp chuẩn đầu mút cho quan hệ `symmetric: true`, gắn tiền tố `logical_fact_id_rule_version`)
 - interval
 - scope/context
 
@@ -1253,13 +1304,17 @@ Phải lưu:
 
 - candidate_claim_ids
 - supporting_claim_ids
-- accepted_into_kg_at
+- accepted_into_kg_at (công thức C3-TEMPORAL-01 §4 qua Q14 `c3_q3_q4_q14_provenance_and_acceptance_rule_20261130`; `adjudicate.py` tiếp tục fail-closed tới khi chốt luật `C6-SUPPORT-01` theo từng quan hệ và có đầu ra Stage 4.10)
 - adjudication_rule_version
 - adjudicated_at_real
+
+Lineage nguồn nhiều đường dẫn giữ nguyên trong `claim_provenance` (Q3(a)); nếu cần một nguồn đại diện trên `fact_versions`, chọn bằng chứng quyết định thời điểm đủ điều kiện `accepted_into_kg_at` (Q4(b), tie-breaker `retrieval_id` nhỏ nhất).
 
 "2 sources" không được hiểu đơn giản là "2 URLs".
 
 Phải xét independent provenance groups theo policy.
+
+- `C6-SUPPORT-01` (`c6_support_01_approval_20261130`) và `Q7` (`c3_q7_assertion_status_approval_20261130`, `NEW_RUN_ONLY`): chỉ `ASSERTED` (suy ra tất định từ hai cờ bool tường minh, không ép `bool(...)`, không mặc định `false` khi thiếu/null/sai kiểu) mới đủ điều kiện auto-accept; `NEGATED` và `HEDGED` phải giữ nguyên claim + dẫn chứng; `NEGATED` không tự động thu hồi fact cũ mà phải qua luật cha cùng `LogicalFactID` + căn cứ `S4`.
 
 Không mặc định:
 
@@ -1283,15 +1338,16 @@ FactVersion store phải append-only.
 Phải có:
 
 - immutable FactVersionID
-- LogicalFactID
+- LogicalFactID (và `logical_fact_id_rule_version` theo Q9 `logical_fact_id_v2`, chuẩn hóa `symmetric: true`)
 - subject
 - relation
 - object/value
 - scope
-- valid_from/to
+- valid_from/to (`valid_from` nullable + `valid_from_inferred` theo Q5(a), `NEW_RUN_ONLY`; chặn `valid_from_inferred=true` khi `valid_from=null`)
+- assertion_status (`ASSERTED` / `NEGATED` / `HEDGED` theo Q7, `NEW_RUN_ONLY`; `FactVersion` từ artifact cũ thiếu trường này giữ nguyên bất biến theo ranh giới lịch sử và không tự động hợp lệ cho auto-accept ở run mới)
 - evidence_observed_at
-- accepted_into_kg_at
-- source lineage
+- accepted_into_kg_at (còn chặn fail-closed ở `adjudicate.py` cho tới khi chốt luật `C6-SUPPORT-01` và có đầu ra Stage 4.10)
+- source lineage (đầy đủ qua `claim_provenance` / `supporting_claim_ids`; nguồn đại diện chọn theo support quyết định `accepted_into_kg_at`, tie-breaker `retrieval_id` nhỏ nhất theo Q4(b))
 - claim/evidence references
 - supersedes_version_id
 - revision_type
@@ -1485,6 +1541,15 @@ Main conceptual semantics:
 
 Order:
 
+ST-01 approved by the PI in this session; recorded at 2026-11-28T12:03:55+00:00
+(decision st_01_supersession_before_valid_to_approval_20261128,
+AMEND-2026-005, rule supersession_before_valid_to_v1).
+This approval covers the five-step ordering below. Q5(a) (`valid_from` nullable on
+`claims`/`fact_versions`, `valid_from_inferred = false` when missing, `UNKNOWN` for missing-start
+tenure queries) was subsequently approved for `NEW_RUN_ONLY` (`c3_q5_valid_from_nullable_approval_20261130`),
+referencing Ontology 2.0 (`AMEND-2026-003`). Q4, Q9, Q14 and C6-SUPPORT-01 remain separate proposals;
+no broad schema migration or historical `v3.1` backfill is authorized.
+
 1. known filter
 
     evidence_observed_at <= known_at
@@ -1492,34 +1557,37 @@ Order:
     accepted_into_kg_at <= known_at
 
 
-2. validity filter
+2. validity start filter
 
     valid_from <= valid_at
 
-    AND
+Exclude future-effective revisions from the winners. Retain their known
+lineage so an effective descendant can supersede earlier ancestors.
 
-    (
-        valid_to is null
-        OR
-        valid_at < valid_to
-    )
+3. resolve the supersession chain among effective revisions
 
-
-3. resolve supersedes/revision chain deterministically
-
+Require each parent to be known and accepted at the cutoff. Resolve
+supersession transitively and reject competing effective branches.
 
 4. apply retract/tombstone AFTER revision resolution
 
+5. filter expiration AFTER supersession and tombstone processing
 
-5. entity mapping as-of
+    valid_to is null OR valid_at < valid_to
+
+An expired closing revision still supersedes its predecessors. Its expiry
+removes the edge from the snapshot and leaves the revision in history.
+
+
+6. entity mapping as-of
 
     mapping_available_at <= known_at
 
 
-6. canonical sort
+7. canonical sort
 
 
-7. deterministic hash
+8. deterministic hash
 
 
 Must pass:

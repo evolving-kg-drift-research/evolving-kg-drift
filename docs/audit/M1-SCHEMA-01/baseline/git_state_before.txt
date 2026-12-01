@@ -1,0 +1,101 @@
+# git state at baseline (before any S410/M1-SCHEMA-01 edit)
+HEAD=eaeed913e63f894a320cdcbe440abd5247d5a744
+branch=codex/x1-data-pilot
+porcelain_entries=96
+--- git status --porcelain (untracked shown as ??) ---
+ M .gitignore
+ M config/schema.yaml
+ M decisions/decision_log.jsonl
+ M docs/HANDOFF_20261122_DATASET_REDESIGN.md
+ M docs/audit/m1_acceptance_design_v2/contract_field_matrix_v2.yaml
+ M docs/audit/m1_acceptance_design_v2/manifest.json
+ M docs/audit/m1_acceptance_design_v2/schema_1_1_candidate.yaml
+ M docs/audit/m1_c3_decision_package.md
+ M docs/data_pipeline_spec.md
+ M docs/index.html
+ M docs/reports/report.html
+ M reports/figures/dashboard.html
+ M scripts/prepare_m1_acceptance_package.py
+ M src/kg_pipeline/acceptance_contract.py
+ M src/kg_pipeline/acceptance_runner.py
+ M src/kg_pipeline/acceptance_temporal.py
+ M src/kg_pipeline/adjudicate.py
+ M src/kg_pipeline/adjudication.py
+ M src/kg_pipeline/contracts.py
+ M src/kg_pipeline/evidence.py
+ M src/kg_pipeline/extract.py
+ M src/kg_pipeline/gates.py
+ M src/kg_pipeline/inventory.py
+ M src/kg_pipeline/snapshot_runner.py
+ M src/kg_pipeline/storage.py
+ M src/temporal/evidence_time.py
+ M src/temporal/schema.py
+ M src/temporal/snapshot.py
+ M tests/kg_pipeline/conftest.py
+ M tests/kg_pipeline/test_acceptance_temporal.py
+ M tests/kg_pipeline/test_c3_contract_temporal.py
+ M tests/kg_pipeline/test_extraction_provenance.py
+ M tests/kg_pipeline/test_inventory.py
+ M tests/kg_pipeline/test_snapshot_runner_fail_closed.py
+ M tests/kg_pipeline/test_typed_contract_audit.py
+ M tests/kg_pipeline/test_vertical_slice_m1.py
+ M tests/temporal/test_ontology_v2_projection.py
+ M tests/temporal/test_snapshot.py
+?? .env.example
+?? .serena/
+?? amendments/AMEND-2026-004.yaml
+?? amendments/AMEND-2026-005.yaml
+?? configs/c6_support_policy.yaml
+?? docs/EVOLVING_KG_DATASET_AND_DRIFT_FRAMEWORK_v4.md
+?? docs/EVOLVING_KG_UNIFIED_DATA_FRAMEWORK.md
+?? docs/HANDOFF_V4_STEP1_STORY_GROUP_FRAME.md
+?? docs/HANDOFF_V4_STEP2_DISCOVERY_SAMPLE.md
+?? docs/KICH_BAN_TRINH_BAY.md
+?? docs/audit/M1-SCHEMA-01/
+?? docs/audit/S410-DEV-03/arm1_r2_seed20261129_8d5778a0/raw_responses/
+?? docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/decoded_html/
+?? docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/raw_responses/
+?? docs/audit/S44-004/
+?? docs/audit/S44-V31-002/
+?? docs/audit/ST-01/
+?? docs/audit/m1_acceptance_design_v3/
+?? docs/audit/m1_pi_proposals_20261127/
+?? docs/audit/s44_v31_all_receipts/REPORT.md
+?? docs/audit/s44_v31_all_receipts/lock.json
+?? docs/audit/s44_v31_all_receipts/results.json
+?? docs/audit/s44_v31_bytes_20261127/
+?? docs/audit/s44_v31_receipts_20261127/
+?? docs/audit/s44_v31_sample_20261127/
+?? docs/superpowers/
+?? "reports/Chu\341\272\251n d\341\273\257 li\341\273\207u nghi\303\252n c\341\273\251u v4.md"
+?? "reports/Thi\341\272\277t k\341\272\277 l\341\272\241i d\341\273\257 li\341\273\207u KG.md"
+?? "reports/Thi\341\272\277t k\341\272\277 v4 theo tr\341\272\241ng th\303\241i.md"
+?? reports/figures/v4_data_framework_overview.png
+?? reports/figures/v4_data_roadmap_8k.png
+?? reports/figures/v4_data_roadmap_8k.svg
+?? reports/figures/v4_state_design_infographic.png
+?? reports/figures/v4_step1_frame_overview.png
+?? research_notes/
+?? scripts/build_gold_adjudicated.py
+?? scripts/generate_unified_framework_diagram.py
+?? scripts/generate_v4_roadmap_diagram.py
+?? scripts/generate_v4_step1_figure.py
+?? scripts/v4_build_story_groups.py
+?? scripts/v4_dev_inventory.py
+?? scripts/v4_eval_discovery_pilot.py
+?? scripts/v4_sample_discovery_pilot.py
+?? scripts/verify_gold_deep.py
+?? src/kg_pipeline/acquisition.py
+?? src/kg_pipeline/historical_acquisition.py
+?? src/kg_pipeline/support_policy.py
+?? src/kg_pipeline/temporal_normalization.py
+?? tests/kg_pipeline/test_acquisition_attempts.py
+?? tests/kg_pipeline/test_c6_support_policy.py
+?? tests/kg_pipeline/test_historical_acquisition.py
+?? tests/kg_pipeline/test_raw_hash_manifest.py
+?? tests/kg_pipeline/test_source_revision_edges.py
+?? tests/kg_pipeline/test_stage410_temporal_normalization.py
+?? tests/test_v4_dev_inventory.py
+?? tests/test_v4_step1_frame.py
+?? tests/test_v4_step2_eval.py
+?? tests/test_v4_step2_sampler.py

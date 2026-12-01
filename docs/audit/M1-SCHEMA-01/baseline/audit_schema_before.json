@@ -1,0 +1,427 @@
+{
+  "physical_contract_status": "BLOCKED",
+  "schema_physical_sha256": "2609390840c12685606a23f44c875480aeeb7032e8bfbf38b926736021791927",
+  "schema_version": "1.0.0",
+  "status": "BLOCKED",
+  "tables": [
+    {
+      "blockers": [],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [],
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "table": "source_registry",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [],
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "table": "raw_source_versions",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "retrievals",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "source_versions",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [],
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "table": "source_revision_edges",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [],
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "table": "body_variants",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PYARROW_MISSING_DECLARED_FIELDS",
+        "PYARROW_UNDECLARED_FIELDS",
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [
+        "algorithm_version",
+        "canonical_document_id",
+        "dedup_score",
+        "document_cluster_id",
+        "duplicate_cluster_id",
+        "is_syndicated_copy",
+        "raw_source_id",
+        "source_lineage_group_id"
+      ],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "document_clusters",
+      "undeclared_in_pyarrow": [
+        "body_variant_id",
+        "cluster_id",
+        "cluster_type",
+        "member_count",
+        "member_ids_json",
+        "policy_status"
+      ]
+    },
+    {
+      "blockers": [
+        "MISSING_PYARROW_SCHEMA",
+        "PYARROW_MISSING_DECLARED_FIELDS",
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [
+        "document_cluster_id",
+        "filter_decision",
+        "filter_version",
+        "reason_code"
+      ],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "corpus_filtered",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "MISSING_PYARROW_SCHEMA",
+        "PYARROW_MISSING_DECLARED_FIELDS",
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [
+        "mention_id",
+        "normalized_mention",
+        "raw_form",
+        "raw_source_id",
+        "span_end",
+        "span_start"
+      ],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "entity_mentions",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PYARROW_MISSING_DECLARED_FIELDS",
+        "PYARROW_UNDECLARED_FIELDS",
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [
+        "mention_id"
+      ],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "entity_mapping_versions",
+      "undeclared_in_pyarrow": [
+        "mention"
+      ]
+    },
+    {
+      "blockers": [
+        "MISSING_PYARROW_SCHEMA",
+        "PYARROW_MISSING_DECLARED_FIELDS",
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [
+        "announced_at_extracted",
+        "assertion_status",
+        "claim_id",
+        "event_stage",
+        "evidence_observed_at",
+        "evidence_span_end",
+        "evidence_span_start",
+        "evidence_text_hash",
+        "evidence_time_basis",
+        "evidence_time_confidence",
+        "extraction_confidence",
+        "extractor_version",
+        "object_id",
+        "object_value",
+        "ontology_version",
+        "org_role",
+        "raw_source_id",
+        "relation_id",
+        "release_edition_key",
+        "role_qualifier",
+        "scope",
+        "subject_id",
+        "tenure_cycle_id",
+        "valid_from",
+        "valid_from_inferred",
+        "valid_to"
+      ],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "claims",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [],
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "table": "claims_temporal",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [],
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "table": "evidence_time_provenance",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "document_memberships",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PYARROW_MISSING_DECLARED_FIELDS",
+        "PYARROW_UNDECLARED_FIELDS",
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [
+        "LogicalFactID",
+        "acceptance_basis",
+        "accepted_into_kg_at",
+        "adjudicated_at_real",
+        "adjudication_rule_version",
+        "candidate_claim_ids",
+        "decision",
+        "reviewer_provenance",
+        "supporting_claim_ids"
+      ],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "adjudication_decisions",
+      "undeclared_in_pyarrow": [
+        "claim_id",
+        "decider",
+        "decision_type",
+        "evaluated_at_real",
+        "fact_version_id",
+        "reason",
+        "rule_id"
+      ]
+    },
+    {
+      "blockers": [
+        "PYARROW_MISSING_DECLARED_FIELDS",
+        "PYARROW_UNDECLARED_FIELDS",
+        "PHYSICAL_CONTRACT_MISMATCH",
+        "DATACLASS_MISSING_DECLARED_FIELDS"
+      ],
+      "missing_in_dataclass": [
+        "FactVersionID",
+        "LogicalFactID",
+        "accepted_into_kg_at",
+        "adjudicated_at_real",
+        "adjudication_rule_version",
+        "object_value",
+        "raw_source_id",
+        "retrieved_at_real",
+        "scope",
+        "url"
+      ],
+      "missing_in_pyarrow": [
+        "FactVersionID",
+        "LogicalFactID",
+        "accepted_into_kg_at",
+        "adjudicated_at_real",
+        "adjudication_rule_version",
+        "object_value",
+        "ontology_version",
+        "raw_source_id",
+        "retrieved_at_real",
+        "scope",
+        "url"
+      ],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "fact_versions",
+      "undeclared_in_pyarrow": [
+        "evidence_span_end",
+        "evidence_span_start",
+        "evidence_text_hash",
+        "fact_version_id",
+        "ingested_at_real",
+        "logical_fact_id",
+        "source_url"
+      ]
+    },
+    {
+      "blockers": [
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "claim_provenance",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "snapshot_edges",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "snapshot_edge_support",
+      "undeclared_in_pyarrow": []
+    },
+    {
+      "blockers": [
+        "PHYSICAL_CONTRACT_MISMATCH"
+      ],
+      "missing_in_dataclass": [],
+      "missing_in_pyarrow": [],
+      "physical_contract": {
+        "issues": [
+          "PHYSICAL_TYPES_AND_NULLABILITY_UNDECLARED"
+        ],
+        "status": "UNDECLARED"
+      },
+      "status": "BLOCKED",
+      "table": "snapshot_exclusions",
+      "undeclared_in_pyarrow": []
+    }
+  ]
+}

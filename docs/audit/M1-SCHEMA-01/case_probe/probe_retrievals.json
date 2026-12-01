@@ -1,0 +1,360 @@
+{
+  "retrievals": {
+    "rows": 20698,
+    "physical": [
+      [
+        "schema_version",
+        "string",
+        false
+      ],
+      [
+        "retrieval_id",
+        "string",
+        true
+      ],
+      [
+        "raw_blob_sha256",
+        "string",
+        true
+      ],
+      [
+        "source_id",
+        "string",
+        true
+      ],
+      [
+        "requested_url",
+        "string",
+        true
+      ],
+      [
+        "final_url",
+        "string",
+        true
+      ],
+      [
+        "retrieved_at_real",
+        "string",
+        true
+      ],
+      [
+        "archive_datetime",
+        "string",
+        true
+      ],
+      [
+        "recorded_event_at",
+        "string",
+        true
+      ],
+      [
+        "recorded_event_time_field",
+        "string",
+        true
+      ],
+      [
+        "provenance_status",
+        "string",
+        true
+      ],
+      [
+        "strict_source_input_eligible",
+        "bool",
+        true
+      ],
+      [
+        "evidence_path",
+        "string",
+        true
+      ],
+      [
+        "evidence_locator",
+        "string",
+        true
+      ],
+      [
+        "evidence_file_sha256",
+        "string",
+        true
+      ],
+      [
+        "evidence_record_sha256",
+        "string",
+        true
+      ]
+    ],
+    "nulls": {
+      "schema_version": 0,
+      "retrieval_id": 0,
+      "raw_blob_sha256": 0,
+      "source_id": 10252,
+      "requested_url": 10252,
+      "final_url": 15424,
+      "retrieved_at_real": 15427,
+      "archive_datetime": 18768,
+      "recorded_event_at": 15424,
+      "recorded_event_time_field": 15424,
+      "provenance_status": 0,
+      "strict_source_input_eligible": 0,
+      "evidence_path": 0,
+      "evidence_locator": 0,
+      "evidence_file_sha256": 0,
+      "evidence_record_sha256": 0
+    }
+  },
+  "source_versions": {
+    "rows": 20698,
+    "physical": [
+      [
+        "schema_version",
+        "string",
+        false
+      ],
+      [
+        "source_version_id",
+        "string",
+        true
+      ],
+      [
+        "raw_blob_sha256",
+        "string",
+        true
+      ],
+      [
+        "retrieval_id",
+        "string",
+        true
+      ],
+      [
+        "source_id",
+        "string",
+        true
+      ],
+      [
+        "canonical_or_final_url",
+        "string",
+        true
+      ],
+      [
+        "retrieved_at_real",
+        "string",
+        true
+      ],
+      [
+        "archive_datetime",
+        "string",
+        true
+      ],
+      [
+        "source_version_status",
+        "string",
+        true
+      ],
+      [
+        "strict_source_input_eligible",
+        "bool",
+        true
+      ],
+      [
+        "evidence_path",
+        "string",
+        true
+      ],
+      [
+        "evidence_locator",
+        "string",
+        true
+      ]
+    ],
+    "nulls": {
+      "schema_version": 0,
+      "source_version_id": 0,
+      "raw_blob_sha256": 0,
+      "retrieval_id": 0,
+      "source_id": 10252,
+      "canonical_or_final_url": 10252,
+      "retrieved_at_real": 15427,
+      "archive_datetime": 18768,
+      "source_version_status": 0,
+      "strict_source_input_eligible": 0,
+      "evidence_path": 0,
+      "evidence_locator": 0
+    }
+  },
+  "raw_inventory_rows": 5168,
+  "pk_unique": {
+    "retrieval_id": true,
+    "source_version_id": true
+  },
+  "blobs": {
+    "distinct_blobs_in_retrievals": 5168,
+    "blobs_with_more_than_one_retrieval": 5153,
+    "max_retrievals_per_blob": 37
+  },
+  "multi_blob_groups": {
+    "identical_source_url_time": 0,
+    "differing_source_url_or_time": 5153
+  },
+  "multi_blob_examples": [
+    [
+      {
+        "retrieval_id": "retrieval_50c3d708ba928a1c8624e52e66136e7e",
+        "source_id": null,
+        "final_url": null,
+        "retrieved_at_real": null,
+        "archive_datetime": null,
+        "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+        "strict_source_input_eligible": false,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v1/raw_hash_manifest.json",
+        "evidence_locator": "$.entries[2415]"
+      },
+      {
+        "retrieval_id": "retrieval_039d1cc6f23085eb5da1d83a440720ed",
+        "source_id": null,
+        "final_url": null,
+        "retrieved_at_real": null,
+        "archive_datetime": null,
+        "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+        "strict_source_input_eligible": false,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v2/raw_hash_manifest.json",
+        "evidence_locator": "$.entries[2407]"
+      },
+      {
+        "retrieval_id": "retrieval_fcf0f468ad6422dc083aee951c42bdf3",
+        "source_id": "tuoitre_congnghe",
+        "final_url": "https://tuoitre.vn/ai-tao-ra-vi-rut-diet-khuan-hy-vong-chua-benh-hay-hiem-hoa-tiem-an-20250922091636969.htm",
+        "retrieved_at_real": "2026-09-06T17:31:56+00:00",
+        "archive_datetime": null,
+        "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "strict_source_input_eligible": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:85"
+      },
+      {
+        "retrieval_id": "retrieval_723b179fc2c85f04919908975e3eef77",
+        "source_id": "tuoitre_congnghe",
+        "final_url": null,
+        "retrieved_at_real": null,
+        "archive_datetime": null,
+        "provenance_status": "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+        "strict_source_input_eligible": false,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_hash_manifest.json",
+        "evidence_locator": "$.entries[126]"
+      }
+    ],
+    [
+      {
+        "retrieval_id": "retrieval_d0acc0ff385e1d53172960b0d10eb175",
+        "source_id": null,
+        "final_url": null,
+        "retrieved_at_real": null,
+        "archive_datetime": null,
+        "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+        "strict_source_input_eligible": false,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v1/raw_hash_manifest.json",
+        "evidence_locator": "$.entries[744]"
+      },
+      {
+        "retrieval_id": "retrieval_ed5cfaddb896671e73aadc3055aa964e",
+        "source_id": null,
+        "final_url": null,
+        "retrieved_at_real": null,
+        "archive_datetime": null,
+        "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+        "strict_source_input_eligible": false,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v2/raw_hash_manifest.json",
+        "evidence_locator": "$.entries[741]"
+      },
+      {
+        "retrieval_id": "retrieval_e5b851c6598f1fca0972b6eccd0df575",
+        "source_id": "tuoitre_congnghe",
+        "final_url": "https://tuoitre.vn/trai-nghiem-cong-nghe-ung-dung-ai-tai-ngay-hoi-cong-nghe-so-khanh-hoa-20251220111429646.htm",
+        "retrieved_at_real": "2026-09-06T17:52:37+00:00",
+        "archive_datetime": null,
+        "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "strict_source_input_eligible": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_006_current_tuoitre_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:77"
+      },
+      {
+        "retrieval_id": "retrieval_6ede26b64532e1ab5b187b819cadbb0c",
+        "source_id": "tuoitre_congnghe",
+        "final_url": null,
+        "retrieved_at_real": null,
+        "archive_datetime": null,
+        "provenance_status": "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+        "strict_source_input_eligible": false,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_006_current_tuoitre_v1/raw_hash_manifest.json",
+        "evidence_locator": "$.entries[40]"
+      }
+    ]
+  ],
+  "archive": {
+    "null": 18768,
+    "non_null": 1930,
+    "non_null_not_ending_plus00": 0,
+    "equal_to_retrieved_at_real": 0,
+    "samples": [
+      "2025-12-30T05:21:27+00:00",
+      "2025-04-04T23:33:37+00:00",
+      "2026-08-16T05:20:35+00:00"
+    ]
+  },
+  "strict": {
+    "true": 5271,
+    "false": 15427,
+    "null": 0,
+    "true_with_archive_null": 3344,
+    "true_with_retrieved_null": 0,
+    "true_with_final_url_null": 0
+  },
+  "provenance_status_counts": [
+    [
+      "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+      10252
+    ],
+    [
+      "VERIFIED_ACQUISITION_EVIDENCE",
+      5271
+    ],
+    [
+      "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+      5175
+    ]
+  ],
+  "recorded_event_time_field_counts": [
+    [
+      null,
+      15424
+    ],
+    [
+      "retrieved_at_real",
+      5271
+    ],
+    [
+      "discovered_at_real",
+      3
+    ]
+  ],
+  "fk": {
+    "retrievals_blob_not_in_raw_inventory": 0,
+    "source_versions_retrieval_not_in_retrievals": 0,
+    "source_versions_blob_not_in_raw_inventory": 0
+  },
+  "source_versions_mirror_their_retrieval": 20698,
+  "source_version_status_counts": [
+    [
+      "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+      10252
+    ],
+    [
+      "VERIFIED_ACQUISITION_EVIDENCE",
+      5271
+    ],
+    [
+      "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+      5175
+    ]
+  ],
+  "canonical_url_is_final_or_requested": 10446
+}

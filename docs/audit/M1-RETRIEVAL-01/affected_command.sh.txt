@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Affected suites after M1-RETRIEVAL-01 (WSL): the whole kg_pipeline folder plus every outside module that imports it.
+set -u
+REPO="/mnt/d/User/HUCE/HK1_2627/3. MLOps+/Code/evolving-kg-drift"
+PY="$HOME/.venv-evolving-kg/bin/python"
+SCR="/mnt/c/Users/ducan/AppData/Local/Temp/claude/3bfc5afb0ca7bcde/33e40c38-7f15-4197-8fb8-41a414a2e322/scratchpad"
+cd "$REPO" || { echo "cd failed"; exit 1; }
+"$PY" -X utf8 -m pytest -q -p no:cacheprovider -rfE --durations=10 \
+  tests/kg_pipeline \
+  tests/scientific/test_claim_provenance_chain.py \
+  tests/scientific/test_runtime_config_and_gates.py \
+  tests/scientific/test_temporal_axis_separation.py \
+  tests/temporal/test_ontology_v2_projection.py \
+  tests/test_entity_map_v2.py \
+  tests/test_hard_invariants.py \
+  tests/test_v4_step2_eval.py \
+  tests/test_v4_step2_sampler.py \
+  tests/test_x1_dev.py \
+  tests/test_x1_execution.py \
+  tests/test_x1_pilot.py > "$SCR/affected_run.log" 2>&1
+echo "affected pytest exit=$?" >> "$SCR/affected_run.log"
+echo "affected done"
