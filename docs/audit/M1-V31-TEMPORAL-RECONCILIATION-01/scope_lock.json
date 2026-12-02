@@ -1,0 +1,42 @@
+{
+  "wave_id": "M1-V31-TEMPORAL-RECONCILIATION-01",
+  "based_on_commit_sha": "b796e10f5c7246880ef91874b1caf6dd0353a9de",
+  "code_and_tests_commit_sha": "74de5465c55d59b3cadee2810ead9b1997c7eb78",
+  "audit_docs_commit_sha": "b796e10f5c7246880ef91874b1caf6dd0353a9de",
+  "network_requests": 0,
+  "source_zip_path": "D:\\Downloads\\evolving-kg-drift.zip",
+  "source_zip_sha256": "0daf5b1ffa85950af6c8b504265dc6dfd38aab2bd434bd1bfeeb6066b6af9622",
+  "source_zip_size_bytes": 1435032759,
+  "isolated_evidence_root": "outputs/m1_v31_temporal_reconciliation_01/evidence_root",
+  "verifier_module": "src/kg_pipeline/retrieval_evidence.py",
+  "verifier_sha256": "da46e30e05d92172c1824bfe9ebf59b4afc706fa1fc08385dc8cec4f3ef07b98",
+  "inventory_sha256": "3aa8f49fac36ca31984af4e5ac4148bf556927d562890bdb6d9d37bed3834d20",
+  "schema_yaml_sha256": "30e72b1bfa29119c861882c471abd242b152e7f37a263aad65d33e0f9467d0d2",
+  "decision_log_sha256": "976376ac44f09c5ff3af6bb5bbc0e36461ef54610cc5a4926d9e50c695ee7aaf",
+  "v31_tables": {
+    "retrievals.parquet": {
+      "path": "data/evolving_kg_downstream_v3_1/tables/retrievals.parquet",
+      "sha256": "23d67689080d7c10dfd4db32d409698459c048baa1ed6d281fc74b8cab29e5da",
+      "total_rows": 20698,
+      "strict_rows": 5271
+    },
+    "source_versions.parquet": {
+      "path": "data/evolving_kg_downstream_v3_1/tables/source_versions.parquet",
+      "sha256": "065a2477292145f428359e9c250d320b7f4663643b7897220579ec5c8edf02fb",
+      "total_rows": 20698,
+      "strict_rows": 5271
+    },
+    "provenance_recovery_ledger.parquet": {
+      "path": "data/evolving_kg_downstream_v3_1/tables/provenance_recovery_ledger.parquet",
+      "sha256": "952dae89990acf8e75780dc6539be5264f5a0bcf1d6351b0cdb0a13232dcdaa2",
+      "total_rows": 108658,
+      "retrieval_evidence_reference_rows": 0
+    }
+  },
+  "observed_benchmarks": {
+    "strict_retrievals": 5271,
+    "capture_matches": 3344,
+    "capture_mismatches": 1927
+  },
+  "note": "Zip contents other than explicitly recovered/referenced evidence logs are not executed or imported."
+}

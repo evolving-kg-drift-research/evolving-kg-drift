@@ -1,0 +1,49 @@
+{
+  "wave_id": "M1-V31-TEMPORAL-RECONCILIATION-01",
+  "recovered_log_files": 27,
+  "recovered_log_bytes": 20983460,
+  "verifier_files_true": {
+    "strict_retrievals_checked": 5271,
+    "verifier_total_issues": 1927,
+    "issue_breakdown_by_type": {
+      "EVIDENCE_FIELD_MISMATCH:archive_datetime": 1927
+    },
+    "file_hash_mismatches": 0,
+    "locator_or_record_hash_mismatches": 0,
+    "blob_or_timestamp_retrieved_at_mismatches": 0,
+    "capture_match_count": 3344,
+    "capture_mismatch_count": 1927
+  },
+  "classification_groups": {
+    "MATCH_CAPTURE_NULL_COMPLETE": 3328,
+    "MATCH_CAPTURE_NULL_CURRENT_ADVERSE_OUTCOME": 7,
+    "MATCH_CAPTURE_NULL_SOFT404_RECLASSIFIED": 9,
+    "MISMATCH_ADVERSE_HISTORICAL_ARCHIVE_HTTP_OR_CONTENT_FAILURE": 44,
+    "MISMATCH_ADVERSE_HISTORICAL_ARCHIVE_ORIGINAL_MISMATCH": 1,
+    "MISMATCH_COMPLETE_WAYBACK_CAPTURE_PROVEN": 1882
+  },
+  "mismatch_1927_breakdown": {
+    "complete_wayback_capture_proven": 1882,
+    "adverse_45_total": 45,
+    "adverse_45_by_http_and_status": {
+      "historical_archive_http_or_content_failure|404": 13,
+      "historical_archive_http_or_content_failure|406": 25,
+      "historical_archive_http_or_content_failure|504": 6,
+      "historical_archive_original_mismatch|200": 1
+    },
+    "adverse_45_all_version_eligible_false": true,
+    "adverse_45_raw_source_id_nonnull": 0,
+    "adverse_45_all_blocked_by_s44_v31_002": true,
+    "adverse_45_in_reclassification_decisions": 0,
+    "adverse_45_downstream_body_variants": 45,
+    "adverse_45_downstream_document_memberships": 45,
+    "adverse_45_downstream_extracted_claims": 0,
+    "adverse_45_downstream_fact_versions": 0,
+    "adverse_45_mentioned_in_s44_004_reconciliation_json": 45
+  },
+  "match_3344_outcome_note": {
+    "complete": 3328,
+    "soft404_reclassified": 9,
+    "current_http_or_content_failure": 7
+  }
+}

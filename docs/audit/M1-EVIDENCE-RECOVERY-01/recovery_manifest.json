@@ -1,0 +1,304 @@
+{
+  "wave_id": "M1-EVIDENCE-RECOVERY-01",
+  "isolated_tree_relpath": "outputs/m1_evidence_recovery/isolated_tree",
+  "searched_locations": [
+    "checkout: data/stage_4_3_runs/, data/stage_4_4_runs/, outputs/upstream_recovery_release_20261014/",
+    "Windows D:/ (Apps, Downloads, User, Zalo Data), C:/Users/ducan/ (Desktop, Downloads, Documents, OneDrive, AppData/Local/Temp, .codex, .claude, .gemini, .agy-profiles)",
+    "C:/Users/ducan/AppData/Local/Temp/s44-receipts-5a11679a74a8436f8e000cb3431458a4 (empty directory stub)",
+    "WSL /, /tmp, /var/tmp, /opt, /home/ducan, ~/.cache/s44-004-runtime-20261128, /home/ducan/s410_clean_0fc1420, /home/ducan/s410_prefix_7bf97eb",
+    "Local git refs/tags including data/pre-gate-a-audit-v1 (c909f1b8d64cacee75177e5ce38ebbab1b2a48ee, code/config only)"
+  ],
+  "archive_clues_checked": [
+    {
+      "name": "kg-data-pre-gate-a-audit-v1.tar.zst",
+      "expected_sha256": "9d72dfce30a63a1048e4e20cc08784a900e3de5d22401f6fe51af96cbedb5184",
+      "trust_classification": "AUDIT_ONLY",
+      "found_on_disk": false,
+      "actual_sha256": null,
+      "status": "ARCHIVE_NOT_FOUND_LOCALLY"
+    },
+    {
+      "name": "outputs/upstream_recovery_release_20261014/",
+      "expected_sha256": null,
+      "found_on_disk": false,
+      "status": "PATH_ABSENT_IN_CHECKOUT"
+    }
+  ],
+  "summary": {
+    "required_unique_files": 27,
+    "recovered_files": 0,
+    "missing_files": 27,
+    "strict_retrieval_references": 5271,
+    "strict_source_version_rows": 5271,
+    "raw_blobs_unique_in_v31_strict": 5168,
+    "raw_blobs_present_under_data_raw": 5168,
+    "raw_blobs_sha256_verified": 5168
+  },
+  "s410_independent_backup": {
+    "bundle_path": "outputs/s410_repro_inputs/s410_repro_inputs.zip",
+    "bundle_sha256": "dcd4918a9cb98535909002367c17a99d7d30264232d375c7d9a9188f462fef9e",
+    "bundle_size_bytes": 15043980,
+    "bundle_members_verified": 143,
+    "host_physical_disks": [
+      {
+        "device_id": "0",
+        "model": "SAMSUNG MZAL4512HBLU-00BL2",
+        "media_type": "SSD",
+        "bus_type": "NVMe",
+        "size_bytes": 512110190592,
+        "partitions": [
+          "C:",
+          "D:"
+        ]
+      }
+    ],
+    "network_shares": [],
+    "backup_status": "BLOCKED_NO_INDEPENDENT_STORAGE_TARGET",
+    "blocker_reason": "Single physical NVMe SSD (DeviceId 0 partitioned as C: and D:); no secondary physical drive, removable device, or offline-reachable independent backup destination attached/configured; copying to C: does not mitigate single-disk failure."
+  },
+  "files": [
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "8f3cad2728247961a69edb4383547231c9b38b045bcf8fbab67a34f65e1c1941",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_002_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "7f287e42fb68db27bc14d741432caa8cc1a8b355ca1fa9adc4b4fcaaff0c10d4",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_003_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "67f9ce722a8ac13bae51e4a281a632929ea272c1cbad3168acc66cd4fd36bc66",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_004_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "673304858091dcbbeb56e26c71a5f5b63b3afbc350849abcc5981b4d8326bb80",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_005_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "79aca1032bf8ab3b87b6f9491dfc997128a0c41d9812561e52d6230e756a6de1",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_006_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "5de4893392f6ce70a1893da6f610fb6b0c25163bb0d9b0f3c906b050b2ba6020",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_007_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "e987a02375ac8bca3be3512d4f6a82a3cfcff4170b7d1b3388bd2d08d2d0e9ed",
+      "retrieval_count": 21,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_008_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "34bc1076571e9e9f61b20d359de6892480ff4da0ea21b8314a8456b9dd10306a",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_009_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "d889dce5769f13a19194a3d807bbea463b74e2e0cade9c0b4be96148ac9974b5",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_010_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "ff0a4d25556ef4867c36f9aa55216d996f015eab8f890984f1b7ffe9e7294720",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_011_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "f3a97148a5631a1f06f675cf9c62843d6850b8b8e4727c4769f96dacd4d05771",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_012_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "dfe611e70f2ae5268a9be383dd8b4e248d03bd6cbaa4c7493042cb462b1a1e3e",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_013_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "16f737e6545117ceb33914949299603f7714016ed02090fce3584923a649280a",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_014_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "712f0946b04a202504c75d393db3b47d8e504888266503ab2cfb907cb38ee8a5",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_015_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "e896e14d299c563dffca16424794a7df6ef261a641d8bef6408c59a23b12c6bc",
+      "retrieval_count": 57,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_018_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "4c0c3e2d0dac17c861fdd8cd0c8ea1095ff59c3a543606395c3d72d17c28d8f9",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_019_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "bcf14ddf8c842af0f093e4eb437cd9a79c8b08ad5c99d9b6788cb58e0747b670",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "d2fec11a600c3b494c1d1ee609310b35ab751d7afb2b58ccc774d2777d41f8fc",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_021_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "2109e2fe2fa9619200e5724da05fe0a3b12350988751b32000a693114f3e03ca",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_022_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "8ad549505a569176d346f61623690a0265c4c6e19d0ed4f5f736bc463f02ba88",
+      "retrieval_count": 250,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_023_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "067090289eb48768cc90fb3607dc911a162e2323bd10555a140bc71a88fb8721",
+      "retrieval_count": 152,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_raw_fallback_2026_05_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "9749d92d3367f94b5efe7d24eac3e7b84df4a23caa56a1dfb85e5d5f469081b1",
+      "retrieval_count": 1,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "90f943fcd75b385dfc29e9e803b54173665bc5f163e00f0cec0cbc73f8c67a91",
+      "retrieval_count": 38,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_raw_resolved_fallback_2025_10_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "35d34f047cc2c2d5289cfeb9706ab4e9170fd3ba3cb7a1e15805050cb3fb92b9",
+      "retrieval_count": 1,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    },
+    {
+      "evidence_path": "data/stage_4_4_runs/stage4_4_raw_retry_2026_05_v1/raw_acquisition_log.jsonl",
+      "expected_file_sha256": "d0fdb3fa305442a8b1bdf87592fb01f147ecb0596a544b0feb675b7d0523cb69",
+      "retrieval_count": 1,
+      "recovery_source": null,
+      "archive_member": null,
+      "actual_file_sha256": null,
+      "status": "MISSING_LOCAL_SOURCE"
+    }
+  ]
+}

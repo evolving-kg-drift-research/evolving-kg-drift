@@ -1,0 +1,27 @@
+{
+  "isolated_tree_relpath": "outputs/m1_evidence_recovery/isolated_tree",
+  "files_false_link_issues": 0,
+  "files_true_total_issues": 5271,
+  "strict_retrieval_references": 5271,
+  "verified_references_count": 0,
+  "buckets": {
+    "file_not_found": 5271,
+    "file_hash_mismatch": 0,
+    "locator_or_record_hash_mismatch": 0,
+    "record_field_blob_timestamp_identity_or_outcome_mismatch": 0,
+    "other_or_link_issues": 0
+  },
+  "sample_other_issues": [],
+  "sample_missing_issues": [
+    "retrieval_fcf0f468ad6422dc083aee951c42bdf3: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+    "retrieval_e5b851c6598f1fca0972b6eccd0df575: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_006_current_tuoitre_v1/raw_acquisition_log.jsonl",
+    "retrieval_de426612384776028535cc17939100c4: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+    "retrieval_460509f748f88fa388c312c7a138f67c: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+    "retrieval_d8c5495533acd1bfc6ea10cd8c676d8a: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_005_current_tuoitre_v1/raw_acquisition_log.jsonl",
+    "retrieval_709ebeaf9671dc57bcd349e5880ab32c: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_013_current_vnexpress_v1/raw_acquisition_log.jsonl",
+    "retrieval_39058eddfd04e8d444503c51a89c6aa6: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+    "retrieval_00999527ace5bc90626a2357f9d4904b: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_023_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+    "retrieval_6645bcc492aaa39f4ece64a40700b021: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_004_current_tuoitre_v1/raw_acquisition_log.jsonl",
+    "retrieval_8c5942eb3fa7c178611efc42aec28402: EVIDENCE_FILE_MISSING data/stage_4_4_runs/stage4_4_prod_batch_004_current_tuoitre_v1/raw_acquisition_log.jsonl"
+  ]
+}

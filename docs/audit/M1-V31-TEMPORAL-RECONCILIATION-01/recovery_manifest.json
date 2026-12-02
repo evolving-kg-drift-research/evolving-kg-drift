@@ -1,0 +1,319 @@
+{
+  "wave_id": "M1-V31-TEMPORAL-RECONCILIATION-01",
+  "source_zip_path": "D:\\Downloads\\evolving-kg-drift.zip",
+  "source_zip_sha256": "0daf5b1ffa85950af6c8b504265dc6dfd38aab2bd434bd1bfeeb6066b6af9622",
+  "isolated_evidence_root": "outputs/m1_v31_temporal_reconciliation_01/evidence_root",
+  "recovered_files_count": 27,
+  "expected_files_count": 27,
+  "all_sha256_matched": true,
+  "total_recovered_bytes": 20983460,
+  "extra_zip_members_read_later": [
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_final_canonical_v2/reclassification_decisions.parquet",
+      "reason": "Cross-check 9 soft-404 reclassification decisions in stage4_4_final_canonical_v2 (CANONICAL_REVIEW) for S44-004 / S44-V31-002 / adverse-record audit",
+      "sha256": "aa16f2e83acd7cae4ae1b6d8f035a3e78f732ea93d98a68c20201631b58c3e27",
+      "matches_V31_REVIEW_SHA256": true,
+      "extracted_to_repo": false,
+      "row_count": 9
+    }
+  ],
+  "files": [
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 609954,
+      "expected_file_sha256": "8f3cad2728247961a69edb4383547231c9b38b045bcf8fbab67a34f65e1c1941",
+      "actual_file_sha256": "8f3cad2728247961a69edb4383547231c9b38b045bcf8fbab67a34f65e1c1941",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_002_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_002_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_002_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 612016,
+      "expected_file_sha256": "7f287e42fb68db27bc14d741432caa8cc1a8b355ca1fa9adc4b4fcaaff0c10d4",
+      "actual_file_sha256": "7f287e42fb68db27bc14d741432caa8cc1a8b355ca1fa9adc4b4fcaaff0c10d4",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_003_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_003_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_003_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 611792,
+      "expected_file_sha256": "67f9ce722a8ac13bae51e4a281a632929ea272c1cbad3168acc66cd4fd36bc66",
+      "actual_file_sha256": "67f9ce722a8ac13bae51e4a281a632929ea272c1cbad3168acc66cd4fd36bc66",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_004_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_004_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_004_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 614179,
+      "expected_file_sha256": "673304858091dcbbeb56e26c71a5f5b63b3afbc350849abcc5981b4d8326bb80",
+      "actual_file_sha256": "673304858091dcbbeb56e26c71a5f5b63b3afbc350849abcc5981b4d8326bb80",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_005_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_005_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_005_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 610940,
+      "expected_file_sha256": "79aca1032bf8ab3b87b6f9491dfc997128a0c41d9812561e52d6230e756a6de1",
+      "actual_file_sha256": "79aca1032bf8ab3b87b6f9491dfc997128a0c41d9812561e52d6230e756a6de1",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_006_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_006_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_006_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 612264,
+      "expected_file_sha256": "5de4893392f6ce70a1893da6f610fb6b0c25163bb0d9b0f3c906b050b2ba6020",
+      "actual_file_sha256": "5de4893392f6ce70a1893da6f610fb6b0c25163bb0d9b0f3c906b050b2ba6020",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_007_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_007_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_007_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 51654,
+      "expected_file_sha256": "e987a02375ac8bca3be3512d4f6a82a3cfcff4170b7d1b3388bd2d08d2d0e9ed",
+      "actual_file_sha256": "e987a02375ac8bca3be3512d4f6a82a3cfcff4170b7d1b3388bd2d08d2d0e9ed",
+      "sha256_match": true,
+      "retrieval_count": 21,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_008_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_008_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_008_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 849026,
+      "expected_file_sha256": "34bc1076571e9e9f61b20d359de6892480ff4da0ea21b8314a8456b9dd10306a",
+      "actual_file_sha256": "34bc1076571e9e9f61b20d359de6892480ff4da0ea21b8314a8456b9dd10306a",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_009_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_009_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_009_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 855625,
+      "expected_file_sha256": "d889dce5769f13a19194a3d807bbea463b74e2e0cade9c0b4be96148ac9974b5",
+      "actual_file_sha256": "d889dce5769f13a19194a3d807bbea463b74e2e0cade9c0b4be96148ac9974b5",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_010_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_010_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_010_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 850025,
+      "expected_file_sha256": "ff0a4d25556ef4867c36f9aa55216d996f015eab8f890984f1b7ffe9e7294720",
+      "actual_file_sha256": "ff0a4d25556ef4867c36f9aa55216d996f015eab8f890984f1b7ffe9e7294720",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_011_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_011_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_011_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 849725,
+      "expected_file_sha256": "f3a97148a5631a1f06f675cf9c62843d6850b8b8e4727c4769f96dacd4d05771",
+      "actual_file_sha256": "f3a97148a5631a1f06f675cf9c62843d6850b8b8e4727c4769f96dacd4d05771",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_012_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_012_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_012_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 853053,
+      "expected_file_sha256": "dfe611e70f2ae5268a9be383dd8b4e248d03bd6cbaa4c7493042cb462b1a1e3e",
+      "actual_file_sha256": "dfe611e70f2ae5268a9be383dd8b4e248d03bd6cbaa4c7493042cb462b1a1e3e",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_013_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_013_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_013_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 850893,
+      "expected_file_sha256": "16f737e6545117ceb33914949299603f7714016ed02090fce3584923a649280a",
+      "actual_file_sha256": "16f737e6545117ceb33914949299603f7714016ed02090fce3584923a649280a",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_014_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_014_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_014_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 856222,
+      "expected_file_sha256": "712f0946b04a202504c75d393db3b47d8e504888266503ab2cfb907cb38ee8a5",
+      "actual_file_sha256": "712f0946b04a202504c75d393db3b47d8e504888266503ab2cfb907cb38ee8a5",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_015_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_015_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_015_current_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 195014,
+      "expected_file_sha256": "e896e14d299c563dffca16424794a7df6ef261a641d8bef6408c59a23b12c6bc",
+      "actual_file_sha256": "e896e14d299c563dffca16424794a7df6ef261a641d8bef6408c59a23b12c6bc",
+      "sha256_match": true,
+      "retrieval_count": 57,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 1462593,
+      "expected_file_sha256": "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622",
+      "actual_file_sha256": "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 1399462,
+      "expected_file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+      "actual_file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_018_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_018_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_018_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 1386277,
+      "expected_file_sha256": "4c0c3e2d0dac17c861fdd8cd0c8ea1095ff59c3a543606395c3d72d17c28d8f9",
+      "actual_file_sha256": "4c0c3e2d0dac17c861fdd8cd0c8ea1095ff59c3a543606395c3d72d17c28d8f9",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_019_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_019_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_019_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 1467345,
+      "expected_file_sha256": "bcf14ddf8c842af0f093e4eb437cd9a79c8b08ad5c99d9b6788cb58e0747b670",
+      "actual_file_sha256": "bcf14ddf8c842af0f093e4eb437cd9a79c8b08ad5c99d9b6788cb58e0747b670",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 1461110,
+      "expected_file_sha256": "d2fec11a600c3b494c1d1ee609310b35ab751d7afb2b58ccc774d2777d41f8fc",
+      "actual_file_sha256": "d2fec11a600c3b494c1d1ee609310b35ab751d7afb2b58ccc774d2777d41f8fc",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_021_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_021_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_021_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 1420954,
+      "expected_file_sha256": "2109e2fe2fa9619200e5724da05fe0a3b12350988751b32000a693114f3e03ca",
+      "actual_file_sha256": "2109e2fe2fa9619200e5724da05fe0a3b12350988751b32000a693114f3e03ca",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_022_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_022_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_022_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 1429071,
+      "expected_file_sha256": "8ad549505a569176d346f61623690a0265c4c6e19d0ed4f5f736bc463f02ba88",
+      "actual_file_sha256": "8ad549505a569176d346f61623690a0265c4c6e19d0ed4f5f736bc463f02ba88",
+      "sha256_match": true,
+      "retrieval_count": 250,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_prod_batch_023_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_023_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_prod_batch_023_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 881864,
+      "expected_file_sha256": "067090289eb48768cc90fb3607dc911a162e2323bd10555a140bc71a88fb8721",
+      "actual_file_sha256": "067090289eb48768cc90fb3607dc911a162e2323bd10555a140bc71a88fb8721",
+      "sha256_match": true,
+      "retrieval_count": 152,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_raw_fallback_2026_05_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_raw_fallback_2026_05_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_raw_fallback_2026_05_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 6329,
+      "expected_file_sha256": "9749d92d3367f94b5efe7d24eac3e7b84df4a23caa56a1dfb85e5d5f469081b1",
+      "actual_file_sha256": "9749d92d3367f94b5efe7d24eac3e7b84df4a23caa56a1dfb85e5d5f469081b1",
+      "sha256_match": true,
+      "retrieval_count": 1,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 174688,
+      "expected_file_sha256": "90f943fcd75b385dfc29e9e803b54173665bc5f163e00f0cec0cbc73f8c67a91",
+      "actual_file_sha256": "90f943fcd75b385dfc29e9e803b54173665bc5f163e00f0cec0cbc73f8c67a91",
+      "sha256_match": true,
+      "retrieval_count": 38,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_raw_resolved_fallback_2025_10_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_raw_resolved_fallback_2025_10_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_raw_resolved_fallback_2025_10_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 5832,
+      "expected_file_sha256": "35d34f047cc2c2d5289cfeb9706ab4e9170fd3ba3cb7a1e15805050cb3fb92b9",
+      "actual_file_sha256": "35d34f047cc2c2d5289cfeb9706ab4e9170fd3ba3cb7a1e15805050cb3fb92b9",
+      "sha256_match": true,
+      "retrieval_count": 1,
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_4_runs/stage4_4_raw_retry_2026_05_v1/raw_acquisition_log.jsonl",
+      "evidence_path": "data/stage_4_4_runs/stage4_4_raw_retry_2026_05_v1/raw_acquisition_log.jsonl",
+      "recovered_relpath": "outputs/m1_v31_temporal_reconciliation_01/evidence_root/data/stage_4_4_runs/stage4_4_raw_retry_2026_05_v1/raw_acquisition_log.jsonl",
+      "size_bytes": 5553,
+      "expected_file_sha256": "d0fdb3fa305442a8b1bdf87592fb01f147ecb0596a544b0feb675b7d0523cb69",
+      "actual_file_sha256": "d0fdb3fa305442a8b1bdf87592fb01f147ecb0596a544b0feb675b7d0523cb69",
+      "sha256_match": true,
+      "retrieval_count": 1,
+      "status": "RECOVERED_VERIFIED"
+    }
+  ]
+}
