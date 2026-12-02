@@ -1,0 +1,609 @@
+{
+  "wave_id": "M1-BODY-QUALITY-01",
+  "based_on_commit_sha": "f34a7b4b6bab9775029f4a39f6af751edb55f727",
+  "network_requests": 0,
+  "purpose": "Offline parser quality diagnosis on replay-02 inputs without modifying code or replay-02 artifacts.",
+  "replay_02_locked_inputs_sha256": {
+    "document_memberships.parquet": "1e59a7a6722e7ae8555a038cef08d8e28bf6b7d7cd3e9f5dcf8f6f6247081f71",
+    "body_variants.parquet": "36dafb58507e97126572dfebb05567cdff431a07cad7cb05991acfa9a26c08a6",
+    "retrievals.parquet": "a7358ee79cdd13d1a73ac849aa4314dc4091e52a112a206fcff916e2839d6bc3",
+    "raw_inventory.parquet": "339a595a25b55135fc4cc85687e8c64f31e7fbfeaa73d51cf8661f62b5cebbb6",
+    "eligible_extraction_inputs_replay02.jsonl": "3c40671fe1ed8ec758dc85a4bccb103e16802292a9ba43568fd385952bf3386f",
+    "src/kg_pipeline/inventory.py": "daf9f3323b8c48385022c55c17450ed06b809cd748099728fdf9251cc92588b8",
+    "src/kg_pipeline/tuoitre_parser_v2.py": "d5b23a2b50da8705321a19347a4e4b5314fdeb074532759db0b56322ed33213d"
+  },
+  "population_summary": {
+    "tuoitre_congnghe__lt_100": {
+      "memberships": 1522,
+      "distinct_blobs": 1522,
+      "selected_distinct_blobs": 10
+    },
+    "tuoitre_congnghe__ge_100": {
+      "memberships": 7,
+      "distinct_blobs": 7,
+      "selected_distinct_blobs": 7
+    },
+    "vnexpress_sohoa__lt_100": {
+      "memberships": 34,
+      "distinct_blobs": 34,
+      "selected_distinct_blobs": 10
+    },
+    "vnexpress_sohoa__ge_100": {
+      "memberships": 3584,
+      "distinct_blobs": 3584,
+      "selected_distinct_blobs": 10
+    }
+  },
+  "known_diagnostic_samples": [
+    {
+      "membership_id": "membership_0033ca41465fe72e2fc15349412342ff",
+      "raw_blob_sha256": "e5f75db4829d1a674af8c2bb102143bdf2200bbc3c43017e4a59cfe221da5b10",
+      "body_variant_id": "bodyvariant_e8a1a2a9c438b15738b31f71875a6911",
+      "body_blob_relative_path": "body_blobs/sha256/28/28bf722eff8ab479900831342f4ab93c4cf7760acdeae979fe6826ec3cec7935.txt",
+      "text_char_count": 76,
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_0afa23fac28f1bdeb91a2988a8eadf4b"
+      ],
+      "final_url": "https://tuoitre.vn/cong-bo-mo-hinh-ai-co-the-nhin-thay-benh-tat-cua-ban-truoc-ca-chuc-nam-20250918135918347.htm"
+    },
+    {
+      "membership_id": "membership_003a76d8cb9b28bb309b5f681bc3bff1",
+      "raw_blob_sha256": "b696cecb498b13fe0f3e556c7a48c8d097496ee74c7145caee264b603da53aab",
+      "body_variant_id": "bodyvariant_2cf2bbc6a81eec640d78a025b7c12a46",
+      "body_blob_relative_path": "body_blobs/sha256/8a/8aa485e14e214ed72288b65c514e5427f25778d7c176e1dcd70445095b1b1246.txt",
+      "text_char_count": 59,
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_744cf99d9a0fd1c62108401062de5001"
+      ],
+      "final_url": "https://tuoitre.vn/can-tho-phat-dong-tuan-le-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chuyen-doi-so-20251209100518162.htm"
+    },
+    {
+      "membership_id": "membership_005d2c3858b987146950b53c81896706",
+      "raw_blob_sha256": "a28a699d3da6a70a8639273c2e1cee4659cff89d22822d00476887d8295d66ec",
+      "body_variant_id": "bodyvariant_6cf9292d0f09ebc77730a535e78988f2",
+      "body_blob_relative_path": "body_blobs/sha256/4b/4b46c4f8dd317e67a3705c0040e16e12a0c5df5ce6f1f08b054d6c3caf43fae5.txt",
+      "text_char_count": 61,
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_aea18173293a2b640b8d2a869898e59d"
+      ],
+      "final_url": "https://tuoitre.vn/cmc-openai-phat-trien-mo-hinh-ai-phap-ly-tieng-viet-20251225075949777.htm"
+    }
+  ],
+  "selected_samples_by_group": {
+    "tuoitre_congnghe__lt_100": [
+      {
+        "membership_id": "membership_7714e2efc1fe3f25f781dd7f9ffb654e",
+        "raw_blob_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+        "body_variant_id": "bodyvariant_915196c167e4d5cff711d12209c05d77",
+        "body_blob_relative_path": "body_blobs/sha256/e0/e0ddecaf59239dc4d8f39bc339145369b2a2094985431a49e57909a39e77a731.txt",
+        "text_char_count": 50,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_bf7384936bfffae2c369cafe3efb6ba5"
+        ],
+        "final_url": "https://tuoitre.vn/ai-tao-ra-vi-rut-diet-khuan-hy-vong-chua-benh-hay-hiem-hoa-tiem-an-20250922091636969.htm"
+      },
+      {
+        "membership_id": "membership_942870fc5e9b686bff7fa25afc4e0c74",
+        "raw_blob_sha256": "1670ce5f078487f5ac135db49d4359360a1939f0de91338223f06066dd0d74ca",
+        "body_variant_id": "bodyvariant_1d9827da5c48b203cd9a55b13f2ee90c",
+        "body_blob_relative_path": "body_blobs/sha256/8f/8fc3f4f0e66d15756f6a956796a84b4320be95c18a89539d0e063fce135ae9fa.txt",
+        "text_char_count": 81,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_35df637eb36d125d1b845358e843a882"
+        ],
+        "final_url": "https://tuoitre.vn/ong-trump-gay-soc-khi-an-xa-cho-ong-trum-tien-ma-hoa-cz-nguoi-sang-lap-san-binance-20251024094537755.htm"
+      },
+      {
+        "membership_id": "membership_cbf474deb12d6581ef77789bc7be6a0e",
+        "raw_blob_sha256": "34a43e65554e2d9049d2aefb6ae57072b065fe9a11ce54bfa10c4ed6b08994c8",
+        "body_variant_id": "bodyvariant_aa5d3bd70033dc0c2d04a0071706f4dd",
+        "body_blob_relative_path": "body_blobs/sha256/cc/ccadca04ad1716be4cb31c9e9b49c4a0a82330511cba69cecdfe289eab4e6920.txt",
+        "text_char_count": 77,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_5f23d26fd854af41141b62553608da4c"
+        ],
+        "final_url": "https://tuoitre.vn/anh-chi-1-ti-bang-cho-ai-quoc-phong-va-luc-luong-tan-cong-mang-20250529161855657.htm"
+      },
+      {
+        "membership_id": "membership_dcea194f240e2e0bfcbddcab5cd94f98",
+        "raw_blob_sha256": "4f1e7d5c5438f76ba2e4f51986a365780e93e524067b46dee4e0171758478b12",
+        "body_variant_id": "bodyvariant_c7c09e52bcc2df0b9f591bfa58d50e2f",
+        "body_blob_relative_path": "body_blobs/sha256/2d/2d69050faaee176937a7ddbc9bff69133f12af09c860f70c3085e088617d8ba1.txt",
+        "text_char_count": 65,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_8421221926b61a5646de3fe66b60aea2"
+        ],
+        "final_url": "https://tuoitre.vn/apple-bi-phan-lam-dung-doc-quyen-app-store-doi-mat-khoan-boi-thuong-2-ti-usd-20251024110116433.htm"
+      },
+      {
+        "membership_id": "membership_4990436e955c31672ef9c95246f8ae29",
+        "raw_blob_sha256": "65857d80f5b38036ea4de94a249fcaa3cb2d779cb4d4a6157b73860bb0602659",
+        "body_variant_id": "bodyvariant_bc32cfdc321c01985116410282e5a80d",
+        "body_blob_relative_path": "body_blobs/sha256/ce/ce1e4bfd96f11265abfd484e79986c43178e125aebb77bd4a497d2a500429095.txt",
+        "text_char_count": 62,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_6d53ec2d61615cc7861f2e1d21ae2524"
+        ],
+        "final_url": "https://tuoitre.vn/mat-giong-noi-nhung-co-the-ke-chuyen-cuoi-nho-thiet-bi-cay-ghep-vao-nao-2026061616143012.htm"
+      },
+      {
+        "membership_id": "membership_3ff1a9f9078ff6b4e1383fe601d7f86a",
+        "raw_blob_sha256": "7ee40c2260f6ec86e291a9b4668ade918698ea53b87f9469421748e61d2eaaeb",
+        "body_variant_id": "bodyvariant_26385901af62f69927b946fc428bb12d",
+        "body_blob_relative_path": "body_blobs/sha256/38/38e682559c4b636f5b5eb42964491b52d5a2b6065a8c069df612d9a34bf2defd.txt",
+        "text_char_count": 68,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_1b6d9670427ab350723503da83d35e27"
+        ],
+        "final_url": "https://tuoitre.vn/chatgpt-di-dong-chung-lai-sau-thoi-gian-bung-no-toan-cau-2025101908435754.htm"
+      },
+      {
+        "membership_id": "membership_e99619854c07d777a61b693e7d8af8e6",
+        "raw_blob_sha256": "96d707e40a314b684f589bdcaa0e238d78255c47506dc5e21a7b32106af30f8c",
+        "body_variant_id": "bodyvariant_88f10d1db53661d3dd5f572b0646e5b3",
+        "body_blob_relative_path": "body_blobs/sha256/d8/d89ba46cd5c3cbb43790915147c28ac0d291df9d84015a0845e687d1a6c28b50.txt",
+        "text_char_count": 83,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_96552208cf72a2018147e836e9c3e4a2"
+        ],
+        "final_url": "https://tuoitre.vn/cong-an-tp-hcm-can-trong-voi-mat-trai-cua-cong-nghe-tao-video-ai-veo-3-20250709172731831.htm"
+      },
+      {
+        "membership_id": "membership_5beb4e05fdbbc7fc7df6bae8a5b1f146",
+        "raw_blob_sha256": "afd6727522e3ca6149c068aa8ebf1138724e03355bbb2da7656e225ff7468ddd",
+        "body_variant_id": "bodyvariant_11007dcebfeffd554196e97e420e96ea",
+        "body_blob_relative_path": "body_blobs/sha256/72/72ddf4c617063bd7b577cd99fcb70def17927e42c1450892f8221bcdedaa156a.txt",
+        "text_char_count": 51,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_f122a5b0b13953fd32b3f7fbf028764f"
+        ],
+        "final_url": "https://tuoitre.vn/khong-can-hack-ngan-hang-toi-pham-nham-thang-nguoi-dung-lay-hang-ngan-ti-20251218162929907.htm"
+      },
+      {
+        "membership_id": "membership_4ed9120092d428f6b60f95333fcbce9c",
+        "raw_blob_sha256": "cd7a88f25edab10ced2d460daafa663faa4007b149e4fd090b91c6ae7a49ba00",
+        "body_variant_id": "bodyvariant_260e8888deb1c822c1cc0a8185edc9aa",
+        "body_blob_relative_path": "body_blobs/sha256/79/7992229a70897073b3b64db9580d71c68fe9f9ef24c60d6d4e74ddff14af4297.txt",
+        "text_char_count": 74,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_17c014dfb0d754fd8488191427378ef0"
+        ],
+        "final_url": "https://tuoitre.vn/lien-hop-quoc-canh-bao-ai-gan-vao-vu-khi-se-gay-huy-diet-20260615211201041.htm"
+      },
+      {
+        "membership_id": "membership_64579600b16f22d08227e3685d7f55a7",
+        "raw_blob_sha256": "e6a84fd0b9580b5bd1c3885be825d7fbd90776bc19a77bd06a6e4ac077835201",
+        "body_variant_id": "bodyvariant_5f04853493133b711ecae4e08b33370f",
+        "body_blob_relative_path": "body_blobs/sha256/a3/a322ed12befb3b3fe99fcba57d78c2c81b44fca6ba86960e298535513f68d4d9.txt",
+        "text_char_count": 65,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_060af5e34d94c01961eb47b85a2af3d9"
+        ],
+        "final_url": "https://tuoitre.vn/nhieu-cong-ty-cong-nghe-blockchain-gui-kien-nghi-ve-du-thao-nghi-quyet-tai-san-ma-hoa-20250603130029727.htm"
+      }
+    ],
+    "tuoitre_congnghe__ge_100": [
+      {
+        "membership_id": "membership_5de5abab31e763089894b840c9ee0f9d",
+        "raw_blob_sha256": "28250a56302edfbfb8f779bad28bbca08babb57bc791ccddfaae128a8fcf4e37",
+        "body_variant_id": "bodyvariant_e5db86e9286e1937c633dcb97d1d7ef8",
+        "body_blob_relative_path": "body_blobs/sha256/47/4754eaf1ca5ea83610ca93d895166e3930341a61726d9762a89731baeeed682a.txt",
+        "text_char_count": 100,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_1f419cf66992cb4ec0e5ce7e243e89a0"
+        ],
+        "final_url": "https://tuoitre.vn/viettel-so-huu-them-dau-so-di-dong-095-100260711094049285.htm"
+      },
+      {
+        "membership_id": "membership_6302bfe89fb703c395f1994e5bab52b6",
+        "raw_blob_sha256": "700af2ee31ce6bea3b78d7385f3c3c654acff7b894bdf6a055a188c7f50d7bff",
+        "body_variant_id": "bodyvariant_2393a77a27f0625b26702647b5e78bfc",
+        "body_blob_relative_path": "body_blobs/sha256/3b/3b2b039fb2d988e4565b7793fd7296d2ce7efbbe5ef1113d85b004af8b4e0e7c.txt",
+        "text_char_count": 101,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_344a910e4a6f4ba56724d3aedff5f54e"
+        ],
+        "final_url": "https://tuoitre.vn/google-bi-giu-nguyen-an-phat-chong-doc-quyen-khoang-47-ti-usd-100260702195526302.htm"
+      },
+      {
+        "membership_id": "membership_da2b268201b2910e4cb3cb8e13272da2",
+        "raw_blob_sha256": "70915ab4b1e7658571b11b7021031d8195fc5fed66e426ef37aaa44bcc7fe635",
+        "body_variant_id": "bodyvariant_8eeeef986442fb7f9a69a189adfa83bb",
+        "body_blob_relative_path": "body_blobs/sha256/1d/1d02d1c1133a7303226ef80366d4a6e6e23295eec66401d9a63d4f6f135e7197.txt",
+        "text_char_count": 100,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_1e3d81f070f8d011575ae8e367241a16"
+        ],
+        "final_url": "https://tuoitre.vn/nguyen-chu-tich-google-viet-nam-co-nhieu-dieu-kien-thuan-loi-de-phat-trien-ai-20260605202025415.htm"
+      },
+      {
+        "membership_id": "membership_22725185f836500a16d534c1c8f00f58",
+        "raw_blob_sha256": "7b5d2a10b21b024bb14be7e717270ea091b1609878bd0d11a138ceca416c780f",
+        "body_variant_id": "bodyvariant_0bbc9ca803f59ace5a8b1c4d32076f1a",
+        "body_blob_relative_path": "body_blobs/sha256/1f/1f06e450b832d0e7bad377b5cd72fc202cfb5751590344a47a892cebe6fb5589.txt",
+        "text_char_count": 100,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_ab90a3afe8c9114205059927ee09643d"
+        ],
+        "final_url": "https://tuoitre.vn/hanh-khach-metro-thich-thu-trai-nghiem-cham-thanh-toan-nhanh-gon-cua-vpbank-20251208163204914.htm"
+      },
+      {
+        "membership_id": "membership_14652c3cd80fff0633fa555e88a5e097",
+        "raw_blob_sha256": "a449292be50a5fbc5f978d20ee682b2dce5ded104f18545431774e0cbd39c0dd",
+        "body_variant_id": "bodyvariant_f506938c03457387b4c49850d9a6aaee",
+        "body_blob_relative_path": "body_blobs/sha256/77/7748829c2e77f31c051ff72cb0a80e2a5be88314cb1c606e369ffcca2608f721.txt",
+        "text_char_count": 100,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_d226bbaf58b860b2e168afeb8af82525"
+        ],
+        "final_url": "https://tuoitre.vn/google-giup-canh-bao-som-dong-dat-nho-vao-2-ti-dien-thoai-thong-minh-toan-cau-20250731094909135.htm"
+      },
+      {
+        "membership_id": "membership_108d6edbf30123570091f59ae574b720",
+        "raw_blob_sha256": "ac7703d06bbb0efab8a3361f16d26174312dc56295a26282d81b824c0fc9782e",
+        "body_variant_id": "bodyvariant_e49d60e6afa90d962ccec8169ee58598",
+        "body_blob_relative_path": "body_blobs/sha256/c7/c70474c959000d677f89588893aab199cf0120520439628ecf772978c8d006b4.txt",
+        "text_char_count": 104,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_27dc5dde6875bafdf28fd94197c54e7d"
+        ],
+        "final_url": "https://tuoitre.vn/cong-bo-10-quy-tac-su-dung-ai-trong-bao-chi-100260620192011778.htm"
+      },
+      {
+        "membership_id": "membership_2d82841e979ad0df31d9b9ac15030a3a",
+        "raw_blob_sha256": "b5f90dd98045161ba748b5f9630097221d4232a812323ed1b793b7b6f3f00aa4",
+        "body_variant_id": "bodyvariant_1cd7ec0178eacacafe343ffd1437c11b",
+        "body_blob_relative_path": "body_blobs/sha256/2f/2fd0b2a77fee8736cddbb79dc9706da91bfb1a894754747e20ac78cf8dd6be0d.txt",
+        "text_char_count": 100,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "retrieval_ids": [
+          "retrieval_959171d57da193cba28599215fa91253"
+        ],
+        "final_url": "https://tuoitre.vn/co-gi-len-phuong-gap-robot-hanh-chinh-cong-nhe-20251025155847045.htm"
+      }
+    ],
+    "vnexpress_sohoa__lt_100": [
+      {
+        "membership_id": "membership_034a4a1c78b93551a0c502f3f8f13d21",
+        "raw_blob_sha256": "06bd7153419a174648ed0002ee339d716fb1d6bfc2c8658d737569ad8d54d8e6",
+        "body_variant_id": "bodyvariant_8f310a067947c117209fd92cd5b7dc9c",
+        "body_blob_relative_path": "body_blobs/sha256/16/16c124b9b8591c1bd1a4329b4cee33164ded59840bc6d9c41d0de2eeeba0d5ac.txt",
+        "text_char_count": 65,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_e1f12b8e28b0483270ebce8bbc63f453"
+        ],
+        "final_url": "https://web.archive.org/web/20260616181540id_/https://vnexpress.net/trai-nghiem-chinh-sua-anh-bang-ai-tren-ios-27-5084322.html"
+      },
+      {
+        "membership_id": "membership_af539d6ceb6eab5ba3ffaf890346d8ed",
+        "raw_blob_sha256": "1aa73c28fdb92522dc7375928e21fb4a24e311665bfdae1cfe78192be7c8add1",
+        "body_variant_id": "bodyvariant_dd850cf87c8a263729b600f51abc243c",
+        "body_blob_relative_path": "body_blobs/sha256/52/5253d9fffc649efa1e965a86a71a376c8e339bc183bc590e0a756c6fe941c52e.txt",
+        "text_char_count": 80,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_f74b90fb2f79085efe636eedc8dff55e"
+        ],
+        "final_url": "https://web.archive.org/web/20260331043143id_/https://vnexpress.net/dau-mo-hinh-thanh-va-duoc-khai-thac-the-nao-5056515.html"
+      },
+      {
+        "membership_id": "membership_49c4376a4cd24e0caf14dec13f6bd040",
+        "raw_blob_sha256": "31615b7badf7d1dc2ecb3aa20f89cb1e4a346854314a49783a343ce7f2514e29",
+        "body_variant_id": "bodyvariant_e6e493fb473e76d0f9214100521c49b6",
+        "body_blob_relative_path": "body_blobs/sha256/89/89a4d2a59105ef43ce29053d94ce16c79d2d6b6a66a0bb3bc16cc84074fac7af.txt",
+        "text_char_count": 60,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_2de63e5bbeebe52b5a098c7b0cfb7e69"
+        ],
+        "final_url": "https://web.archive.org/web/20250513074823id_/https://vnexpress.net/thiet-ke-khac-biet-cua-khach-san-cao-nhat-the-gioi-o-dubai-4885038.html"
+      },
+      {
+        "membership_id": "membership_b13cd322ff01531b4fc13264754deb47",
+        "raw_blob_sha256": "51d57850dfff4afcc2f90d2df64f3d4f20dffe61eeab1bcc3d58b7d8873a9f01",
+        "body_variant_id": "bodyvariant_eb3ab285c7a259191ad2d8f275fd7052",
+        "body_blob_relative_path": "body_blobs/sha256/4f/4fd0bce68d8fa05b5d008be1b40ed59c95c8ad131ff3e1f13e4a3a3bce0b0602.txt",
+        "text_char_count": 62,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_a9c4bda5fec5c43854bb14f06936734e"
+        ],
+        "final_url": "https://web.archive.org/web/20260216061239id_/https://vnexpress.net/meo-tiet-kiem-pin-dien-thoai-ngay-tet-5040781.html"
+      },
+      {
+        "membership_id": "membership_5cfe5ae46219ce7b7fc0e842725c063b",
+        "raw_blob_sha256": "68867f460e1c1a2e68101ddb308ca19c5d4942dfa786bbb300818c1a684ffcb0",
+        "body_variant_id": "bodyvariant_172160201450ae96d6ad49ebc986e095",
+        "body_blob_relative_path": "body_blobs/sha256/d3/d38b9f4d6c4168a446df832f420348ea7403fcf4e6914ff9d55bd6a0adb4740c.txt",
+        "text_char_count": 75,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_7d9c4cc269a4bd6c39383c1239de10b4"
+        ],
+        "final_url": "https://web.archive.org/web/20250513223238id_/https://vnexpress.net/may-loc-khong-khi-cho-cho-meo-khac-gi-loai-thuong-4885063.html"
+      },
+      {
+        "membership_id": "membership_3c2318e64a74fa356620785a6680f8a9",
+        "raw_blob_sha256": "8e89802f81b940c6dfb9da898403bae5904afd7e329e84331e4653ea26726ba0",
+        "body_variant_id": "bodyvariant_d55d1f70659a16222ccbe3d36c7b2e06",
+        "body_blob_relative_path": "body_blobs/sha256/42/42aff814dfad8e9a4510fad5970ded51f3ba05987e2fbc0a37a8e7ba64265df4.txt",
+        "text_char_count": 35,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_77a5f02da8d640b38ca385c3b42d49de"
+        ],
+        "final_url": "https://web.archive.org/web/20260114103754id_/https://vnexpress.net/toan-canh-tech-awards-2025-5005250.html"
+      },
+      {
+        "membership_id": "membership_c6655189374c46889716cd99b8038b94",
+        "raw_blob_sha256": "9cd09231a67af5ef41032f7ed77194e774ce9ac81467bda3687139a8fbb24255",
+        "body_variant_id": "bodyvariant_6c34d80bcde97f5584b35521954aa9c7",
+        "body_blob_relative_path": "body_blobs/sha256/c3/c39825c82066b9f15f52b0102e2ac9a5dc84a7697f83e41e8a2f8e4957e05b0e.txt",
+        "text_char_count": 66,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_cefe1379af85e82b2d36e242da869712"
+        ],
+        "final_url": "https://web.archive.org/web/20260308215305id_/https://vnexpress.net/trai-nghiem-man-hinh-chong-nhin-trom-tren-galaxy-s26-ultra-5044493.html"
+      },
+      {
+        "membership_id": "membership_455207791924b42227b84c705584b007",
+        "raw_blob_sha256": "a472cb8cb6577a57af932edef0c661e9e072b371a65d2b1ec2188b1031c7cf52",
+        "body_variant_id": "bodyvariant_f592be7d254a1198f667076e831ba5a8",
+        "body_blob_relative_path": "body_blobs/sha256/eb/eb0ae3566db007dd0f692c7ea0ede09a0f610867f2ec5b6300061c6123b02f25.txt",
+        "text_char_count": 60,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_b753976648105ebd6a62e8e2e14ec887"
+        ],
+        "final_url": "https://web.archive.org/web/20250401222215id_/https://vnexpress.net/cach-xac-dinh-tai-khoan-zalo-co-tin-nhan-an-4867741.html"
+      },
+      {
+        "membership_id": "membership_d82fb62c325ccbc1f5857faa38f4ebae",
+        "raw_blob_sha256": "cd7fa183735e6a5862305de3997c6f73600a0c52960276369a29ce256d8e8653",
+        "body_variant_id": "bodyvariant_eb0b7941b4a3fcb129f397ecda052d56",
+        "body_blob_relative_path": "body_blobs/sha256/41/41b774d2f2ac1f060c80683106c79626eb58313cab58feb36a80ac315ebdd363.txt",
+        "text_char_count": 64,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_b334e8db7b4c8c6cef254d95947cec6c"
+        ],
+        "final_url": "https://web.archive.org/web/20250421095741id_/https://vnexpress.net/vi-tri-khien-thanh-pho-my-tro-nen-nang-nhat-the-gioi-4876452.html"
+      },
+      {
+        "membership_id": "membership_3cda3ad71b79db5ccb3b069cffed02f0",
+        "raw_blob_sha256": "f99496a19c09158958c4a6a36f64f13b6880fe35c48fe042e50227db16393df0",
+        "body_variant_id": "bodyvariant_5541fb4a23b12b4968978ebac6f3f249",
+        "body_blob_relative_path": "body_blobs/sha256/7b/7b34a519a8f7e2a9d4982a6a51340711db3e15d947e5560dd6ee9d8566d21457.txt",
+        "text_char_count": 50,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_7a9829417657fd163ba0b997deb9b07e"
+        ],
+        "final_url": "https://web.archive.org/web/20250501165943id_/https://vnexpress.net/mang-luoi-ngam-nuoi-duong-rung-cay-4877958.html"
+      }
+    ],
+    "vnexpress_sohoa__ge_100": [
+      {
+        "membership_id": "membership_d4a59cf31e4ee4e3a67cee6c822779cf",
+        "raw_blob_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+        "body_variant_id": "bodyvariant_701050e22704aa1dedc34c78b6eb12de",
+        "body_blob_relative_path": "body_blobs/sha256/8d/8db38e78303779dbc0a5124d6a058aa1f88bd999d5462ef3b294f75fbffa244c.txt",
+        "text_char_count": 1925,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_06ca6c74d762698d4791336d4f00dbab"
+        ],
+        "final_url": "https://web.archive.org/web/20251230052127id_/https://vnexpress.net/nha-may-thep-trung-quoc-gan-nhu-khong-thai-carbon-cong-suat-trieu-tan-4998719.html"
+      },
+      {
+        "membership_id": "membership_cfe3f88056ea54cf30f7e31f48125e19",
+        "raw_blob_sha256": "19a54c5ee5b8bef49413dfd9b62ba442eb2a580a4d0f22e0b6920189fa4a3c29",
+        "body_variant_id": "bodyvariant_e84faa4deed652bed03e406900c755d9",
+        "body_blob_relative_path": "body_blobs/sha256/82/82fbcdf6adb324de1d9271f8fb9ff2de1b5a0b7fe07487d0f59d3d64372c297a.txt",
+        "text_char_count": 2797,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_c6ead14303ef542ff86126e49f0f8fc5"
+        ],
+        "final_url": "https://web.archive.org/web/20250613082430id_/https://vnexpress.net/ariyana-da-nang-diem-den-su-kien-super-vietnam-2025-4898106.html"
+      },
+      {
+        "membership_id": "membership_38c24eef1cc7ebe11f59b0f59eebf8be",
+        "raw_blob_sha256": "3488fed1d6337c8244a79b159ee6d3f2350631dab4809d72ff5915811a0f1b31",
+        "body_variant_id": "bodyvariant_952c9658e3c4fda6f142751d8887f88e",
+        "body_blob_relative_path": "body_blobs/sha256/29/299acb036748bb1285d254f06d3ce8fd7a48728367466b85c76451de34d11850.txt",
+        "text_char_count": 3709,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_d4976b8a5709fc851c362ccced376913"
+        ],
+        "final_url": "https://web.archive.org/web/20260328072017id_/https://vnexpress.net/sap-ap-dung-quy-chuan-an-toan-cho-smartphone-tai-viet-nam-5054879.html"
+      },
+      {
+        "membership_id": "membership_5a57edde595e9925c6e4d83f24aba29e",
+        "raw_blob_sha256": "4ee127c3e2b36dbc1fa4a6ba34f7f78a70a92d56f916eec55771866b2a00c759",
+        "body_variant_id": "bodyvariant_f73ac4500a01fdc61f4446c1895be9c2",
+        "body_blob_relative_path": "body_blobs/sha256/46/461cf4cd95c4bdff942a217f419d5cfc19c097ad2b17af6426a6bb1a06c0db96.txt",
+        "text_char_count": 9762,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_c4e6f833e976382ecc5eb320f06e9db4"
+        ],
+        "final_url": "https://vnexpress.net/cong-ty-viet-tren-lo-trinh-lam-chu-cong-nghe-hydrogen-5066894.html"
+      },
+      {
+        "membership_id": "membership_9de8a914686495a0cc285179cf1d6081",
+        "raw_blob_sha256": "689713cde909ceea30c07d6097609a659ba241e373aad55afc70ef7e2477bd45",
+        "body_variant_id": "bodyvariant_e7c0f61f4a94f317c434d1c82b31f126",
+        "body_blob_relative_path": "body_blobs/sha256/ad/ad2ddeca880a035e750c43e02a516a5b59ee2b470993f30ff12a5ec5aff55464.txt",
+        "text_char_count": 2994,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_112fceff7df004d4516c9a870e0693a7"
+        ],
+        "final_url": "https://vnexpress.net/tp-link-trinh-dien-bo-phat-wi-fi-7-khang-nuoc-4898167.html"
+      },
+      {
+        "membership_id": "membership_d70ea54787c0388bfafe8fbf6a882cd7",
+        "raw_blob_sha256": "832f5b507b7ce8319199d394efe36c6cacd5884c629d877e24968ea07f833af1",
+        "body_variant_id": "bodyvariant_1ef44e954357fa9c9ba3f8cb2c6a114a",
+        "body_blob_relative_path": "body_blobs/sha256/b8/b8de043aff784c606e6ece8f63a080c06f99a713789f23ea1d2eed3ffde20de1.txt",
+        "text_char_count": 4989,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_b80d7d9e5123060ad60817de53f1f75a"
+        ],
+        "final_url": "https://vnexpress.net/cuoc-dua-khai-thac-nang-luong-tu-long-dat-4882374.html"
+      },
+      {
+        "membership_id": "membership_4509ca82eefbaba04dbd8db4e39bef1a",
+        "raw_blob_sha256": "9a7702e3dc04a6ae77c932a66f24214e8fa83341de80c301f2e9a0ab88212071",
+        "body_variant_id": "bodyvariant_dd72bff3a3d2b80034f9877ef30699a3",
+        "body_blob_relative_path": "body_blobs/sha256/a2/a2e105f58d5de26ef714019a6d63c4e5e3859d298733134d32327dba8c7969d0.txt",
+        "text_char_count": 3897,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_7ac65c86cf9283b42a3dd72198709b9a"
+        ],
+        "final_url": "https://vnexpress.net/gan-150-nha-khoa-hoc-nghien-cuu-thao-luan-vu-tru-o-gia-lai-4925402.html"
+      },
+      {
+        "membership_id": "membership_03ae6d6d7f683203fd2192d2be14b2f6",
+        "raw_blob_sha256": "b37ba50dc8e05e3401b36d65acf7dcac1c940b7ccad79f3d8d724fd85532b60f",
+        "body_variant_id": "bodyvariant_9ea033b45b797d748e628b34215c6031",
+        "body_blob_relative_path": "body_blobs/sha256/4e/4e4454840e6833d6446a69c4e7a274e047edd3d690c147a85bbceaa2f7670141.txt",
+        "text_char_count": 5782,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_4920885d46dfb9a259358a68898066ba"
+        ],
+        "final_url": "https://web.archive.org/web/20260227072045id_/https://vnexpress.net/nha-khoa-hoc-khuyen-an-thit-ca-su-tu-de-ngan-chung-xam-lan-5044490.html"
+      },
+      {
+        "membership_id": "membership_deb01fdc0a697ad9767c7bc39562c96b",
+        "raw_blob_sha256": "ccaf8cb64fcc23b41f3b89cf265af3c14e65477658977a69bfb6639b3b3c0763",
+        "body_variant_id": "bodyvariant_5c3602f4857af0c5f9637203f069cd2f",
+        "body_blob_relative_path": "body_blobs/sha256/a3/a33cbcf8979d10408e1a98d7a6c8a6dca770531a52181b8ffe656f8c75e70aa8.txt",
+        "text_char_count": 4724,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_abe19c437704fca2e9a3a103769bb1e3"
+        ],
+        "final_url": "https://web.archive.org/web/20260115103929id_/https://vnexpress.net/gioi-tre-ha-noi-trai-nghiem-cong-nghe-sang-tao-5005719.html"
+      },
+      {
+        "membership_id": "membership_f58c7833f9371d663b1d76ff07fa6ef7",
+        "raw_blob_sha256": "e5b03cabd64660ff24d4f4279f118c6f3721b21e53d52bebc0ae6ed92b55f77b",
+        "body_variant_id": "bodyvariant_a16cec2dda4a92be87bf5a8efbd240c6",
+        "body_blob_relative_path": "body_blobs/sha256/d0/d0c42df4bdd6be77b6e3ffb3cb83c1debfdc70dd81f779488a615ddf0300d4db.txt",
+        "text_char_count": 3013,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "retrieval_ids": [
+          "retrieval_5a4353c81972129130cde4e084935b8d"
+        ],
+        "final_url": "https://web.archive.org/web/20260430113430id_/https://vnexpress.net/nha-mang-khuyen-khich-nguoi-dung-xac-thuc-trong-dip-le-5067979.html"
+      }
+    ]
+  }
+}

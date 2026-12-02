@@ -1,0 +1,296 @@
+{
+  "wave_id": "M1-BODY-PARSER-02",
+  "run_id": "m1_body_parser_02",
+  "branch": "codex/x1-data-pilot",
+  "based_on_commit_sha": "f34a7b4b6bab9775029f4a39f6af751edb55f727",
+  "network_requests": 0,
+  "isolated_workspace": "outputs/m1_body_parser_02/workspace",
+  "parser_versions_target": {
+    "legacy_extract_body_version": "html_body_extract_v1",
+    "inventory_parser_version": "html_body_extract_v2",
+    "tuoitre_parser_version": "tuoitre_parser_v2",
+    "vnexpress_profile_version": "vnexpress_html_v1"
+  },
+  "locked_replay02_inputs": {
+    "replay02_scope_lock_sha256": "a3b703c2318ffd37c8e9d327bf272407f805b94033c76314ca888c53b6925d71",
+    "replay02_run_id": "m1_inventory_replay_02",
+    "replay02_rules": {
+      "capture_adapter_version": "historical_wayback_memento_capture_v1",
+      "retrieval_identity_rule_version": "retrieval_event_identity_v1",
+      "eligibility_rule_version": "acquisition_success_v3",
+      "soft404_destination_rule_version": "vnexpress_soft404_destination_v1"
+    },
+    "body_quality_01_scope_lock_sha256": "c65aabec8b6558b3514f88c31f47c1556d33061616a9edfd4bb44990566300e4",
+    "body_quality_01_replay02_hashes": {
+      "document_memberships.parquet": "1e59a7a6722e7ae8555a038cef08d8e28bf6b7d7cd3e9f5dcf8f6f6247081f71",
+      "body_variants.parquet": "36dafb58507e97126572dfebb05567cdff431a07cad7cb05991acfa9a26c08a6",
+      "retrievals.parquet": "a7358ee79cdd13d1a73ac849aa4314dc4091e52a112a206fcff916e2839d6bc3",
+      "raw_inventory.parquet": "339a595a25b55135fc4cc85687e8c64f31e7fbfeaa73d51cf8661f62b5cebbb6",
+      "eligible_extraction_inputs_replay02.jsonl": "3c40671fe1ed8ec758dc85a4bccb103e16802292a9ba43568fd385952bf3386f",
+      "src/kg_pipeline/inventory.py": "daf9f3323b8c48385022c55c17450ed06b809cd748099728fdf9251cc92588b8",
+      "src/kg_pipeline/tuoitre_parser_v2.py": "d5b23a2b50da8705321a19347a4e4b5314fdeb074532759db0b56322ed33213d"
+    },
+    "locked_configs_and_manifests_before_decision": {
+      "requirements.lock.txt": {
+        "sha256": "7eb50097473de7a25f851307432bf7d4de9e765a38966d01f436fef1a44638d4",
+        "bytes": 961
+      },
+      "pyproject.toml": {
+        "sha256": "4af6978cabab40c070fe5e58efc397f6a431fa5230c98ed79459831a710b0fc5",
+        "bytes": 560
+      },
+      "config/sources.yaml": {
+        "sha256": "6629085974cf2d4ab66c9dbd50ffb040d66ce3ee21aaa8c645fb13acb7527abb",
+        "bytes": 920
+      },
+      "config/schema.yaml": {
+        "sha256": "30e72b1bfa29119c861882c471abd242b152e7f37a263aad65d33e0f9467d0d2",
+        "bytes": 18419
+      },
+      "configs/protocol_v1.yaml": {
+        "sha256": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+        "bytes": 2748
+      },
+      "data/manifests/sources.lock.json": {
+        "sha256": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+        "bytes": 492
+      },
+      "data/manifests/config_baseline.json": {
+        "sha256": "03a5af08fcca9a215408ff0e47a6b26032f792e1acafee6695f85ba0040347ec",
+        "bytes": 1422
+      },
+      "decisions/decision_log.jsonl": {
+        "sha256": "178bc5d71fd8e7c7ed92655b437cf67f84aba102e5e182cae46c6c860f1ed68e",
+        "bytes": 108639
+      }
+    },
+    "eligible_count": 5147
+  },
+  "acceptance_criteria": {
+    "retrievals_total": 5271,
+    "retrievals_strict": 5205,
+    "retrievals_blocked": 66,
+    "strict_memberships_total": 5147,
+    "no_length_lt_100_auto_exclusion": true,
+    "preserve_legacy_callers": [
+      "s410_dev04*",
+      "x1_prepare_pilot.py",
+      "v4_*",
+      "tests/test_x1_pilot.py"
+    ],
+    "edge_case_policies": {
+      "tuoitre_missing_date_published_5": "Allow text extraction without synthesizing dates; temporal validation remains separate.",
+      "tuoitre_missing_title_sapo_4": "Keep content from div[data-role=content] with explicit missing-component & region-hold flags; do not auto-feed relation extraction; never infer title from widget/URL.",
+      "tuoitre_empty_body_4": "Keep real title+sapo text with explicit MISSING_BODY_CONTENT/TITLE_SAPO_ONLY flags; do not mark as complete body or infer video text.",
+      "vnexpress_selectors": "Extract title (h1.title-detail), sapo (p.description), and body (.fck_detail or .longform_wrapper); avoid same-DOM-node duplication without global sentence dedup.",
+      "unknown_or_conflicting_source": "Explicit error or flag; never silently drop or guess."
+    }
+  },
+  "locked_diagnostic_40_samples_path": "docs/audit/M1-BODY-QUALITY-01/sample_audit.jsonl",
+  "unseen_holdout_samples_selected_before_code": {
+    "tuoitre_congnghe": [
+      {
+        "membership_id": "membership_75e87ed9b1d7d04602211d366ffd53f4",
+        "raw_blob_sha256": "7cc118f293fd7fffaa5279981c46a08ad8775a010054abe8cb3129ad51ab5979",
+        "old_body_variant_id": "bodyvariant_547fb6022dbb737049e8def8cde04006",
+        "old_text_char_count": 57,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_d289e095d6d72a67fd993b37476abeda",
+        "raw_blob_sha256": "a1986529112bc6c45b56f4ef2ea40af76209988c77a2b27e9ef5c850bee85e62",
+        "old_body_variant_id": "bodyvariant_ded2fd5dde6ea7c04db0cf5a7e39158e",
+        "old_text_char_count": 96,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_3e51c94341ac6b1bc8cf071a4ff4179b",
+        "raw_blob_sha256": "4f51ce5692541487ba5c02f1afcd70b5a0f2c12839a5cd3e84e2f415423d6518",
+        "old_body_variant_id": "bodyvariant_3288dd5a9eb053f6e25983107a2a259f",
+        "old_text_char_count": 63,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_763c8f59ba1dbe2563ab69c0eb17dfa2",
+        "raw_blob_sha256": "ddbabb31ff9123c1f51ff1e687b79d6f726aa6ce801eb467c86c947a830cbd7a",
+        "old_body_variant_id": "bodyvariant_b1bebd24b8bd919283e80614993b3900",
+        "old_text_char_count": 52,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_bbcb916840fa0d5c98000038a9397877",
+        "raw_blob_sha256": "8d3a71c949c8f13681050fd402eb74071936991496af0642f4af358335fe91f8",
+        "old_body_variant_id": "bodyvariant_f7c2376a34985cbf315290fea4c9e26c",
+        "old_text_char_count": 61,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_08fb7fa5b8c1cf60d86055428b791c78",
+        "raw_blob_sha256": "6ef4998e98a6512acaceca3be8e0f9dd58cbf646afb2a84c1b2df717046853b2",
+        "old_body_variant_id": "bodyvariant_6d85fadcdb72d06fb841ae47563f3418",
+        "old_text_char_count": 65,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_8c1d190ba379d843049c99b892d4070c",
+        "raw_blob_sha256": "90f9be4c5e46d55d84dface391e10f27faaadab587f032e46114266de7110166",
+        "old_body_variant_id": "bodyvariant_b190dc6f799974e19c727397f50340a2",
+        "old_text_char_count": 69,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_864583dde6d376d3091604d89e52e822",
+        "raw_blob_sha256": "ff2390b26d7455d2082c4f0c36a6dda818be0be067cf42036c09c1cb3d18ca8f",
+        "old_body_variant_id": "bodyvariant_29980b9b5a3d0fc275304ca67ddd26b7",
+        "old_text_char_count": 48,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_4bb975bd00b128ede1fe46f6bdacf52f",
+        "raw_blob_sha256": "b14bf535187a8f3464ee207225253ffcffb490998b73e0fc853600569873d27b",
+        "old_body_variant_id": "bodyvariant_ac7aefed5d3ba6e13fedff47adcf5f0f",
+        "old_text_char_count": 60,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_aeb6b3c4ed814ea328012805f9da730d",
+        "raw_blob_sha256": "f56342a02c5eff01a702e743d65d22d1876a0e36d6127e4d707d3f08d9c4f300",
+        "old_body_variant_id": "bodyvariant_d7e27f6fff0834d6e2ef3b1e0e124e66",
+        "old_text_char_count": 84,
+        "source_ids": [
+          "tuoitre_congnghe"
+        ],
+        "final_url": null
+      }
+    ],
+    "vnexpress_sohoa": [
+      {
+        "membership_id": "membership_97fa05ae60e564e364f74f46243fc00d",
+        "raw_blob_sha256": "aa2d10abc3b53c6a1627865b3b8a4176a4f3b5e92d543845691710a6b6f3b5bb",
+        "old_body_variant_id": "bodyvariant_76c69e51bc57f0cb912942baee9ddffc",
+        "old_text_char_count": 6663,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_c13dbb7e3bd17b1bf472c7019ec13573",
+        "raw_blob_sha256": "3a6930ce115fc070fff6263596c7f14cabab59bd00c8184a0d3fc447a9a7c78f",
+        "old_body_variant_id": "bodyvariant_d6bd9348b2242299ffdab92151b355cc",
+        "old_text_char_count": 3776,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_0f4f4e47e5e3c275073022ddbd328903",
+        "raw_blob_sha256": "70c2d7f81babfb05b3654b0b2e4d5ea2223e633f72c90fbaab9d8b33df0fa6a1",
+        "old_body_variant_id": "bodyvariant_51ceb79921060a8c2dfc2aa34aefffdd",
+        "old_text_char_count": 2462,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_6caed325e45ec2aa306e9e674f112925",
+        "raw_blob_sha256": "24b461b185abdb96da55f323e4a3495a7822cee9246cef091966a51fc2375c52",
+        "old_body_variant_id": "bodyvariant_7b91ff2a1e2b66a132b0e6c30bc107e5",
+        "old_text_char_count": 4087,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_deb315d7ad9444a8e003ed7c776d9960",
+        "raw_blob_sha256": "581c5d25934e08c5bac0befd0a992072e59aec922c1adea9ff4cf27117a1bb58",
+        "old_body_variant_id": "bodyvariant_3b1b44d977f58cec76d50d02a496699d",
+        "old_text_char_count": 3352,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_02d1b5983bd19c39e17bd1997e7982fa",
+        "raw_blob_sha256": "68e0c8711909cadceb2257376cb069fc8b36708bcf589d99e595b01cc1a8a250",
+        "old_body_variant_id": "bodyvariant_a5c46cfb90a71ec27f3a6ec7e172fd00",
+        "old_text_char_count": 2103,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_256a225a64413bc1d0f16924a6f0e7a4",
+        "raw_blob_sha256": "087eb625d201a34eba75d99fd0e49a0fb534841ace171e6d1b44fb1116c6ac3a",
+        "old_body_variant_id": "bodyvariant_9221a6091fa0e86843b4ec6ec019dc88",
+        "old_text_char_count": 8608,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_1dab835d5b141ca2643984ff7e1a2b5b",
+        "raw_blob_sha256": "311f866530c0dc70058da8a741985bb7ecad8c60d46e2bcf35aabeec5d913068",
+        "old_body_variant_id": "bodyvariant_23fbc61e794da97db998ace0b37f8b5a",
+        "old_text_char_count": 3225,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_290348dfbff3447928f0f1c8c073c187",
+        "raw_blob_sha256": "73bf346ec71d51ac36e6be121de4cb39e5893e74da31203b2ce00156979fd382",
+        "old_body_variant_id": "bodyvariant_a6313e3dce5c39b947b367aa79be92e5",
+        "old_text_char_count": 6395,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      },
+      {
+        "membership_id": "membership_b1c87d0679611492a43ccd31f61db2ce",
+        "raw_blob_sha256": "c67e0eca7f2578ca7abb26020f22e17c338d9a3030badf324ef7f4477acf8d1e",
+        "old_body_variant_id": "bodyvariant_c3a97ecf42c75e8d7c5455be2ca0c853",
+        "old_text_char_count": 15185,
+        "source_ids": [
+          "vnexpress_sohoa"
+        ],
+        "final_url": null
+      }
+    ]
+  }
+}
