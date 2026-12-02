@@ -1,0 +1,53 @@
+{
+  "counts": {
+    "body_variants": 4957,
+    "document_memberships": 5147,
+    "raw_inventory": 5147,
+    "raw_source_versions": 5147,
+    "retrievals": 5205,
+    "source_revision_edges": 0,
+    "source_versions": 5205,
+    "strict_memberships": 5147
+  },
+  "evaluated_at_real": "2026-12-02T18:07:55.170975+00:00",
+  "gate_a_semantic_sha256": "16776c38bad88bfb9c797587d7fc6e1deed74f12ecd447e57b4a42fb3bbe10cb",
+  "input_lock_semantic_sha256": "4f1cf8b73e69f0cf23875e042ab97c844c064d979bf82456914e7375ff41b181",
+  "output_refs": [
+    {
+      "path": "runs/m1_gate_a_run_01/tables/raw_inventory.parquet",
+      "sha256": "085ee8884e696394c1a91800569cc76f4d4e5fc1032abde6bb4dd37ef8678e74"
+    },
+    {
+      "path": "runs/m1_gate_a_run_01/tables/retrievals.parquet",
+      "sha256": "7c6c5493e39eec6dfe56fbc40e9ba320368f95910d8c04cbef25ac8a81eab11e"
+    },
+    {
+      "path": "runs/m1_gate_a_run_01/tables/raw_source_versions.parquet",
+      "sha256": "28d8ebc05474d0ea482c7a3c3097dc2761c008135fbd90ee377cb2d312a46f5a"
+    },
+    {
+      "path": "runs/m1_gate_a_run_01/tables/source_versions.parquet",
+      "sha256": "dcc1e4710be1e4608a8fd35ed69e9bc72d6b45e6bcb1b686067fe4c4bf1cf468"
+    },
+    {
+      "path": "runs/m1_gate_a_run_01/tables/source_revision_edges.parquet",
+      "sha256": "75beb34b60135c55b5a5bd2cdc565ca630cf2803d8ac8c64aa85a641c56403f7"
+    },
+    {
+      "path": "runs/m1_gate_a_run_01/tables/body_variants.parquet",
+      "sha256": "4f2736730a95c3f1f7faf1060a93044b3897cc4ce44f7e494fa482f0a0efed34"
+    },
+    {
+      "path": "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+      "sha256": "6b0b329d603654b78962b64223717e9e6ca7f2c91d211c2dc550490e6db1b105"
+    }
+  ],
+  "phase": "main",
+  "run_id": "m1_gate_a_run_01",
+  "run_manifest_sha256": "bb5b4b1db3b2462ed6cec63c82cbdec3c9e8cf72171805f590cbf65d05557f9d",
+  "scope": "artifact_backed_stage",
+  "semantic_sha256": "bd7971f1e68bd693e833f66d161d1f9d68004f70b32664d25ed3b33088a99199",
+  "stage": "4.4",
+  "stage_4_3_semantic_sha256": "580630784b045356d21ce79d70e23b95f5ac55c490f7621e74862b92aa0f2b67",
+  "status": "PASS"
+}

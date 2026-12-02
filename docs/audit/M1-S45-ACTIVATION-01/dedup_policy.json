@@ -1,0 +1,56 @@
+{
+  "algorithm_version": "shingle_5_jaccard_candidate_v1",
+  "edge_region_retention_rules": {
+    "hold_variants_fed_to_stage_4_9_extraction": false,
+    "infer_missing_video_or_body_text": false,
+    "retain_hold_variants": [
+      "membership_8da49bb26e0fb184537422885cad6daa",
+      "membership_a1497e158316a5510f9769becfdeeff8",
+      "membership_e7b301be2749b69ea0df9fdb205b4299",
+      "membership_fb7ec77981994b87efbb84f031a19123"
+    ],
+    "retain_title_sapo_only_variants": [
+      "membership_1ed3d7c39c05bb7f862d0eb836c3654e",
+      "membership_31648bbdd964d278a056c866d1e9b473",
+      "membership_99239d0a9557942e8aaece16f8fc6771",
+      "membership_9e9712902a6c5f218bfcc3d6fb9208e8"
+    ]
+  },
+  "exact_body_policy": {
+    "algorithm_version": "exact_body_sha256_v1",
+    "canonical_selection_rule": "MIN_LEX_MEMBERSHIP_ID_V1",
+    "canonical_substitutes_member_timestamps_or_evidence": false,
+    "cluster_type": "EXACT_BODY",
+    "dedup_method": "NORMALIZED_BODY_SHA256_V1",
+    "dedup_score": null,
+    "preserves_all_memberships_and_retrievals": true
+  },
+  "near_duplicate_policy": {
+    "algorithm_version": "shingle_5_jaccard_candidate_v1",
+    "auto_merge_allowed": false,
+    "cross_publisher_candidate_threshold": 0.25,
+    "default_merge_decision": "NO_AUTO_MERGE",
+    "expected_same_publisher_ge_0_80_count": 1602,
+    "min_tokens": 5,
+    "normalization": "NFC_LOWER_ALNUM_TOKENS_V1",
+    "requires_basis_ref_for_any_merge": true,
+    "reviewed_cross_publisher_pairs": {
+      "all_decisions": "NO_AUTO_MERGE",
+      "count": 6,
+      "review_artifact": {
+        "path": "docs/audit/M1-S45-ACTIVATION-01/near_dup_review.json",
+        "sha256": "fbdfc2591d91795b3402974c955274e8374c9e3b5070c4925919473795980967"
+      }
+    },
+    "same_publisher_candidate_threshold": 0.8,
+    "shingle_k": 5,
+    "similarity_method": "SHINGLE_5_JACCARD_V1",
+    "token_regex": "[^\\W_]+"
+  },
+  "policy_id": "stage_4_5_dedup_policy_v2",
+  "policy_status": "STAGE_4_5_LOCKED_POLICY",
+  "run_id": "m1_gate_a_run_01",
+  "run_manifest_sha256": "bb5b4b1db3b2462ed6cec63c82cbdec3c9e8cf72171805f590cbf65d05557f9d",
+  "supersedes_draft_policy_id": "stage_4_5_dedup_policy_candidate_v1",
+  "target_stage": "4.5"
+}

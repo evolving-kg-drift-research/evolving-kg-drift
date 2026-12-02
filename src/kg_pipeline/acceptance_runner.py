@@ -12,7 +12,7 @@ from .contract_authority import audit_machine_contract
 from .hashing import sha256_file, sha256_json, utc_now_iso
 from .rebuild_artifacts import RebuildBlocked, artifact_path, read_verified, require_decision
 from .run import get_run_dir, load_run_manifest
-from .storage import read_json, write_json_immutable
+from .storage import ArtifactConflict, read_json, write_json_immutable
 
 
 @dataclass(frozen=True)
@@ -84,7 +84,7 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     manifest = load_run_manifest(root, run_id)
     if manifest.get("scientific_locked") is not True:
         raise RebuildBlocked("Stage execution requires a frozen scientific run")
-    if audit_machine_contract(root)["status"] != "PASS":
+    if audit_machine_contract(root, _contract_tables_for_stage(stage))["status"] != "PASS":
         raise RebuildBlocked("Public/runtime typed schema is not activated and compatible")
     inputs = read_verified(root, inputs_ref)
     if (inputs.get("run_id") != run_id or inputs.get("stage") != stage or inputs.get("phase") != phase
@@ -105,6 +105,8 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
         if (previous.get("stage") != STAGES[stage].previous or previous.get("status") != "PASS"
                 or previous.get("scope") != "artifact_backed_stage"
                 or previous.get("phase") != ("pilot" if stage == "4.14" else phase)
+                or previous.get("run_id") not in (None, run_id)
+                or previous.get("run_manifest_sha256") not in (None, manifest["semantic_sha256"])
                 or previous.get("semantic_sha256") != sha256_json(semantic)):
             raise RebuildBlocked("Previous stage was not independently validated PASS")
         output_refs = previous.get("output_refs")
@@ -115,6 +117,13 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     return manifest, verified
 
 
+def _contract_tables_for_stage(stage: str) -> list[str] | None:
+    if stage == "4.5":
+        from .stage_4_5 import STAGE_4_5_REQUIRED_SCHEMA_TABLES
+        return list(STAGE_4_5_REQUIRED_SCHEMA_TABLES)
+    return None
+
+
 def run_one_stage(root: Path, run_id: str, stage: str, phase: str, inputs_ref: dict[str, Any]) -> dict[str, Any]:
     """Dispatch one implemented stage after prerequisites; report and stop.
 
@@ -123,6 +132,16 @@ def run_one_stage(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     """
     try:
         manifest, inputs = _stage_inputs(root, run_id, stage, phase, inputs_ref)
+        if stage == "4.5":
+            from .stage_4_5 import run_stage_4_5
+            return run_stage_4_5(
+                root,
+                run_id,
+                phase=phase,
+                manifest=manifest,
+                inputs=inputs,
+                inputs_ref=inputs_ref,
+            )
         if stage == "4.13":
             from .acceptance_gates import evaluate_quality_artifacts
             result = evaluate_quality_artifacts(root, inputs["quality_inputs"], phase=phase, run_manifest=manifest)
@@ -133,7 +152,7 @@ def run_one_stage(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
                     "reason": "PILOT_STAGE_CERTIFICATION_INCOMPLETE",
                     "quality": result, "next_stage_executed": False}
         raise RebuildBlocked(f"PRODUCTION_PRODUCER_NOT_ACTIVATED: Stage {stage}")
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, KeyError, ArtifactConflict) as exc:
         return {"stage": stage, "phase": phase, "status": "BLOCKED", "scope": "stage_preflight",
                 "reason": str(exc), "next_stage_executed": False}
 

@@ -1,0 +1,42 @@
+{
+  "approval_status": "READY_FOR_EXECUTION_DECISION_PREFLIGHT_VERIFIED",
+  "execution_decision_id": "approve_stage_4_5_m1_gate_a_run_01",
+  "package_id": "M1-S45-ACTIVATION-01",
+  "phase": "main",
+  "previous_stage_report_ref": {
+    "path": "runs/m1_gate_a_run_01/reports/stage_4_4_acceptance.json",
+    "sha256": "e9da8de275b695fe6deb20abed4bade8c97eac891e0991dffa079fafbe392fa0"
+  },
+  "references": {
+    "copy_origin_evidence": {
+      "path": "docs/audit/M1-S45-ACTIVATION-01/copy_origin_evidence.json",
+      "sha256": "3e37c839288ffe01e12811589c1b8426b19ecd8acba4282da5130c4bad11a33c"
+    },
+    "dedup_policy": {
+      "path": "docs/audit/M1-S45-ACTIVATION-01/dedup_policy.json",
+      "sha256": "5cdb25922c9aea3354d4f0a3c0cdcd00949a52f17b4fb5777ff5b7152c6d6a8c"
+    }
+  },
+  "run_id": "m1_gate_a_run_01",
+  "run_manifest_sha256": "bb5b4b1db3b2462ed6cec63c82cbdec3c9e8cf72171805f590cbf65d05557f9d",
+  "stage": "4.5",
+  "supersedes_draft_package": "M1-S45-INPUTS-01",
+  "supporting_artifacts": {
+    "copy_origin_candidates": {
+      "path": "docs/audit/M1-S45-ACTIVATION-01/copy_origin_candidates.jsonl",
+      "sha256": "ae06fa211618d2abd4d8d3d2ef28d280fdbcdf0d8f5c01851ed99c5616b1ea22"
+    },
+    "document_scope_manifest": {
+      "path": "docs/audit/M1-S45-ACTIVATION-01/document_scope_manifest.json",
+      "sha256": "2b9a7164862936d50d446fc9260231bf0404fd092827cc510ac042e0c7fcdc9c"
+    },
+    "document_scope_memberships": {
+      "path": "docs/audit/M1-S45-ACTIVATION-01/document_scope_memberships.jsonl",
+      "sha256": "64fe679da8d13fa9caae11c5c8e459d25a0fcc4fa506c55f1f90980abbe8f5c9"
+    },
+    "near_dup_review": {
+      "path": "docs/audit/M1-S45-ACTIVATION-01/near_dup_review.json",
+      "sha256": "fbdfc2591d91795b3402974c955274e8374c9e3b5070c4925919473795980967"
+    }
+  }
+}

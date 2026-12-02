@@ -490,6 +490,8 @@ def _verify_stage_4_5_locked_inputs(
                     "path": str(art_ref["path"]),
                     "sha256": str(art_ref["sha256"]),
                     "run_id": item_run_id or run_id,
+                    "source_version_ids": set(item.get("source_version_ids", [])) if isinstance(item.get("source_version_ids"), list) else None,
+                    "upstream_origins": set(item.get("upstream_origins", [])) if isinstance(item.get("upstream_origins"), list) else None,
                 }
             if evidence_bad:
                 _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_VERIFICATION_FAILED")
@@ -519,7 +521,7 @@ def _verify_stage_4_5_tables(
     loaded: dict[str, list[dict[str, Any]]] = {}
     table_paths: dict[str, Path] = {}
     lineage_table_invalid = False
-    for table_name in ("document_memberships", "document_clusters", "near_duplicate_candidates", "lineage_edges"):
+    for table_name in ("document_memberships", "body_variants", "source_versions", "document_clusters", "near_duplicate_candidates", "lineage_edges"):
         local_path = run_dir / "tables" / f"{table_name}.parquet"
         path: Path | None = local_path if local_path.is_file() else None
         if path is None:
@@ -561,8 +563,29 @@ def _verify_stage_4_5_tables(
                 _add_blocker(blockers, "UNVERIFIED_LOCKED_POLICY_LABEL")
             elif mdec == "MERGED" and row.get("basis_ref") not in attested_basis:
                 _add_blocker(blockers, "UNVERIFIED_NEAR_DUP_MERGE_BASIS")
+        if "body_variants" in loaded:
+            valid_bv_ids = {bv["body_variant_id"] for bv in loaded["body_variants"]}
+            for endpoint in (row.get("left_body_variant_id"), row.get("right_body_variant_id")):
+                if endpoint is not None and endpoint not in valid_bv_ids:
+                    _add_blocker(blockers, "STAGE_4_5_ORPHAN_BODY_VARIANT_REF")
 
+    if "document_clusters" in loaded and strict_membership_ids:
+        clustered_members: list[str] = []
+        valid_bv_ids = {bv["body_variant_id"] for bv in loaded.get("body_variants", [])}
+        for cl in loaded["document_clusters"]:
+            if valid_bv_ids and cl.get("body_variant_id") not in valid_bv_ids:
+                _add_blocker(blockers, "STAGE_4_5_ORPHAN_BODY_VARIANT_REF")
+            clustered_members.extend(json.loads(cl["member_ids_json"]))
+        if len(clustered_members) != len(set(clustered_members)) or set(clustered_members) != set(strict_membership_ids):
+            _add_blocker(blockers, "STAGE_4_5_CLUSTER_MEMBERSHIP_COVERAGE_MISMATCH")
+
+    valid_sv_ids = {sv["source_version_id"] for sv in loaded.get("source_versions", [])}
     for row in loaded.get("lineage_edges", []):
+        if valid_sv_ids:
+            for sv_col in ("from_source_version_id", "to_source_version_id"):
+                sv_val = row.get(sv_col)
+                if sv_val is not None and sv_val not in valid_sv_ids:
+                    _add_blocker(blockers, "STAGE_4_5_ORPHAN_SOURCE_VERSION_REF")
         if row.get("evidence_status") == "ATTESTED":
             attested_lineage_rows += 1
             bref = row.get("basis_ref")
@@ -576,6 +599,15 @@ def _verify_stage_4_5_tables(
                 _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
             elif ev_path is not None and ev_path != attested_basis[bref]["path"]:
                 _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
+            else:
+                basis_meta = attested_basis[bref]
+                allowed_svs = basis_meta.get("source_version_ids")
+                if allowed_svs is not None and row.get("from_source_version_id") not in allowed_svs:
+                    _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
+                allowed_origins = basis_meta.get("upstream_origins")
+                uorg = row.get("upstream_origin_id")
+                if allowed_origins is not None and uorg is not None and uorg not in allowed_origins:
+                    _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
 
     if lineage_table_invalid:
         lineage_table_state = "INVALID"
