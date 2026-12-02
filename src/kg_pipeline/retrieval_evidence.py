@@ -22,6 +22,8 @@ from .hashing import canonical_json, sha256_file, sha256_json, stable_id
 from .inventory import (
     CANONICAL_REVIEW,
     RETRIEVAL_IDENTITY_RULE_VERSION,
+    SOFT404_DESTINATION_RULE_VERSION,
+    SOFT404_DESTINATION_VNEXPRESS_REASON,
     V31_REVIEW_SHA256,
     WAYBACK_CAPTURE_ADAPTER_VERSION,
     _candidate_consistency_fields,
@@ -30,6 +32,7 @@ from .inventory import (
     _matched_hashes,
     _parse_aware_utc,
     evaluate_wayback_memento_capture,
+    is_vnexpress_soft404_destination,
     outcome_block,
 )
 
@@ -177,6 +180,9 @@ def _load_and_check_evidence_reference(
         block = outcome_block(record, reclassified or set(), missing_review=missing_review)
         if block is not None:
             issues.append(f"{rid}: EVIDENCE_OUTCOME_BLOCKED:{block}")
+        elif is_vnexpress_soft404_destination(row):
+            # Enforce the same versioned rule ({SOFT404_DESTINATION_RULE_VERSION}) against row.final_url directly.
+            issues.append(f"{rid}: EVIDENCE_OUTCOME_BLOCKED:{SOFT404_DESTINATION_VNEXPRESS_REASON}:{SOFT404_DESTINATION_RULE_VERSION}")
     for field in ("source_id", "final_url"):
         value = record.get(field)
         observed = value.strip() if isinstance(value, str) else None

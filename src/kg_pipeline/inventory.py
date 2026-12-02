@@ -48,7 +48,9 @@ RAW_SCOPE_RELATIVE = Path("data/raw/stage_4_4")
 BLOB_SCOPE_RELATIVE = RAW_SCOPE_RELATIVE / "blobs" / "sha256"
 CANONICAL_REVIEW = Path("data/stage_4_4_runs/stage4_4_final_canonical_v2/reclassification_decisions.parquet")
 V31_REVIEW_SHA256 = "aa16f2e83acd7cae4ae1b6d8f035a3e78f732ea93d98a68c20201631b58c3e27"
-ELIGIBILITY_RULE = "acquisition_success_v2"
+ELIGIBILITY_RULE = "acquisition_success_v3"
+SOFT404_DESTINATION_RULE_VERSION = "vnexpress_soft404_destination_v1"
+SOFT404_DESTINATION_VNEXPRESS_REASON = "SOFT404_VNEXPRESS_DESTINATION_V1"
 RETRIEVAL_IDENTITY_RULE_VERSION = "retrieval_event_identity_v1"
 WAYBACK_CAPTURE_ADAPTER_VERSION = "historical_wayback_memento_capture_v1"
 _WAYBACK_REPLAY_URL_RE = re.compile(
@@ -892,9 +894,27 @@ def _classify_evidence_record(
     )
 
 
+def is_vnexpress_soft404_destination(record: Mapping[str, Any]) -> bool:
+    """Detect HTTP(S) soft-404 destinations at exact vnexpress.net/404.html from actual final_url only."""
+    final_url = record.get("final_url")
+    if not isinstance(final_url, str) or not final_url.strip():
+        return False
+    try:
+        parsed = urllib.parse.urlsplit(final_url.strip())
+    except ValueError:
+        return False
+    return (
+        parsed.scheme.lower() in {"http", "https"}
+        and (parsed.hostname or "").lower() == "vnexpress.net"
+        and parsed.path == "/404.html"
+    )
+
+
 def outcome_block(record: Mapping[str, Any], reclassified: set[str], *, missing_review: bool) -> str | None:
     if record.get("acquisition_event_id") in reclassified:
         return "SOFT404_CANONICAL_V2"
+    if is_vnexpress_soft404_destination(record):
+        return SOFT404_DESTINATION_VNEXPRESS_REASON
     if record.get("version_eligible") is False:
         return "FAILURE_OR_CONFLICT"
     historical = record.get("provenance_status")
@@ -1610,6 +1630,11 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                 value = retrieval[field_name]
                 recovery_status = "RECOVERED" if value else "UNKNOWN"
                 reason = retrieval["provenance_status"]
+                if (
+                    field_name == "final_url"
+                    and retrieval["provenance_status"] == f"{ELIGIBILITY_RULE}:{SOFT404_DESTINATION_VNEXPRESS_REASON}"
+                ):
+                    reason = f"{reason} (rule={SOFT404_DESTINATION_RULE_VERSION})"
                 adapter_meta = capture_adapter_records.get(retrieval["retrieval_id"])
                 if field_name == "archive_datetime" and adapter_meta is not None:
                     recovery_status = "RECOVERED_BY_ADAPTER" if adapter_meta.get("status") == "PROMOTED" else "UNKNOWN"
@@ -2098,6 +2123,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         "stage_4_3_reconciliation_status": stage_4_3.get("status"),
         "table_semantic_hashes": {name: manifest["semantic_sha256"] for name, manifest in table_manifests.items()},
         "eligibility_rule_version": ELIGIBILITY_RULE,
+        "soft404_destination_rule_version": SOFT404_DESTINATION_RULE_VERSION,
         "canonical_review_sha256": sha256_file(repo_root / CANONICAL_REVIEW) if (repo_root / CANONICAL_REVIEW).is_file() else None,
         "raw_summary": {
             "source_registry": len(source_registry_rows),

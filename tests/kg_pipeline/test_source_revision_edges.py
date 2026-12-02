@@ -332,5 +332,5 @@ def test_outcome_barrier_and_reclassified_http_200(tmp_path, blob_writer):
         (URL, hashes["A"]), (URL, hashes["C"]), (URL + "2", hashes["B"])
     }
     blocked = {r["provenance_status"] for r in retrievals if not r["strict_source_input_eligible"]}
-    assert blocked == {"acquisition_success_v2:" + reason for reason in
+    assert blocked == {"acquisition_success_v3:" + reason for reason in
                        ("FAILURE_OR_CONFLICT", "SOFT404_CANONICAL_V2", "MISSING_OUTCOME_EVIDENCE")}

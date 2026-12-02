@@ -1228,7 +1228,7 @@ def test_f3_excludes_discovery_timestamp_in_generic_log_while_keeping_incomplete
     assert len(ret_rows) == 2
     assert {r["provenance_status"] for r in ret_rows} == {
         "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
-        "acquisition_success_v2:FAILURE_OR_CONFLICT",
+        "acquisition_success_v3:FAILURE_OR_CONFLICT",
     }
     preserved_meta = [r for r in prov_rows if r["field_name"] == "non_fetch_blob_reference"]
     assert len(preserved_meta) == 1
@@ -1832,7 +1832,7 @@ def test_f4_detects_and_blocks_conflicting_records_with_same_event_identity(
 
     assert len(ret_rows) == 2
     assert all(r["strict_source_input_eligible"] is False for r in ret_rows)
-    assert all(r["provenance_status"] == "acquisition_success_v2:CONFLICTING_EVENT_EVIDENCE" for r in ret_rows)
+    assert all(r["provenance_status"] == "acquisition_success_v3:CONFLICTING_EVENT_EVIDENCE" for r in ret_rows)
     assert all(r["strict_input_eligible"] is False for r in inv_rows)
     assert rsv_rows == []
     conflict_blockers = [r for r in missing_rows if r["issue_type"] == "CONFLICTING_EVENT_IDENTITY_EVIDENCE"]
@@ -1927,3 +1927,154 @@ def test_f4_keeps_unscoped_records_separate_with_reason_and_merges_order_indepen
     assert sv_1[0]["source_version_id"] == sv_2[0]["source_version_id"]
     assert ret_1[0]["strict_source_input_eligible"] is True
     assert ret_2[0]["strict_source_input_eligible"] is True
+
+
+def test_vnexpress_soft404_destination_v1_blocks_pilot_and_preserves_valid_controls(tmp_path, blob_writer):
+    _write_minimal_sources(tmp_path)
+    _, err_blob_hash = blob_writer(
+        tmp_path,
+        "<html><body><div>Page Not Found Error Template HTML</div></body></html>",
+    )
+    _, slug_404_hash = blob_writer(
+        tmp_path,
+        "<html><body><article><p>" + ("Bai viet hop le co so 404 trong tieu de. " * 6) + "</p></article></body></html>",
+    )
+    _, other_host_hash = blob_writer(
+        tmp_path,
+        "<html><body><article><p>" + ("Trang khac host co duong dan 404.html hop le cho rule nay. " * 5) + "</p></article></body></html>",
+    )
+    _, sub_host_hash = blob_writer(
+        tmp_path,
+        "<html><body><article><p>" + ("Subdomain khac hostname vnexpress.net khong bi chan boi rule nay. " * 5) + "</p></article></body></html>",
+    )
+    _, req_404_valid_final_hash = blob_writer(
+        tmp_path,
+        "<html><body><article><p>" + ("Requested URL 404.html nhung final URL la bai hop le. " * 5) + "</p></article></body></html>",
+    )
+
+    pilot_log = tmp_path / "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl"
+    pilot_log.parent.mkdir(parents=True, exist_ok=True)
+    records = [
+        # Positive case 1: exact pilot reproduction (HTTP 200, version_eligible=True, complete, final_url=/404.html)
+        {
+            "acquisition_event_id": "acq_pilot_soft404_exact",
+            "payload_sha256": err_blob_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://vnexpress.net/bai-goc-khong-ton-tai-4993785.html",
+            "final_url": "https://vnexpress.net/404.html",
+            "retrieved_at_real": "2026-09-07T06:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        # Positive case 2: query/fragment and uppercase host must still block
+        {
+            "acquisition_event_id": "acq_pilot_soft404_query",
+            "payload_sha256": err_blob_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://vnexpress.net/bai-goc-4992586.html",
+            "final_url": "http://VNEXPRESS.NET/404.html?from=redirect#top",
+            "retrieved_at_real": "2026-09-07T06:01:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        # Negative control 1: valid article with "404" in slug
+        {
+            "acquisition_event_id": "acq_valid_slug_404",
+            "payload_sha256": slug_404_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://vnexpress.net/loi-404-khac-phuc-ra-sao-5000001.html",
+            "final_url": "https://vnexpress.net/loi-404-khac-phuc-ra-sao-5000001.html",
+            "retrieved_at_real": "2026-09-07T06:02:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        # Negative control 2: another host with /404.html path
+        {
+            "acquisition_event_id": "acq_valid_other_host_404",
+            "payload_sha256": other_host_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://example.org/404.html",
+            "final_url": "https://example.org/404.html",
+            "retrieved_at_real": "2026-09-07T06:03:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        # Negative control 3: subdomain with /404.html path
+        {
+            "acquisition_event_id": "acq_valid_sub_host_404",
+            "payload_sha256": sub_host_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://cdn.vnexpress.net/404.html",
+            "final_url": "https://cdn.vnexpress.net/404.html",
+            "retrieved_at_real": "2026-09-07T06:04:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        # Negative control 4: requested_url=/404.html but final_url is a valid article
+        {
+            "acquisition_event_id": "acq_valid_req_404_final_ok",
+            "payload_sha256": req_404_valid_final_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://vnexpress.net/404.html",
+            "final_url": "https://vnexpress.net/bai-viet-chinh-thuc-5000002.html",
+            "retrieved_at_real": "2026-09-07T06:05:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+    ]
+    pilot_log.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+
+    init_run(tmp_path, "soft404_dest_run", mode="inventory")
+    run_inventory(tmp_path, "soft404_dest_run", verify_inputs=False)
+    run_dir = get_run_dir(tmp_path, "soft404_dest_run")
+
+    ret_rows = pq.read_table(run_dir / "tables" / "retrievals.parquet").to_pylist()
+    inv_rows = pq.read_table(run_dir / "tables" / "raw_inventory.parquet").to_pylist()
+    rsv_rows = pq.read_table(run_dir / "tables" / "raw_source_versions.parquet").to_pylist()
+    dm_rows = pq.read_table(run_dir / "tables" / "document_memberships.parquet").to_pylist()
+    prov_rows = pq.read_table(run_dir / "tables" / "provenance_recovery_ledger.parquet").to_pylist()
+    input_lock = read_json(run_dir / "inputs" / "input_lock.json")
+
+    assert input_lock["eligibility_rule_version"] == "acquisition_success_v3"
+    assert input_lock["soft404_destination_rule_version"] == "vnexpress_soft404_destination_v1"
+
+    by_blob: dict[str, list[dict]] = {}
+    for r in ret_rows:
+        by_blob.setdefault(r["raw_blob_sha256"], []).append(r)
+
+    blocked_pilot = by_blob[err_blob_hash]
+    assert len(blocked_pilot) == 2
+    assert all(r["strict_source_input_eligible"] is False for r in blocked_pilot)
+    assert all(r["provenance_status"] == "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1" for r in blocked_pilot)
+
+    for valid_hash in (slug_404_hash, other_host_hash, sub_host_hash, req_404_valid_final_hash):
+        assert len(by_blob[valid_hash]) == 1
+        assert by_blob[valid_hash][0]["strict_source_input_eligible"] is True
+        assert by_blob[valid_hash][0]["provenance_status"] == "VERIFIED_ACQUISITION_EVIDENCE"
+
+    assert {r["content_hash_sha256"] for r in rsv_rows} == {
+        slug_404_hash,
+        other_host_hash,
+        sub_host_hash,
+        req_404_valid_final_hash,
+    }
+    assert {r["raw_blob_sha256"] for r in dm_rows} == {
+        slug_404_hash,
+        other_host_hash,
+        sub_host_hash,
+        req_404_valid_final_hash,
+    }
+    inv_by_hash = {r["raw_blob_sha256"]: r for r in inv_rows}
+    assert inv_by_hash[err_blob_hash]["strict_input_eligible"] is False
+    assert any(
+        p["raw_blob_sha256"] == err_blob_hash
+        and p["field_name"] == "final_url"
+        and "vnexpress_soft404_destination_v1" in str(p["reason"])
+        for p in prov_rows
+    )

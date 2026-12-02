@@ -895,3 +895,76 @@ def test_strict_outcome_guard_blocks_all_adverse_outcomes_without_f4_ledger(tmp_
             )
             assert any("EVIDENCE_OUTCOME_BLOCKED" in issue for issue in issues), (name, issues)
 
+
+def test_verify_blocks_forged_strict_vnexpress_soft404_destination_even_when_hashes_match(tmp_path: Path):
+    forged_cases = [
+        ("exact_404_html", "https://vnexpress.net/bai-goc-4993785.html", "https://vnexpress.net/404.html"),
+        ("query_and_fragment", "https://vnexpress.net/bai-goc-4992586.html", "https://VNEXPRESS.NET/404.html?x=1#y"),
+    ]
+    for name, req_url, fin_url in forged_cases:
+        case_root = tmp_path / name
+        digest, _ = _write_wayback_case(
+            case_root,
+            rel_log="data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+            record_overrides={
+                "acquisition_mode": "current_article",
+                "requested_url": req_url,
+                "final_url": fin_url,
+                "archive_or_revision_datetime": None,
+                "http_headers_json": "{}",
+                "provenance_status": "complete",
+                "version_eligible": True,
+                "http_status": 200,
+            },
+            payload=b"<html><body><div>62KB style error template</div></body></html>",
+        )
+        rows, errors = scan_acquisition_evidence(case_root, {digest})
+        assert errors == []
+        assert len(rows) == 1
+        assert rows[0]["strict_source_input_eligible"] is False
+        assert rows[0]["provenance_status"] == "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1"
+
+        # Forge strict=True & provenance_status=VERIFIED while file, record, blob, URL, and timestamps all match 100%.
+        forged_strict = [
+            {
+                **rows[0],
+                "strict_source_input_eligible": True,
+                "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+            }
+        ]
+        issues = verify_retrieval_evidence(case_root, forged_strict, [], files=True)
+        assert any("EVIDENCE_OUTCOME_BLOCKED:SOFT404_VNEXPRESS_DESTINATION_V1" in issue for issue in issues), (
+            name,
+            issues,
+        )
+
+    # Negative controls: valid article containing 404 in slug, other host /404.html, and requested_url=/404.html -> 0 issues
+    valid_controls = [
+        ("slug_404", "https://vnexpress.net/loi-404-thuong-gap-5000001.html", "https://vnexpress.net/loi-404-thuong-gap-5000001.html"),
+        ("other_host", "https://example.org/404.html", "https://example.org/404.html"),
+        ("requested_404_final_ok", "https://vnexpress.net/404.html", "https://vnexpress.net/tin-chinh-thuc-5000002.html"),
+    ]
+    for name, req_url, fin_url in valid_controls:
+        case_root = tmp_path / f"ctrl_{name}"
+        digest, _ = _write_wayback_case(
+            case_root,
+            rel_log="data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+            record_overrides={
+                "acquisition_mode": "current_article",
+                "requested_url": req_url,
+                "final_url": fin_url,
+                "archive_or_revision_datetime": None,
+                "http_headers_json": "{}",
+                "provenance_status": "complete",
+                "version_eligible": True,
+                "http_status": 200,
+            },
+            payload=f"<html><body><article>{name}</article></body></html>".encode(),
+        )
+        rows, errors = scan_acquisition_evidence(case_root, {digest})
+        assert errors == []
+        assert len(rows) == 1
+        assert rows[0]["strict_source_input_eligible"] is True
+        issues = verify_retrieval_evidence(case_root, rows, [], files=True)
+        assert issues == [], (name, issues)
+
