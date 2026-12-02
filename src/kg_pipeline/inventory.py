@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import email.utils
 import json
 import re
+import urllib.parse
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from datetime import datetime, timezone
@@ -48,6 +50,11 @@ CANONICAL_REVIEW = Path("data/stage_4_4_runs/stage4_4_final_canonical_v2/reclass
 V31_REVIEW_SHA256 = "aa16f2e83acd7cae4ae1b6d8f035a3e78f732ea93d98a68c20201631b58c3e27"
 ELIGIBILITY_RULE = "acquisition_success_v2"
 RETRIEVAL_IDENTITY_RULE_VERSION = "retrieval_event_identity_v1"
+WAYBACK_CAPTURE_ADAPTER_VERSION = "historical_wayback_memento_capture_v1"
+_WAYBACK_REPLAY_URL_RE = re.compile(
+    r"^https?://web\.archive\.org/web/(\d{14})(?:[a-z_]+)?/(https?://.+)$",
+    re.IGNORECASE,
+)
 PARSER_VERSION = "html_body_extract_v1"
 RAW_SOURCE_ID_RULE_VERSION = "raw_source_state_v1"
 RAW_HASH_MANIFEST_VERSION = "raw_hash_manifest_v1"
@@ -127,8 +134,82 @@ def _parse_aware_utc(value: str) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
-def _has_unclassified_archive_or_revision(record: Mapping[str, Any]) -> bool:
-    if record.get("archive_datetime") is not None:
+def _normalize_wayback_original_url(raw_url: str) -> str | None:
+    """Normalize HTTP(S) target/original URL deterministically without collapsing distinct paths."""
+    if not isinstance(raw_url, str) or not raw_url.strip():
+        return None
+    parts = urllib.parse.urlsplit(raw_url.strip())
+    scheme = parts.scheme.lower()
+    if scheme not in {"http", "https"} or not parts.hostname:
+        return None
+    host = parts.hostname.lower()
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    if (scheme == "http" and port == 80) or (scheme == "https" and port == 443) or port is None:
+        netloc = host
+    else:
+        netloc = f"{host}:{port}"
+    path = parts.path or "/"
+    return urllib.parse.urlunsplit((scheme, netloc, path, parts.query, ""))
+
+
+def _extract_wayback_replay(final_url: str | None) -> tuple[datetime, str] | None:
+    """Parse actual Wayback replay final_url into (replay_utc, normalized_embedded_original_url)."""
+    if not isinstance(final_url, str) or not final_url.strip():
+        return None
+    match = _WAYBACK_REPLAY_URL_RE.match(final_url.strip())
+    if not match:
+        return None
+    digits, embedded = match.groups()
+    try:
+        replay_dt = datetime.strptime(digits, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    norm_embedded = _normalize_wayback_original_url(embedded)
+    if norm_embedded is None:
+        return None
+    return replay_dt, norm_embedded
+
+
+def _extract_memento_header_utc(record: Mapping[str, Any]) -> datetime | None:
+    """Parse Memento-Datetime HTTP response header into aware UTC datetime."""
+    raw_headers = record.get("http_headers_json")
+    headers: Mapping[str, Any] | None = None
+    if isinstance(raw_headers, Mapping):
+        headers = raw_headers
+    elif isinstance(raw_headers, str) and raw_headers.strip():
+        try:
+            parsed = json.loads(raw_headers)
+        except json.JSONDecodeError:
+            return None
+        if isinstance(parsed, Mapping):
+            headers = parsed
+    if not headers:
+        return None
+    memento_raw = None
+    for key, value in headers.items():
+        if str(key).lower() == "memento-datetime" and isinstance(value, str) and value.strip():
+            memento_raw = value.strip()
+            break
+    if memento_raw is None:
+        return None
+    try:
+        parsed_dt = email.utils.parsedate_to_datetime(memento_raw)
+    except (TypeError, ValueError):
+        return None
+    if parsed_dt.tzinfo is None or parsed_dt.utcoffset() is None:
+        return None
+    return parsed_dt.astimezone(timezone.utc)
+
+
+def _has_unclassified_archive_or_revision(
+    record: Mapping[str, Any],
+    *,
+    resolved_archive_datetime: str | None = None,
+) -> bool:
+    if record.get("archive_datetime") is not None or resolved_archive_datetime is not None:
         return False
     legacy_value = record.get("archive_or_revision_datetime")
     if legacy_value is None:
@@ -814,6 +895,8 @@ def _classify_evidence_record(
 def outcome_block(record: Mapping[str, Any], reclassified: set[str], *, missing_review: bool) -> str | None:
     if record.get("acquisition_event_id") in reclassified:
         return "SOFT404_CANONICAL_V2"
+    if record.get("version_eligible") is False:
+        return "FAILURE_OR_CONFLICT"
     historical = record.get("provenance_status")
     status = record.get("status")
     http = record.get("http_status")
@@ -828,6 +911,81 @@ def outcome_block(record: Mapping[str, Any], reclassified: set[str], *, missing_
     return None
 
 
+def evaluate_wayback_memento_capture(
+    record: Mapping[str, Any],
+    *,
+    evidence_path: str,
+    evidence_locator: str,
+    reclassified: set[str],
+    missing_review: bool,
+) -> tuple[str | None, dict[str, Any] | None]:
+    """Promote Wayback Memento capture only when contract, outcome, normalized URL, and Memento/replay time agree."""
+    if record.get("archive_datetime") is not None:
+        return None, None
+    mode, _ = _first_string(record, "acquisition_mode")
+    if mode != "historical_wayback_article":
+        return None, None
+
+    meta_base: dict[str, Any] = {
+        "adapter_version": WAYBACK_CAPTURE_ADAPTER_VERSION,
+        "evidence_path": evidence_path,
+        "evidence_locator": evidence_locator,
+        "evidence_record_sha256": sha256_json(dict(record)),
+    }
+
+    block = outcome_block(record, reclassified, missing_review=missing_review)
+    if block is not None:
+        return None, {**meta_base, "status": "BLOCKED_OUTCOME", "basis": block}
+
+    final_url, _ = _first_string(record, "final_url")
+    replay = _extract_wayback_replay(final_url)
+    if replay is None:
+        return None, {**meta_base, "status": "REJECTED", "basis": "INVALID_OR_MISSING_REPLAY_FINAL_URL"}
+    replay_dt, norm_replay_orig = replay
+
+    target_url, _ = _first_string(record, "url")
+    norm_target = _normalize_wayback_original_url(target_url) if target_url else None
+    if norm_target is None or norm_target != norm_replay_orig:
+        return None, {**meta_base, "status": "REJECTED", "basis": "ORIGINAL_URL_MISMATCH"}
+
+    archived_orig, _ = _first_string(record, "archived_original_url")
+    if archived_orig is not None:
+        norm_archived = _normalize_wayback_original_url(archived_orig)
+        if norm_archived is None or norm_archived != norm_replay_orig:
+            return None, {**meta_base, "status": "REJECTED", "basis": "ARCHIVED_ORIGINAL_URL_MISMATCH"}
+
+    if record.get("archive_original_matches_url") is False:
+        return None, {**meta_base, "status": "REJECTED", "basis": "ARCHIVE_ORIGINAL_FLAG_FALSE"}
+
+    memento_dt = _extract_memento_header_utc(record)
+    if memento_dt is None:
+        return None, {**meta_base, "status": "REJECTED", "basis": "MISSING_OR_INVALID_MEMENTO_HEADER"}
+    if memento_dt != replay_dt:
+        return None, {**meta_base, "status": "REJECTED", "basis": "MEMENTO_REPLAY_TIMESTAMP_MISMATCH"}
+
+    legacy_raw = record.get("archive_or_revision_datetime")
+    if legacy_raw is not None:
+        if not isinstance(legacy_raw, str) or not legacy_raw.strip():
+            return None, {**meta_base, "status": "REJECTED", "basis": "INVALID_LEGACY_ARCHIVE_OR_REVISION"}
+        try:
+            legacy_dt = _parse_aware_utc(legacy_raw.strip())
+        except (ContractError, ValueError):
+            return None, {**meta_base, "status": "REJECTED", "basis": "INVALID_LEGACY_ARCHIVE_OR_REVISION"}
+        if legacy_dt != memento_dt:
+            return None, {**meta_base, "status": "REJECTED", "basis": "LEGACY_TIMESTAMP_CONTRADICTION"}
+
+    promoted = memento_dt.isoformat()
+    return promoted, {
+        **meta_base,
+        "status": "PROMOTED",
+        "basis": "WAYBACK_MEMENTO_HEADER_AND_REPLAY_URL_MATCH",
+        "memento_datetime_utc": promoted,
+        "replay_url_timestamp_utc": replay_dt.isoformat(),
+        "normalized_target_url": norm_target,
+        "normalized_replay_original_url": norm_replay_orig,
+    }
+
+
 def _recovery_row(
     raw_blob_sha256: str,
     record: dict[str, Any],
@@ -836,6 +994,8 @@ def _recovery_row(
     evidence_file_sha256: str,
     reclassified: set[str],
     missing_review: bool,
+    *,
+    capture_adapter_out: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     source_id, _ = _first_string(record, "source_id")
     requested_url, _ = _first_string(record, "requested_url", "url", "archive_uri")
@@ -844,6 +1004,15 @@ def _recovery_row(
     archive_datetime = _normalize_capture_datetime(
         record, evidence_path=evidence_path, evidence_locator=evidence_locator
     )
+    adapter_meta: dict[str, Any] | None = None
+    if archive_datetime is None:
+        archive_datetime, adapter_meta = evaluate_wayback_memento_capture(
+            record,
+            evidence_path=evidence_path,
+            evidence_locator=evidence_locator,
+            reclassified=reclassified,
+            missing_review=missing_review,
+        )
     recorded_event_at, recorded_event_time_field = _first_string(
         record, "retrieved_at_real", "ingested_at_real", "discovered_at_real", "event_at_real"
     )
@@ -859,6 +1028,8 @@ def _recovery_row(
             "record_sha256": evidence_record_sha256,
         },
     )
+    if capture_adapter_out is not None and adapter_meta is not None:
+        capture_adapter_out["meta"] = adapter_meta
     strict = False
     provenance_status = "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL"
 
@@ -964,6 +1135,7 @@ def _reconcile_event_candidates(
     *,
     unclassified_archive_records: list[dict[str, Any]] | None,
     event_merge_records: list[dict[str, Any]] | None,
+    capture_adapter_records: dict[str, dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Conditionally merge run-scoped producer records, fail-closing conflicts and preserving all locators."""
     by_identity: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
@@ -974,6 +1146,8 @@ def _reconcile_event_candidates(
         if identity_key is None:
             row = candidate["row"]
             recoveries.append(row)
+            if capture_adapter_records is not None and candidate.get("adapter_meta") is not None:
+                capture_adapter_records[row["retrieval_id"]] = candidate["adapter_meta"]
             if unclassified_archive_records is not None and candidate["has_unclassified_archive"]:
                 unclassified_archive_records.append(
                     {
@@ -1077,6 +1251,8 @@ def _reconcile_event_candidates(
         )
         representative = {**ordered[0]["row"], "retrieval_id": merged_rid}
         recoveries.append(representative)
+        if capture_adapter_records is not None and ordered[0].get("adapter_meta") is not None:
+            capture_adapter_records[merged_rid] = ordered[0]["adapter_meta"]
         if unclassified_archive_records is not None and any(item["has_unclassified_archive"] for item in ordered):
             unclassified_archive_records.append(
                 {
@@ -1118,6 +1294,7 @@ def scan_acquisition_evidence(
     unclassified_archive_records: list[dict[str, Any]] | None = None,
     non_fetch_metadata_records: list[dict[str, Any]] | None = None,
     event_merge_records: list[dict[str, Any]] | None = None,
+    capture_adapter_records: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Recover only direct hash-linked evidence; mtime and page metadata are never consulted."""
 
@@ -1156,7 +1333,17 @@ def scan_acquisition_evidence(
                     }
                 )
             return
-        row = _recovery_row(raw_hash, record, relative, locator, evidence_sha256, reclassified, missing_review)
+        adapter_box: dict[str, dict[str, Any]] = {}
+        row = _recovery_row(
+            raw_hash,
+            record,
+            relative,
+            locator,
+            evidence_sha256,
+            reclassified,
+            missing_review,
+            capture_adapter_out=adapter_box,
+        )
         identity_key, identity_reason = _extract_event_identity(relative, record)
         candidates.append(
             {
@@ -1164,7 +1351,10 @@ def scan_acquisition_evidence(
                 "record": record,
                 "identity_key": identity_key,
                 "identity_reason": identity_reason,
-                "has_unclassified_archive": _has_unclassified_archive_or_revision(record),
+                "has_unclassified_archive": _has_unclassified_archive_or_revision(
+                    record, resolved_archive_datetime=row["archive_datetime"]
+                ),
+                "adapter_meta": adapter_box.get("meta"),
             }
         )
 
@@ -1206,6 +1396,7 @@ def scan_acquisition_evidence(
         candidates,
         unclassified_archive_records=unclassified_archive_records,
         event_merge_records=event_merge_records,
+        capture_adapter_records=capture_adapter_records,
     )
     recoveries.sort(key=lambda row: (row["raw_blob_sha256"], row["evidence_path"], row["evidence_locator"], row["retrieval_id"]))
     return recoveries, scan_errors
@@ -1272,12 +1463,14 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
     unclassified_archive_records: list[dict[str, Any]] = []
     non_fetch_metadata_records: list[dict[str, Any]] = []
     event_merge_records: list[dict[str, Any]] = []
+    capture_adapter_records: dict[str, dict[str, Any]] = {}
     recovery_rows, recovery_scan_errors = scan_acquisition_evidence(
         repo_root,
         raw_hashes,
         unclassified_archive_records=unclassified_archive_records,
         non_fetch_metadata_records=non_fetch_metadata_records,
         event_merge_records=event_merge_records,
+        capture_adapter_records=capture_adapter_records,
     )
     unclassified_archive_ids = {item["retrieval_id"] for item in unclassified_archive_records}
     recoveries_by_hash: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -1415,8 +1608,13 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
             )
             for field_name in ("source_id", "requested_url", "final_url", "retrieved_at_real", "archive_datetime"):
                 value = retrieval[field_name]
+                recovery_status = "RECOVERED" if value else "UNKNOWN"
                 reason = retrieval["provenance_status"]
-                if field_name == "archive_datetime" and retrieval["retrieval_id"] in unclassified_archive_ids:
+                adapter_meta = capture_adapter_records.get(retrieval["retrieval_id"])
+                if field_name == "archive_datetime" and adapter_meta is not None:
+                    recovery_status = "RECOVERED_BY_ADAPTER" if adapter_meta.get("status") == "PROMOTED" else "UNKNOWN"
+                    reason = canonical_json({"retrieval_id": retrieval["retrieval_id"], **adapter_meta})
+                elif field_name == "archive_datetime" and retrieval["retrieval_id"] in unclassified_archive_ids:
                     reason = (
                         f"{reason}: UNCLASSIFIED_ARCHIVE_OR_REVISION_DATETIME "
                         "(archive_or_revision_datetime lacks capture/revision basis)"
@@ -1428,7 +1626,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                         raw_blob_sha256=retrieval["raw_blob_sha256"],
                         field_name=field_name,
                         recovered_value=value,
-                        recovery_status="RECOVERED" if value else "UNKNOWN",
+                        recovery_status=recovery_status,
                         reason=reason,
                         evidence_path=retrieval["evidence_path"],
                         evidence_locator=retrieval["evidence_locator"],

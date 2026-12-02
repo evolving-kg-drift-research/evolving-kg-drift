@@ -23,11 +23,13 @@ from .inventory import (
     CANONICAL_REVIEW,
     RETRIEVAL_IDENTITY_RULE_VERSION,
     V31_REVIEW_SHA256,
+    WAYBACK_CAPTURE_ADAPTER_VERSION,
     _candidate_consistency_fields,
     _extract_event_identity,
     _iter_json_records,
     _matched_hashes,
     _parse_aware_utc,
+    evaluate_wayback_memento_capture,
     outcome_block,
 )
 
@@ -95,6 +97,43 @@ def _load_canonical_review(repo_root: Path) -> tuple[set[str], bool]:
     return reclassified, verified
 
 
+def _adapter_ledger_matches(
+    entry: dict[str, Any] | None,
+    *,
+    rid: str,
+    evidence_path: str,
+    evidence_locator: str,
+    evidence_record_sha256: Any,
+    expected_value: Any,
+) -> bool:
+    if entry is None:
+        return False
+    if entry.get("recovery_status") != "RECOVERED_BY_ADAPTER":
+        return False
+    if entry.get("evidence_path") != evidence_path or entry.get("evidence_locator") != evidence_locator:
+        return False
+    if not _capture_instants_match(entry.get("recovered_value"), expected_value):
+        return False
+    try:
+        meta = json.loads(str(entry.get("reason") or ""))
+    except (TypeError, json.JSONDecodeError):
+        return False
+    if not isinstance(meta, dict):
+        return False
+    if meta.get("adapter_version") != WAYBACK_CAPTURE_ADAPTER_VERSION:
+        return False
+    if meta.get("status") != "PROMOTED":
+        return False
+    if meta.get("evidence_locator") != evidence_locator:
+        return False
+    if meta.get("evidence_record_sha256") != evidence_record_sha256:
+        return False
+    if meta.get("retrieval_id") not in (None, rid):
+        return False
+    basis = meta.get("basis")
+    return isinstance(basis, str) and bool(basis.strip())
+
+
 def _load_and_check_evidence_reference(
     repo_root: Path,
     rid: str,
@@ -105,6 +144,11 @@ def _load_and_check_evidence_reference(
     evidence_file_sha256: Any,
     evidence_record_sha256: Any,
     check_requested_url: bool = False,
+    reclassified: set[str] | None = None,
+    historical_review_verified: bool = False,
+    enforce_outcome: bool = True,
+    adapter_ledger_entry: dict[str, Any] | None = None,
+    require_adapter_ledger: bool = False,
 ) -> tuple[list[str], dict[str, Any] | None]:
     if not isinstance(evidence_path, str) or not isinstance(evidence_locator, str):
         return [f"{rid}: EVIDENCE_REF_INVALID_METADATA"], None
@@ -126,6 +170,13 @@ def _load_and_check_evidence_reference(
     if row["raw_blob_sha256"] not in _matched_hashes(record, {row["raw_blob_sha256"]}):
         return [f"{rid}: EVIDENCE_RECORD_NOT_LINKED_TO_BLOB"], None
     issues = []
+    missing_review = (
+        evidence_path.startswith("data/stage_4_4_runs/stage4_4_prod_batch_") and not historical_review_verified
+    )
+    if enforce_outcome and row.get("strict_source_input_eligible") is True:
+        block = outcome_block(record, reclassified or set(), missing_review=missing_review)
+        if block is not None:
+            issues.append(f"{rid}: EVIDENCE_OUTCOME_BLOCKED:{block}")
     for field in ("source_id", "final_url"):
         value = record.get(field)
         observed = value.strip() if isinstance(value, str) else None
@@ -138,8 +189,29 @@ def _load_and_check_evidence_reference(
             issues.append(f"{rid}: EVIDENCE_FIELD_MISMATCH:requested_url")
     if not _capture_instants_match(record.get("retrieved_at_real"), row.get("retrieved_at_real")):
         issues.append(f"{rid}: EVIDENCE_FIELD_MISMATCH:retrieved_at_real")
-    if not _capture_instants_match(record.get("archive_datetime"), row.get("archive_datetime")):
-        issues.append(f"{rid}: EVIDENCE_FIELD_MISMATCH:archive_datetime")
+    raw_record_capture = record.get("archive_datetime")
+    if raw_record_capture is not None:
+        if not _capture_instants_match(raw_record_capture, row.get("archive_datetime")):
+            issues.append(f"{rid}: EVIDENCE_FIELD_MISMATCH:archive_datetime")
+    elif row.get("archive_datetime") is not None:
+        promoted_dt, _adapter_meta = evaluate_wayback_memento_capture(
+            record,
+            evidence_path=evidence_path,
+            evidence_locator=evidence_locator,
+            reclassified=reclassified or set(),
+            missing_review=missing_review,
+        )
+        if promoted_dt is None or not _capture_instants_match(promoted_dt, row.get("archive_datetime")):
+            issues.append(f"{rid}: EVIDENCE_FIELD_MISMATCH:archive_datetime")
+        elif require_adapter_ledger and not _adapter_ledger_matches(
+            adapter_ledger_entry,
+            rid=rid,
+            evidence_path=evidence_path,
+            evidence_locator=evidence_locator,
+            evidence_record_sha256=evidence_record_sha256,
+            expected_value=row.get("archive_datetime"),
+        ):
+            issues.append(f"{rid}: EVIDENCE_CAPTURE_ADAPTER_PROVENANCE_MISMATCH:archive_datetime")
     return issues, record
 
 
@@ -167,8 +239,16 @@ def _check_evidence_reference(
     return issues
 
 
-def _check_retrieval(repo_root: Path, row: dict[str, Any]) -> list[str]:
-    return _check_evidence_reference(
+def _check_retrieval(
+    repo_root: Path,
+    row: dict[str, Any],
+    *,
+    reclassified: set[str] | None = None,
+    historical_review_verified: bool = False,
+    adapter_ledger_entry: dict[str, Any] | None = None,
+    require_adapter_ledger: bool = False,
+) -> list[str]:
+    issues, _ = _load_and_check_evidence_reference(
         repo_root,
         row["retrieval_id"],
         row,
@@ -176,7 +256,13 @@ def _check_retrieval(repo_root: Path, row: dict[str, Any]) -> list[str]:
         evidence_locator=row["evidence_locator"],
         evidence_file_sha256=row["evidence_file_sha256"],
         evidence_record_sha256=row["evidence_record_sha256"],
+        reclassified=reclassified,
+        historical_review_verified=historical_review_verified,
+        enforce_outcome=True,
+        adapter_ledger_entry=adapter_ledger_entry,
+        require_adapter_ledger=require_adapter_ledger,
     )
+    return issues
 
 
 def _parse_reference_metadata(
@@ -318,6 +404,9 @@ def _check_corroborating_ledger(
                 evidence_file_sha256=ev_file_sha,
                 evidence_record_sha256=rec_sha,
                 check_requested_url=True,
+                reclassified=reclassified,
+                historical_review_verified=historical_review_verified,
+                enforce_outcome=False,
             )
             issues.extend(ref_issues)
             if record is not None:
@@ -382,11 +471,39 @@ def verify_retrieval_evidence(
     whose evidence roots are absent from the checkout, and say so in the audit record.
     """
     issues: list[str] = []
+    by_id = {row["retrieval_id"]: row for row in retrievals}
+    has_archive_ledger = bool(
+        provenance_recovery_ledger
+        and any(entry.get("field_name") == "archive_datetime" for entry in provenance_recovery_ledger)
+    )
+    archive_ledger_by_lid: dict[str, dict[str, Any]] = {}
+    if provenance_recovery_ledger:
+        for entry in provenance_recovery_ledger:
+            if entry.get("field_name") == "archive_datetime" and isinstance(entry.get("ledger_id"), str):
+                archive_ledger_by_lid[entry["ledger_id"]] = entry
+                if entry.get("recovery_status") == "RECOVERED_BY_ADAPTER":
+                    try:
+                        meta = json.loads(str(entry.get("reason") or ""))
+                    except (TypeError, json.JSONDecodeError):
+                        meta = None
+                    if not isinstance(meta, dict) or meta.get("adapter_version") != WAYBACK_CAPTURE_ADAPTER_VERSION:
+                        issues.append(f"{entry['ledger_id']}: EVIDENCE_CAPTURE_ADAPTER_PROVENANCE_MISMATCH")
+
     if files:
+        reclassified, historical_review_verified = _load_canonical_review(repo_root)
         for row in retrievals:
             if row["strict_source_input_eligible"] is True:
-                issues.extend(_check_retrieval(repo_root, row))
-    by_id = {row["retrieval_id"]: row for row in retrievals}
+                lid = stable_id("provenance", {"retrieval": row["retrieval_id"], "field": "archive_datetime"})
+                issues.extend(
+                    _check_retrieval(
+                        repo_root,
+                        row,
+                        reclassified=reclassified,
+                        historical_review_verified=historical_review_verified,
+                        adapter_ledger_entry=archive_ledger_by_lid.get(lid),
+                        require_adapter_ledger=has_archive_ledger,
+                    )
+                )
     for version in source_versions:
         if version["strict_source_input_eligible"] is True:
             issues.extend(_check_version(version, by_id.get(version["retrieval_id"])))

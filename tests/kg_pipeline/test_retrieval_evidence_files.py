@@ -631,3 +631,267 @@ def test_f4_review_preserves_distinct_fetches_same_blob_and_pre_f4_compatibility
     assert verify_retrieval_evidence(tmp_path, ret_rows, sv_rows, provenance_recovery_ledger=None) == []
     assert verify_retrieval_evidence(tmp_path, ret_rows, sv_rows, provenance_recovery_ledger=[]) == []
 
+
+def _write_wayback_case(
+    tmp_path: Path,
+    *,
+    rel_log: str = "logs/historical_wayback.jsonl",
+    record_overrides: dict[str, Any] | None = None,
+    payload: bytes = b"<html><body><article><p>Wayback Memento fixture article body.</p></article></body></html>",
+) -> tuple[str, dict[str, Any]]:
+    import hashlib
+
+    from kg_pipeline.run import init_run
+    import yaml
+
+    cfg_dir = tmp_path / "config"
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    if not (cfg_dir / "sources.yaml").is_file():
+        (cfg_dir / "sources.yaml").write_text(
+            yaml.safe_dump(
+                {
+                    "source_registry_version": "1.0.0",
+                    "sources": {
+                        "vnexpress_sohoa": {
+                            "source_id": "vnexpress_sohoa",
+                            "name": "VnExpress So Hoa",
+                            "domain": "vnexpress.net",
+                            "source_type": "news",
+                            "rss": "https://vnexpress.net/rss/so-hoa.rss",
+                            "enabled": True,
+                        }
+                    },
+                },
+                sort_keys=False,
+            ),
+            encoding="utf-8",
+        )
+    digest = hashlib.sha256(payload).hexdigest()
+    blob_path = tmp_path / "data" / "raw" / "stage_4_4" / "blobs" / "sha256" / digest[:2] / f"{digest}.bin"
+    blob_path.parent.mkdir(parents=True, exist_ok=True)
+    blob_path.write_bytes(payload)
+
+    base_record: dict[str, Any] = {
+        "event_type": "raw_acquisition",
+        "acquisition_event_id": f"acq_{digest[:16]}",
+        "run_id": "wayback_adapter_run",
+        "source_id": "vnexpress_sohoa",
+        "url": "https://vnexpress.net/sample-wayback.html",
+        "requested_url": "https://web.archive.org/web/20251231124637id_/https://vnexpress.net/sample-wayback.html",
+        "final_url": "https://web.archive.org/web/20251230052127id_/https://vnexpress.net/sample-wayback.html",
+        "archived_original_url": "https://vnexpress.net/sample-wayback.html",
+        "archive_original_matches_url": True,
+        "acquisition_mode": "historical_wayback_article",
+        "probe_target_datetime": "2025-12-31T12:46:37+00:00",
+        "archive_or_revision_datetime": "2025-12-30T05:21:27+00:00",
+        "retrieved_at_real": "2026-09-07T04:02:50+00:00",
+        "published_at_declared": "2025-12-27T07:16:09+07:00",
+        "updated_at_declared": "2025-12-28T06:58:17+07:00",
+        "http_status": 200,
+        "content_hash_sha256": digest,
+        "provenance_status": "complete",
+        "version_eligible": True,
+        "http_headers_json": json.dumps(
+            {
+                "memento-datetime": "Tue, 30 Dec 2025 05:21:27 GMT",
+                "x-archive-src": "GDELT-20251230034953-crawl928/warc.gz",
+            }
+        ),
+    }
+    if record_overrides:
+        base_record.update(record_overrides)
+    log_path = tmp_path / rel_log
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_path.write_text(json.dumps(base_record) + "\n", encoding="utf-8")
+    if not (tmp_path / "data" / "manifests").exists():
+        init_run(tmp_path, "wayback_adapter_run", mode="inventory")
+    return digest, base_record
+
+
+def test_wayback_adapter_promotes_valid_memento_capture_and_verifies_independently(tmp_path: Path) -> None:
+    import pyarrow.parquet as pq
+
+    from kg_pipeline.inventory import run_inventory
+    from kg_pipeline.run import get_run_dir
+
+    # Even when capture happens to equal published_at_declared / updated_at_declared, valid capture promotes.
+    root = tmp_path / "valid_wayback"
+    _write_wayback_case(
+        root,
+        record_overrides={
+            "published_at_declared": "2025-12-30T05:21:27+00:00",
+            "updated_at_declared": "2025-12-30T05:21:27+00:00",
+        },
+    )
+    run_inventory(root, "wayback_adapter_run", verify_inputs=False)
+    run_dir = get_run_dir(root, "wayback_adapter_run")
+    ret_rows = pq.read_table(run_dir / "tables" / "retrievals.parquet").to_pylist()
+    sv_rows = pq.read_table(run_dir / "tables" / "source_versions.parquet").to_pylist()
+    prov_rows = pq.read_table(run_dir / "tables" / "provenance_recovery_ledger.parquet").to_pylist()
+    missing_rows = pq.read_table(run_dir / "tables" / "missing_coverage_ledger.parquet").to_pylist()
+
+    assert len(ret_rows) == 1
+    assert ret_rows[0]["strict_source_input_eligible"] is True
+    assert ret_rows[0]["archive_datetime"] == "2025-12-30T05:21:27+00:00"
+    assert sv_rows[0]["archive_datetime"] == "2025-12-30T05:21:27+00:00"
+    assert not any(m.get("issue_type") == "UNCLASSIFIED_ARCHIVE_OR_REVISION_DATETIME" for m in missing_rows)
+
+    arch_ledger = [
+        r
+        for r in prov_rows
+        if r.get("field_name") == "archive_datetime" and r.get("raw_blob_sha256") == ret_rows[0]["raw_blob_sha256"]
+    ]
+    assert len(arch_ledger) == 1
+    assert arch_ledger[0]["recovery_status"] == "RECOVERED_BY_ADAPTER"
+    meta = json.loads(arch_ledger[0]["reason"])
+    assert meta["adapter_version"] == "historical_wayback_memento_capture_v1"
+    assert meta["evidence_locator"] == ret_rows[0]["evidence_locator"]
+    assert meta["evidence_record_sha256"] == ret_rows[0]["evidence_record_sha256"]
+
+    assert verify_retrieval_evidence(root, ret_rows, sv_rows, provenance_recovery_ledger=prov_rows, files=True) == []
+
+    # Removing or tampering adapter provenance must fail verification when ledger is supplied.
+    tampered_ledger = [
+        {**r, "reason": json.dumps({**json.loads(r["reason"]), "adapter_version": "unknown_adapter_v0"})}
+        if r.get("field_name") == "archive_datetime"
+        else r
+        for r in prov_rows
+    ]
+    issues = verify_retrieval_evidence(
+        root, ret_rows, sv_rows, provenance_recovery_ledger=tampered_ledger, files=True
+    )
+    assert any("archive_datetime" in issue or "ADAPTER" in issue for issue in issues)
+
+
+@pytest.mark.parametrize(
+    "case_name, overrides",
+    [
+        ("missing_memento_header", {"http_headers_json": "{}"}),
+        (
+            "memento_vs_replay_url_conflict",
+            {
+                "http_headers_json": json.dumps({"memento-datetime": "Wed, 31 Dec 2025 12:46:37 GMT"}),
+                "archive_or_revision_datetime": "2025-12-30T05:21:27+00:00",
+            },
+        ),
+        (
+            "legacy_contradicts_memento",
+            {
+                "archive_or_revision_datetime": "2025-12-29T00:00:00+00:00",
+            },
+        ),
+        (
+            "original_url_mismatch_despite_true_flag",
+            {
+                "url": "https://vnexpress.net/other-article-slug.html",
+                "archive_original_matches_url": True,
+            },
+        ),
+        (
+            "probe_timestamp_only_without_replay_match",
+            {
+                "final_url": "https://web.archive.org/web/20251230052127id_/https://vnexpress.net/sample-wayback.html",
+                "http_headers_json": json.dumps({"memento-datetime": "Wed, 31 Dec 2025 12:46:37 GMT"}),
+                "archive_or_revision_datetime": "2025-12-31T12:46:37+00:00",
+            },
+        ),
+    ],
+)
+def test_wayback_adapter_rejects_missing_header_contradictions_and_url_mismatch(
+    tmp_path: Path, case_name: str, overrides: dict[str, Any]
+) -> None:
+    root = tmp_path / case_name
+    digest, _ = _write_wayback_case(root, record_overrides=overrides)
+    rows, errors = scan_acquisition_evidence(root, {digest})
+    assert errors == []
+    assert len(rows) == 1
+    assert rows[0]["archive_datetime"] is None
+
+    # Even if a downstream row tries to claim the timestamp, verifier recomputation must reject it.
+    forged_row = [{**rows[0], "archive_datetime": "2025-12-30T05:21:27+00:00"}]
+    issues = verify_retrieval_evidence(root, forged_row, [], files=True)
+    assert any("archive_datetime" in issue or "ADAPTER" in issue for issue in issues)
+
+
+def test_strict_outcome_guard_blocks_all_adverse_outcomes_without_f4_ledger(tmp_path: Path) -> None:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    adverse_cases = [
+        (
+            "hist_404",
+            "logs/hist_404.jsonl",
+            {
+                "provenance_status": "historical_archive_http_or_content_failure",
+                "http_status": 404,
+                "error": "http_status_404",
+                "version_eligible": False,
+                "http_headers_json": "{}",
+            },
+        ),
+        (
+            "hist_mismatch",
+            "logs/hist_mismatch.jsonl",
+            {
+                "provenance_status": "historical_archive_original_mismatch",
+                "url": "https://vnexpress.net/40-trieu-tan.html",
+                "archived_original_url": "https://vnexpress.net/40-tan.html",
+                "final_url": "https://web.archive.org/web/20251230052127id_/https://vnexpress.net/40-tan.html",
+                "archive_original_matches_url": False,
+                "version_eligible": False,
+            },
+        ),
+        (
+            "current_failure",
+            "logs/curr_fail.jsonl",
+            {
+                "acquisition_mode": "current_article",
+                "final_url": "https://vnexpress.net/sample-wayback.html",
+                "archive_or_revision_datetime": None,
+                "http_headers_json": "{}",
+                "provenance_status": "current_http_or_content_failure",
+                "version_eligible": False,
+            },
+        ),
+        (
+            "current_soft404",
+            "logs/curr_soft404.jsonl",
+            {
+                "acquisition_mode": "current_article",
+                "final_url": "https://vnexpress.net/404.html",
+                "archive_or_revision_datetime": None,
+                "http_headers_json": "{}",
+                "provenance_status": "complete",
+                "version_eligible": True,
+                "acquisition_event_id": "acq_soft404_test_01",
+            },
+        ),
+    ]
+
+    for name, rel_log, overrides in adverse_cases:
+        case_root = tmp_path / name
+        digest, _ = _write_wayback_case(
+            case_root, rel_log=rel_log, record_overrides=overrides, payload=f"<body>{name}</body>".encode()
+        )
+        if name == "current_soft404":
+            rev_path = case_root / "data" / "stage_4_4_runs" / "stage4_4_final_canonical_v2" / "reclassification_decisions.parquet"
+            rev_path.parent.mkdir(parents=True, exist_ok=True)
+            pq.write_table(
+                pa.table({"acquisition_event_id": ["acq_soft404_test_01"]}),
+                rev_path,
+            )
+        rows, errors = scan_acquisition_evidence(case_root, {digest})
+        assert errors == []
+        assert len(rows) == 1
+        # Producer keeps the record for traceability, never promotes capture or sets strict=True.
+        assert rows[0]["strict_source_input_eligible"] is False
+        assert rows[0]["archive_datetime"] is None
+
+        # Without any F4 ledger, verifier must still reject a forged strict=True claim via outcome verification.
+        forged_strict = [{**rows[0], "strict_source_input_eligible": True}]
+        for ledger in (None, []):
+            issues = verify_retrieval_evidence(
+                case_root, forged_strict, [], provenance_recovery_ledger=ledger, files=True
+            )
+            assert any("EVIDENCE_OUTCOME_BLOCKED" in issue for issue in issues), (name, issues)
+
