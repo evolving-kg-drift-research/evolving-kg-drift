@@ -16,8 +16,11 @@ from .contract_authority import audit_machine_contract
 from .contracts import (
     CONTRACT_VERSION,
     TABLE_SCHEMAS,
+    validate_document_cluster_rows,
     validate_document_membership_provenance,
     validate_foreign_keys,
+    validate_lineage_edge_rows,
+    validate_near_duplicate_candidate_rows,
     validate_retrieval_rows,
 )
 from .evidence import certify_body_variant_span
@@ -33,6 +36,7 @@ from .inventory import (
     _parse_aware_utc,
     derive_source_revision_edges,
 )
+from .rebuild_artifacts import RebuildBlocked, read_verified, require_decision, verified_path
 from temporal.schema import ContractError as TemporalContractError
 from .readiness import raw_input_blockers
 from .retrieval_evidence import verify_retrieval_evidence
@@ -333,15 +337,249 @@ STAGE_4_5_CONTRACT_TABLES: tuple[str, ...] = (
 )
 
 GATE_A_BLOCKER_REMEDIATION: dict[str, str] = {
-    "A-001": "Approve and lock config/protocol.yaml & protocol_v1.yaml via config baseline approval before production Stage 4.5.",
-    "A-005": "Ensure all raw_inventory candidates trace cleanly to strict acquisition logs with zero unresolved provenance gaps.",
-    "A-007": "Anchor the run to verified Stage 4.3 / production acquisition manifests instead of an isolated dev subset.",
-    "A-010": "Lock and verify data/manifests/sources.lock.json (W1) without unapproved modifications.",
+    "A-001": "Produce and verify reports/stage_4_3_reconciliation.json with status PASS (Stage 4.3 reconciliation).",
+    "A-005": "Resolve raw_input_blockers() in tables/raw_inventory.parquet and missing_coverage_ledger; keep known failed blobs excluded rather than relabeling them strict.",
+    "A-006": "Verify data/manifests/sources.lock.json via inspect_source_lock() without unapproved edits to protocol_v1.yaml or sources.lock.json.",
+    "A-007": "Obtain approved config baseline (data/manifests/config_baseline.json) matching the active config and runs/<run_id>/inputs/proposed_config_bundle.yaml.",
+    "A-010": "Ensure inputs/input_lock.json reaches status READY.",
 }
 
 
-def evaluate_stage_4_5_readiness(repo_root: Path, run_id: str) -> dict[str, Any]:
-    """Separate Stage 4.5 contract schema compliance from Gate A & copy-origin evidence readiness."""
+def _add_blocker(blockers: list[str], code: str) -> None:
+    if code not in blockers:
+        blockers.append(code)
+
+
+def _verify_stage_4_5_locked_inputs(
+    repo_root: Path,
+    run_id: str,
+    run_dir: Path,
+    manifest: dict[str, Any] | None,
+    stage_inputs_ref: dict[str, Any] | None,
+    blockers: list[str],
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, dict[str, dict[str, Any]]]:
+    ref = stage_inputs_ref
+    if ref is None:
+        ref_path = run_dir / "inputs" / "stage_4_5_inputs.ref.json"
+        if ref_path.is_file():
+            try:
+                loaded_ref = read_json(ref_path)
+                if isinstance(loaded_ref, dict):
+                    ref = loaded_ref
+            except Exception:
+                ref = None
+    if not isinstance(ref, dict) or not ref.get("path") or not ref.get("sha256"):
+        _add_blocker(blockers, "STAGE_4_5_LOCKED_INPUTS_MISSING")
+        _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_MISSING")
+        _add_blocker(blockers, "NEAR_DUPLICATE_POLICY_NOT_LOCKED")
+        return None, None, {}
+
+    try:
+        inputs = read_verified(repo_root, ref)
+    except (RebuildBlocked, OSError, ValueError):
+        _add_blocker(blockers, "STAGE_4_5_LOCKED_INPUTS_INVALID")
+        _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_MISSING")
+        _add_blocker(blockers, "NEAR_DUPLICATE_POLICY_NOT_LOCKED")
+        return None, None, {}
+
+    expected_manifest_sha = (manifest or {}).get("semantic_sha256")
+    if (
+        not isinstance(inputs, dict)
+        or manifest is None
+        or inputs.get("run_id") != run_id
+        or inputs.get("stage") != "4.5"
+        or inputs.get("phase") not in {"pilot", "main"}
+        or inputs.get("run_manifest_sha256") != expected_manifest_sha
+    ):
+        _add_blocker(blockers, "STAGE_4_5_INPUT_SCOPE_MISMATCH")
+
+    try:
+        require_decision(
+            repo_root,
+            str(inputs.get("execution_decision_id") or ""),
+            action="approve_stage_execution",
+            bindings={
+                "stage": "4.5",
+                "phase": str(inputs.get("phase") or ""),
+                "input_manifest_sha256": str(ref.get("sha256") or ""),
+                "run_manifest_sha256": str(expected_manifest_sha or ""),
+            },
+        )
+    except (RebuildBlocked, OSError, ValueError):
+        _add_blocker(blockers, "STAGE_4_5_APPROVAL_DECISION_INVALID")
+
+    refs = inputs.get("references") if isinstance(inputs, dict) else None
+    if not isinstance(refs, dict) or set(refs) != {"dedup_policy", "copy_origin_evidence"}:
+        _add_blocker(blockers, "STAGE_4_5_INPUT_REFERENCES_INVALID")
+        return None, None, {}
+
+    locked_policy: dict[str, Any] | None = None
+    try:
+        policy_path = verified_path(repo_root, refs["dedup_policy"])
+        pol_payload = read_verified(repo_root, refs["dedup_policy"])
+        alg_ver = pol_payload.get("algorithm_version") if isinstance(pol_payload, dict) else None
+        pol_run_id = pol_payload.get("run_id") if isinstance(pol_payload, dict) else None
+        pol_manifest_sha = pol_payload.get("run_manifest_sha256") if isinstance(pol_payload, dict) else None
+        pol_sha_decl = pol_payload.get("policy_sha256") if isinstance(pol_payload, dict) else None
+        if (
+            isinstance(pol_payload, dict)
+            and pol_payload.get("policy_status") == "STAGE_4_5_LOCKED_POLICY"
+            and isinstance(alg_ver, str)
+            and bool(alg_ver.strip())
+            and pol_run_id in (None, run_id)
+            and pol_manifest_sha in (None, expected_manifest_sha)
+            and (pol_sha_decl is None or pol_sha_decl == sha256_file(policy_path))
+        ):
+            locked_policy = pol_payload
+        else:
+            _add_blocker(blockers, "NEAR_DUPLICATE_POLICY_NOT_LOCKED")
+    except (RebuildBlocked, OSError, ValueError):
+        _add_blocker(blockers, "NEAR_DUPLICATE_POLICY_NOT_LOCKED")
+
+    copy_origin: dict[str, Any] | None = None
+    attested_basis: dict[str, dict[str, Any]] = {}
+    evidence_bad = False
+    try:
+        ev_payload = read_verified(repo_root, refs["copy_origin_evidence"])
+        rule_ver = ev_payload.get("rule_version") if isinstance(ev_payload, dict) else None
+        if (
+            not isinstance(ev_payload, dict)
+            or manifest is None
+            or ev_payload.get("run_id") != run_id
+            or ev_payload.get("run_manifest_sha256") != expected_manifest_sha
+            or not isinstance(rule_ver, str)
+            or not rule_ver.strip()
+        ):
+            _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_SCOPE_MISMATCH")
+            evidence_bad = True
+        else:
+            copy_origin = ev_payload
+            raw_items = ev_payload.get("evidence_items")
+            items_iter: list[tuple[str, dict[str, Any]]] = []
+            if isinstance(raw_items, dict):
+                items_iter = [(str(k), v) for k, v in raw_items.items() if isinstance(v, dict)]
+                if len(items_iter) != len(raw_items):
+                    evidence_bad = True
+            elif isinstance(raw_items, list):
+                for item in raw_items:
+                    if isinstance(item, dict) and isinstance(item.get("basis_ref"), str) and item["basis_ref"].strip():
+                        items_iter.append((item["basis_ref"], item))
+                    else:
+                        evidence_bad = True
+            else:
+                evidence_bad = True
+
+            for basis_ref, item in items_iter:
+                item_run_id = item.get("run_id")
+                if item_run_id is not None and item_run_id != run_id:
+                    evidence_bad = True
+                    continue
+                art_ref = item.get("artifact_ref")
+                if art_ref is None and "path" in item and "sha256" in item:
+                    art_ref = {"path": item["path"], "sha256": item["sha256"]}
+                if not isinstance(art_ref, dict):
+                    evidence_bad = True
+                    continue
+                try:
+                    verified_path(repo_root, art_ref)
+                except (RebuildBlocked, OSError, ValueError):
+                    evidence_bad = True
+                    continue
+                attested_basis[basis_ref] = {
+                    "path": str(art_ref["path"]),
+                    "sha256": str(art_ref["sha256"]),
+                    "run_id": item_run_id or run_id,
+                }
+            if evidence_bad:
+                _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_VERIFICATION_FAILED")
+                attested_basis = {}
+    except (RebuildBlocked, OSError, ValueError):
+        _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_MISSING")
+        attested_basis = {}
+
+    return locked_policy, copy_origin, attested_basis
+
+
+def _verify_stage_4_5_tables(
+    repo_root: Path,
+    run_id: str,
+    run_dir: Path,
+    locked_policy: dict[str, Any] | None,
+    copy_origin: dict[str, Any] | None,
+    attested_basis: dict[str, dict[str, Any]],
+    blockers: list[str],
+) -> tuple[int, int]:
+    attested_lineage_rows = 0
+    strict_membership_count = 0
+
+    validators = {
+        "document_clusters": validate_document_cluster_rows,
+        "near_duplicate_candidates": validate_near_duplicate_candidate_rows,
+        "lineage_edges": validate_lineage_edge_rows,
+    }
+    loaded: dict[str, list[dict[str, Any]]] = {}
+    for table_name in ("document_memberships", "document_clusters", "near_duplicate_candidates", "lineage_edges"):
+        local_path = run_dir / "tables" / f"{table_name}.parquet"
+        path: Path | None = local_path if local_path.is_file() else None
+        if path is None:
+            try:
+                path = resolve_run_table_path(repo_root, run_id, table_name)
+            except FileNotFoundError:
+                path = None
+            except Exception:  # noqa: BLE001 - fail-closed on parent lineage / producer conflicts.
+                _add_blocker(blockers, f"STAGE_4_5_TABLE_INVALID:{table_name}")
+                continue
+        if path is None or not path.is_file():
+            continue
+        try:
+            if path.with_suffix(".parquet.manifest.json").is_file():
+                verify_parquet_artifact(path, table_name)
+            rows = pq.read_table(path).to_pylist()
+            if table_name in validators:
+                validators[table_name](rows)
+            loaded[table_name] = rows
+        except Exception:  # noqa: BLE001 - fail-closed on any corrupt or schema-invalid Stage 4.5 table.
+            _add_blocker(blockers, f"STAGE_4_5_TABLE_INVALID:{table_name}")
+
+    strict_membership_count = sum(
+        1 for row in loaded.get("document_memberships", []) if row.get("strict_input_eligible") is True
+    )
+
+    for row in loaded.get("near_duplicate_candidates", []):
+        pstat = row.get("policy_status")
+        mdec = row.get("merge_decision")
+        if pstat == "STAGE_4_5_LOCKED_POLICY" or mdec == "MERGED":
+            if locked_policy is None or row.get("algorithm_version") != locked_policy.get("algorithm_version"):
+                _add_blocker(blockers, "UNVERIFIED_LOCKED_POLICY_LABEL")
+            elif mdec == "MERGED" and row.get("basis_ref") not in attested_basis:
+                _add_blocker(blockers, "UNVERIFIED_NEAR_DUP_MERGE_BASIS")
+
+    for row in loaded.get("lineage_edges", []):
+        if row.get("evidence_status") == "ATTESTED":
+            attested_lineage_rows += 1
+            bref = row.get("basis_ref")
+            ev_path = row.get("evidence_path")
+            if (
+                copy_origin is None
+                or not isinstance(bref, str)
+                or bref not in attested_basis
+                or row.get("rule_version") != copy_origin.get("rule_version")
+            ):
+                _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
+            elif ev_path is not None and ev_path != attested_basis[bref]["path"]:
+                _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
+
+    return strict_membership_count, attested_lineage_rows
+
+
+def evaluate_stage_4_5_readiness(
+    repo_root: Path,
+    run_id: str,
+    *,
+    stage_inputs_ref: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Separate schema compliance, locked Stage 4.5 input readiness, and execution coverage verification."""
+    run_dir = get_run_dir(repo_root, run_id)
     contract_root = (
         repo_root
         if (repo_root / "config" / "schema.yaml").is_file()
@@ -360,35 +598,47 @@ def evaluate_stage_4_5_readiness(repo_root: Path, run_id: str) -> dict[str, Any]
 
     evidence_blockers: list[str] = []
     if gate_a_status != "PASS":
-        evidence_blockers.append("GATE_A_NOT_PASS")
+        _add_blocker(evidence_blockers, "GATE_A_NOT_PASS")
 
     try:
-        lineage_path = resolve_run_table_path(repo_root, run_id, "lineage_edges")
-    except Exception:
-        lineage_path = None
-    attested_lineage_count = 0
-    if lineage_path is not None and lineage_path.is_file():
-        for row in pq.read_table(lineage_path).to_pylist():
-            if row.get("evidence_status") == "ATTESTED" and row.get("basis_ref"):
-                attested_lineage_count += 1
-    if attested_lineage_count == 0:
-        evidence_blockers.append("COPY_ORIGIN_EVIDENCE_MISSING")
+        manifest = load_run_manifest(repo_root, run_id, check_workspace=False)
+    except Exception:  # noqa: BLE001 - missing or corrupted run manifest blocks execution readiness.
+        manifest = None
+        _add_blocker(evidence_blockers, "RUN_MANIFEST_INVALID_OR_MISSING")
 
-    try:
-        near_dup_path = resolve_run_table_path(repo_root, run_id, "near_duplicate_candidates")
-    except Exception:
-        near_dup_path = None
-    has_locked_near_dup_policy = False
-    if near_dup_path is not None and near_dup_path.is_file():
-        for row in pq.read_table(near_dup_path).to_pylist():
-            if row.get("policy_status") == "STAGE_4_5_LOCKED_POLICY":
-                has_locked_near_dup_policy = True
-                break
-    if not has_locked_near_dup_policy:
-        evidence_blockers.append("NEAR_DUPLICATE_POLICY_NOT_LOCKED")
+    locked_policy, copy_origin, attested_basis = _verify_stage_4_5_locked_inputs(
+        repo_root,
+        run_id,
+        run_dir,
+        manifest,
+        stage_inputs_ref,
+        evidence_blockers,
+    )
+    strict_membership_count, attested_lineage_rows = _verify_stage_4_5_tables(
+        repo_root,
+        run_id,
+        run_dir,
+        locked_policy,
+        copy_origin,
+        attested_basis,
+        evidence_blockers,
+    )
 
+    input_readiness_status = "PASS" if (schema_status == "PASS" and not evidence_blockers) else "BLOCKED"
     evidence_status = "PASS" if not evidence_blockers else "BLOCKED"
-    overall_status = "PASS" if (schema_status == "PASS" and evidence_status == "PASS") else "BLOCKED"
+    overall_status = input_readiness_status
+
+    if input_readiness_status != "PASS":
+        execution_verification_status = "BLOCKED"
+    elif (
+        copy_origin is not None
+        and copy_origin.get("coverage_status") == "COMPLETE"
+        and copy_origin.get("evaluated_member_count") == strict_membership_count
+        and copy_origin.get("attested_edge_count") == attested_lineage_rows
+    ):
+        execution_verification_status = "PASS"
+    else:
+        execution_verification_status = "NOT_RUN_OR_INCOMPLETE"
 
     blocker_guidance = dict(GATE_A_BLOCKER_REMEDIATION)
     for check in gate_a.get("checks", []):
@@ -400,7 +650,12 @@ def evaluate_stage_4_5_readiness(repo_root: Path, run_id: str) -> dict[str, Any]
         "run_id": run_id,
         "status": overall_status,
         "schema_status": schema_status,
+        "input_readiness_status": input_readiness_status,
         "evidence_status": evidence_status,
+        "execution_verification_status": execution_verification_status,
+        "zero_attested_edges_implies_independence": False,
+        "attested_lineage_edge_count": attested_lineage_rows,
+        "strict_membership_count": strict_membership_count,
         "gate_a_status": gate_a_status,
         "contract_tables": list(STAGE_4_5_CONTRACT_TABLES),
         "schema_audit": schema_audit,
