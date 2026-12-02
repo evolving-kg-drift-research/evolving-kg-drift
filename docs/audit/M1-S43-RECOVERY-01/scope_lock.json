@@ -1,0 +1,81 @@
+{
+  "wave_id": "M1-S43-RECOVERY-01",
+  "created_date": "2026-12-02",
+  "purpose": "Selective byte-identical recovery of locked Stage 4.3 outputs from evolving-kg-drift.zip into an isolated workspace and read-only reconciliation via reconcile_stage_4_3().",
+  "network_requests_budget": 0,
+  "source_archive": {
+    "windows_path": "D:/Downloads/evolving-kg-drift.zip",
+    "wsl_path": "/mnt/d/Downloads/evolving-kg-drift.zip",
+    "bytes": 1435032759,
+    "sha256": "0daf5b1ffa85950af6c8b504265dc6dfd38aab2bd434bd1bfeeb6066b6af9622"
+  },
+  "target_workspace": "outputs/m1_s43_recovery_01/workspace",
+  "target_stage_4_3_dir": "outputs/m1_s43_recovery_01/workspace/data/stage_4_3_runs/stage4_3_final_20260906T144016Z",
+  "target_reconciliation_run_id": "m1_s43_recovery_01",
+  "target_reconciliation_report": "outputs/m1_s43_recovery_01/workspace/runs/m1_s43_recovery_01/reports/stage_4_3_reconciliation.json",
+  "prohibited_mutations": [
+    "outputs/m1_inventory_replay_01",
+    "outputs/m1_inventory_replay_02",
+    "outputs/m1_body_parser_02",
+    "data/evolving_kg_downstream_v3_1",
+    "data/locked_test",
+    "src/03b_run_tuoitre_historical_window.py",
+    "Stage 4.5 production execution"
+  ],
+  "locked_members": [
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/STAGE_4_3_REPORT.md",
+      "relative_target": "STAGE_4_3_REPORT.md",
+      "bytes": 2538,
+      "sha256": "a52a443e758d755779ab5abb2d777db479b36aaa339d9ed40a36bd62a14ee114"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/archive_candidates.parquet",
+      "relative_target": "archive_candidates.parquet",
+      "bytes": 26877,
+      "sha256": "de21244f3cfa9b7dbc952109e1a717f04894cd1e93923696cb8cbe68b414724b"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/archive_candidates_all.parquet",
+      "relative_target": "archive_candidates_all.parquet",
+      "bytes": 38529,
+      "sha256": "1471e5475159810e168d02ba30007b60a1b5276563ac5b488c340c56d1728743"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/consolidation_audit.json",
+      "relative_target": "consolidation_audit.json",
+      "bytes": 1778,
+      "sha256": "58e276e70204673bdfaff17881ebe95cb98adf2d2af3f9375cccab24adcb5185"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/discovered_observations_all.parquet",
+      "relative_target": "discovered_observations_all.parquet",
+      "bytes": 12697749,
+      "sha256": "be1eb231e14dfdd4c96d59406c23a39a6195b0627457af1bb665f6075ff60eed"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/discovered_urls.parquet",
+      "relative_target": "discovered_urls.parquet",
+      "bytes": 434748,
+      "sha256": "a16480447726045b530b46fe7129c667f99f8d9a1cde5bd94bbfef201ea06ae0"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/discovery_log.jsonl",
+      "relative_target": "discovery_log.jsonl",
+      "bytes": 148906989,
+      "sha256": "b03bda6d84ceff511c7275c2e6de793233c17fbb7501ed2b9e8d69ec557c9897"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/run_manifest.json",
+      "relative_target": "run_manifest.json",
+      "bytes": 1385,
+      "sha256": "26307c5d2bbdb81c7610d2ef5fff9523f64fe7515c4fc08bc4f22fb4d7909e7b"
+    },
+    {
+      "zip_member": "evolving-kg-drift/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/stage_4_3_validation_report.json",
+      "relative_target": "stage_4_3_validation_report.json",
+      "bytes": 15649,
+      "sha256": "55a1c78129573e818b534d4519852a9d964131aa6944a501a7143f8a3b5574ae"
+    }
+  ]
+}

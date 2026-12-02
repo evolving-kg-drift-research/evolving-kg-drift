@@ -1,5 +1,12 @@
 # Tiến độ pipeline
 
+## M1-S43-RECOVERY-01 — Khôi phục và đối soát Stage 4.3 (`reconcile_stage_4_3()`) trong workspace cô lập mới — 2026-12-02
+
+- **Trạng thái (`AGENTS.md §5.1`):** **`EXECUTED / VERIFIED`** trong phạm vi **khôi phục và đối soát Stage 4.3** (`0` request mạng; không chạy lại `src/03b_run_tuoitre_historical_window.py`; không sửa `replay-01`, `replay-02`, `m1_body_parser_02`, `304/319` Dev, `v3.1` hay `data/locked_test/`; **không đồng nghĩa Gate A toàn bộ đạt** và Stage 4.5 production vẫn đóng). [Báo cáo M1-S43-RECOVERY-01](audit/M1-S43-RECOVERY-01/REPORT.md), [Khóa phạm vi](audit/M1-S43-RECOVERY-01/scope_lock.json), [Danh mục artifact](audit/M1-S43-RECOVERY-01/artifact_catalog.json).
+- **Khôi phục từ `D:/Downloads/evolving-kg-drift.zip` (`0daf5b1f…`):** Giải nén chọn lọc giữ nguyên byte **`9 / 9`** tệp của `stage4_3_final_20260906T144016Z/` vào `outputs/m1_s43_recovery_01/workspace/data/stage_4_3_runs/stage4_3_final_20260906T144016Z/` (`all_hashes_match=true`, `0` sai lệch).
+- **Kết quả `reconcile_stage_4_3()` (`reports/stage_4_3_reconciliation.json`, `SHA-256: 2aee6774…`):** **`PASS` (`5/5` checks)**: `A-4.3-001` (`manifest=PASS; validation=PASS/PASS`), `A-4.3-002` (`8/8` `outputs_sha256` khớp), `A-4.3-003` (`discovered_rows=4692; unique_urls=3344; archive_rows=72`), `A-4.3-004` (`valid_jsonl_lines=245928; invalid_jsonl_lines=0`), `A-4.3-005` (`Tuoi Tre historical block_count=108`).
+- **Phần còn lại cho Gate A:** Đã gỡ vướng bằng chứng cho `A-001`; thứ tự kế tiếp là chốt phạm vi xử lý `21` blob bất lợi cho `A-005` → rà và phê duyệt baseline cấu hình cho `A-007` → tạo run mới để xác minh `A-010` và toàn bộ Gate A (trên nền gói dự thảo `M1-S45-INPUTS-01`).
+
 ## M1-S45-INPUTS-01 — Chuẩn bị gói đầu vào Stage 4.5 từ `m1_body_parser_02` và ma trận xử lý blocker Gate A — 2026-12-02
 
 - **Trạng thái:** **`DRAFT_UNAPPROVED_NO_EXECUTION_DECISION`** (`ready_for_execution: false`; `0` request mạng; chưa ghi `approve_stage_execution` vào `decisions/decision_log.jsonl`; giữ nguyên đóng `Stage 4.5` production, `Gate A`, `G1/G2`, `Stage 4.9+`, `304/319` Dev, `v3.1`, `replay-01`, `replay-02`, `m1_body_parser_02` và `data/locked_test/`). [Báo cáo M1-S45-INPUTS-01](audit/M1-S45-INPUTS-01/REPORT.md), [Ma trận Gate A](audit/M1-S45-INPUTS-01/gate_a_blocker_matrix.md), [Manifest đầu vào](audit/M1-S45-INPUTS-01/stage_4_5_inputs_manifest.json).
