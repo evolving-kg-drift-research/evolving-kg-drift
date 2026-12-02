@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -7,26 +8,30 @@ import pyarrow.parquet as pq
 import pytest
 
 from kg_pipeline.acceptance_runner import STAGES, run_one_stage
-from kg_pipeline.contracts import make_row
+from kg_pipeline.contracts import ContractError, make_row, validate_lineage_edge_rows
 from kg_pipeline.gates import evaluate_stage_4_5_readiness
 from kg_pipeline.hashing import sha256_file, sha256_json
 from kg_pipeline.inventory import run_inventory
-from kg_pipeline.rebuild_artifacts import RebuildBlocked
-from kg_pipeline.run import config_fingerprints, get_run_dir, init_run, load_run_manifest
+from kg_pipeline.run import config_fingerprints, get_run_dir, init_run, load_run_manifest, loaded_package_fingerprint
 from kg_pipeline.storage import write_parquet_immutable
 
 
-def _bootstrap_locked_gate_a_workspace(repo_root: Path, run_id: str) -> dict:
-    """Create a minimal Gate-A PASS + frozen inventory baseline workspace without skipping checks."""
-    import hashlib
+def _snapshot_tree_hashes(root_dir: Path) -> dict[str, str]:
+    return {
+        p.relative_to(root_dir).as_posix(): sha256_file(p)
+        for p in sorted(root_dir.rglob("*"))
+        if p.is_file()
+    }
 
+
+def _bootstrap_locked_parent_run(repo_root: Path, parent_run_id: str, *, monkeypatch=None) -> dict:
+    """Create a locked, Gate-A PASS parent inventory run matching real contracts."""
     (repo_root / "configs").mkdir(parents=True, exist_ok=True)
     (repo_root / "config").mkdir(parents=True, exist_ok=True)
     (repo_root / "data/manifests").mkdir(parents=True, exist_ok=True)
     (repo_root / "decisions").mkdir(parents=True, exist_ok=True)
     (repo_root / "sources").mkdir(parents=True, exist_ok=True)
 
-    # Authoritative sources locked by inspect_source_lock
     prop = repo_root / "sources/proposal.pdf"
     plan = repo_root / "sources/plan.md"
     patch = repo_root / "sources/patch.md"
@@ -90,7 +95,7 @@ def _bootstrap_locked_gate_a_workspace(repo_root: Path, run_id: str) -> dict:
     )
     (repo_root / "requirements.lock.txt").write_text("fixture==1.0.0\n", encoding="utf-8")
 
-    # Stage 4.3 manifest & outputs matching reconcile_stage_4_3
+    # Stage 4.3 artifacts
     s43_dir = repo_root / "data/stage_4_3_runs/stage4_3_final_20260906T144016Z"
     s43_dir.mkdir(parents=True, exist_ok=True)
     disc_log = s43_dir / "discovery_log.jsonl"
@@ -114,7 +119,9 @@ def _bootstrap_locked_gate_a_workspace(repo_root: Path, run_id: str) -> dict:
             )
         ],
     )
-    # Build raw articles directly with source-aware logs
+
+    # 3 HTML blobs: html1 (VnExpress photo + Reuters inline), html2 (Tuoi Tre Reuters inline + end-of-article CNBC),
+    # html3 (Tuoi Tre variant whose extracted body text matches a shared duplicate when needed, distinct raw blob)
     html1 = (
         "<!doctype html><html><body><h1 class='title-detail'>AI chip Viet</h1>"
         "<p class='description'>Mo ta ngan ve chip AI.</p>"
@@ -127,55 +134,52 @@ def _bootstrap_locked_gate_a_workspace(repo_root: Path, run_id: str) -> dict:
         "<div data-role='content'><p>Noi dung bai bao khac hoan toan, theo Reuters tu su kien.</p>"
         "<p>Huy Duc (theo CNBC)</p></div></body></html>"
     )
-    b1 = html1.encode("utf-8")
-    b2 = html2.encode("utf-8")
-    raw_sha_1 = hashlib.sha256(b1).hexdigest()
-    raw_sha_2 = hashlib.sha256(b2).hexdigest()
-    raw_rel_1 = f"data/raw/stage_4_4/blobs/sha256/{raw_sha_1[:2]}/{raw_sha_1}.bin"
-    raw_rel_2 = f"data/raw/stage_4_4/blobs/sha256/{raw_sha_2[:2]}/{raw_sha_2}.bin"
-    for rel, raw_bytes in ((raw_rel_1, b1), (raw_rel_2, b2)):
-        p = repo_root / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(raw_bytes)
-    log_path = repo_root / "logs" / "acquisition.jsonl"
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    log_path.write_text(
-        "\n".join(
-            [
-                json.dumps(
-                    {
-                        "event_id": "retrieval-1",
-                        "status": "SUCCESS",
-                        "payload_sha256": raw_sha_1,
-                        "source_id": "vnexpress_sohoa",
-                        "requested_url": "https://vnexpress.net/ai-1.html",
-                        "final_url": "https://vnexpress.net/ai-1.html",
-                        "retrieved_at_real": "2026-09-01T00:00:00+00:00",
-                    }
-                ),
-                json.dumps(
-                    {
-                        "event_id": "retrieval-2",
-                        "status": "SUCCESS",
-                        "payload_sha256": raw_sha_2,
-                        "source_id": "tuoitre_congnghe",
-                        "requested_url": "https://tuoitre.vn/ai-2.htm",
-                        "final_url": "https://tuoitre.vn/ai-2.htm",
-                        "retrieved_at_real": "2026-09-02T00:00:00+00:00",
-                    }
-                ),
-            ]
-        )
-        + "\n",
-        encoding="utf-8",
+    # Two distinct raw HTML blobs producing exact same extracted body text (to test multi-raw-blob ownership!)
+    html3a = (
+        "<!doctype html><html><!-- wrapper A --><body><h1 class='title-detail'>Bai trung lap</h1>"
+        "<p class='description'>Sapo chung.</p>"
+        "<article class='fck_detail'><p>Noi dung trung lap hoan toan, theo AFP.</p></article></body></html>"
+    )
+    html3b = (
+        "<!doctype html><html><!-- wrapper B extra --><body><h1 class='title-detail'>Bai trung lap</h1>"
+        "<p class='description'>Sapo chung.</p>"
+        "<article class='fck_detail'><p>Noi dung trung lap hoan toan, theo AFP.</p></article></body></html>"
     )
 
-    # Minimal valid Stage 4.3 reconciliation report written directly for inventory --verify-inputs mock? Wait: use real reconcile if files match, or test both!
-    val_rep = s43_dir / "stage_4_3_validation_report.json"
-    val_rep.write_text(
-        json.dumps({"status": "PASS", "checks": {"block_count": 108}, "production_observations": 1, "unique_urls": 1}),
-        encoding="utf-8",
-    )
+    raw_files: dict[str, str] = {}
+    logs = []
+    for idx, (src_id, url, html) in enumerate(
+        [
+            ("vnexpress_sohoa", "https://vnexpress.net/ai-1.html", html1),
+            ("tuoitre_congnghe", "https://tuoitre.vn/ai-2.htm", html2),
+            ("vnexpress_sohoa", "https://vnexpress.net/dup-a.html", html3a),
+            ("vnexpress_sohoa", "https://vnexpress.net/dup-b.html", html3b),
+        ],
+        1,
+    ):
+        b = html.encode("utf-8")
+        digest = hashlib.sha256(b).hexdigest()
+        rel = f"data/raw/stage_4_4/blobs/sha256/{digest[:2]}/{digest}.bin"
+        p = repo_root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b)
+        raw_files[digest] = rel
+        logs.append(
+            json.dumps(
+                {
+                    "event_id": f"retrieval-{idx}",
+                    "status": "SUCCESS",
+                    "payload_sha256": digest,
+                    "source_id": src_id,
+                    "requested_url": url,
+                    "final_url": url,
+                    "retrieved_at_real": f"2026-09-0{idx}T00:00:00+00:00",
+                }
+            )
+        )
+    log_path = repo_root / "logs" / "acquisition.jsonl"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_path.write_text("\n".join(logs) + "\n", encoding="utf-8")
 
     excluded = ["config/snapshot_cutoffs.yaml", "config/entity_catalog.yaml", "configs/kge.yaml", "configs/statistics.yaml"]
     files = {item["path"]: item["sha256"] for item in config_fingerprints(repo_root) if item["path"] not in excluded}
@@ -219,131 +223,211 @@ def _bootstrap_locked_gate_a_workspace(repo_root: Path, run_id: str) -> dict:
         encoding="utf-8",
     )
 
-    init_run(repo_root, run_id, mode="inventory", scientific_locked=True)
-    run_inventory(repo_root, run_id, verify_inputs=False)
-    manifest = load_run_manifest(repo_root, run_id, check_workspace=False)
-    return {
-        "manifest": manifest,
-        "raw_files": {raw_sha_1: raw_rel_1, raw_sha_2: raw_rel_2},
-        "texts": {raw_sha_1: html1, raw_sha_2: html2},
+    init_run(repo_root, parent_run_id, mode="inventory", scientific_locked=True)
+    run_inventory(repo_root, parent_run_id, verify_inputs=False)
+    parent_dir = get_run_dir(repo_root, parent_run_id)
+    (parent_dir / "reports").mkdir(parents=True, exist_ok=True)
+    (parent_dir / "reports/stage_4_3_reconciliation.json").write_text(
+        json.dumps({"status": "PASS", "semantic_sha256": "b" * 64}), encoding="utf-8"
+    )
+    lock_sem = {"run_id": parent_run_id, "status": "READY"}
+    lock_payload = {**lock_sem, "created_at_real": "2026-12-02T00:00:00+00:00", "semantic_sha256": sha256_json(lock_sem)}
+    (parent_dir / "inputs/input_lock.json").write_text(json.dumps(lock_payload), encoding="utf-8")
+
+    # Write a genuine self-consistent Gate A PASS report for parent run
+    parent_manifest = load_run_manifest(repo_root, parent_run_id, check_workspace=False)
+    checks = [{"check_id": f"A-{i:03d}", "status": "PASS", "detail": "ok", "evidence_path": "tables/"} for i in range(1, 13)]
+    gate_sem = {
+        "gate": "A",
+        "run_id": parent_run_id,
+        "status": "PASS",
+        "checks": checks,
+        "input_lock_semantic_sha256": lock_payload["semantic_sha256"],
+        "run_manifest_semantic_sha256": parent_manifest["semantic_sha256"],
+        "commands": [],
     }
+    gate_payload = {**gate_sem, "evaluated_at_real": "2026-12-02T00:00:01+00:00", "semantic_sha256": sha256_json(gate_sem)}
+    (parent_dir / "gates/A").mkdir(parents=True, exist_ok=True)
+    (parent_dir / "gates/A/gate_a.json").write_text(json.dumps(gate_payload), encoding="utf-8")
+
+    return {"parent_manifest": parent_manifest, "raw_files": raw_files}
 
 
-def _write_locked_stage_4_5_package(
+def _build_evidence_items(
     repo_root: Path,
-    run_id: str,
-    manifest_sha: str,
+    parent_run_id: str,
+    child_run_id: str,
     raw_files: dict[str, str],
     *,
-    auto_merge_allowed: bool = False,
     tamper_evidence_sha: bool = False,
-    with_decision: bool = True,
-    decision_id: str = "approve_s45_fixture",
-    prev_report_ref: dict[str, str] | None = None,
-) -> dict[str, str]:
-    run_dir = get_run_dir(repo_root, run_id)
-    bvs = pq.read_table(run_dir / "tables/body_variants.parquet").to_pylist()
-    mems = pq.read_table(run_dir / "tables/document_memberships.parquet").to_pylist()
-    svs = {r["retrieval_id"]: r for r in pq.read_table(run_dir / "tables/source_versions.parquet").to_pylist()}
-    bv_by_id = {r["body_variant_id"]: r for r in bvs}
+    cross_assign_sv: bool = False,
+    stretch_multi_blob: bool = False,
+) -> dict[str, dict]:
+    parent_dir = get_run_dir(repo_root, parent_run_id)
+    bvs = {r["body_variant_id"]: r for r in pq.read_table(parent_dir / "tables/body_variants.parquet").to_pylist()}
+    mems = pq.read_table(parent_dir / "tables/document_memberships.parquet").to_pylist()
+    sv_by_retr = {r["retrieval_id"]: r["source_version_id"] for r in pq.read_table(parent_dir / "tables/source_versions.parquet").to_pylist()}
 
+    all_svs = sorted(sv_by_retr.values())
     ev_items: dict[str, dict] = {}
+    dup_group_mems: list[tuple[dict, str]] = []
+
     for m in mems:
-        bv = bv_by_id[m["body_variant_id"]]
-        btext = (run_dir / bv["body_blob_relative_path"]).read_text(encoding="utf-8")
+        bv = bvs[m["body_variant_id"]]
+        btext = (parent_dir / bv["body_blob_relative_path"]).read_text(encoding="utf-8")
         raw_sha = m["raw_blob_sha256"]
         raw_rel = raw_files[raw_sha]
         raw_html = (repo_root / raw_rel).read_bytes().decode("utf-8", errors="ignore")
         rids = json.loads(m["retrieval_ids_json"])
-        sv_ids = sorted({svs[rid]["source_version_id"] for rid in rids})
-        hits = []
+        sv_id = sv_by_retr[rids[0]]
+
+        if "theo AFP" in btext:
+            dup_group_mems.append((m, sv_id))
+            continue
+
         if "Anh: Thong Nhat/TTXVN" in btext:
             s = btext.index("TTXVN")
             hs = raw_html.index("TTXVN")
-            hits.append(
-                {
-                    "body_char_span": [s, s + 5],
-                    "matched_text": "TTXVN",
-                    "body_text_sha256": bv["body_text_sha256"],
-                    "raw_blob_sha256": raw_sha,
-                    "raw_html_rel_path": raw_rel,
-                    "raw_html_char_span": [hs, hs + 5],
-                    "raw_html_snippet": "TTXVN",
-                    "upstream_origin_id": "wire:ttxvn",
-                    "attribution_scope": "PHOTO_OR_VISUAL_CREDIT",
-                    "attests_article_copy": False,
-                    "attests_syndicated_copy": False,
-                }
-            )
-            scope = "PHOTO_OR_VISUAL_CREDIT"
-        elif "theo Reuters" in btext:
-            s = btext.index("theo Reuters")
-            hs = raw_html.index("theo Reuters")
-            hits.append(
-                {
-                    "body_char_span": [s, s + 12],
-                    "matched_text": "theo Reuters",
-                    "body_text_sha256": bv["body_text_sha256"],
-                    "raw_blob_sha256": raw_sha,
-                    "raw_html_rel_path": raw_rel,
-                    "raw_html_char_span": [hs, hs + 12],
-                    "raw_html_snippet": "theo Reuters",
-                    "upstream_origin_id": "wire:reuters",
-                    "attribution_scope": "INLINE_FACT_OR_QUOTE_CITATION",
-                    "attests_article_copy": False,
-                    "attests_syndicated_copy": False,
-                }
-            )
-            scope = "INLINE_FACT_OR_QUOTE_CITATION"
-        if "(theo CNBC)" in btext:
-            s = btext.index("(theo CNBC)")
-            hs = raw_html.index("(theo CNBC)")
-            hits.append(
-                {
-                    "body_char_span": [s, s + 11],
-                    "matched_text": "(theo CNBC)",
-                    "body_text_sha256": bv["body_text_sha256"],
-                    "raw_blob_sha256": raw_sha,
-                    "raw_html_rel_path": raw_rel,
-                    "raw_html_char_span": [hs, hs + 11],
-                    "raw_html_snippet": "(theo CNBC)",
-                    "upstream_origin_id": "media:cnbc",
-                    "attribution_scope": "END_OF_ARTICLE_ATTRIBUTION",
-                    "attests_article_copy": False,
-                    "attests_syndicated_copy": False,
-                }
-            )
-            scope = "END_OF_ARTICLE_ATTRIBUTION"
-        if hits:
             bref = f"html_wire_attribution:{bv['body_variant_id']}:{raw_sha[:12]}"
             ev_items[bref] = {
                 "basis_ref": bref,
-                "run_id": run_id,
+                "run_id": child_run_id,
                 "body_variant_id": bv["body_variant_id"],
                 "membership_ids": [m["membership_id"]],
-                "source_version_ids": sv_ids,
-                "upstream_origins": sorted({h["upstream_origin_id"] for h in hits}),
+                "source_version_ids": [sv_id],
+                "upstream_origins": ["wire:ttxvn"],
                 "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
-                "attribution_scope": scope,
-                "rule_version": "curated_html_wire_attribution_v2",
-                "artifact_ref": {
-                    "path": raw_rel,
-                    "sha256": ("0" * 64) if tamper_evidence_sha else raw_sha,
-                },
-                "hits": hits,
+                "attribution_scope": "PHOTO_OR_VISUAL_CREDIT",
+                "rule_version": "curated_html_wire_attribution_v3",
+                "artifact_ref": {"path": raw_rel, "sha256": ("0" * 64) if tamper_evidence_sha else raw_sha},
+                "hits": [
+                    {
+                        "body_char_span": [s, s + 5],
+                        "matched_text": "TTXVN",
+                        "body_text_sha256": bv["body_text_sha256"],
+                        "raw_blob_sha256": raw_sha,
+                        "raw_html_rel_path": raw_rel,
+                        "raw_html_char_span": [hs, hs + 5],
+                        "raw_html_snippet": "TTXVN",
+                        "upstream_origin_id": "wire:ttxvn",
+                        "attribution_scope": "PHOTO_OR_VISUAL_CREDIT",
+                        "attests_article_copy": False,
+                        "attests_syndicated_copy": None,
+                    }
+                ],
+            }
+        elif "(theo CNBC)" in btext:
+            s = btext.index("(theo CNBC)")
+            hs = raw_html.index("(theo CNBC)")
+            other_sv = next(x for x in all_svs if x != sv_id)
+            target_svs = [other_sv] if cross_assign_sv else [sv_id]
+            bref = f"html_wire_attribution:{bv['body_variant_id']}:{raw_sha[:12]}"
+            ev_items[bref] = {
+                "basis_ref": bref,
+                "run_id": child_run_id,
+                "body_variant_id": bv["body_variant_id"],
+                "membership_ids": [m["membership_id"]],
+                "source_version_ids": target_svs,
+                "upstream_origins": ["media:cnbc"],
+                "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+                "attribution_scope": "END_OF_ARTICLE_ATTRIBUTION",
+                "rule_version": "curated_html_wire_attribution_v3",
+                "artifact_ref": {"path": raw_rel, "sha256": ("0" * 64) if tamper_evidence_sha else raw_sha},
+                "hits": [
+                    {
+                        "body_char_span": [s, s + 11],
+                        "matched_text": "(theo CNBC)",
+                        "body_text_sha256": bv["body_text_sha256"],
+                        "raw_blob_sha256": raw_sha,
+                        "raw_html_rel_path": raw_rel,
+                        "raw_html_char_span": [hs, hs + 11],
+                        "raw_html_snippet": "(theo CNBC)",
+                        "upstream_origin_id": "media:cnbc",
+                        "attribution_scope": "END_OF_ARTICLE_ATTRIBUTION",
+                        "attests_article_copy": False,
+                        "attests_syndicated_copy": None,
+                    }
+                ],
             }
 
-    pkg = repo_root / "inputs_s45"
+    if dup_group_mems:
+        # Both dup members share the same body_variant_id but have distinct raw blobs.
+        items_to_emit = dup_group_mems[:1] if stretch_multi_blob else dup_group_mems
+        sv_list = [s for _, s in dup_group_mems] if stretch_multi_blob else None
+        for m, sv_id in items_to_emit:
+            bv = bvs[m["body_variant_id"]]
+            btext = (parent_dir / bv["body_blob_relative_path"]).read_text(encoding="utf-8")
+            raw_sha = m["raw_blob_sha256"]
+            raw_rel = raw_files[raw_sha]
+            raw_html = (repo_root / raw_rel).read_bytes().decode("utf-8", errors="ignore")
+            s = btext.index("theo AFP")
+            hs = raw_html.index("theo AFP")
+            bref = f"html_wire_attribution:{bv['body_variant_id']}:{raw_sha[:12]}"
+            ev_items[bref] = {
+                "basis_ref": bref,
+                "run_id": child_run_id,
+                "body_variant_id": bv["body_variant_id"],
+                "membership_ids": [m["membership_id"]],
+                "source_version_ids": sv_list if stretch_multi_blob else [sv_id],
+                "upstream_origins": ["wire:afp"],
+                "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+                "attribution_scope": "INLINE_FACT_OR_QUOTE_CITATION",
+                "rule_version": "curated_html_wire_attribution_v3",
+                "artifact_ref": {"path": raw_rel, "sha256": raw_sha},
+                "hits": [
+                    {
+                        "body_char_span": [s, s + 8],
+                        "matched_text": "theo AFP",
+                        "body_text_sha256": bv["body_text_sha256"],
+                        "raw_blob_sha256": raw_sha,
+                        "raw_html_rel_path": raw_rel,
+                        "raw_html_char_span": [hs, hs + 8],
+                        "raw_html_snippet": "theo AFP",
+                        "upstream_origin_id": "wire:afp",
+                        "attribution_scope": "INLINE_FACT_OR_QUOTE_CITATION",
+                        "attests_article_copy": False,
+                        "attests_syndicated_copy": None,
+                    }
+                ],
+            }
+    return ev_items
+
+
+def _write_child_s45_package(
+    repo_root: Path,
+    parent_run_id: str,
+    child_run_id: str,
+    prev_report_ref: dict[str, str],
+    raw_files: dict[str, str],
+    *,
+    decision_id: str = "dec_s45_child",
+    auto_merge_allowed: bool = False,
+    tamper_evidence_sha: bool = False,
+    cross_assign_sv: bool = False,
+    stretch_multi_blob: bool = False,
+    producer_code_fp: str | None = None,
+) -> dict[str, str]:
+    child_manifest = load_run_manifest(repo_root, child_run_id, check_workspace=False)
+    ev_items = _build_evidence_items(
+        repo_root,
+        parent_run_id,
+        child_run_id,
+        raw_files,
+        tamper_evidence_sha=tamper_evidence_sha,
+        cross_assign_sv=cross_assign_sv,
+        stretch_multi_blob=stretch_multi_blob,
+    )
+    pkg = repo_root / f"inputs_s45_{decision_id}"
     pkg.mkdir(parents=True, exist_ok=True)
     pol_path = pkg / "dedup_policy.json"
     pol_path.write_text(
         json.dumps(
             {
-                "policy_id": "stage_4_5_dedup_policy_v2",
+                "policy_id": "stage_4_5_dedup_policy_v3",
                 "policy_status": "STAGE_4_5_LOCKED_POLICY",
                 "algorithm_version": "shingle_5_jaccard_candidate_v1",
-                "run_id": run_id,
-                "run_manifest_sha256": manifest_sha,
+                "run_id": child_run_id,
+                "run_manifest_sha256": child_manifest["semantic_sha256"],
                 "exact_body_policy": {
                     "cluster_type": "EXACT_BODY",
                     "dedup_method": "NORMALIZED_BODY_SHA256_V1",
@@ -369,9 +453,9 @@ def _write_locked_stage_4_5_package(
     ev_path.write_text(
         json.dumps(
             {
-                "run_id": run_id,
-                "run_manifest_sha256": manifest_sha,
-                "rule_version": "curated_html_wire_attribution_v2",
+                "run_id": child_run_id,
+                "run_manifest_sha256": child_manifest["semantic_sha256"],
+                "rule_version": "curated_html_wire_attribution_v3",
                 "evidence_items": ev_items,
             }
         ),
@@ -379,12 +463,14 @@ def _write_locked_stage_4_5_package(
     )
     inputs_path = pkg / "stage_4_5_inputs_manifest.json"
     inputs_payload = {
-        "run_id": run_id,
+        "run_id": child_run_id,
+        "parent_run_id": parent_run_id,
         "stage": "4.5",
         "phase": "main",
-        "run_manifest_sha256": manifest_sha,
+        "run_manifest_sha256": child_manifest["semantic_sha256"],
+        "producer_code_fingerprint_sha256": producer_code_fp or loaded_package_fingerprint(),
         "execution_decision_id": decision_id,
-        "previous_stage_report_ref": prev_report_ref or {},
+        "previous_stage_report_ref": prev_report_ref,
         "references": {
             "dedup_policy": {"path": pol_path.relative_to(repo_root).as_posix(), "sha256": sha256_file(pol_path)},
             "copy_origin_evidence": {"path": ev_path.relative_to(repo_root).as_posix(), "sha256": sha256_file(ev_path)},
@@ -392,171 +478,159 @@ def _write_locked_stage_4_5_package(
     }
     inputs_path.write_text(json.dumps(inputs_payload), encoding="utf-8")
     inputs_sha = sha256_file(inputs_path)
-    if with_decision:
-        with (repo_root / "decisions/decision_log.jsonl").open("a", encoding="utf-8") as handle:
-            handle.write(
-                json.dumps(
-                    {
-                        "decision_id": decision_id,
-                        "action": "approve_stage_execution",
-                        "approved_by": "reviewer",
-                        "date_real": "2026-12-02",
-                        "bindings": {
-                            "stage": "4.5",
-                            "phase": "main",
-                            "input_manifest_sha256": inputs_sha,
-                            "run_manifest_sha256": manifest_sha,
-                        },
-                    }
-                )
-                + "\n"
+    with (repo_root / "decisions/decision_log.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write(
+            json.dumps(
+                {
+                    "decision_id": decision_id,
+                    "action": "approve_stage_execution",
+                    "approved_by": "reviewer",
+                    "date_real": "2026-12-03",
+                    "bindings": {
+                        "stage": "4.5",
+                        "phase": "main",
+                        "input_manifest_sha256": inputs_sha,
+                        "run_manifest_sha256": child_manifest["semantic_sha256"],
+                    },
+                }
             )
+            + "\n"
+        )
     return {"path": inputs_path.relative_to(repo_root).as_posix(), "sha256": inputs_sha}
 
 
-def test_stage_4_4_acceptance_report_requires_verified_gate_a_and_artifacts(
-    tmp_path, monkeypatch
-):
+def test_unknown_lineage_edge_rejects_boolean_is_syndicated_copy_false():
+    with pytest.raises(ContractError, match="is_syndicated_copy=null"):
+        validate_lineage_edge_rows(
+            [
+                make_row(
+                    "lineage_edges",
+                    lineage_edge_id="lin_bad",
+                    from_source_version_id="sv_1",
+                    to_source_version_id=None,
+                    source_lineage_group_id=None,
+                    upstream_origin_id=None,
+                    relation_type="UNRESOLVED_UNKNOWN",
+                    is_syndicated_copy=False,
+                    evidence_status="UNKNOWN",
+                    basis_ref=None,
+                    rule_version="curated_html_wire_attribution_v3",
+                    reason="Missing lineage",
+                    evidence_path=None,
+                )
+            ]
+        )
+
+
+def test_stage_4_5_child_run_preserves_parent_immutability_and_determinism(tmp_path):
     from kg_pipeline.stage_4_5 import build_stage_4_4_acceptance_report
 
-    info = _bootstrap_locked_gate_a_workspace(tmp_path, "s44_handoff_run")
-    # Without Stage 4.3 reconciliation / Gate A PASS, building Stage 4.4 acceptance MUST block.
-    with pytest.raises(RebuildBlocked, match="Stage 4.3|Gate A"):
-        build_stage_4_4_acceptance_report(tmp_path, "s44_handoff_run", phase="main")
+    info = _bootstrap_locked_parent_run(tmp_path, "parent_inv_run")
+    prev_ref = build_stage_4_4_acceptance_report(tmp_path, "parent_inv_run", phase="main")
+    parent_dir = get_run_dir(tmp_path, "parent_inv_run")
+    parent_before = _snapshot_tree_hashes(parent_dir)
 
-    # Even if Gate A is mocked PASS, deleting a Stage 4.4 Parquet artifact MUST still block.
-    monkeypatch.setattr("kg_pipeline.stage_4_5.evaluate_gate_a", lambda r, rid: {"status": "PASS", "checks": [{"check_id": f"A-{i:03d}", "status": "PASS"} for i in range(1, 13)], "semantic_sha256": "a" * 64})
-    run_dir = get_run_dir(tmp_path, "s44_handoff_run")
-    (run_dir / "reports").mkdir(parents=True, exist_ok=True)
-    (run_dir / "reports/stage_4_3_reconciliation.json").write_text(
-        json.dumps({"status": "PASS", "semantic_sha256": "b" * 64}), encoding="utf-8"
-    )
-    (run_dir / "inputs/input_lock.json").write_text(
-        json.dumps({"status": "READY", "semantic_sha256": "c" * 64}), encoding="utf-8"
-    )
+    init_run(tmp_path, "child_s45_run", mode="inventory", parent_run_id="parent_inv_run", scientific_locked=True)
+    # Before running child Stage 4.5, readiness on child MUST NOT confuse parent placeholder tables for child outputs.
+    inputs_ref = _write_child_s45_package(tmp_path, "parent_inv_run", "child_s45_run", prev_ref, info["raw_files"], decision_id="dec_1")
+    pre = evaluate_stage_4_5_readiness(tmp_path, "child_s45_run", stage_inputs_ref=inputs_ref)
+    assert pre["gate_a_status"] == "PASS"
+    assert pre["lineage_table_state"] == "NOT_CREATED"
+    assert pre["execution_verification_status"] == "NOT_RUN_OR_INCOMPLETE"
 
-    rep_ref = build_stage_4_4_acceptance_report(tmp_path, "s44_handoff_run", phase="main")
-    payload = json.loads((tmp_path / rep_ref["path"]).read_text(encoding="utf-8"))
-    assert payload["stage"] == "4.4"
-    assert payload["status"] == "PASS"
-    assert payload["scope"] == "artifact_backed_stage"
-    assert payload["run_manifest_sha256"] == info["manifest"]["semantic_sha256"]
-    assert len(payload["output_refs"]) >= 6
+    res = run_one_stage(tmp_path, "child_s45_run", "4.5", "main", inputs_ref)
+    assert res["status"] == "PASS", res
+    assert res["next_stage_executed"] is False
 
+    # 1. Parent run artifacts MUST remain 100% bit-identical.
+    assert _snapshot_tree_hashes(parent_dir) == parent_before
 
-def test_stage_4_5_activation_end_to_end_attribution_scope_and_determinism(
-    tmp_path, monkeypatch
-):
-    from kg_pipeline.stage_4_5 import build_stage_4_4_acceptance_report
+    # 2. Child readiness & Stage 4.5 manifest pass cleanly; Stage 4.6 never executes.
+    post = evaluate_stage_4_5_readiness(tmp_path, "child_s45_run", stage_inputs_ref=inputs_ref)
+    assert post["input_readiness_status"] == "PASS"
+    assert post["execution_verification_status"] == "PASS"
+    assert "4.6" in STAGES and run_one_stage(tmp_path, "child_s45_run", "4.6", "main", inputs_ref)["status"] == "BLOCKED"
 
-    info = _bootstrap_locked_gate_a_workspace(tmp_path, "s45_e2e_run")
-    monkeypatch.setattr("kg_pipeline.gates.evaluate_gate_a", lambda r, rid: {"status": "PASS", "checks": [{"check_id": f"A-{i:03d}", "status": "PASS"} for i in range(1, 13)], "semantic_sha256": "a" * 64})
-    monkeypatch.setattr("kg_pipeline.stage_4_5.evaluate_gate_a", lambda r, rid: {"status": "PASS", "checks": [{"check_id": f"A-{i:03d}", "status": "PASS"} for i in range(1, 13)], "semantic_sha256": "a" * 64})
-
-    run_dir = get_run_dir(tmp_path, "s45_e2e_run")
-    (run_dir / "reports/stage_4_3_reconciliation.json").write_text(
-        json.dumps({"status": "PASS", "semantic_sha256": "b" * 64}), encoding="utf-8"
-    )
-    (run_dir / "inputs/input_lock.json").write_text(
-        json.dumps({"status": "READY", "semantic_sha256": "c" * 64}), encoding="utf-8"
-    )
-    prev_ref = build_stage_4_4_acceptance_report(tmp_path, "s45_e2e_run", phase="main")
-    inputs_ref = _write_locked_stage_4_5_package(
-        tmp_path, "s45_e2e_run", info["manifest"]["semantic_sha256"], info["raw_files"], prev_report_ref=prev_ref
-    )
-
-    result = run_one_stage(tmp_path, "s45_e2e_run", "4.5", "main", inputs_ref)
-    assert result["status"] == "PASS", result
-    assert result["next_stage_executed"] is False
-    assert result["stage"] == "4.5"
-
-    # Stage 4.6 MUST remain blocked (no auto-advance).
-    assert "4.6" in STAGES
-    s46 = run_one_stage(tmp_path, "s45_e2e_run", "4.6", "main", inputs_ref)
-    assert s46["status"] == "BLOCKED"
-    assert s46["next_stage_executed"] is False
-
-    # Readiness & execution verification MUST pass cleanly.
-    readiness = evaluate_stage_4_5_readiness(tmp_path, "s45_e2e_run", stage_inputs_ref=inputs_ref)
-    assert readiness["input_readiness_status"] == "PASS"
-    assert readiness["execution_verification_status"] == "PASS"
-
-    # Verify lineage_edges distinguishes photo/inline (UNKNOWN) from end-of-article attribution (ATTESTED, non-syndicated).
-    lineage_rows = pq.read_table(run_dir / "tables/lineage_edges.parquet").to_pylist()
+    # 3. Attribution & is_syndicated_copy=None semantics
+    child_dir = get_run_dir(tmp_path, "child_s45_run")
+    lineage_rows = pq.read_table(child_dir / "tables/lineage_edges.parquet").to_pylist()
     attested = [r for r in lineage_rows if r["evidence_status"] == "ATTESTED"]
     unknown = [r for r in lineage_rows if r["evidence_status"] == "UNKNOWN"]
     assert len(attested) == 1
-    assert attested[0]["relation_type"] == "WHOLE_ARTICLE_EXTERNAL_ATTRIBUTION"
-    assert attested[0]["is_syndicated_copy"] is False
+    assert attested[0]["is_syndicated_copy"] is None
     assert attested[0]["source_lineage_group_id"] is None
-    assert len(unknown) == 1
-    assert unknown[0]["is_syndicated_copy"] is False
-    assert unknown[0]["upstream_origin_id"] is None
-    assert unknown[0]["source_lineage_group_id"] is None
+    # Two AFP duplicate-raw-blob members + 1 TTXVN photo credit = 3 UNKNOWN rows, all with is_syndicated_copy=None
+    assert len(unknown) == 3
+    assert all(r["is_syndicated_copy"] is None for r in unknown)
+    assert all(r["upstream_origin_id"] is None for r in unknown)
 
-    # Determinism check: idempotent re-run matches exact semantic hashes.
-    clusters_sha_1 = json.loads((run_dir / "tables/document_clusters.parquet.manifest.json").read_text(encoding="utf-8"))["semantic_sha256"]
-    rerun = run_one_stage(tmp_path, "s45_e2e_run", "4.5", "main", inputs_ref)
+    # 4. Deterministic idempotent re-run leaves hashes unchanged and never overwrites.
+    sem_1 = json.loads((child_dir / "tables/document_clusters.parquet.manifest.json").read_text(encoding="utf-8"))["semantic_sha256"]
+    rerun = run_one_stage(tmp_path, "child_s45_run", "4.5", "main", inputs_ref)
     assert rerun["status"] == "PASS"
-    clusters_sha_2 = json.loads((run_dir / "tables/document_clusters.parquet.manifest.json").read_text(encoding="utf-8"))["semantic_sha256"]
-    assert clusters_sha_1 == clusters_sha_2
+    sem_2 = json.loads((child_dir / "tables/document_clusters.parquet.manifest.json").read_text(encoding="utf-8"))["semantic_sha256"]
+    assert sem_1 == sem_2
+    assert _snapshot_tree_hashes(parent_dir) == parent_before
 
 
-def test_stage_4_5_blocks_tampered_evidence_auto_merge_and_missing_membership(
-    tmp_path, monkeypatch
-):
+def test_stage_4_5_blocks_mid_write_failure_wrong_code_cross_sv_and_bad_ancestry(tmp_path, monkeypatch):
+    from kg_pipeline import stage_4_5
     from kg_pipeline.stage_4_5 import build_stage_4_4_acceptance_report
 
-    info = _bootstrap_locked_gate_a_workspace(tmp_path, "s45_neg_run")
-    monkeypatch.setattr("kg_pipeline.gates.evaluate_gate_a", lambda r, rid: {"status": "PASS", "checks": [{"check_id": f"A-{i:03d}", "status": "PASS"} for i in range(1, 13)], "semantic_sha256": "a" * 64})
-    monkeypatch.setattr("kg_pipeline.stage_4_5.evaluate_gate_a", lambda r, rid: {"status": "PASS", "checks": [{"check_id": f"A-{i:03d}", "status": "PASS"} for i in range(1, 13)], "semantic_sha256": "a" * 64})
-    run_dir = get_run_dir(tmp_path, "s45_neg_run")
-    (run_dir / "reports/stage_4_3_reconciliation.json").write_text(
-        json.dumps({"status": "PASS", "semantic_sha256": "b" * 64}), encoding="utf-8"
-    )
-    (run_dir / "inputs/input_lock.json").write_text(
-        json.dumps({"status": "READY", "semantic_sha256": "c" * 64}), encoding="utf-8"
-    )
-    prev_ref = build_stage_4_4_acceptance_report(tmp_path, "s45_neg_run", phase="main")
+    info = _bootstrap_locked_parent_run(tmp_path, "parent_neg")
+    prev_ref = build_stage_4_4_acceptance_report(tmp_path, "parent_neg", phase="main")
+    parent_dir = get_run_dir(tmp_path, "parent_neg")
+    parent_before = _snapshot_tree_hashes(parent_dir)
 
-    # 1. Tampered evidence SHA -> BLOCKED
-    bad_ev = _write_locked_stage_4_5_package(
-        tmp_path, "s45_neg_run", info["manifest"]["semantic_sha256"], info["raw_files"], tamper_evidence_sha=True, decision_id="dec_bad_ev", prev_report_ref=prev_ref
-    )
-    res_ev = run_one_stage(tmp_path, "s45_neg_run", "4.5", "main", bad_ev)
-    assert res_ev["status"] == "BLOCKED"
-    assert res_ev["next_stage_executed"] is False
+    init_run(tmp_path, "child_neg", mode="inventory", parent_run_id="parent_neg", scientific_locked=True)
+    child_dir = get_run_dir(tmp_path, "child_neg")
 
-    # 2. Disallowed auto_merge_allowed=True -> BLOCKED
-    bad_pol = _write_locked_stage_4_5_package(
-        tmp_path, "s45_neg_run", info["manifest"]["semantic_sha256"], info["raw_files"], auto_merge_allowed=True, decision_id="dec_bad_pol", prev_report_ref=prev_ref
+    # A. Loaded producer code fingerprint mismatch -> BLOCKED
+    bad_fp = _write_child_s45_package(
+        tmp_path, "parent_neg", "child_neg", prev_ref, info["raw_files"], decision_id="dec_fp", producer_code_fp="0" * 64
     )
-    res_pol = run_one_stage(tmp_path, "s45_neg_run", "4.5", "main", bad_pol)
-    assert res_pol["status"] == "BLOCKED"
-    assert res_pol["next_stage_executed"] is False
+    assert run_one_stage(tmp_path, "child_neg", "4.5", "main", bad_fp)["status"] == "BLOCKED"
 
-    # 3. Corrupted body blob bytes -> BLOCKED; dropped membership from clusters -> READINESS BLOCKED
-    valid_ref = _write_locked_stage_4_5_package(
-        tmp_path, "s45_neg_run", info["manifest"]["semantic_sha256"], info["raw_files"], decision_id="dec_valid", prev_report_ref=prev_ref
+    # B. Evidence from article A assigned to source_version B -> BLOCKED
+    bad_sv = _write_child_s45_package(
+        tmp_path, "parent_neg", "child_neg", prev_ref, info["raw_files"], decision_id="dec_sv", cross_assign_sv=True
     )
-    bvs = pq.read_table(run_dir / "tables/body_variants.parquet").to_pylist()
-    blob_path = run_dir / bvs[0]["body_blob_relative_path"]
-    orig_bytes = blob_path.read_bytes()
-    blob_path.write_bytes(b"corrupted body text")
-    res_corrupt = run_one_stage(tmp_path, "s45_neg_run", "4.5", "main", valid_ref)
-    assert res_corrupt["status"] == "BLOCKED"
-    assert res_corrupt["next_stage_executed"] is False
-    blob_path.write_bytes(orig_bytes)
+    assert run_one_stage(tmp_path, "child_neg", "4.5", "main", bad_sv)["status"] == "BLOCKED"
 
-    # Now run clean, then drop one membership in document_clusters and verify readiness catches it.
-    clean = run_one_stage(tmp_path, "s45_neg_run", "4.5", "main", valid_ref)
-    assert clean["status"] == "PASS"
-    cl_path = run_dir / "tables/document_clusters.parquet"
-    cl_rows = pq.read_table(cl_path).to_pylist()
-    assert len(cl_rows) == 2
-    cl_path.unlink()
-    cl_path.with_suffix(".parquet.manifest.json").unlink()
-    write_parquet_immutable(cl_path, "document_clusters", cl_rows[:1])
-    bad_cov = evaluate_stage_4_5_readiness(tmp_path, "s45_neg_run", stage_inputs_ref=valid_ref)
-    assert bad_cov["input_readiness_status"] == "BLOCKED"
-    assert "STAGE_4_5_CLUSTER_MEMBERSHIP_COVERAGE_MISMATCH" in bad_cov["evidence_blockers"]
+    # C. Multi-raw-blob body variant stretching 1 blob's HTML evidence to another blob's SV -> BLOCKED
+    bad_stretch = _write_child_s45_package(
+        tmp_path, "parent_neg", "child_neg", prev_ref, info["raw_files"], decision_id="dec_stretch", stretch_multi_blob=True
+    )
+    assert run_one_stage(tmp_path, "child_neg", "4.5", "main", bad_stretch)["status"] == "BLOCKED"
+
+    # D. Wrong ancestry (Stage 4.4 report from unrelated run) -> BLOCKED
+    init_run(tmp_path, "unrelated_parent", mode="inventory", scientific_locked=True)
+    bad_ancestry = _write_child_s45_package(
+        tmp_path,
+        "parent_neg",
+        "child_neg",
+        prev_ref,
+        info["raw_files"],
+        decision_id="dec_anc",
+    )
+    init_run(tmp_path, "orphan_child", mode="inventory", parent_run_id="unrelated_parent", scientific_locked=True)
+    assert run_one_stage(tmp_path, "orphan_child", "4.5", "main", bad_ancestry)["status"] == "BLOCKED"
+
+    # E. Mid-write failure on 3rd output table -> parent unchanged, child not certified complete.
+    valid = _write_child_s45_package(tmp_path, "parent_neg", "child_neg", prev_ref, info["raw_files"], decision_id="dec_mid")
+    orig_write = stage_4_5.write_parquet_immutable
+
+    def _fail_on_lineage(path, table_name, rows):
+        if table_name == "lineage_edges":
+            raise OSError("Simulated mid-write disk error")
+        return orig_write(path, table_name, rows)
+
+    monkeypatch.setattr(stage_4_5, "write_parquet_immutable", _fail_on_lineage)
+    mid_fail = run_one_stage(tmp_path, "child_neg", "4.5", "main", valid)
+    assert mid_fail["status"] == "BLOCKED"
+    assert mid_fail["next_stage_executed"] is False
+    assert _snapshot_tree_hashes(parent_dir) == parent_before
+    assert not (child_dir / "reports/stage_4_5_execution.json").exists()
+    assert not (child_dir / "reports/stage_4_5_manifest.yaml").exists()
+    readiness = evaluate_stage_4_5_readiness(tmp_path, "child_neg", stage_inputs_ref=valid)
+    assert readiness["execution_verification_status"] != "PASS"

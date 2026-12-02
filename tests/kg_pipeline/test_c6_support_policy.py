@@ -1100,3 +1100,35 @@ def test_c6_s45_contract_02_four_provenance_and_lineage_invariants():
     )
     assert unverified_lineage.status == "UNKNOWN"
     assert unverified_lineage.origin_ids == ()
+
+    # 5. Explicit is_syndicated_copy=None (unknown syndication) without upstream/lineage group never proves independence.
+    synd_null = evaluate_source_independence(
+        [
+            {
+                "claim_id": "c1",
+                "provenance_id": "p_vne",
+                "retrieval_id": "ret_vne",
+                "publisher_source_id": "vnexpress_sohoa",
+                "exact_cluster_id": "cluster_diff_vne",
+                "lineage_evidence_status": "ATTESTED",
+                "basis_ref": "bref_1",
+                "is_syndicated_copy": None,
+                "origin_basis_ref": "vne_basis",
+            },
+            {
+                "claim_id": "c1",
+                "provenance_id": "p_tto",
+                "retrieval_id": "ret_tto",
+                "publisher_source_id": "tuoitre_congnghe",
+                "exact_cluster_id": "cluster_diff_tto",
+                "lineage_evidence_status": "ATTESTED",
+                "basis_ref": "bref_2",
+                "is_syndicated_copy": None,
+                "origin_basis_ref": "tto_basis",
+            },
+        ],
+        policy=policy,
+    )
+    assert synd_null.status == "UNKNOWN"
+    assert synd_null.origin_ids == ()
+    assert synd_null.reason == "SYNDICATION_STATUS_UNKNOWN"

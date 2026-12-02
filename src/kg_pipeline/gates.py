@@ -40,8 +40,15 @@ from .rebuild_artifacts import RebuildBlocked, read_verified, require_decision, 
 from temporal.schema import ContractError as TemporalContractError
 from .readiness import raw_input_blockers
 from .retrieval_evidence import verify_retrieval_evidence
-from .run import config_fingerprints, get_run_dir, load_run_manifest, resolve_run_table_path, verified_run_ancestry
-from .storage import read_json, read_yaml, verify_parquet_artifact, write_json_immutable
+from .run import (
+    config_fingerprints,
+    get_run_dir,
+    load_run_manifest,
+    loaded_package_fingerprint,
+    resolve_run_table_path,
+    verified_run_ancestry,
+)
+from .storage import ArtifactConflict, read_json, read_yaml, verify_parquet_artifact, write_json_immutable
 
 REQUIRED_TABLES = (
     "raw_inventory",
@@ -486,12 +493,21 @@ def _verify_stage_4_5_locked_inputs(
                 except (RebuildBlocked, OSError, ValueError):
                     evidence_bad = True
                     continue
+                hit_raw_blobs = {
+                    str(h["raw_blob_sha256"])
+                    for h in item.get("hits", [])
+                    if isinstance(h, dict) and isinstance(h.get("raw_blob_sha256"), str)
+                }
+                if not hit_raw_blobs:
+                    hit_raw_blobs = {str(art_ref["sha256"])}
                 attested_basis[basis_ref] = {
                     "path": str(art_ref["path"]),
                     "sha256": str(art_ref["sha256"]),
                     "run_id": item_run_id or run_id,
+                    "body_variant_id": item.get("body_variant_id") if isinstance(item.get("body_variant_id"), str) else None,
                     "source_version_ids": set(item.get("source_version_ids", [])) if isinstance(item.get("source_version_ids"), list) else None,
                     "upstream_origins": set(item.get("upstream_origins", [])) if isinstance(item.get("upstream_origins"), list) else None,
+                    "hit_raw_blobs": hit_raw_blobs,
                 }
             if evidence_bad:
                 _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_VERIFICATION_FAILED")
@@ -511,6 +527,8 @@ def _verify_stage_4_5_tables(
     copy_origin: dict[str, Any] | None,
     attested_basis: dict[str, dict[str, Any]],
     blockers: list[str],
+    *,
+    is_child_run: bool = False,
 ) -> tuple[list[str], int, dict[str, Path], str]:
     attested_lineage_rows = 0
     validators = {
@@ -518,13 +536,14 @@ def _verify_stage_4_5_tables(
         "near_duplicate_candidates": validate_near_duplicate_candidate_rows,
         "lineage_edges": validate_lineage_edge_rows,
     }
+    output_only_tables = {"document_clusters", "near_duplicate_candidates", "lineage_edges"}
     loaded: dict[str, list[dict[str, Any]]] = {}
     table_paths: dict[str, Path] = {}
     lineage_table_invalid = False
-    for table_name in ("document_memberships", "body_variants", "source_versions", "document_clusters", "near_duplicate_candidates", "lineage_edges"):
+    for table_name in ("document_memberships", "body_variants", "source_versions", "retrievals", "document_clusters", "near_duplicate_candidates", "lineage_edges"):
         local_path = run_dir / "tables" / f"{table_name}.parquet"
         path: Path | None = local_path if local_path.is_file() else None
-        if path is None:
+        if path is None and not (is_child_run and table_name in output_only_tables):
             try:
                 path = resolve_run_table_path(repo_root, run_id, table_name)
             except FileNotFoundError:
@@ -579,12 +598,23 @@ def _verify_stage_4_5_tables(
         if len(clustered_members) != len(set(clustered_members)) or set(clustered_members) != set(strict_membership_ids):
             _add_blocker(blockers, "STAGE_4_5_CLUSTER_MEMBERSHIP_COVERAGE_MISMATCH")
 
-    valid_sv_ids = {sv["source_version_id"] for sv in loaded.get("source_versions", [])}
+    sv_by_id = {sv["source_version_id"]: sv for sv in loaded.get("source_versions", [])}
+    retr_by_id = {rt["retrieval_id"]: rt for rt in loaded.get("retrievals", [])}
+    strict_mems = [
+        m
+        for m in loaded.get("document_memberships", [])
+        if m.get("strict_input_eligible") is True and isinstance(m.get("membership_id"), str) and m["membership_id"]
+    ]
+    mem_ownership = {
+        (m.get("raw_blob_sha256"), m.get("body_variant_id"), rid)
+        for m in strict_mems
+        for rid in json.loads(m.get("retrieval_ids_json") or "[]")
+    }
     for row in loaded.get("lineage_edges", []):
-        if valid_sv_ids:
+        if sv_by_id:
             for sv_col in ("from_source_version_id", "to_source_version_id"):
                 sv_val = row.get(sv_col)
-                if sv_val is not None and sv_val not in valid_sv_ids:
+                if sv_val is not None and sv_val not in sv_by_id:
                     _add_blocker(blockers, "STAGE_4_5_ORPHAN_SOURCE_VERSION_REF")
         if row.get("evidence_status") == "ATTESTED":
             attested_lineage_rows += 1
@@ -602,12 +632,22 @@ def _verify_stage_4_5_tables(
             else:
                 basis_meta = attested_basis[bref]
                 allowed_svs = basis_meta.get("source_version_ids")
-                if allowed_svs is not None and row.get("from_source_version_id") not in allowed_svs:
+                sv_id = row.get("from_source_version_id")
+                if allowed_svs is not None and sv_id not in allowed_svs:
                     _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
                 allowed_origins = basis_meta.get("upstream_origins")
                 uorg = row.get("upstream_origin_id")
                 if allowed_origins is not None and uorg is not None and uorg not in allowed_origins:
                     _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
+                if sv_by_id and retr_by_id and isinstance(sv_id, str) and sv_id in sv_by_id:
+                    rid = sv_by_id[sv_id].get("retrieval_id")
+                    retr = retr_by_id.get(rid)
+                    bv_meta = basis_meta.get("body_variant_id")
+                    hit_blobs = basis_meta.get("hit_raw_blobs") or set()
+                    if retr is None or retr.get("raw_blob_sha256") not in hit_blobs:
+                        _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
+                    elif isinstance(bv_meta, str) and (retr.get("raw_blob_sha256"), bv_meta, rid) not in mem_ownership:
+                        _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
 
     if lineage_table_invalid:
         lineage_table_state = "INVALID"
@@ -634,7 +674,17 @@ def _verify_stage_4_5_execution(
     lineage_table_state: str,
     stage_execution_ref: dict[str, Any] | None,
 ) -> tuple[str, list[str]]:
+    from .run import loaded_package_fingerprint, verify_stage_manifest
+
     exec_blockers: list[str] = []
+    if manifest and manifest.get("parent_run_id"):
+        if (run_dir / "reports" / "stage_4_5_manifest.yaml").is_file():
+            try:
+                verify_stage_manifest(repo_root, run_id, "stage_4_5", check_workspace=False)
+            except (ArtifactConflict, OSError, ValueError):
+                _add_blocker(exec_blockers, "STAGE_4_5_MANIFEST_INVALID")
+        elif input_readiness_status == "PASS" and stage_execution_ref is not None:
+            _add_blocker(exec_blockers, "STAGE_4_5_MANIFEST_MISSING")
     ref = stage_execution_ref
     if ref is None:
         ref_path = run_dir / "reports" / "stage_4_5_execution.ref.json"
@@ -685,6 +735,9 @@ def _verify_stage_4_5_execution(
 
     if exec_payload.get("attested_edge_count") != attested_lineage_rows:
         _add_blocker(exec_blockers, "EXECUTION_LINEAGE_COUNT_MISMATCH")
+    exec_fp = exec_payload.get("producer_code_fingerprint_sha256") if isinstance(exec_payload, dict) else None
+    if exec_fp is not None and exec_fp != loaded_package_fingerprint():
+        _add_blocker(exec_blockers, "PRODUCER_CODE_FINGERPRINT_MISMATCH")
 
     required_outputs = ("document_clusters", "near_duplicate_candidates", "lineage_edges")
     out_refs = exec_payload.get("output_artifacts") if isinstance(exec_payload, dict) else None
@@ -725,24 +778,34 @@ def evaluate_stage_4_5_readiness(
     )
     schema_audit = audit_machine_contract(contract_root, list(STAGE_4_5_CONTRACT_TABLES))
     schema_status = "PASS" if schema_audit.get("status") == "PASS" else "BLOCKED"
-
-    gate_a = evaluate_gate_a(repo_root, run_id)
-    gate_a_status = str(gate_a.get("status", "BLOCKED"))
-    failing_gate_a_checks = [
-        check["check_id"]
-        for check in gate_a.get("checks", [])
-        if check.get("status") != "PASS"
-    ]
-
     evidence_blockers: list[str] = []
-    if gate_a_status != "PASS":
-        _add_blocker(evidence_blockers, "GATE_A_NOT_PASS")
 
     try:
         manifest = load_run_manifest(repo_root, run_id, check_workspace=False)
     except Exception:  # noqa: BLE001 - missing or corrupted run manifest blocks execution readiness.
         manifest = None
         _add_blocker(evidence_blockers, "RUN_MANIFEST_INVALID_OR_MISSING")
+
+    is_child_run = bool(manifest and manifest.get("parent_run_id"))
+    if is_child_run:
+        try:
+            require_gate_a(repo_root, run_id, check_workspace=False)
+            gate_a_status = "PASS"
+            failing_gate_a_checks = []
+        except Exception:  # noqa: BLE001 - fail-closed on missing/invalid ancestor Gate A.
+            gate_a_status = "BLOCKED"
+            failing_gate_a_checks = ["ANCESTOR_GATE_A"]
+            _add_blocker(evidence_blockers, "GATE_A_NOT_PASS")
+    else:
+        gate_a = evaluate_gate_a(repo_root, run_id)
+        gate_a_status = str(gate_a.get("status", "BLOCKED"))
+        failing_gate_a_checks = [
+            check["check_id"]
+            for check in gate_a.get("checks", [])
+            if check.get("status") != "PASS"
+        ]
+        if gate_a_status != "PASS":
+            _add_blocker(evidence_blockers, "GATE_A_NOT_PASS")
 
     locked_policy, copy_origin, attested_basis, input_manifest_sha256 = _verify_stage_4_5_locked_inputs(
         repo_root,
@@ -752,6 +815,15 @@ def evaluate_stage_4_5_readiness(
         stage_inputs_ref,
         evidence_blockers,
     )
+    if stage_inputs_ref is not None and input_manifest_sha256 is not None:
+        try:
+            inputs_meta = read_verified(repo_root, stage_inputs_ref)
+            locked_fp = inputs_meta.get("producer_code_fingerprint_sha256")
+            if isinstance(locked_fp, str) and locked_fp != loaded_package_fingerprint():
+                _add_blocker(evidence_blockers, "PRODUCER_CODE_FINGERPRINT_MISMATCH")
+        except Exception:  # noqa: BLE001
+            pass
+
     strict_membership_ids, attested_lineage_rows, table_paths, lineage_table_state = _verify_stage_4_5_tables(
         repo_root,
         run_id,
@@ -760,6 +832,7 @@ def evaluate_stage_4_5_readiness(
         copy_origin,
         attested_basis,
         evidence_blockers,
+        is_child_run=is_child_run,
     )
 
     input_readiness_status = "PASS" if (schema_status == "PASS" and not evidence_blockers) else "BLOCKED"
@@ -781,10 +854,11 @@ def evaluate_stage_4_5_readiness(
     )
 
     blocker_guidance = dict(GATE_A_BLOCKER_REMEDIATION)
-    for check in gate_a.get("checks", []):
-        cid = check.get("check_id")
-        if check.get("status") != "PASS" and cid and cid not in blocker_guidance:
-            blocker_guidance[cid] = str(check.get("detail") or f"Resolve failing Gate A check {cid}.")
+    if not is_child_run:
+        for check in gate_a.get("checks", []):
+            cid = check.get("check_id")
+            if check.get("status") != "PASS" and cid and cid not in blocker_guidance:
+                blocker_guidance[cid] = str(check.get("detail") or f"Resolve failing Gate A check {cid}.")
 
     return {
         "run_id": run_id,

@@ -887,6 +887,10 @@ def validate_lineage_edge_rows(
         is_synd = row.get("is_syndicated_copy")
         if is_synd is not None and type(is_synd) is not bool:
             raise ContractError(f"{context} is_syndicated_copy must be bool or null, got {is_synd!r}")
+        if ev_status in {"UNKNOWN", "UNRESOLVED"} and is_synd is not None:
+            raise ContractError(
+                f"{context} evidence_status={ev_status!r} must keep is_syndicated_copy=null, got {is_synd!r}"
+            )
 
         lgroup = row.get("source_lineage_group_id")
         upstream = row.get("upstream_origin_id")

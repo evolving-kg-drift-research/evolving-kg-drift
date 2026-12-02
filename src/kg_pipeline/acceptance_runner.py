@@ -11,7 +11,7 @@ from .baseline import inspect_source_lock
 from .contract_authority import audit_machine_contract
 from .hashing import sha256_file, sha256_json, utc_now_iso
 from .rebuild_artifacts import RebuildBlocked, artifact_path, read_verified, require_decision
-from .run import get_run_dir, load_run_manifest
+from .run import get_run_dir, load_run_manifest, loaded_package_fingerprint, verified_run_ancestry
 from .storage import ArtifactConflict, read_json, write_json_immutable
 
 
@@ -82,6 +82,7 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     if inspect_source_lock(root)["status"] != "PASS":
         raise RebuildBlocked("Authoritative source originals are not verified")
     manifest = load_run_manifest(root, run_id)
+    ancestry = verified_run_ancestry(root, run_id)
     if manifest.get("scientific_locked") is not True:
         raise RebuildBlocked("Stage execution requires a frozen scientific run")
     if audit_machine_contract(root, _contract_tables_for_stage(stage))["status"] != "PASS":
@@ -90,6 +91,15 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     if (inputs.get("run_id") != run_id or inputs.get("stage") != stage or inputs.get("phase") != phase
             or inputs.get("run_manifest_sha256") != manifest["semantic_sha256"]):
         raise RebuildBlocked("Stage input identity/run binding differs")
+    if stage == "4.5":
+        parent_run_id = manifest.get("parent_run_id")
+        if not isinstance(parent_run_id, str) or not parent_run_id.strip() or inputs.get("parent_run_id") != parent_run_id:
+            raise RebuildBlocked("Stage 4.5 requires an explicit child run bound to parent_run_id")
+        expected_fp = inputs.get("producer_code_fingerprint_sha256")
+        if not isinstance(expected_fp, str) or expected_fp != loaded_package_fingerprint():
+            raise RebuildBlocked("Loaded producer code fingerprint differs from locked Stage 4.5 input manifest")
+        if (root / "src" / "kg_pipeline").is_dir() and manifest.get("code_fingerprint_sha256") != expected_fp:
+            raise RebuildBlocked("Workspace run code fingerprint differs from locked Stage 4.5 producer")
     refs = inputs.get("references")
     if not isinstance(refs, dict) or set(refs) != set(STAGES[stage].requirements):
         raise RebuildBlocked("Stage prerequisite references must match exactly")
@@ -102,11 +112,15 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     if STAGES[stage].previous is not None:
         previous = read_verified(root, previous_ref or {})
         semantic = {k: v for k, v in previous.items() if k not in {"evaluated_at_real", "semantic_sha256"}}
+        expected_prev_run_id = manifest.get("parent_run_id") if stage == "4.5" else run_id
+        if expected_prev_run_id not in ancestry:
+            raise RebuildBlocked("Previous stage producer run is outside run ancestry")
+        prev_run_manifest = load_run_manifest(root, str(expected_prev_run_id), check_workspace=False)
         if (previous.get("stage") != STAGES[stage].previous or previous.get("status") != "PASS"
                 or previous.get("scope") != "artifact_backed_stage"
                 or previous.get("phase") != ("pilot" if stage == "4.14" else phase)
-                or previous.get("run_id") not in (None, run_id)
-                or previous.get("run_manifest_sha256") not in (None, manifest["semantic_sha256"])
+                or previous.get("run_id") not in (None, expected_prev_run_id)
+                or previous.get("run_manifest_sha256") not in (None, prev_run_manifest["semantic_sha256"])
                 or previous.get("semantic_sha256") != sha256_json(semantic)):
             raise RebuildBlocked("Previous stage was not independently validated PASS")
         output_refs = previous.get("output_refs")

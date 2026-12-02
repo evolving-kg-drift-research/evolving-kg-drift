@@ -11,7 +11,7 @@ from typing import Any
 from .baseline import inspect_config_approval, inspect_source_lock
 from .contracts import CONTRACT_VERSION
 from .contract_authority import load_machine_contract
-from .hashing import repo_relative, sha256_file, sha256_json, utc_now_iso
+from .hashing import sha256_file, sha256_json, utc_now_iso
 from .storage import ArtifactConflict, read_json, read_yaml, verify_parquet_artifact, write_yaml_immutable
 from temporal.schema import ContractError
 
@@ -55,20 +55,23 @@ def get_run_dir(repo_root: Path, run_id: str) -> Path:
     return candidate
 
 
-def package_fingerprint(repo_root: Path) -> str:
-    src_dirs = [
-        repo_root / "src" / "kg_pipeline",
-        repo_root / "src" / "temporal",
-        repo_root / "src" / "kge",
-        repo_root / "src" / "drift",
-    ]
+def package_fingerprint_for_src_root(src_root: Path) -> str:
+    src_dirs = [src_root / name for name in ("kg_pipeline", "temporal", "kge", "drift")]
     file_hashes: dict[str, str] = {}
     for src_dir in src_dirs:
         if src_dir.is_dir():
             for path in sorted(src_dir.rglob("*.py")):
                 if path.is_file():
-                    file_hashes[repo_relative(path, repo_root)] = sha256_file(path)
+                    file_hashes[f"src/{path.relative_to(src_root).as_posix()}"] = sha256_file(path)
     return sha256_json(file_hashes)
+
+
+def loaded_package_fingerprint() -> str:
+    return package_fingerprint_for_src_root(Path(__file__).resolve().parents[1])
+
+
+def package_fingerprint(repo_root: Path) -> str:
+    return package_fingerprint_for_src_root(repo_root / "src")
 
 
 def config_fingerprints(repo_root: Path) -> list[dict[str, Any]]:
@@ -341,6 +344,12 @@ def load_run_manifest(repo_root: Path, run_id: str, *, check_workspace: bool = T
         raise ArtifactConflict("Run resolved config bundle semantic hash mismatch")
     if check_workspace and manifest.get("code_fingerprint_sha256") != package_fingerprint(repo_root):
         raise ArtifactConflict("Executing code differs from the initialized run; create a new run")
+    if (
+        check_workspace
+        and (repo_root / "src" / "kg_pipeline").is_dir()
+        and manifest.get("code_fingerprint_sha256") != loaded_package_fingerprint()
+    ):
+        raise ArtifactConflict("Loaded Python code differs from the initialized run; create a new run")
     if check_workspace and manifest.get("config_candidates") != config_fingerprints(repo_root):
         raise ArtifactConflict("Configuration differs from the initialized run; create a new run")
     if check_workspace and manifest.get("config_approval") != inspect_config_approval(repo_root, config_fingerprints(repo_root), mode=manifest.get("mode")):
@@ -528,6 +537,13 @@ def verify_stage_manifest(
             raise ArtifactConflict(f"Producer stage is not COMPLETED: {path}")
         if manifest.get("code_fingerprint_sha256") != run_manifest.get("code_fingerprint_sha256"):
             raise ArtifactConflict(f"Producer stage code binding mismatch: {path}")
+        if (
+            check_workspace
+            and (repo_root / "src" / "kg_pipeline").is_dir()
+            and "loaded_code_fingerprint_sha256" in manifest
+            and manifest["loaded_code_fingerprint_sha256"] != loaded_package_fingerprint()
+        ):
+            raise ArtifactConflict(f"Loaded Python code differs from producer stage manifest: {path}")
         if not manifest.get("output_artifacts"):
             raise ArtifactConflict(f"Producer stage has no bound outputs: {path}")
         if "gate_a_ref" in manifest:
@@ -695,6 +711,7 @@ def create_stage_manifest(
         "status": status,
         "contract_version": CONTRACT_VERSION,
         "code_fingerprint_sha256": run_manifest["code_fingerprint_sha256"],
+        "loaded_code_fingerprint_sha256": loaded_package_fingerprint(),
         "git_commit": git_commit,
         "input_artifacts": inputs,
         "output_artifacts": outputs,

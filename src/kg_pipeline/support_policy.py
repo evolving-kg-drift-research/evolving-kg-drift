@@ -251,6 +251,7 @@ def evaluate_source_independence(
         lineage_group = _non_empty_str(record.get("source_lineage_group_id"))
         story_group = _non_empty_str(record.get("story_group_id"))
         has_story_merge = bool(_non_empty_str(record.get("story_group_merge_basis_ref")))
+        has_explicit_synd_none = "is_syndicated_copy" in record and record["is_syndicated_copy"] is None
         is_syndicated = bool(record.get("is_syndicated_copy", False))
 
         if upstream:
@@ -268,6 +269,13 @@ def evaluate_source_independence(
                 origin_ids=(),
                 origin_id_by_key={},
                 reason="SYNDICATED_COPY_MISSING_LINEAGE",
+            )
+        elif has_explicit_synd_none:
+            return IndependenceEvaluation(
+                status="UNKNOWN",
+                origin_ids=(),
+                origin_id_by_key={},
+                reason="SYNDICATION_STATUS_UNKNOWN",
             )
         else:
             origin_id = f"publisher:{publisher}"
