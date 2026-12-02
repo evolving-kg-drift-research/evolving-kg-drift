@@ -1,0 +1,59 @@
+{
+  "wave_id": "M1-INVENTORY-REPLAY-02",
+  "run_id": "m1_inventory_replay_02",
+  "branch": "codex/x1-data-pilot",
+  "code_commit_sha": "38a3814094b4921a409343c7cb5084356f04ae33",
+  "replay_01_docs_commit_sha": "6061876fbf2c7d639996e1cfebd5d8fdd2bdc631",
+  "isolated_workspace": "outputs/m1_inventory_replay_02/workspace",
+  "network_requests": 0,
+  "rules": {
+    "capture_adapter_version": "historical_wayback_memento_capture_v1",
+    "retrieval_identity_rule_version": "retrieval_event_identity_v1",
+    "eligibility_rule_version": "acquisition_success_v3",
+    "soft404_destination_rule_version": "vnexpress_soft404_destination_v1"
+  },
+  "locked_configs_and_manifests": {
+    "requirements.lock.txt": {
+      "sha256": "7eb50097473de7a25f851307432bf7d4de9e765a38966d01f436fef1a44638d4",
+      "bytes": 961
+    },
+    "pyproject.toml": {
+      "sha256": "4af6978cabab40c070fe5e58efc397f6a431fa5230c98ed79459831a710b0fc5",
+      "bytes": 560
+    },
+    "config/sources.yaml": {
+      "sha256": "6629085974cf2d4ab66c9dbd50ffb040d66ce3ee21aaa8c645fb13acb7527abb",
+      "bytes": 920
+    },
+    "config/schema.yaml": {
+      "sha256": "30e72b1bfa29119c861882c471abd242b152e7f37a263aad65d33e0f9467d0d2",
+      "bytes": 18419
+    },
+    "configs/protocol_v1.yaml": {
+      "sha256": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+      "bytes": 2748
+    },
+    "data/manifests/sources.lock.json": {
+      "sha256": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+      "bytes": 492
+    },
+    "data/manifests/config_baseline.json": {
+      "sha256": "03a5af08fcca9a215408ff0e47a6b26032f792e1acafee6695f85ba0040347ec",
+      "bytes": 1422
+    },
+    "decisions/decision_log.jsonl": {
+      "sha256": "178bc5d71fd8e7c7ed92655b437cf67f84aba102e5e182cae46c6c860f1ed68e",
+      "bytes": 108639
+    }
+  },
+  "locked_code_sha256": {
+    "src/kg_pipeline/inventory.py": "daf9f3323b8c48385022c55c17450ed06b809cd748099728fdf9251cc92588b8",
+    "src/kg_pipeline/retrieval_evidence.py": "3134c5d37f92e6d0a44bd75c8540af6a19fab0eed884743ffa566c1b47be1fc0"
+  },
+  "reference_benchmarks": {
+    "v31_strict_rows": 5271,
+    "replay_01_strict_rows": 5210,
+    "replay_01_blocked_rows": 61,
+    "note": "Expected reference counts (5205 strict, 66 blocked, 5147 strict blobs) are verification expectations, never forced."
+  }
+}

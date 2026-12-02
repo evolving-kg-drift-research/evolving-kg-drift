@@ -1,0 +1,235 @@
+{
+  "wave_id": "M1-INVENTORY-REPLAY-02",
+  "run_id": "m1_inventory_replay_02",
+  "code_commit_sha": "38a3814094b4921a409343c7cb5084356f04ae33",
+  "rules": {
+    "eligibility_rule_version": "acquisition_success_v3",
+    "soft404_destination_rule_version": "vnexpress_soft404_destination_v1"
+  },
+  "cli_execution": {
+    "init_run_exit": 0,
+    "inventory_exit": 0,
+    "verify_gate_a_exit": 2,
+    "gate_a_status": "FAIL",
+    "gate_a_checks": {
+      "A-001": "FAIL",
+      "A-002": "PASS",
+      "A-003": "PASS",
+      "A-004": "PASS",
+      "A-005": "BLOCKED",
+      "A-006": "PASS",
+      "A-007": "BLOCKED",
+      "A-008": "PASS",
+      "A-009": "PASS",
+      "A-010": "BLOCKED",
+      "A-011": "PASS"
+    },
+    "audit_schema_exit": 2,
+    "audit_schema_status": "BLOCKED",
+    "audit_schema_pass_tables": 8,
+    "audit_schema_blocked_tables": 12,
+    "input_lock_status": "BLOCKED",
+    "input_lock_blockers": [
+      {
+        "detail": "21 raw paths are not strict eligible",
+        "id": "NON_STRICT_RAW_INPUT"
+      },
+      {
+        "detail": "21 blocking issues found. First: No eligible acquisition: acquisition_success_v3:FAILURE_OR_CONFLICT",
+        "id": "MULTIPLE_INPUT_ISSUES"
+      },
+      {
+        "detail": "Stage 4.3 reconciliation status is FAIL",
+        "id": "STAGE_4_3_RECONCILIATION"
+      },
+      {
+        "detail": "Config bundle is PROPOSED_UNFROZEN, not FROZEN",
+        "id": "CONFIG_BASELINE"
+      }
+    ],
+    "source_lock_status": "PASS"
+  },
+  "table_row_counts": {
+    "body_variants": 4739,
+    "coverage_ledger": 1,
+    "document_clusters": 4739,
+    "document_memberships": 5147,
+    "lineage_edges": 0,
+    "missing_coverage_ledger": 67,
+    "near_duplicate_candidates": 1,
+    "provenance_recovery_ledger": 31523,
+    "raw_hash_audit": 5168,
+    "raw_inventory": 5168,
+    "raw_source_versions": 5147,
+    "retrievals": 5271,
+    "source_registry": 2,
+    "source_revision_edges": 0,
+    "source_versions": 5271
+  },
+  "table_semantic_hashes": {
+    "body_variants": "5431ef105bd8e2d1e13e7f1270cde0279a3429310fffa055f44ad6d576091c62",
+    "coverage_ledger": "ded36f3f0680562d226a4ff727e169b069e6006005f725d9a27ed08123e232bc",
+    "document_clusters": "de671ac8db0afbddd10ae430704b9573d46e98e174f3a13c411d017ccb5a3b2b",
+    "document_memberships": "c201af3257a3e8b3a9457a6912525ab6f28ab6097b4d51aa74ba91aae8951aa3",
+    "lineage_edges": "fbe27743fbbc7bfe6e936bb02569ccf7d9b32f85a455c9f95430ad649e8ff3ae",
+    "missing_coverage_ledger": "a20b010b9fbe84f8ee2bb1cc2e35cb6467554f96bd24ec1538f0f0c3eb6a3605",
+    "near_duplicate_candidates": "252c97b26f889a05b01f6fc12b94365bc30703acfd250f2ec66ca21bc0c6d92e",
+    "provenance_recovery_ledger": "d66e44444fbb3c88c24572f1a8de30d533a1aad10b4122dd351d695badc984e2",
+    "raw_hash_audit": "da34b26c4d819f93af2edc652afa6c1df4a38b1dc339fa451c24888a4de25de1",
+    "raw_inventory": "a3efd2205fd040961fa11c6e26dbaaaa0aa2d1123c8d9092b35cb28995dc734a",
+    "raw_source_versions": "1dd539f4560237ab92c0b3f3a78a73d5510e88e0c65a93bc28756c087bc726ef",
+    "retrievals": "130d6652c21b58c05ff11573f9345c5c786471cccce0da1f3732b58152307f39",
+    "source_registry": "6078e56776940a5893f3c80a513970b8b7e6fd1b20c297000ba793f58d4c57f6",
+    "source_revision_edges": "c772e5e5b059102d2c8d898bad363363ce41f02d9502223f1ec8e145e1464bd2",
+    "source_versions": "a6c67742dc1e8ef5137a9d7b9ee59a1a86193866e836597b1667da3e8a53bab5"
+  },
+  "verification_checks": {
+    "verify_retrieval_evidence_files_false_issue_count": 0,
+    "verify_retrieval_evidence_files_true_issue_count": 0,
+    "forged_real_pilot_soft404_verifier_issues": [
+      "retrieval_187621add05a7360624e248570605651: EVIDENCE_OUTCOME_BLOCKED:SOFT404_VNEXPRESS_DESTINATION_V1"
+    ],
+    "sv_ret_consistency_mismatches": 0,
+    "dm_null_body_variant_count": 0,
+    "dm_non_strict_count": 0,
+    "dm_bad_fk_count": 0,
+    "strict_soft404_destination_remaining": 0,
+    "strict_urls_containing_404_sample_count": 58,
+    "strict_urls_containing_404_sample": [
+      "https://web.archive.org/web/20250404233337id_/https://vnexpress.net/kiem-nghin-usd-bang-video-choi-kham-ke-lua-dao-4869124.html",
+      "https://tuoitre.vn/chatgpt-la-cong-cu-ai-khien-nguoi-viet-hai-long-nhat-20250819104404012.htm",
+      "https://web.archive.org/web/20260730184043id_/https://vnexpress.net/tau-giai-cuu-kinh-vien-vong-nasa-mat-kiem-soat-5102901.html",
+      "https://web.archive.org/web/20260316040425id_/https://vnexpress.net/hai-anh-em-tu-che-robot-xoay-rubik-5050896.html",
+      "https://web.archive.org/web/20250404170049id_/https://vnexpress.net/linkbuds-fit-tai-nghe-thong-minh-thiet-ke-nho-gon-4867158.html",
+      "https://web.archive.org/web/20250514045601id_/https://vnexpress.net/hai-cosplayer-quoc-te-lam-giam-khao-cosplay-contest-2025-4884852.html",
+      "https://web.archive.org/web/20250614040232id_/https://vnexpress.net/apple-bi-che-cham-chan-trong-cuoc-dua-ai-4896791.html",
+      "https://web.archive.org/web/20251012040437id_/https://vnexpress.net/honor-magic-v5-smartphone-gap-sieu-mong-gia-45-trieu-dong-4950268.html",
+      "https://web.archive.org/web/20250404192516id_/https://vnexpress.net/cho-robot-tap-di-dung-nho-bo-nao-ai-4864054.html",
+      "https://tuoitre.vn/viettel-so-huu-them-dau-so-di-dong-095-100260711094049285.htm"
+    ]
+  },
+  "replay_metrics": {
+    "retrievals_total": 5271,
+    "retrievals_strict_eligible": 5205,
+    "retrievals_strict_blocked": 66,
+    "wayback_adapter_promoted_count": 1882,
+    "wayback_adapter_ledger_count": 1882,
+    "wayback_adapter_recompute_ok": 1882,
+    "live_strict_archive_datetime_none_count": 3323,
+    "provenance_status_counts": {
+      "VERIFIED_ACQUISITION_EVIDENCE": 5205,
+      "acquisition_success_v3:FAILURE_OR_CONFLICT": 52,
+      "acquisition_success_v3:SOFT404_CANONICAL_V2": 9,
+      "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1": 5
+    },
+    "provenance_ledger_field_status_counts": {
+      "archive_datetime:RECOVERED_BY_ADAPTER": 1882,
+      "archive_datetime:UNKNOWN": 3389,
+      "final_url:RECOVERED": 5271,
+      "raw_blob_sha256:COMPUTED_NOW_NOT_HISTORICAL_PROOF": 5168,
+      "requested_url:RECOVERED": 5271,
+      "retrieved_at_real:RECOVERED": 5271,
+      "source_id:RECOVERED": 5271
+    },
+    "missing_coverage_ledger_issue_types": {
+      "PARTIAL_ACQUISITION_PROVENANCE": 21,
+      "NEAR_DUPLICATE_POLICY_DEFERRED": 1,
+      "UNCLASSIFIED_ARCHIVE_OR_REVISION_DATETIME": 45
+    }
+  },
+  "error_page_blob_audit": {
+    "blob_sha256": "bb5085387d4ae2edfd40ba89211fbf9db5127d988518adc4d5e96629de151be9",
+    "blob_bytes": 62301,
+    "raw_inventory_provenance_status": "PARTIAL_ACQUISITION_EVIDENCE",
+    "raw_inventory_strict_input_eligible": false,
+    "raw_inventory_unknown_reason": "No eligible acquisition: acquisition_success_v3:SOFT404_CANONICAL_V2, acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1",
+    "in_raw_source_versions": 0,
+    "in_document_memberships": 0,
+    "linked_retrievals_total": 14,
+    "linked_retrievals_provenance_counts": {
+      "acquisition_success_v3:SOFT404_CANONICAL_V2": 9,
+      "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1": 5
+    },
+    "ledger_rows_referencing_soft404_rule": 5
+  },
+  "blob_and_downstream_summary": {
+    "distinct_raw_blobs_strict": 5147,
+    "raw_inventory_non_strict_count": 21,
+    "raw_inventory_non_strict_in_rsv": 0,
+    "raw_inventory_non_strict_in_dm": 0,
+    "shared_blobs_strict_count": 58
+  },
+  "replay_01_to_02_comparison": {
+    "total_compared": 5271,
+    "delta_counts": {
+      "UNCHANGED_STRICT_WAYBACK_PROMOTED": 1882,
+      "UNCHANGED_STRICT_LIVE_NULL": 3323,
+      "UNCHANGED_BLOCKED_HISTORICAL": 45,
+      "UNCHANGED_BLOCKED_CANONICAL_SOFT404": 9,
+      "CHANGED_STRICT_TRUE_TO_BLOCKED_SOFT404_DESTINATION": 5,
+      "UNCHANGED_BLOCKED_CURRENT_FAILURE": 7
+    },
+    "changed_pilot_rows": [
+      {
+        "retrieval_id": "retrieval_187621add05a7360624e248570605651",
+        "v31_retrieval_id": "retrieval_e9fabc358be4dfc9abd246200b7d52c4",
+        "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:16",
+        "requested_url": "https://vnexpress.net/123-ngay-cuu-cap-ve-tinh-trung-quoc-4876469.html",
+        "final_url": "https://vnexpress.net/404.html",
+        "raw_blob_sha256": "bb5085387d4ae2edfd40ba89211fbf9db5127d988518adc4d5e96629de151be9",
+        "replay_01_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "replay_02_provenance_status": "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1",
+        "acquisition_event_id": "acq_362be1bf2cf4bf73f5ef5dd9b58c1c63e43b04df29d5ce36d1980eee0783cbf8"
+      },
+      {
+        "retrieval_id": "retrieval_6d29de85db9a6cfcafaa59fb2b24b46d",
+        "v31_retrieval_id": "retrieval_71c3ddf2bd5e76477c24c9fd9b3dc5a5",
+        "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:15",
+        "requested_url": "https://vnexpress.net/10-thay-doi-du-kien-tren-iphone-18-pro-5058375.html",
+        "final_url": "https://vnexpress.net/404.html",
+        "raw_blob_sha256": "bb5085387d4ae2edfd40ba89211fbf9db5127d988518adc4d5e96629de151be9",
+        "replay_01_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "replay_02_provenance_status": "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1",
+        "acquisition_event_id": "acq_71593f02f0686f6eb8f25d9bed86a05615b676ec52a9cdaec7aa99ac83905db5"
+      },
+      {
+        "retrieval_id": "retrieval_91c67d1e6e8f2cdb314572aa518b49fb",
+        "v31_retrieval_id": "retrieval_0b0c8f9115dd21a1199299dadfb714f0",
+        "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:12",
+        "requested_url": "https://vnexpress.net/10-luat-ve-khoa-hoc-cong-nghe-duoc-thong-qua-nam-2025-4992586.html",
+        "final_url": "https://vnexpress.net/404.html",
+        "raw_blob_sha256": "bb5085387d4ae2edfd40ba89211fbf9db5127d988518adc4d5e96629de151be9",
+        "replay_01_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "replay_02_provenance_status": "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1",
+        "acquisition_event_id": "acq_b30e56a864c6691deb1db97caa41e0f732851851692d67be7bfa2c015d697322"
+      },
+      {
+        "retrieval_id": "retrieval_942f679d4eb547e9151ec10b456b1b59",
+        "v31_retrieval_id": "retrieval_f091579b85daa838e1c88c323cf9faf6",
+        "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:14",
+        "requested_url": "https://vnexpress.net/10-tao-hinh-cosplay-lien-minh-huyen-thoai-tai-lcp-2025-4938306.html",
+        "final_url": "https://vnexpress.net/404.html",
+        "raw_blob_sha256": "bb5085387d4ae2edfd40ba89211fbf9db5127d988518adc4d5e96629de151be9",
+        "replay_01_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "replay_02_provenance_status": "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1",
+        "acquisition_event_id": "acq_6a1d284567c2551f323f54b4dbc6abe67c0e05804605d9240d526ab1b4ca0bfc"
+      },
+      {
+        "retrieval_id": "retrieval_fbbe35c4cc4e424b913e736c32712e4f",
+        "v31_retrieval_id": "retrieval_66120b9a7092ed419120704564b3356b",
+        "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:11",
+        "requested_url": "https://vnexpress.net/10-dia-phuong-tieu-bieu-ve-he-sinh-thai-khoi-nghiep-sang-tao-4993785.html",
+        "final_url": "https://vnexpress.net/404.html",
+        "raw_blob_sha256": "bb5085387d4ae2edfd40ba89211fbf9db5127d988518adc4d5e96629de151be9",
+        "replay_01_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "replay_02_provenance_status": "acquisition_success_v3:SOFT404_VNEXPRESS_DESTINATION_V1",
+        "acquisition_event_id": "acq_262255feb1a757409f7293023371165c36e890d658d5f4697ff436e4dd8aa93c"
+      }
+    ]
+  }
+}
