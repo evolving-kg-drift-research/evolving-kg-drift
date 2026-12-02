@@ -1,0 +1,106 @@
+{
+  "memberships_jsonl": {
+    "path": "docs/audit/M1-S45-PREEXEC-01/document_scope_memberships.jsonl",
+    "row_count": 5147,
+    "sha256": "64fe679da8d13fa9caae11c5c8e459d25a0fcc4fa506c55f1f90980abbe8f5c9"
+  },
+  "package_id": "M1-S45-PREEXEC-01",
+  "scope_summary": {
+    "body_variant_count": 4957,
+    "exact_cluster_count": 4957,
+    "retained_hold_membership_ids": [
+      "membership_8da49bb26e0fb184537422885cad6daa",
+      "membership_a1497e158316a5510f9769becfdeeff8",
+      "membership_e7b301be2749b69ea0df9fdb205b4299",
+      "membership_fb7ec77981994b87efbb84f031a19123"
+    ],
+    "retained_title_sapo_only_membership_ids": [
+      "membership_1ed3d7c39c05bb7f862d0eb836c3654e",
+      "membership_31648bbdd964d278a056c866d1e9b473",
+      "membership_99239d0a9557942e8aaece16f8fc6771",
+      "membership_9e9712902a6c5f218bfcc3d6fb9208e8"
+    ],
+    "source_membership_counts": {
+      "tuoitre_congnghe": 1529,
+      "vnexpress_sohoa": 3618
+    },
+    "strict_membership_count": 5147
+  },
+  "source_run_id": "m1_gate_a_run_01",
+  "source_run_manifest_semantic_sha256": "bb5b4b1db3b2462ed6cec63c82cbdec3c9e8cf72171805f590cbf65d05557f9d",
+  "supersedes_draft_package": "M1-S45-ACTIVATION-01",
+  "target_child_run_id": "m1_s45_exec_01",
+  "target_child_run_manifest_semantic_sha256": "e07130f70153e3b765c3c8a6674edcf90ea88940f38acfe3712b629800e53af6",
+  "upstream_artifacts": {
+    "body_variants": {
+      "path": "runs/m1_gate_a_run_01/tables/body_variants.parquet",
+      "semantic_sha256": "cb2c617cd2e10c0c0abda28b283efed00184e7037336194fd0235b4e2dc92be8",
+      "sha256": "4f2736730a95c3f1f7faf1060a93044b3897cc4ce44f7e494fa482f0a0efed34"
+    },
+    "document_clusters": {
+      "path": "runs/m1_gate_a_run_01/tables/document_clusters.parquet",
+      "semantic_sha256": "ea2c7c2511ec59dc9102ebb8e5bad39bffdca8cd603207493d78bbfa36eaaa9e",
+      "sha256": "3785f0e5e75870ff6419cf01c52f3dd5e440219c1497ccffd51795f0765d54be"
+    },
+    "document_memberships": {
+      "path": "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+      "semantic_sha256": "cc6459870e2cdebf603747a247d59d105d78e1d539144daf91514e4889847104",
+      "sha256": "6b0b329d603654b78962b64223717e9e6ca7f2c91d211c2dc550490e6db1b105"
+    },
+    "input_lock": {
+      "path": "runs/m1_gate_a_run_01/inputs/input_lock.json",
+      "semantic_sha256": "4f1cf8b73e69f0cf23875e042ab97c844c064d979bf82456914e7375ff41b181",
+      "sha256": "15574ec45d6408da42db9a3967466e88c928becd601b1439b4793c5d7e2e9d4d"
+    },
+    "lineage_edges": {
+      "path": "runs/m1_gate_a_run_01/tables/lineage_edges.parquet",
+      "semantic_sha256": "fbe27743fbbc7bfe6e936bb02569ccf7d9b32f85a455c9f95430ad649e8ff3ae",
+      "sha256": "5bdcf01ad36bb1452328bfcf047f0ef4e76b689a9446d5a39ad9d7d89beb3eeb"
+    },
+    "missing_coverage_ledger": {
+      "path": "runs/m1_gate_a_run_01/tables/missing_coverage_ledger.parquet",
+      "semantic_sha256": "a8173dfd146ea9b7a047efd99fc0c9d0709a9d8014e2fa4a1d1db4032e61851d",
+      "sha256": "94ef3c58083469ec8253c041338c3ba2e2e40ed46ec501156b87805823e14723"
+    },
+    "near_duplicate_candidates": {
+      "path": "runs/m1_gate_a_run_01/tables/near_duplicate_candidates.parquet",
+      "semantic_sha256": "b9a852185b12c17fadeb848d5ad4f42cbed9303927bec240c0f254a99d8842d0",
+      "sha256": "d754fb7ce18e738071ee2f4749d05e4273b9edf204c2411952d464af51a5d8f8"
+    },
+    "provenance_recovery_ledger": {
+      "path": "runs/m1_gate_a_run_01/tables/provenance_recovery_ledger.parquet",
+      "semantic_sha256": "998cea2ab95c2e896f04c56d5d2dce44357bffb3a5a03c94d602bba3943c966e",
+      "sha256": "e38ad4a5851ff4faab208cfa38b86ea471d13b8a36b83772ca38f7a0ce9cea64"
+    },
+    "raw_inventory": {
+      "path": "runs/m1_gate_a_run_01/tables/raw_inventory.parquet",
+      "semantic_sha256": "639e175d03bfa32746fa4b03d3250d70b1f06a22a3026d32ab518b0eb5270ddf",
+      "sha256": "085ee8884e696394c1a91800569cc76f4d4e5fc1032abde6bb4dd37ef8678e74"
+    },
+    "raw_source_versions": {
+      "path": "runs/m1_gate_a_run_01/tables/raw_source_versions.parquet",
+      "semantic_sha256": "1dd539f4560237ab92c0b3f3a78a73d5510e88e0c65a93bc28756c087bc726ef",
+      "sha256": "28d8ebc05474d0ea482c7a3c3097dc2761c008135fbd90ee377cb2d312a46f5a"
+    },
+    "retrievals": {
+      "path": "runs/m1_gate_a_run_01/tables/retrievals.parquet",
+      "semantic_sha256": "b2b29639daa1d087c6acea3d10a264eb5f20e9ffd2d4df9c3bc8d2c26e5cdf6f",
+      "sha256": "7c6c5493e39eec6dfe56fbc40e9ba320368f95910d8c04cbef25ac8a81eab11e"
+    },
+    "run_manifest": {
+      "path": "runs/m1_gate_a_run_01/run_manifest.yaml",
+      "semantic_sha256": "bb5b4b1db3b2462ed6cec63c82cbdec3c9e8cf72171805f590cbf65d05557f9d",
+      "sha256": "dc68b35047471ba52b71bb38913c3bd71d2902e9f6100225c7316886ee28b288"
+    },
+    "source_revision_edges": {
+      "path": "runs/m1_gate_a_run_01/tables/source_revision_edges.parquet",
+      "semantic_sha256": "c772e5e5b059102d2c8d898bad363363ce41f02d9502223f1ec8e145e1464bd2",
+      "sha256": "75beb34b60135c55b5a5bd2cdc565ca630cf2803d8ac8c64aa85a641c56403f7"
+    },
+    "source_versions": {
+      "path": "runs/m1_gate_a_run_01/tables/source_versions.parquet",
+      "semantic_sha256": "74f8e0f2dd0c6e8f93632e479e74561246dcd541bc3bcf95fb63f0425bfdf536",
+      "sha256": "dcc1e4710be1e4608a8fd35ed69e9bc72d6b45e6bcb1b686067fe4c4bf1cf468"
+    }
+  }
+}
