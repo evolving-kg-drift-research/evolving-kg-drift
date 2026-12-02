@@ -1,0 +1,135 @@
+{
+  "code_fingerprint_sha256": "f571cc53ccb569affb19b25c2f34b3646913e08638ab7b93475af66ed67da457",
+  "config_approval": {
+    "allowed_modes": [
+      "inventory"
+    ],
+    "approval_blockers": [],
+    "approval_file_sha256": "4f515c752e7fa9ec7fed9f6fec4bc6abb4b8677ff148662cee8858272b806d58",
+    "baseline_id": "config_baseline_inventory_v2",
+    "baseline_scope": "inventory",
+    "baseline_sha256": "f12883c7de5d18e6fd225fa034321367d02c4f05ea87ee770618eca1f4e6ca03",
+    "excluded_downstream_unapproved_files": [
+      "config/snapshot_cutoffs.yaml",
+      "config/entity_catalog.yaml",
+      "configs/kge.yaml",
+      "configs/statistics.yaml"
+    ],
+    "status": "FROZEN",
+    "unconfigured_optional_files": [
+      "config/llm_adapter.yaml"
+    ]
+  },
+  "config_bundle_semantic_sha256": "3695085915c12014199b3a65b1c4320215dc27cbe023a50b6f72ec13f13fe493",
+  "config_candidates": [
+    {
+      "exists": true,
+      "path": "config/protocol.yaml",
+      "sha256": "e2b8b1d1675fcbf8df394b4673d3b971a448cc5d14999d1c1e2dd810ae99e559"
+    },
+    {
+      "exists": true,
+      "path": "config/ontology.yaml",
+      "sha256": "51bb40fbaa29cc8ab76acd4e52787914bccf7c1eea703a9bce0ec171c5f1e9dd"
+    },
+    {
+      "exists": true,
+      "path": "config/schema.yaml",
+      "sha256": "42148ec276d86d16298263687af141db894b01018449c027215161049b9520bc"
+    },
+    {
+      "exists": true,
+      "path": "config/sources.yaml",
+      "sha256": "6629085974cf2d4ab66c9dbd50ffb040d66ce3ee21aaa8c645fb13acb7527abb"
+    },
+    {
+      "exists": true,
+      "path": "config/corpus_scope.yaml",
+      "sha256": "332fb63f9e8f5e70ebce08d22f03353ecfe6553def742611ff7d803da0ab9232"
+    },
+    {
+      "exists": true,
+      "path": "config/filter_policy_v1.yaml",
+      "sha256": "4a11ec62d9957ae2a8590862fc39c19cae961b2891acc7b3461191d7a06bbdf8"
+    },
+    {
+      "exists": true,
+      "path": "config/stage_4_3.yaml",
+      "sha256": "55493e845106c099a0f52d81df65ec4eae9d68d134a34748b46f1cab8101c9cb"
+    },
+    {
+      "exists": false,
+      "path": "config/snapshot_cutoffs.yaml",
+      "sha256": null
+    },
+    {
+      "exists": false,
+      "path": "config/entity_catalog.yaml",
+      "sha256": null
+    },
+    {
+      "exists": false,
+      "path": "config/llm_adapter.yaml",
+      "sha256": null
+    },
+    {
+      "exists": true,
+      "path": "requirements.lock.txt",
+      "sha256": "7eb50097473de7a25f851307432bf7d4de9e765a38966d01f436fef1a44638d4"
+    },
+    {
+      "exists": true,
+      "path": "pyproject.toml",
+      "sha256": "4af6978cabab40c070fe5e58efc397f6a431fa5230c98ed79459831a710b0fc5"
+    },
+    {
+      "exists": true,
+      "path": "configs/protocol_v1.yaml",
+      "sha256": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b"
+    },
+    {
+      "exists": true,
+      "path": "configs/data.yaml",
+      "sha256": "9f85c14535c2f5a54487167d719a62c274edeb60efbcd0e3e395578d1d4a610d"
+    },
+    {
+      "exists": false,
+      "path": "configs/kge.yaml",
+      "sha256": null
+    },
+    {
+      "exists": false,
+      "path": "configs/statistics.yaml",
+      "sha256": null
+    },
+    {
+      "exists": true,
+      "path": "data/manifests/sources.lock.json",
+      "sha256": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e"
+    }
+  ],
+  "created_at_real": "2026-12-02T16:11:33.303161+00:00",
+  "input_lock_path": "inputs/input_lock.json",
+  "machine_schema": {
+    "physical_sha256": "42148ec276d86d16298263687af141db894b01018449c027215161049b9520bc",
+    "schema_version": "1.0.0",
+    "status": "PRESENT"
+  },
+  "mode": "inventory",
+  "pipeline_contract_version": "ticket_a_v1",
+  "raw_input_roots": [
+    "data/raw/stage_4_4"
+  ],
+  "run_id": "m1_gate_a_run_01",
+  "safety_scope": {
+    "legacy_decision_inputs": "EXCLUDED",
+    "llm_calls": "FORBIDDEN_IN_TICKET_A",
+    "neo4j_writes": "FORBIDDEN_IN_TICKET_A",
+    "network_collection": "FORBIDDEN_IN_TICKET_A",
+    "raw_input_mutation": "FORBIDDEN"
+  },
+  "scientific_locked": true,
+  "semantic_sha256": "bb5b4b1db3b2462ed6cec63c82cbdec3c9e8cf72171805f590cbf65d05557f9d",
+  "source_lock_status_at_init": "PASS",
+  "upstream_stage_4_3_run": "data/stage_4_3_runs/stage4_3_final_20260906T144016Z"
+}

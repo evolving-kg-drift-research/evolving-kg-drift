@@ -1,0 +1,87 @@
+{
+  "checks": [
+    {
+      "check_id": "A-001",
+      "detail": "Stage 4.3 reconciliation=PASS",
+      "evidence_path": "reports/stage_4_3_reconciliation.json",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-002",
+      "detail": "all required Ticket A tables are readable and match the contract",
+      "evidence_path": "tables/",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-003",
+      "detail": "read_errors=0; filename_hash_mismatches=0",
+      "evidence_path": "tables/raw_inventory.parquet",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-004",
+      "detail": "retrieval_records=5205; unique_retrieval_ids=5205; evidence_issues=0",
+      "evidence_path": "tables/retrievals.parquet",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-005",
+      "detail": "strict_raw_paths=5147; unresolved_raw_paths=0",
+      "evidence_path": "tables/raw_inventory.parquet",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-006",
+      "detail": "source lock satisfied",
+      "evidence_path": "inputs/input_lock.json",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-007",
+      "detail": "config bundle status=FROZEN",
+      "evidence_path": "inputs/proposed_config_bundle.yaml",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-008",
+      "detail": "near-duplicate policy is versioned",
+      "evidence_path": "tables/near_duplicate_candidates.parquet",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-009",
+      "detail": "new run consumes the declared raw root only; legacy decision artifacts are excluded",
+      "evidence_path": "run_manifest.yaml",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-010",
+      "detail": "input lock status=READY",
+      "evidence_path": "inputs/input_lock.json",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-011",
+      "detail": "all foreign keys resolve",
+      "evidence_path": "tables/",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-012",
+      "detail": "document_memberships provenance and strict eligibility verified",
+      "evidence_path": "tables/document_memberships.parquet",
+      "status": "PASS"
+    }
+  ],
+  "commands": [
+    "python -m kg_pipeline inventory --run m1_gate_a_run_01 --verify-inputs",
+    "python -m kg_pipeline verify --run m1_gate_a_run_01 --gate A"
+  ],
+  "evaluated_at_real": "2026-12-02T16:59:35.856157+00:00",
+  "gate": "A",
+  "input_lock_semantic_sha256": "4f1cf8b73e69f0cf23875e042ab97c844c064d979bf82456914e7375ff41b181",
+  "run_id": "m1_gate_a_run_01",
+  "run_manifest_semantic_sha256": "bb5b4b1db3b2462ed6cec63c82cbdec3c9e8cf72171805f590cbf65d05557f9d",
+  "semantic_sha256": "16776c38bad88bfb9c797587d7fc6e1deed74f12ecd447e57b4a42fb3bbe10cb",
+  "status": "PASS"
+}

@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "check_id": "A-4.3-001",
+      "detail": "manifest=PASS; validation=PASS/PASS",
+      "evidence_path": "data/stage_4_3_runs/stage4_3_final_20260906T144016Z/stage_4_3_validation_report.json",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-4.3-002",
+      "detail": "all manifest output hashes match",
+      "evidence_path": "data/stage_4_3_runs/stage4_3_final_20260906T144016Z/run_manifest.json",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-4.3-003",
+      "detail": "discovered_rows=4692; unique_urls=3344; archive_rows=72",
+      "evidence_path": "data/stage_4_3_runs/stage4_3_final_20260906T144016Z/discovered_urls.parquet",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-4.3-004",
+      "detail": "valid_jsonl_lines=245928; invalid_jsonl_lines=0",
+      "evidence_path": "data/stage_4_3_runs/stage4_3_final_20260906T144016Z/discovery_log.jsonl",
+      "status": "PASS"
+    },
+    {
+      "check_id": "A-4.3-005",
+      "detail": "Tuoi Tre historical block_count=108",
+      "evidence_path": "data/stage_4_3_runs/stage4_3_final_20260906T144016Z/stage_4_3_validation_report.json",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "production_observations": 4692,
+    "tuoitre_blocks": 108,
+    "unique_urls": 3344
+  },
+  "reconciled_at_real": "2026-12-02T16:11:58.068441+00:00",
+  "semantic_sha256": "580630784b045356d21ce79d70e23b95f5ac55c490f7621e74862b92aa0f2b67",
+  "source_run_id": "stage4_3_final_20260906T144016Z",
+  "stage": "4.3",
+  "status": "PASS"
+}

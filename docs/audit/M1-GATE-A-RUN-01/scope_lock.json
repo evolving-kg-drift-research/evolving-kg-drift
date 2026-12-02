@@ -1,0 +1,53 @@
+{
+  "wave_id": "M1-GATE-A-RUN-01",
+  "created_date": "2026-12-02",
+  "run_id": "m1_gate_a_run_01",
+  "mode": "inventory",
+  "scientific_locked": true,
+  "network_requests_budget": 0,
+  "workspace_root": "outputs/m1_a005_scope_01/workspace",
+  "source_commit": "bc2969a8eebb8e6c8ed26125162394c6d604f666",
+  "code_fingerprint_sha256": "f571cc53ccb569affb19b25c2f34b3646913e08638ab7b93475af66ed67da457",
+  "python_environment": {
+    "executable": "/home/ducan/.venv-evolving-kg/bin/python",
+    "python_version": "3.11.18",
+    "pyarrow": "23.0.0",
+    "pandas": "2.3.3",
+    "beautifulsoup4": "4.14.3",
+    "PyYAML": "6.0.3",
+    "requests": "2.32.5",
+    "neo4j": "5.28.2",
+    "dependency_lock_status": "PASS"
+  },
+  "baseline_verification_at_workspace": {
+    "baseline_id": "config_baseline_inventory_v2",
+    "baseline_scope": "inventory",
+    "allowed_modes": ["inventory"],
+    "baseline_sha256": "f12883c7de5d18e6fd225fa034321367d02c4f05ea87ee770618eca1f4e6ca03",
+    "approval_file_sha256": "4f515c752e7fa9ec7fed9f6fec4bc6abb4b8677ff148662cee8858272b806d58",
+    "inventory_status": "FROZEN",
+    "downstream_modes_status": {
+      "extraction": "PROPOSED_UNFROZEN",
+      "adjudication": "PROPOSED_UNFROZEN",
+      "snapshot": "PROPOSED_UNFROZEN",
+      "kge": "PROPOSED_UNFROZEN",
+      "drift": "PROPOSED_UNFROZEN"
+    },
+    "unconfigured_optional_files": ["config/llm_adapter.yaml"],
+    "excluded_downstream_unapproved_files": [
+      "config/snapshot_cutoffs.yaml",
+      "config/entity_catalog.yaml",
+      "configs/kge.yaml",
+      "configs/statistics.yaml"
+    ]
+  },
+  "source_lock_status": "PASS",
+  "source_lock_sha256": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+  "upstream_references": {
+    "a005_scope_lock": "docs/audit/M1-A005-SCOPE-01/scope_lock.json",
+    "a005_included_blobs": "docs/audit/M1-A005-SCOPE-01/included_raw_blobs.jsonl",
+    "a005_excluded_blobs": "docs/audit/M1-A005-SCOPE-01/excluded_raw_blobs.jsonl",
+    "body_parser_run": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02",
+    "stage_4_3_reconciliation_source": "outputs/m1_s43_recovery_01/workspace/data/stage_4_3_runs/stage4_3_final_20260906T144016Z"
+  }
+}
