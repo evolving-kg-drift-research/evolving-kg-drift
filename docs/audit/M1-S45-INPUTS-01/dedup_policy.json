@@ -1,0 +1,138 @@
+{
+  "approval_status": "DRAFT_PENDING_APPROVAL",
+  "edge_region_retention_rules": {
+    "hold_variants_fed_to_stage_4_9_extraction": false,
+    "infer_missing_video_or_body_text": false,
+    "retain_hold_variants": [
+      "membership_1828b66d55f8880bdd7c6bde37969910",
+      "membership_5a25fc5875b694c4e2887faf652d6a91",
+      "membership_920cf5f790e7a70f5fa7a27f08f2b92a",
+      "membership_efb47fdb34623bb41143f7d76172dae7"
+    ],
+    "retain_title_sapo_only_variants": [
+      "membership_026c4084f3eff8943fc2105427fee87e",
+      "membership_ac1fa07a296885bb7ffa9fd415d5ada6",
+      "membership_d9f2ef86c241be1dff6cb37714b49bb4",
+      "membership_e6a89819fd92b80072edc98206ba5ff3"
+    ]
+  },
+  "exact_body_policy": {
+    "algorithm_version": "exact_body_sha256_v1",
+    "canonical_selection_rule": "MIN_LEX_MEMBERSHIP_ID_V1",
+    "canonical_substitutes_member_timestamps_or_evidence": false,
+    "cluster_type": "EXACT_BODY",
+    "dedup_method": "NORMALIZED_BODY_SHA256_V1",
+    "dedup_score": null,
+    "preserves_all_memberships_and_retrievals": true
+  },
+  "near_duplicate_policy": {
+    "algorithm_version": "shingle_5_jaccard_candidate_v1",
+    "auto_merge_allowed": false,
+    "cross_publisher_candidate_threshold": 0.25,
+    "default_merge_decision": "NO_AUTO_MERGE",
+    "observed_candidates_summary": {
+      "cross_publisher_candidates": [
+        {
+          "basis_ref": null,
+          "left_body_variant_id": "bodyvariant_355b509e6ab2f1ed8b5832e2f95a3a52",
+          "left_publishers": [
+            "vnexpress_sohoa"
+          ],
+          "merge_decision": "NO_AUTO_MERGE",
+          "reason": "Cross-publisher similarity candidate only; zero copy/reprint attestation.",
+          "right_body_variant_id": "bodyvariant_a232cd3698e411b828a468e8bf198d78",
+          "right_publishers": [
+            "tuoitre_congnghe"
+          ],
+          "similarity_method": "SHINGLE_5_JACCARD_V1",
+          "similarity_score": 0.2585
+        },
+        {
+          "basis_ref": null,
+          "left_body_variant_id": "bodyvariant_460c6673661d3b716aaf29452a7ff8d1",
+          "left_publishers": [
+            "vnexpress_sohoa"
+          ],
+          "merge_decision": "NO_AUTO_MERGE",
+          "reason": "Cross-publisher similarity candidate only; zero copy/reprint attestation.",
+          "right_body_variant_id": "bodyvariant_587c0fa5d75c57ab2192f3e87d729c5e",
+          "right_publishers": [
+            "tuoitre_congnghe"
+          ],
+          "similarity_method": "SHINGLE_5_JACCARD_V1",
+          "similarity_score": 0.4051
+        },
+        {
+          "basis_ref": null,
+          "left_body_variant_id": "bodyvariant_587c0fa5d75c57ab2192f3e87d729c5e",
+          "left_publishers": [
+            "tuoitre_congnghe"
+          ],
+          "merge_decision": "NO_AUTO_MERGE",
+          "reason": "Cross-publisher similarity candidate only; zero copy/reprint attestation.",
+          "right_body_variant_id": "bodyvariant_89f24f44ca4759e701884624ae3143b2",
+          "right_publishers": [
+            "vnexpress_sohoa"
+          ],
+          "similarity_method": "SHINGLE_5_JACCARD_V1",
+          "similarity_score": 0.4086
+        },
+        {
+          "basis_ref": null,
+          "left_body_variant_id": "bodyvariant_9bc44df298833aa512a7d6a4377051f8",
+          "left_publishers": [
+            "vnexpress_sohoa"
+          ],
+          "merge_decision": "NO_AUTO_MERGE",
+          "reason": "Cross-publisher similarity candidate only; zero copy/reprint attestation.",
+          "right_body_variant_id": "bodyvariant_a232cd3698e411b828a468e8bf198d78",
+          "right_publishers": [
+            "tuoitre_congnghe"
+          ],
+          "similarity_method": "SHINGLE_5_JACCARD_V1",
+          "similarity_score": 0.2528
+        },
+        {
+          "basis_ref": null,
+          "left_body_variant_id": "bodyvariant_ae8e755e71c27ca673cd06f3bb0c6e84",
+          "left_publishers": [
+            "vnexpress_sohoa"
+          ],
+          "merge_decision": "NO_AUTO_MERGE",
+          "reason": "Cross-publisher similarity candidate only; zero copy/reprint attestation.",
+          "right_body_variant_id": "bodyvariant_b334379cfebc5bd3c50dd272e7a519a7",
+          "right_publishers": [
+            "tuoitre_congnghe"
+          ],
+          "similarity_method": "SHINGLE_5_JACCARD_V1",
+          "similarity_score": 0.2799
+        },
+        {
+          "basis_ref": null,
+          "left_body_variant_id": "bodyvariant_b334379cfebc5bd3c50dd272e7a519a7",
+          "left_publishers": [
+            "tuoitre_congnghe"
+          ],
+          "merge_decision": "NO_AUTO_MERGE",
+          "reason": "Cross-publisher similarity candidate only; zero copy/reprint attestation.",
+          "right_body_variant_id": "bodyvariant_f9828b54108a1f4eff9c4f4c42585330",
+          "right_publishers": [
+            "vnexpress_sohoa"
+          ],
+          "similarity_method": "SHINGLE_5_JACCARD_V1",
+          "similarity_score": 0.2799
+        }
+      ],
+      "cross_publisher_ge_0_25_count": 6,
+      "same_publisher_ge_0_80_count": 1602
+    },
+    "requires_basis_ref_for_any_merge": true,
+    "same_publisher_candidate_threshold": 0.8,
+    "similarity_method": "SHINGLE_5_JACCARD_V1"
+  },
+  "policy_id": "stage_4_5_dedup_policy_candidate_v1",
+  "policy_status": "STAGE_4_5_POLICY_CANDIDATE_UNAPPROVED",
+  "source_run_id": "m1_body_parser_02",
+  "source_run_manifest_semantic_sha256": "c494194bc5851540a0c6d3eaf37b5e407963eb008d51d455d58e461e796f14d4",
+  "target_stage": "4.5"
+}

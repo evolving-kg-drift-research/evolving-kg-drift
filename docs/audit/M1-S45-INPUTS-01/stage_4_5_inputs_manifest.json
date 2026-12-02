@@ -1,0 +1,62 @@
+{
+  "approval_status": "DRAFT_UNAPPROVED_NO_EXECUTION_DECISION",
+  "blocking_reasons": [
+    "GATE_A_NOT_PASS:A-001,A-005,A-007,A-010",
+    "EXECUTION_APPROVAL_DECISION_NOT_ISSUED"
+  ],
+  "execution_decision_id": null,
+  "gate_a_snapshot": {
+    "config_approval_blockers": [
+      "Required baseline files are missing"
+    ],
+    "config_approval_status": "PROPOSED_UNFROZEN",
+    "drifted_or_unbaselined_configs": [
+      "config/corpus_scope.yaml",
+      "config/entity_catalog.yaml",
+      "config/filter_policy_v1.yaml",
+      "config/ontology.yaml",
+      "config/protocol.yaml",
+      "config/schema.yaml",
+      "config/snapshot_cutoffs.yaml",
+      "config/sources.yaml",
+      "configs/kge.yaml",
+      "configs/statistics.yaml",
+      "data/manifests/sources.lock.json",
+      "pyproject.toml",
+      "requirements.lock.txt"
+    ],
+    "missing_config_candidates": [
+      "config/llm_adapter.yaml"
+    ],
+    "non_strict_raw_count": 21,
+    "source_lock_status": "PASS",
+    "stage_4_3_runs_dir_exists": false
+  },
+  "package_id": "M1-S45-INPUTS-01",
+  "ready_for_execution": false,
+  "references": {
+    "copy_origin_candidates": {
+      "path": "docs/audit/M1-S45-INPUTS-01/copy_origin_candidates.jsonl",
+      "sha256": "700f60a2ad48718c522a7760d414a3243ad5a9abf30093e71ff78deff63b4021"
+    },
+    "copy_origin_evidence": {
+      "path": "docs/audit/M1-S45-INPUTS-01/copy_origin_evidence.json",
+      "sha256": "8f0a0a71e535dcc78c60e634ffa89d8f06f676409338e01481c4ef17bc935eef"
+    },
+    "dedup_policy": {
+      "path": "docs/audit/M1-S45-INPUTS-01/dedup_policy.json",
+      "sha256": "5da6ad749162451493a2358cb2a56c7c9f11f5b8101272cb6c58e1c2d0b9e6d3"
+    },
+    "document_scope_manifest": {
+      "path": "docs/audit/M1-S45-INPUTS-01/document_scope_manifest.json",
+      "sha256": "56e521f26b1b8e4e5632be5785b224f036909da5a55d2f15fb23d10995a307e9"
+    },
+    "document_scope_memberships": {
+      "path": "docs/audit/M1-S45-INPUTS-01/document_scope_memberships.jsonl",
+      "sha256": "d48e93592e012dd0041a0f61913b53d9a4eee168761b2ac949904c10fb8f7a75"
+    }
+  },
+  "stage": "4.5",
+  "target_run_id": "m1_body_parser_02",
+  "target_run_manifest_semantic_sha256": "c494194bc5851540a0c6d3eaf37b5e407963eb008d51d455d58e461e796f14d4"
+}

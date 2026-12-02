@@ -1,0 +1,802 @@
+{
+  "approval_status": "DRAFT_PENDING_REVIEW",
+  "candidates_jsonl": {
+    "path": "docs/audit/M1-S45-INPUTS-01/copy_origin_candidates.jsonl",
+    "row_count": 4957,
+    "sha256": "700f60a2ad48718c522a7760d414a3243ad5a9abf30093e71ff78deff63b4021"
+  },
+  "curated_origins_allowlist": [
+    "Reuters",
+    "AFP",
+    "AP",
+    "Associated Press",
+    "Bloomberg",
+    "TTXVN",
+    "CNN",
+    "BBC",
+    "CNBC",
+    "WSJ",
+    "Wall Street Journal",
+    "Financial Times",
+    "Nikkei",
+    "The Verge",
+    "TechCrunch",
+    "PhoneArena",
+    "MacRumors",
+    "Tom's Hardware",
+    "AppleInsider",
+    "Apple Insider",
+    "Business Insider",
+    "Interesting Engineering",
+    "Engadget",
+    "Ars Technica",
+    "VentureBeat",
+    "9to5Mac",
+    "9to5Google",
+    "Mashable",
+    "The Information",
+    "NY Times",
+    "New York Times",
+    "NY Post",
+    "Washington Post",
+    "The Guardian",
+    "New Atlas",
+    "Aviation Week",
+    "VnExpress",
+    "Tuổi Trẻ"
+  ],
+  "package_id": "M1-S45-INPUTS-01",
+  "rule_version": "curated_html_wire_attribution_v1",
+  "run_id": "m1_body_parser_02",
+  "run_manifest_sha256": "c494194bc5851540a0c6d3eaf37b5e407963eb008d51d455d58e461e796f14d4",
+  "sample_attested_evidence_items": [
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_00acb2f5947976d6a1cde61efcb2f6ab:c6adcfb9898b",
+      "body_variant_id": "bodyvariant_00acb2f5947976d6a1cde61efcb2f6ab",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            291,
+            299
+          ],
+          "body_text_sha256": "17f28b01e5d47f51d7b396d21804fb28f096285d275929e3ddfc2e5eea5f902c",
+          "matched_text": "Theo CNN",
+          "raw_blob_sha256": "c6adcfb9898bac4751a5840642d326184e2da1189c96fd088daf7e16aead933b",
+          "raw_html_char_span": [
+            150412,
+            150420
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/c6/c6adcfb9898bac4751a5840642d326184e2da1189c96fd088daf7e16aead933b.bin",
+          "raw_html_snippet": "Theo CNN",
+          "upstream_origin_id": "media:cnn"
+        }
+      ],
+      "membership_ids": [
+        "membership_1b40935666632b7a75d011f0838bcf5c"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_47d1eae60d34707ec08e79117a7b9ea5"
+      ],
+      "upstream_origins": [
+        "media:cnn"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_016231348504be1f2523d0c4af05245b:5073d0d3b4a3",
+      "body_variant_id": "bodyvariant_016231348504be1f2523d0c4af05245b",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            1896,
+            1908
+          ],
+          "body_text_sha256": "11427fa778a645749b5b04b4be1c2632eff64906521849970f008e4905acd6c8",
+          "matched_text": "theo Reuters",
+          "raw_blob_sha256": "5073d0d3b4a3a471efdf89a02d792070fa653515fed65f12193e22506ab474d4",
+          "raw_html_char_span": [
+            154450,
+            154462
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/50/5073d0d3b4a3a471efdf89a02d792070fa653515fed65f12193e22506ab474d4.bin",
+          "raw_html_snippet": "theo Reuters",
+          "upstream_origin_id": "wire:reuters"
+        }
+      ],
+      "membership_ids": [
+        "membership_13a28932b4573b493603a916c182b90e"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_734c72726c7ebb6c8d228ab33612dd9d"
+      ],
+      "upstream_origins": [
+        "wire:reuters"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_0592b2185090f3ded51a77e822a727c2:0c70abfa261e",
+      "body_variant_id": "bodyvariant_0592b2185090f3ded51a77e822a727c2",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            301,
+            338
+          ],
+          "body_text_sha256": "a0c68df4fee18867ec66a7189ade0f4182be249f840f45ab614e12f800b2849f",
+          "matched_text": "Theo chuyên trang công nghệ The Verge",
+          "raw_blob_sha256": "0c70abfa261ea180f1a4e48b923ffb3b825ea24e583e82fc939711ac41c91b32",
+          "raw_html_char_span": [
+            147980,
+            148017
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/0c/0c70abfa261ea180f1a4e48b923ffb3b825ea24e583e82fc939711ac41c91b32.bin",
+          "raw_html_snippet": "Theo chuyên trang công nghệ The Verge",
+          "upstream_origin_id": "media:the_verge"
+        }
+      ],
+      "membership_ids": [
+        "membership_ba2367475d5fe32dd5d90fe01b42876b"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_04965220f482e74be19cbab8da2fc526"
+      ],
+      "upstream_origins": [
+        "media:the_verge"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_05e443d9d27e95fd1c17a42add134bf7:ce71915d6228",
+      "body_variant_id": "bodyvariant_05e443d9d27e95fd1c17a42add134bf7",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            755,
+            761
+          ],
+          "body_text_sha256": "46da230fd6cf5a1f393f7f6e17a622baf3eb0008d6ed76a0682fe4ff28c4acc2",
+          "matched_text": "/TTXVN",
+          "raw_blob_sha256": "ce71915d6228d57bcfddd4247c14c88ea0d1738ff597d51974a80ada06e2b95a",
+          "raw_html_char_span": [
+            250594,
+            250600
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/ce/ce71915d6228d57bcfddd4247c14c88ea0d1738ff597d51974a80ada06e2b95a.bin",
+          "raw_html_snippet": "/TTXVN",
+          "upstream_origin_id": "wire:ttxvn"
+        }
+      ],
+      "membership_ids": [
+        "membership_952bd0f6fceeb25c66e5af139fb0290e"
+      ],
+      "publishers": [
+        "vnexpress_sohoa"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_ee6a503f5df2d85a8305d6d25a7dafe5"
+      ],
+      "upstream_origins": [
+        "wire:ttxvn"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_0635e627608b791a1235097247fd87fc:e06af2f6048c",
+      "body_variant_id": "bodyvariant_0635e627608b791a1235097247fd87fc",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            75,
+            98
+          ],
+          "body_text_sha256": "72abac718516c2894fa3b0d4ddb051b85f255e76a91e482605ed529afb5e9884",
+          "matched_text": "Theo Hãng tin Bloomberg",
+          "raw_blob_sha256": "e06af2f6048c425f8ec9e44d8af5a1f46340c00f116a7ba7eb71dfd2b2d413ab",
+          "raw_html_char_span": [
+            424,
+            447
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/e0/e06af2f6048c425f8ec9e44d8af5a1f46340c00f116a7ba7eb71dfd2b2d413ab.bin",
+          "raw_html_snippet": "Theo Hãng tin Bloomberg",
+          "upstream_origin_id": "wire:bloomberg"
+        }
+      ],
+      "membership_ids": [
+        "membership_5d914c56a0e45b83bb5edff62f429a6b"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_73ae14529faa7bad7d1b7afd263f2199"
+      ],
+      "upstream_origins": [
+        "wire:bloomberg"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_066958ec727b7622aa25cd63e4746257:ea87038226e8",
+      "body_variant_id": "bodyvariant_066958ec727b7622aa25cd63e4746257",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            242,
+            259
+          ],
+          "body_text_sha256": "2af63f049d102658ba184f81927b774b49b0d20842773f8f063f7688421e88ef",
+          "matched_text": "Theo Hãng tin AFP",
+          "raw_blob_sha256": "ea87038226e8de0a4e0cbc8332be3a3c84422c1ec93d49db31e76f11071461b4",
+          "raw_html_char_span": [
+            148052,
+            148069
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/ea/ea87038226e8de0a4e0cbc8332be3a3c84422c1ec93d49db31e76f11071461b4.bin",
+          "raw_html_snippet": "Theo Hãng tin AFP",
+          "upstream_origin_id": "wire:afp"
+        }
+      ],
+      "membership_ids": [
+        "membership_bf7cd5c6e06e21988716ee899f5c0b4e"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_3273dd6e4b1d18c68b4ac018a43f4056"
+      ],
+      "upstream_origins": [
+        "wire:afp"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_08449c9c9526e383f48aacd594718416:26f9849bb898",
+      "body_variant_id": "bodyvariant_08449c9c9526e383f48aacd594718416",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            1972,
+            1985
+          ],
+          "body_text_sha256": "41f2369269c861560644a9c06a66c7fa7a9460e1e0cd4e87ff921d7c851c0289",
+          "matched_text": "Theo Đài CNBC",
+          "raw_blob_sha256": "26f9849bb8986eb4e10c5178577b252067832fd1adbc3dc269af292c252ae758",
+          "raw_html_char_span": [
+            153340,
+            153353
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/26/26f9849bb8986eb4e10c5178577b252067832fd1adbc3dc269af292c252ae758.bin",
+          "raw_html_snippet": "Theo Đài CNBC",
+          "upstream_origin_id": "media:cnbc"
+        }
+      ],
+      "membership_ids": [
+        "membership_d383539089070c3ff724f3915f891fe2"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_d659a0d8fb059cf355f231413f3c5ba7"
+      ],
+      "upstream_origins": [
+        "media:cnbc"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_089995956b736408a5f15ac1ec9e9e4a:498503decc3c",
+      "body_variant_id": "bodyvariant_089995956b736408a5f15ac1ec9e9e4a",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            181,
+            195
+          ],
+          "body_text_sha256": "6d1e48746069355c3c628997496e1f347228494aa427cf9bfea350ce433bcc42",
+          "matched_text": "Theo MacRumors",
+          "raw_blob_sha256": "498503decc3cea733403dab7b5a3e3ec7eee1a8a7c14a420c4f1d49412b05fd2",
+          "raw_html_char_span": [
+            246792,
+            246806
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/49/498503decc3cea733403dab7b5a3e3ec7eee1a8a7c14a420c4f1d49412b05fd2.bin",
+          "raw_html_snippet": "Theo MacRumors",
+          "upstream_origin_id": "media:macrumors"
+        }
+      ],
+      "membership_ids": [
+        "membership_7e5eb3569eb75d8f0cbe5e31c9b32b5f"
+      ],
+      "publishers": [
+        "vnexpress_sohoa"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_4331615d14cba396ca4fabc2738eda41"
+      ],
+      "upstream_origins": [
+        "media:macrumors"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_08d58438381d5ffe196594a7cf7db128:39aa8931c460",
+      "body_variant_id": "bodyvariant_08d58438381d5ffe196594a7cf7db128",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            587,
+            599
+          ],
+          "body_text_sha256": "f1f02fd84594c9088b61083c9920e2628298c423ef290f485d1bbeff5dda2b46",
+          "matched_text": "Theo Đài BBC",
+          "raw_blob_sha256": "39aa8931c4604dc633978d7cb653175fe8d15b0abfaf0cdb7ac5033d84962d4f",
+          "raw_html_char_span": [
+            149947,
+            149959
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/39/39aa8931c4604dc633978d7cb653175fe8d15b0abfaf0cdb7ac5033d84962d4f.bin",
+          "raw_html_snippet": "Theo Đài BBC",
+          "upstream_origin_id": "media:bbc"
+        }
+      ],
+      "membership_ids": [
+        "membership_abf673b82633f3e12ac7a599f71ca638"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_9b6af3d54e135eb3bdcc90fd62d0ea87"
+      ],
+      "upstream_origins": [
+        "media:bbc"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_09e6554a8e0b955682c25c6d9cd8703e:30888ccd2b66",
+      "body_variant_id": "bodyvariant_09e6554a8e0b955682c25c6d9cd8703e",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            193,
+            214
+          ],
+          "body_text_sha256": "57ae8854aab8ccb418c8d1f8ad7747f00d7b16142f5ae3cee0052d0b6333dd92",
+          "matched_text": "Theo Hãng tin Reuters",
+          "raw_blob_sha256": "30888ccd2b66893955ad4ff4c8b9be52e506141bcb09b39dbdc01fd08940cb20",
+          "raw_html_char_span": [
+            148184,
+            148205
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/30/30888ccd2b66893955ad4ff4c8b9be52e506141bcb09b39dbdc01fd08940cb20.bin",
+          "raw_html_snippet": "Theo Hãng tin Reuters",
+          "upstream_origin_id": "wire:reuters"
+        }
+      ],
+      "membership_ids": [
+        "membership_f4dba333998d98a27924b6ab7095db70"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_51dea465a0695d2ff65786fe59c300ae"
+      ],
+      "upstream_origins": [
+        "wire:reuters"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_09eb8dd3bcbcc50d89f08efca8dc1d54:c596e7a75e0b",
+      "body_variant_id": "bodyvariant_09eb8dd3bcbcc50d89f08efca8dc1d54",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            235,
+            256
+          ],
+          "body_text_sha256": "461057c3ec15f3d63f5f019974a431051bc993edc9200dd98eb7c69c2a27d895",
+          "matched_text": "Theo phóng viên TTXVN",
+          "raw_blob_sha256": "c596e7a75e0b9f0e671947da46b32e09945d5a480edf475efae336eaa322a33f",
+          "raw_html_char_span": [
+            149277,
+            149298
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/c5/c596e7a75e0b9f0e671947da46b32e09945d5a480edf475efae336eaa322a33f.bin",
+          "raw_html_snippet": "Theo phóng viên TTXVN",
+          "upstream_origin_id": "wire:ttxvn"
+        }
+      ],
+      "membership_ids": [
+        "membership_f3b9f0fe888751bae47f63052562d199"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_d3afdf2b6860540e1071165257150b40"
+      ],
+      "upstream_origins": [
+        "wire:ttxvn"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_0b8ff79ea380dbbf85dde81beb03a64d:5dd0951eac15",
+      "body_variant_id": "bodyvariant_0b8ff79ea380dbbf85dde81beb03a64d",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            1826,
+            1852
+          ],
+          "body_text_sha256": "c9dda61d0b0236540cf9f98aff016b1540b937fc660a6d53270e01b5342163a4",
+          "matched_text": "theo tin đồn của Macrumors",
+          "raw_blob_sha256": "5dd0951eac15b3c0f1eaafe04ee3e3e5ee09bff0b799a288f8ba7636e1621d5d",
+          "raw_html_char_span": [
+            228123,
+            228149
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/5d/5dd0951eac15b3c0f1eaafe04ee3e3e5ee09bff0b799a288f8ba7636e1621d5d.bin",
+          "raw_html_snippet": "theo tin đồn của Macrumors",
+          "upstream_origin_id": "media:macrumors"
+        }
+      ],
+      "membership_ids": [
+        "membership_457df61214261dda52a0a2ae11fb14d7"
+      ],
+      "publishers": [
+        "vnexpress_sohoa"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_70e35f447b15e00a34e405d6dc64852f"
+      ],
+      "upstream_origins": [
+        "media:macrumors"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_0cf1c683278e3fac0090864174156050:bb97feb48f2e",
+      "body_variant_id": "bodyvariant_0cf1c683278e3fac0090864174156050",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            447,
+            468
+          ],
+          "body_text_sha256": "e49141ef103f8b0d8bea004e1297f8183a3cfd44ac26d1aea6680e93a382cbf9",
+          "matched_text": "theo Hãng tin Reuters",
+          "raw_blob_sha256": "bb97feb48f2e68dd8deb3a542a38e1fc3dd285e4403611de3291708806a656ba",
+          "raw_html_char_span": [
+            148893,
+            148914
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/bb/bb97feb48f2e68dd8deb3a542a38e1fc3dd285e4403611de3291708806a656ba.bin",
+          "raw_html_snippet": "theo Hãng tin Reuters",
+          "upstream_origin_id": "wire:reuters"
+        }
+      ],
+      "membership_ids": [
+        "membership_145009c162427bfe2df5f36b7ed84993"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_8f930c882af6f102030585ddf3ddc904"
+      ],
+      "upstream_origins": [
+        "wire:reuters"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_0dc426183823b313d88c1bf6f31fddce:641c3631d0ff",
+      "body_variant_id": "bodyvariant_0dc426183823b313d88c1bf6f31fddce",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            527,
+            544
+          ],
+          "body_text_sha256": "ac02abe6dde1c5ed5c36e41f6a9730f7f2aba5a66a0fba8d83e450095d43e6d2",
+          "matched_text": "Theo Hãng tin AFP",
+          "raw_blob_sha256": "641c3631d0ff808d7027270eaaf3f043f2f93208045ed026d45df0b7d5994e77",
+          "raw_html_char_span": [
+            149385,
+            149402
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/64/641c3631d0ff808d7027270eaaf3f043f2f93208045ed026d45df0b7d5994e77.bin",
+          "raw_html_snippet": "Theo Hãng tin AFP",
+          "upstream_origin_id": "wire:afp"
+        }
+      ],
+      "membership_ids": [
+        "membership_8930c6868acf2d08524cbcc4a8a738bf"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_b74a4b22ad4645d738fb166ae90dff00"
+      ],
+      "upstream_origins": [
+        "wire:afp"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_1021b53c8ca5a8ddca841ba224a305c4:a3067df4a618",
+      "body_variant_id": "bodyvariant_1021b53c8ca5a8ddca841ba224a305c4",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            549,
+            561
+          ],
+          "body_text_sha256": "0f54e00d8286608d3da613e9d013b5712141d39f5c05197875d803e7ddd6aceb",
+          "matched_text": "Theo Reuters",
+          "raw_blob_sha256": "a3067df4a618aa6663020d2179eb3e63cdc26ab494a31e5ffaa26993d91ac61d",
+          "raw_html_char_span": [
+            150070,
+            150082
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/a3/a3067df4a618aa6663020d2179eb3e63cdc26ab494a31e5ffaa26993d91ac61d.bin",
+          "raw_html_snippet": "Theo Reuters",
+          "upstream_origin_id": "wire:reuters"
+        }
+      ],
+      "membership_ids": [
+        "membership_6ff19d6094cf72f65e47a46df969ca36"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_1ea356cb8439943bb7ac658b2ee8bc7b"
+      ],
+      "upstream_origins": [
+        "wire:reuters"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_1091f980a9a2db9ab8f1c590f9a22067:bf69b89b64c9",
+      "body_variant_id": "bodyvariant_1091f980a9a2db9ab8f1c590f9a22067",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            184,
+            205
+          ],
+          "body_text_sha256": "49abf7246782dc5d245eb6b5b399bdd105042e4b042dbd5dd1c1cb001a70fd8f",
+          "matched_text": "Theo Hãng tin Reuters",
+          "raw_blob_sha256": "bf69b89b64c9d6ee596ef2acfbb880b994c93331e55b221af903c9b7e0ddaaa3",
+          "raw_html_char_span": [
+            146853,
+            146874
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/bf/bf69b89b64c9d6ee596ef2acfbb880b994c93331e55b221af903c9b7e0ddaaa3.bin",
+          "raw_html_snippet": "Theo Hãng tin Reuters",
+          "upstream_origin_id": "wire:reuters"
+        }
+      ],
+      "membership_ids": [
+        "membership_2d189c8df18d598e08e121a11b4caa07"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_0b5568ba5b80f22eb235b98947849f9c"
+      ],
+      "upstream_origins": [
+        "wire:reuters"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_13648f0640cd8e9102200b0a964acfa3:ff2390b26d74",
+      "body_variant_id": "bodyvariant_13648f0640cd8e9102200b0a964acfa3",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            195,
+            207
+          ],
+          "body_text_sha256": "eba73a11bcfe6a6bc07bd02a95224e9823899fd120f9d28c280ff5045ba8bb06",
+          "matched_text": "Theo Đài CNN",
+          "raw_blob_sha256": "ff2390b26d7455d2082c4f0c36a6dda818be0be067cf42036c09c1cb3d18ca8f",
+          "raw_html_char_span": [
+            147209,
+            147221
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/ff/ff2390b26d7455d2082c4f0c36a6dda818be0be067cf42036c09c1cb3d18ca8f.bin",
+          "raw_html_snippet": "Theo Đài CNN",
+          "upstream_origin_id": "media:cnn"
+        }
+      ],
+      "membership_ids": [
+        "membership_2d767ea914ecfdda7ef02fab7a1c08ec"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_ffa669b4c4bd4a62cf80a48683911e59"
+      ],
+      "upstream_origins": [
+        "media:cnn"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_13eca3da124667f3d427414035903282:a2b9fece8d1d",
+      "body_variant_id": "bodyvariant_13eca3da124667f3d427414035903282",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            850,
+            873
+          ],
+          "body_text_sha256": "9ab6b9e03d23e34350d8e891fd8f2a2b9b626c188a60da8512753495406cb7c9",
+          "matched_text": "Theo Hãng tin Bloomberg",
+          "raw_blob_sha256": "a2b9fece8d1d6eb4c7a5e5c602c4bd165144a3ad249fa6f8d3657cfe3de7af64",
+          "raw_html_char_span": [
+            150806,
+            150829
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/a2/a2b9fece8d1d6eb4c7a5e5c602c4bd165144a3ad249fa6f8d3657cfe3de7af64.bin",
+          "raw_html_snippet": "Theo Hãng tin Bloomberg",
+          "upstream_origin_id": "wire:bloomberg"
+        }
+      ],
+      "membership_ids": [
+        "membership_0bb00a95526815ca512a16c3f9469656"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_fd487516fe028d00c1c0baa51bb25b0b"
+      ],
+      "upstream_origins": [
+        "wire:bloomberg"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_14960c7cc2d4858da9a86db43e99c7f7:65b88712d0e6",
+      "body_variant_id": "bodyvariant_14960c7cc2d4858da9a86db43e99c7f7",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            259,
+            280
+          ],
+          "body_text_sha256": "1aa710233caa535c75107bf72934032d667b09d88f16430e51ce21dcf9eb5dfd",
+          "matched_text": "Theo Hãng tin Reuters",
+          "raw_blob_sha256": "65b88712d0e6e5ffdb988d1490e68caaf1dd9fbda606f682fbd805dec119de0f",
+          "raw_html_char_span": [
+            150210,
+            150231
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/65/65b88712d0e6e5ffdb988d1490e68caaf1dd9fbda606f682fbd805dec119de0f.bin",
+          "raw_html_snippet": "Theo Hãng tin Reuters",
+          "upstream_origin_id": "wire:reuters"
+        }
+      ],
+      "membership_ids": [
+        "membership_2c50df3e878876419766c8357553734d"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_db866d48c52cfbe1b902843148fdcecd"
+      ],
+      "upstream_origins": [
+        "wire:reuters"
+      ]
+    },
+    {
+      "basis_ref": "html_wire_attribution:bodyvariant_16a921facb30a11967c721ec98b4ff35:43c685b7de23",
+      "body_variant_id": "bodyvariant_16a921facb30a11967c721ec98b4ff35",
+      "evidence_status": "ATTESTED_WIRE_OR_EXTERNAL_ATTRIBUTION",
+      "hits": [
+        {
+          "body_char_span": [
+            3338,
+            3361
+          ],
+          "body_text_sha256": "066e85c2a5fcdb3b2e8b100806962f4e0bc6917056a6153d36ab4c5450ce3bf6",
+          "matched_text": "Theo Hãng tin Bloomberg",
+          "raw_blob_sha256": "43c685b7de23545940b671874b4463a5a00144bf14f7b7d15fe08914da511f0a",
+          "raw_html_char_span": [
+            156047,
+            156070
+          ],
+          "raw_html_rel_path": "data/raw/stage_4_4/blobs/sha256/43/43c685b7de23545940b671874b4463a5a00144bf14f7b7d15fe08914da511f0a.bin",
+          "raw_html_snippet": "Theo Hãng tin Bloomberg",
+          "upstream_origin_id": "wire:bloomberg"
+        }
+      ],
+      "membership_ids": [
+        "membership_fe2df11febd672dcbc0cfecb0cebd4ae"
+      ],
+      "publishers": [
+        "tuoitre_congnghe"
+      ],
+      "rule_version": "curated_html_wire_attribution_v1",
+      "source_version_ids": [
+        "sourceversion_b68bba015f2e7df9107226964c82f466"
+      ],
+      "upstream_origins": [
+        "wire:bloomberg"
+      ]
+    }
+  ],
+  "summary": {
+    "attested_html_attribution_variants": 217,
+    "attested_origin_counts": {
+      "media:ars_technica": 2,
+      "media:bbc": 3,
+      "media:business_insider": 3,
+      "media:cnbc": 16,
+      "media:cnn": 13,
+      "media:engadget": 1,
+      "media:ft": 4,
+      "media:interesting_engineering": 1,
+      "media:macrumors": 4,
+      "media:nytimes": 3,
+      "media:phonearena": 4,
+      "media:techcrunch": 3,
+      "media:the_verge": 3,
+      "media:toms_hardware": 3,
+      "media:wsj": 4,
+      "wire:afp": 29,
+      "wire:ap": 8,
+      "wire:bloomberg": 24,
+      "wire:reuters": 99,
+      "wire:ttxvn": 17
+    },
+    "total_body_variants_scanned": 4957,
+    "unknown_origin_variants": 4740,
+    "zero_attested_cross_outlet_edges_implies_independence": false
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "approval_status": "DRAFT_PENDING_GATE_A_AND_REVIEW",
+  "memberships_jsonl": {
+    "path": "docs/audit/M1-S45-INPUTS-01/document_scope_memberships.jsonl",
+    "row_count": 5147,
+    "sha256": "d48e93592e012dd0041a0f61913b53d9a4eee168761b2ac949904c10fb8f7a75"
+  },
+  "package_id": "M1-S45-INPUTS-01",
+  "scope_summary": {
+    "blocking_missing_ledger_count": 21,
+    "body_variant_count": 4957,
+    "cluster_count_in_table": 4957,
+    "exact_cluster_count": 4957,
+    "excluded_non_strict_raw_count": 21,
+    "retained_hold_membership_ids": [
+      "membership_1828b66d55f8880bdd7c6bde37969910",
+      "membership_5a25fc5875b694c4e2887faf652d6a91",
+      "membership_920cf5f790e7a70f5fa7a27f08f2b92a",
+      "membership_efb47fdb34623bb41143f7d76172dae7"
+    ],
+    "retained_title_sapo_only_membership_ids": [
+      "membership_026c4084f3eff8943fc2105427fee87e",
+      "membership_ac1fa07a296885bb7ffa9fd415d5ada6",
+      "membership_d9f2ef86c241be1dff6cb37714b49bb4",
+      "membership_e6a89819fd92b80072edc98206ba5ff3"
+    ],
+    "source_membership_counts": {
+      "tuoitre_congnghe": 1529,
+      "vnexpress_sohoa": 3618
+    },
+    "strict_membership_count": 5147
+  },
+  "source_run_id": "m1_body_parser_02",
+  "source_run_manifest_semantic_sha256": "c494194bc5851540a0c6d3eaf37b5e407963eb008d51d455d58e461e796f14d4",
+  "upstream_artifacts": {
+    "body_variants": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/body_variants.parquet",
+      "semantic_sha256": "8f722137df5fb09ddb167a96b09e669388106aff6406dd6b859bedb02ed35c33",
+      "sha256": "9b0716a891b8a0524f48feb3a82d4f34f740b1c5790642469be7d1c212cc1b1d"
+    },
+    "document_clusters": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/document_clusters.parquet",
+      "semantic_sha256": "071fa1b04ea63d634209d45ee00500819bb639e3d2ac89f137e3bc9a2b9b81fa",
+      "sha256": "d246bd9f9da0bb3e8b53fc8e4839d57ca18b9c3d5839be7eea13918f0c5e5f81"
+    },
+    "document_memberships": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/document_memberships.parquet",
+      "semantic_sha256": "3821c220d1dcabe64e194eae0d9b6df1c5e4cc5c396a0699df22edab15b7c2f5",
+      "sha256": "7bdd9d4fb85d8af98ceae3b888eb54d60b2518e19cef192721d75dba1874017e"
+    },
+    "input_lock": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/inputs/input_lock.json",
+      "semantic_sha256": "e7d7141360abf2fce5aec2c61b19ac594951c03f81f16741fb3f0d7c484ceaa3",
+      "sha256": "ee8f4a97815b76f7bb4ac88ca8f3a5db2b95f0b12c34d11e5b5ebf912729b4a3"
+    },
+    "missing_coverage_ledger": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/missing_coverage_ledger.parquet",
+      "semantic_sha256": "8a5a9518ba76c68735fa991a33f16f8bbd564204febd66dd46972e612df1b59a",
+      "sha256": "ae7a6ad9731efd0deff059b85a73a11fdd54d3ccc5b41d289e3f615646c33175"
+    },
+    "near_duplicate_candidates": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/near_duplicate_candidates.parquet",
+      "semantic_sha256": "252c97b26f889a05b01f6fc12b94365bc30703acfd250f2ec66ca21bc0c6d92e",
+      "sha256": "a158f30009a922a259beaf44ee24babfa5e12699fd25eb1e2e8deb2242e53fe6"
+    },
+    "raw_inventory": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/raw_inventory.parquet",
+      "semantic_sha256": "a3efd2205fd040961fa11c6e26dbaaaa0aa2d1123c8d9092b35cb28995dc734a",
+      "sha256": "339a595a25b55135fc4cc85687e8c64f31e7fbfeaa73d51cf8661f62b5cebbb6"
+    },
+    "raw_source_versions": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/raw_source_versions.parquet",
+      "semantic_sha256": "1dd539f4560237ab92c0b3f3a78a73d5510e88e0c65a93bc28756c087bc726ef",
+      "sha256": "28d8ebc05474d0ea482c7a3c3097dc2761c008135fbd90ee377cb2d312a46f5a"
+    },
+    "retrievals": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/retrievals.parquet",
+      "semantic_sha256": "130d6652c21b58c05ff11573f9345c5c786471cccce0da1f3732b58152307f39",
+      "sha256": "a7358ee79cdd13d1a73ac849aa4314dc4091e52a112a206fcff916e2839d6bc3"
+    },
+    "run_manifest": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/run_manifest.yaml",
+      "semantic_sha256": "c494194bc5851540a0c6d3eaf37b5e407963eb008d51d455d58e461e796f14d4",
+      "sha256": "31261818b28aef5b2009dba0c94ac2e374a0992717689d5295d393459338d862"
+    },
+    "source_versions": {
+      "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/source_versions.parquet",
+      "semantic_sha256": "a6c67742dc1e8ef5137a9d7b9ee59a1a86193866e836597b1667da3e8a53bab5",
+      "sha256": "37405c19237f4aeb0c464b7e8702ac3b5f1385d5cbdccb9ed7d010ebc908984b"
+    }
+  }
+}
