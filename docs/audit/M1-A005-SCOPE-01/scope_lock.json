@@ -1,0 +1,54 @@
+{
+  "created_date": "2026-12-02",
+  "network_requests_budget": 0,
+  "recovered_stage_4_3_source_dir": "outputs/m1_s43_recovery_01/workspace/data/stage_4_3_runs/stage4_3_final_20260906T144016Z",
+  "selection_predicate": {
+    "edge_region_retention_policy": "preserve_4_hold_and_4_title_sapo_only_blobs_unchanged",
+    "exclude_if": "raw_kind == 'RAW_BLOB' and strict_input_eligible is not True",
+    "include_if": "raw_kind == 'RAW_BLOB' and strict_input_eligible is True",
+    "mixed_retrieval_history_policy": "preserve_all_historical_retrievals_on_included_blobs_never_truncate_logs",
+    "outcome_and_content_blind": true
+  },
+  "selection_rule_version": "acquisition_strict_raw_blob_scope_v1",
+  "source_run": {
+    "input_lock_path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/inputs/input_lock.json",
+    "input_lock_semantic_sha256": "e7d7141360abf2fce5aec2c61b19ac594951c03f81f16741fb3f0d7c484ceaa3",
+    "run_id": "m1_body_parser_02",
+    "run_manifest_path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/run_manifest.yaml",
+    "run_manifest_semantic_sha256": "c494194bc5851540a0c6d3eaf37b5e407963eb008d51d455d58e461e796f14d4",
+    "tables": {
+      "body_variants": {
+        "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/body_variants.parquet",
+        "semantic_sha256": "8f722137df5fb09ddb167a96b09e669388106aff6406dd6b859bedb02ed35c33",
+        "sha256": "9b0716a891b8a0524f48feb3a82d4f34f740b1c5790642469be7d1c212cc1b1d"
+      },
+      "document_memberships": {
+        "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/document_memberships.parquet",
+        "semantic_sha256": "3821c220d1dcabe64e194eae0d9b6df1c5e4cc5c396a0699df22edab15b7c2f5",
+        "sha256": "7bdd9d4fb85d8af98ceae3b888eb54d60b2518e19cef192721d75dba1874017e"
+      },
+      "missing_coverage_ledger": {
+        "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/missing_coverage_ledger.parquet",
+        "semantic_sha256": "8a5a9518ba76c68735fa991a33f16f8bbd564204febd66dd46972e612df1b59a",
+        "sha256": "ae7a6ad9731efd0deff059b85a73a11fdd54d3ccc5b41d289e3f615646c33175"
+      },
+      "raw_inventory": {
+        "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/raw_inventory.parquet",
+        "semantic_sha256": "a3efd2205fd040961fa11c6e26dbaaaa0aa2d1123c8d9092b35cb28995dc734a",
+        "sha256": "339a595a25b55135fc4cc85687e8c64f31e7fbfeaa73d51cf8661f62b5cebbb6"
+      },
+      "retrievals": {
+        "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/retrievals.parquet",
+        "semantic_sha256": "130d6652c21b58c05ff11573f9345c5c786471cccce0da1f3732b58152307f39",
+        "sha256": "a7358ee79cdd13d1a73ac849aa4314dc4091e52a112a206fcff916e2839d6bc3"
+      },
+      "source_versions": {
+        "path": "outputs/m1_body_parser_02/workspace/runs/m1_body_parser_02/tables/source_versions.parquet",
+        "semantic_sha256": "a6c67742dc1e8ef5137a9d7b9ee59a1a86193866e836597b1667da3e8a53bab5",
+        "sha256": "37405c19237f4aeb0c464b7e8702ac3b5f1385d5cbdccb9ed7d010ebc908984b"
+      }
+    }
+  },
+  "target_workspace": "outputs/m1_a005_scope_01/workspace",
+  "wave_id": "M1-A005-SCOPE-01"
+}

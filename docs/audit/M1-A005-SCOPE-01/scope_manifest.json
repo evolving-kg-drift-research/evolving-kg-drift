@@ -1,0 +1,51 @@
+{
+  "conservation_checks": {
+    "acquisition_logs_untrimmed_byte_identical": true,
+    "all_included_retrievals_preserved": true,
+    "disjoint_included_and_excluded": true,
+    "hold_4_and_title_sapo_4_preserved": true,
+    "included_plus_excluded_equals_5168": true,
+    "stage_4_3_recovered_files_byte_identical": true,
+    "workspace_blobs_exact_match_included": true,
+    "zero_excluded_blobs_in_workspace_raw_root": true,
+    "zero_missing_source_blobs": true
+  },
+  "counts": {
+    "excluded_blob_retrievals": 66,
+    "excluded_raw_blobs": 21,
+    "included_blob_retrievals": 5205,
+    "included_raw_blobs": 5147,
+    "mixed_valid_and_failed_excluded_blobs": 0,
+    "mixed_valid_and_failed_included_blobs": 0,
+    "multi_retrieval_included_blobs": 58,
+    "retained_hold_blobs": 4,
+    "retained_title_sapo_only_blobs": 4,
+    "total_retrievals": 5271,
+    "total_source_raw_blobs": 5168,
+    "workspace_raw_blobs_verified": 5147,
+    "workspace_stage_4_3_files_verified": 9,
+    "workspace_stage_4_4_run_files_verified": 28
+  },
+  "files": {
+    "excluded_raw_blobs": {
+      "path": "docs/audit/M1-A005-SCOPE-01/excluded_raw_blobs.jsonl",
+      "row_count": 21,
+      "sha256": "79103d802735851617fe135ce80d4148d0b0a482c5052bc097891ae6f7132ee6"
+    },
+    "included_raw_blobs": {
+      "path": "docs/audit/M1-A005-SCOPE-01/included_raw_blobs.jsonl",
+      "row_count": 5147,
+      "sha256": "c19632037ddc1dcf1350590520328a4630caac3fb8f38c559ab2a2bf58443f97"
+    },
+    "scope_lock": {
+      "path": "docs/audit/M1-A005-SCOPE-01/scope_lock.json",
+      "sha256": "3906439f418f7a27a60ffe53c24d442119eee7a9a45c706600b279ebf1675ee9"
+    }
+  },
+  "gate_a_declared_pass_yet": false,
+  "selection_rule_version": "acquisition_strict_raw_blob_scope_v1",
+  "source_run_id": "m1_body_parser_02",
+  "status": "PREPARED_AND_VERIFIED_PENDING_NEW_RUN_GATE_A",
+  "target_workspace": "outputs/m1_a005_scope_01/workspace",
+  "wave_id": "M1-A005-SCOPE-01"
+}
