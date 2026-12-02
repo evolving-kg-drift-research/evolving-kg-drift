@@ -133,6 +133,10 @@ def run_extraction(repo_root: Path, run_id: str) -> dict[str, Any]:
     body_blobs = table.column("body_blob_relative_path").to_pylist()
     body_hashes = table.column("body_text_sha256").to_pylist()
     body_parser_versions = table.column("parser_version").to_pylist()
+    body_quality_flags = (
+        table.column("quality_flags_json").to_pylist()
+        if "quality_flags_json" in table.column_names else ["[]"] * len(body_variant_ids)
+    )
     body_char_counts = (
         table.column("text_char_count").to_pylist()
         if "text_char_count" in table.column_names else [None] * len(body_variant_ids)
@@ -162,8 +166,8 @@ def run_extraction(repo_root: Path, run_id: str) -> dict[str, Any]:
     all_candidates: list[ClaimCandidate] = []
     all_dlq: list[dict[str, Any]] = []
 
-    for b_id, b_path, expected_body_hash, parser_version, expected_char_count, parser_fingerprint, normalization_version in zip(
-        body_variant_ids, body_blobs, body_hashes, body_parser_versions,
+    for b_id, b_path, expected_body_hash, parser_version, flags_raw, expected_char_count, parser_fingerprint, normalization_version in zip(
+        body_variant_ids, body_blobs, body_hashes, body_parser_versions, body_quality_flags,
         body_char_counts, body_parser_fingerprints, normalization_versions, strict=True
     ):
         full_path = run_dir / b_path
@@ -195,6 +199,20 @@ def run_extraction(repo_root: Path, run_id: str) -> dict[str, Any]:
             raise ContractError(
                 f"Locked extraction requires a SHA-256 parser fingerprint for body variant {b_id}."
             )
+
+        try:
+            parsed_flags = json.loads(flags_raw) if isinstance(flags_raw, str) and flags_raw.strip() else []
+        except ValueError:
+            parsed_flags = []
+        if isinstance(parsed_flags, list) and "UNVERIFIED_ARTICLE_REGION_HOLD" in parsed_flags:
+            all_dlq.append(
+                {
+                    "body_variant_id": b_id,
+                    "reason": "HELD_PENDING_REGION_VERIFICATION",
+                    "quality_flags": parsed_flags,
+                }
+            )
+            continue
 
         valid_claims, dlq = extract_claims(
             text=text,

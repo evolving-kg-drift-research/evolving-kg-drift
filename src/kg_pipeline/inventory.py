@@ -7,7 +7,7 @@ import json
 import re
 import urllib.parse
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -43,6 +43,7 @@ from .storage import (
     write_parquet_immutable,
     write_text_cas,
 )
+from .tuoitre_parser_v2 import PARSER_VERSION as TUOITRE_PARSER_VERSION, extract_tuoitre_components
 
 RAW_SCOPE_RELATIVE = Path("data/raw/stage_4_4")
 BLOB_SCOPE_RELATIVE = RAW_SCOPE_RELATIVE / "blobs" / "sha256"
@@ -57,7 +58,10 @@ _WAYBACK_REPLAY_URL_RE = re.compile(
     r"^https?://web\.archive\.org/web/(\d{14})(?:[a-z_]+)?/(https?://.+)$",
     re.IGNORECASE,
 )
-PARSER_VERSION = "html_body_extract_v1"
+LEGACY_PARSER_VERSION = "html_body_extract_v1"
+PARSER_VERSION = "html_body_extract_v2"
+VNEXPRESS_PROFILE_VERSION = "vnexpress_html_v1"
+SUPPORTED_HTML_SOURCE_PARSERS = frozenset({"tuoitre_congnghe", "vnexpress_sohoa"})
 RAW_SOURCE_ID_RULE_VERSION = "raw_source_state_v1"
 RAW_HASH_MANIFEST_VERSION = "raw_hash_manifest_v1"
 RAW_HASH_MANIFEST_RELATIVE = Path("reports/raw_hash_manifest.json")
@@ -75,7 +79,14 @@ EVIDENCE_ROOTS = (
 
 
 def _package_parser_fingerprint() -> str:
-    return sha256_file(Path(__file__))
+    inventory_path = Path(__file__)
+    tuoitre_path = inventory_path.with_name("tuoitre_parser_v2.py")
+    return sha256_json(
+        {
+            "inventory.py": sha256_file(inventory_path),
+            "tuoitre_parser_v2.py": sha256_file(tuoitre_path),
+        }
+    )
 
 
 def _sorted_files(root: Path) -> list[Path]:
@@ -534,8 +545,115 @@ def _decode_raw(raw_bytes: bytes) -> tuple[str, str, list[str]]:
     return raw_bytes.decode("utf-8", errors="replace"), "utf-8-replace", ["DECODE_REPLACEMENT"]
 
 
+_HTML_NOISE_TAGS = (
+    "script",
+    "style",
+    "noscript",
+    "template",
+    "svg",
+    "iframe",
+    "form",
+    "button",
+    "nav",
+    "footer",
+    "aside",
+    "header",
+)
+
+
+def _collapse_ws(text: str) -> str:
+    return re.sub(r"\s+", " ", text.replace("\u00a0", " ")).strip()
+
+
+def _finalize_extracted_body(
+    body_text: str,
+    decoder: str,
+    selector: str | None,
+    flags: list[str],
+    *,
+    component_issue_reason: str | None = None,
+    source_issue_type: str | None = None,
+    source_issue_reason: str | None = None,
+) -> dict[str, Any]:
+    result_flags = list(flags)
+    if not body_text:
+        return {
+            "extraction_status": "EMPTY_BODY",
+            "body_text": None,
+            "decoder": decoder,
+            "selector": selector,
+            "quality_flags": sorted(set(result_flags + ["EMPTY_BODY"])),
+            "component_issue_reason": component_issue_reason,
+            "source_issue_type": source_issue_type,
+            "source_issue_reason": source_issue_reason,
+        }
+    if len(body_text) < 200:
+        result_flags.append("SHORT_BODY_LT_200_CHARS")
+    return {
+        "extraction_status": "EXTRACTED",
+        "body_text": body_text,
+        "decoder": decoder,
+        "selector": selector,
+        "quality_flags": sorted(set(result_flags + ["BODY_EXTRACTED"])),
+        "component_issue_reason": component_issue_reason,
+        "source_issue_type": source_issue_type,
+        "source_issue_reason": source_issue_reason,
+    }
+
+
+def _extract_generic_html(
+    document: str,
+    decoder: str,
+    flags: list[str],
+    *,
+    selector_prefix: str = "",
+    source_issue_type: str | None = None,
+    source_issue_reason: str | None = None,
+) -> dict[str, Any]:
+    soup = BeautifulSoup(document, "html.parser")
+    for node in soup(list(_HTML_NOISE_TAGS)):
+        node.decompose()
+    candidates: tuple[tuple[str, str], ...] = (
+        ("article", "article"),
+        ("article_body", "[class*='article-body'], [class*='article__body'], [class*='content-detail']"),
+        ("main", "main"),
+        ("body", "body"),
+    )
+    target = None
+    selector = None
+    for label, expression in candidates:
+        target = soup.select_one(expression)
+        if target is not None:
+            selector = label
+            break
+    if target is None:
+        return {
+            "extraction_status": "PARSER_NO_BODY_NODE",
+            "body_text": None,
+            "decoder": decoder,
+            "selector": None,
+            "quality_flags": sorted(set(flags + ["PARSER_NO_BODY_NODE"])),
+            "component_issue_reason": None,
+            "source_issue_type": source_issue_type,
+            "source_issue_reason": source_issue_reason,
+        }
+    body_text = _collapse_ws(target.get_text(" ", strip=True))
+    local_flags = list(flags)
+    if selector == "body":
+        local_flags.append("PARSER_FALLBACK_BODY")
+    full_selector = f"{selector_prefix}{selector}" if selector_prefix else selector
+    return _finalize_extracted_body(
+        body_text,
+        decoder,
+        full_selector,
+        local_flags,
+        source_issue_type=source_issue_type,
+        source_issue_reason=source_issue_reason,
+    )
+
+
 def extract_body(path: Path, content_type: str) -> dict[str, Any]:
-    """Extract text only; this function makes no scope, time, or quality decision."""
+    """Legacy v1 body extraction preserved verbatim for historical scripts (s410_dev04*)."""
 
     if not content_type.startswith("text/"):
         return {
@@ -549,52 +667,13 @@ def extract_body(path: Path, content_type: str) -> dict[str, Any]:
         raw_bytes = path.read_bytes()
         document, decoder, flags = _decode_raw(raw_bytes)
         if content_type == "text/plain":
-            body_text = re.sub(r"\s+", " ", document.replace("\u00a0", " ")).strip()
-            selector = "raw_text"
+            body_text = _collapse_ws(document)
+            result = _finalize_extracted_body(body_text, decoder, "raw_text", flags)
         else:
-            soup = BeautifulSoup(document, "html.parser")
-            for node in soup(["script", "style", "noscript", "template", "svg", "iframe", "form", "button", "nav", "footer", "aside", "header"]):
-                node.decompose()
-            candidates: tuple[tuple[str, str], ...] = (
-                ("article", "article"),
-                ("article_body", "[class*='article-body'], [class*='article__body'], [class*='content-detail']"),
-                ("main", "main"),
-                ("body", "body"),
-            )
-            target = None
-            selector = None
-            for label, expression in candidates:
-                target = soup.select_one(expression)
-                if target is not None:
-                    selector = label
-                    break
-            if target is None:
-                return {
-                    "extraction_status": "PARSER_NO_BODY_NODE",
-                    "body_text": None,
-                    "decoder": decoder,
-                    "selector": None,
-                    "quality_flags": sorted(flags + ["PARSER_NO_BODY_NODE"]),
-                }
-            body_text = re.sub(r"\s+", " ", target.get_text(" ", strip=True).replace("\u00a0", " ")).strip()
-            if selector == "body":
-                flags.append("PARSER_FALLBACK_BODY")
-        if not body_text:
-            return {
-                "extraction_status": "EMPTY_BODY",
-                "body_text": None,
-                "decoder": decoder,
-                "selector": selector,
-                "quality_flags": sorted(flags + ["EMPTY_BODY"]),
-            }
-        if len(body_text) < 200:
-            flags.append("SHORT_BODY_LT_200_CHARS")
+            result = _extract_generic_html(document, decoder, flags)
         return {
-            "extraction_status": "EXTRACTED",
-            "body_text": body_text,
-            "decoder": decoder,
-            "selector": selector,
-            "quality_flags": sorted(flags + ["BODY_EXTRACTED"]),
+            key: result[key]
+            for key in ("extraction_status", "body_text", "decoder", "selector", "quality_flags")
         }
     except Exception as exc:  # noqa: BLE001 - content remains in the raw inventory even if parser fails
         return {
@@ -603,6 +682,208 @@ def extract_body(path: Path, content_type: str) -> dict[str, Any]:
             "decoder": None,
             "selector": None,
             "quality_flags": ["PARSER_ERROR", type(exc).__name__],
+        }
+
+
+def _extract_tuoitre_for_inventory(document: str, decoder: str, flags: list[str]) -> dict[str, Any]:
+    parts = extract_tuoitre_components(document)
+    local_flags = list(flags)
+    date_status = parts["date_published_status"]
+    if date_status == "MISSING":
+        local_flags.append("TUOITRE_DATE_PUBLISHED_MISSING")
+    elif date_status == "NO_TIMEZONE":
+        local_flags.append("TUOITRE_DATE_PUBLISHED_NO_TIMEZONE")
+    elif date_status == "INVALID":
+        local_flags.append("TUOITRE_DATE_PUBLISHED_INVALID")
+
+    if not parts["has_title"] and not parts["has_sapo"] and not parts["has_content_node"]:
+        # Never fall back to <article class="box-category-item"> related-news widgets on Tuoi Tre.
+        return {
+            "extraction_status": "PARSER_NO_BODY_NODE",
+            "body_text": None,
+            "decoder": decoder,
+            "selector": None,
+            "quality_flags": sorted(set(local_flags + ["PARSER_NO_BODY_NODE"])),
+            "component_issue_reason": None,
+            "source_issue_type": None,
+            "source_issue_reason": None,
+        }
+
+    if not parts["text"]:
+        return _finalize_extracted_body("", decoder, TUOITRE_PARSER_VERSION, local_flags)
+
+    component_issue_reason: str | None = None
+    selector = TUOITRE_PARSER_VERSION
+    if not parts["has_title"]:
+        local_flags.append("MISSING_TITLE")
+        if not parts["has_sapo"]:
+            local_flags.append("MISSING_SAPO")
+        local_flags.append("UNVERIFIED_ARTICLE_REGION_HOLD")
+        selector = f"{TUOITRE_PARSER_VERSION}:content_only"
+        component_issue_reason = (
+            "Tuoi Tre article missing h1.detail-title/sapo; kept div[data-role='content'] text "
+            "and held from automatic relation extraction pending region verification."
+        )
+    elif not parts["has_body"]:
+        local_flags.extend(["MISSING_BODY_CONTENT", "TITLE_SAPO_ONLY"])
+        if not parts["has_sapo"]:
+            local_flags.append("MISSING_SAPO")
+        selector = f"{TUOITRE_PARSER_VERSION}:title_sapo_only"
+        component_issue_reason = (
+            "Tuoi Tre article has title+sapo only with empty div[data-role='content'] paragraphs "
+            "after noise removal; do not treat as complete article body."
+        )
+    elif not parts["has_sapo"]:
+        local_flags.append("MISSING_SAPO")
+
+    return _finalize_extracted_body(
+        str(parts["text"]),
+        decoder,
+        selector,
+        local_flags,
+        component_issue_reason=component_issue_reason,
+    )
+
+
+def _extract_vnexpress_for_inventory(document: str, decoder: str, flags: list[str]) -> dict[str, Any]:
+    soup = BeautifulSoup(document, "html.parser")
+    title_node = soup.select_one("h1.title-detail")
+    sapo_node = soup.select_one("p.description")
+    local_flags = list(flags)
+
+    body_node = soup.select_one(".fck_detail")
+    selector = f"{VNEXPRESS_PROFILE_VERSION}:fck_detail"
+    if body_node is None:
+        body_node = soup.select_one(".longform_wrapper")
+        selector = f"{VNEXPRESS_PROFILE_VERSION}:longform_wrapper"
+    if body_node is None:
+        local_flags.append("VNEXPRESS_GENERIC_FALLBACK")
+        return _extract_generic_html(
+            document,
+            decoder,
+            local_flags,
+            selector_prefix=f"{VNEXPRESS_PROFILE_VERSION}:fallback_",
+        )
+
+    body_node_ids = {id(body_node), *(id(desc) for desc in body_node.descendants)}
+    protected_ancestors: set[int] = set()
+    for node in (title_node, sapo_node):
+        if node is not None:
+            protected_ancestors.add(id(node))
+            for parent in node.parents:
+                protected_ancestors.add(id(parent))
+
+    external_title = (
+        _collapse_ws(title_node.get_text(" ", strip=True))
+        if title_node is not None and id(title_node) not in body_node_ids
+        else ""
+    )
+    external_sapo = (
+        _collapse_ws(sapo_node.get_text(" ", strip=True))
+        if sapo_node is not None and id(sapo_node) not in body_node_ids
+        else ""
+    )
+
+    for noise in body_node(list(_HTML_NOISE_TAGS)):
+        if id(noise) in protected_ancestors:
+            continue
+        noise.decompose()
+
+    body_part = _collapse_ws(body_node.get_text(" ", strip=True))
+    if title_node is None and sapo_node is None:
+        local_flags.append("VNEXPRESS_LONGFORM_OR_ALT_LAYOUT")
+    if not body_part and (external_title or external_sapo):
+        local_flags.extend(["MISSING_BODY_CONTENT", "TITLE_SAPO_ONLY"])
+
+    combined = "\n".join(part for part in (external_title, external_sapo, body_part) if part)
+    return _finalize_extracted_body(combined, decoder, selector, local_flags)
+
+
+def extract_body_for_source(
+    path: Path,
+    content_type: str,
+    *,
+    source_id: str | None = None,
+    conflicting_sources: Sequence[str] = (),
+) -> dict[str, Any]:
+    """Versioned v2 source-aware body extraction used by new inventory runs."""
+
+    if len(conflicting_sources) > 1:
+        conflict_list = sorted({str(s).strip() for s in conflicting_sources if str(s).strip()})
+        return {
+            "extraction_status": "CONFLICTING_SOURCE_ID",
+            "body_text": None,
+            "decoder": None,
+            "selector": None,
+            "quality_flags": ["CONFLICTING_SOURCE_ID", *(f"SOURCE_ID:{s}" for s in conflict_list)],
+            "component_issue_reason": None,
+            "source_issue_type": None,
+            "source_issue_reason": f"Conflicting source_ids for blob parser dispatch: {canonical_json(conflict_list)}",
+        }
+
+    normalized_source = source_id.strip() if isinstance(source_id, str) and source_id.strip() else None
+    source_flags: list[str] = []
+    source_issue_type: str | None = None
+    source_issue_reason: str | None = None
+    if normalized_source is None:
+        source_flags.append("UNKNOWN_SOURCE_ID")
+    elif normalized_source not in SUPPORTED_HTML_SOURCE_PARSERS:
+        flag = f"UNREGISTERED_PARSER_SOURCE:{normalized_source}"
+        source_flags.append(flag)
+        source_issue_type = "UNREGISTERED_PARSER_SOURCE"
+        source_issue_reason = (
+            f"Source {normalized_source!r} has no source-specific HTML parser in {PARSER_VERSION}; "
+            "used generic HTML selectors with explicit flag."
+        )
+
+    if not content_type.startswith("text/"):
+        return {
+            "extraction_status": "NOT_APPLICABLE_NON_TEXT",
+            "body_text": None,
+            "decoder": None,
+            "selector": None,
+            "quality_flags": sorted(set(["NON_TEXT_RAW", *source_flags])),
+            "component_issue_reason": None,
+            "source_issue_type": None,
+            "source_issue_reason": None,
+        }
+
+    try:
+        raw_bytes = path.read_bytes()
+        document, decoder, decode_flags = _decode_raw(raw_bytes)
+        all_flags = [*decode_flags, *source_flags]
+        if content_type == "text/plain":
+            body_text = _collapse_ws(document)
+            return _finalize_extracted_body(
+                body_text,
+                decoder,
+                "raw_text",
+                all_flags,
+                source_issue_type=source_issue_type,
+                source_issue_reason=source_issue_reason,
+            )
+        if normalized_source == "tuoitre_congnghe":
+            return _extract_tuoitre_for_inventory(document, decoder, decode_flags)
+        if normalized_source == "vnexpress_sohoa":
+            return _extract_vnexpress_for_inventory(document, decoder, decode_flags)
+        return _extract_generic_html(
+            document,
+            decoder,
+            all_flags,
+            selector_prefix="generic_fallback:",
+            source_issue_type=source_issue_type,
+            source_issue_reason=source_issue_reason,
+        )
+    except Exception as exc:  # noqa: BLE001 - content remains in the raw inventory even if parser fails
+        return {
+            "extraction_status": "PARSER_ERROR",
+            "body_text": None,
+            "decoder": None,
+            "selector": None,
+            "quality_flags": sorted(set(["PARSER_ERROR", type(exc).__name__, *source_flags])),
+            "component_issue_reason": None,
+            "source_issue_type": source_issue_type,
+            "source_issue_reason": source_issue_reason,
         }
 
 
@@ -1662,7 +1943,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
     inventory_by_id = {row["raw_candidate_id"]: row for row in raw_inventory_rows}
     body_variant_rows_by_id: dict[str, dict[str, Any]] = {}
     memberships: list[dict[str, Any]] = []
-    extraction_cache: dict[str, dict[str, Any]] = {}
+    extraction_cache: dict[tuple[str, str], dict[str, Any]] = {}
     for info in raw_infos:
         inventory = inventory_by_id[info["raw_candidate_id"]]
         if info["raw_kind"] != "RAW_BLOB" or info["read_status"] != "OK":
@@ -1672,11 +1953,52 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
             r["provenance_status"].startswith(ELIGIBILITY_RULE + ":") for r in recoveries_by_hash.get(raw_hash, [])
         ):
             continue
-        if raw_hash not in extraction_cache:
-            extraction_cache[raw_hash] = extract_body(info["path"], info["content_type_detected"])
-        extraction = extraction_cache[raw_hash]
+        blob_recoveries = recoveries_by_hash.get(raw_hash, [])
+        strict_recoveries = [r for r in blob_recoveries if r.get("strict_source_input_eligible")]
+        candidate_recoveries = strict_recoveries or blob_recoveries
+        resolved_sources = sorted(
+            {str(r.get("source_id") or "").strip() for r in candidate_recoveries if str(r.get("source_id") or "").strip()}
+        )
+        if len(resolved_sources) > 1:
+            resolved_source_id = None
+            conflicting_sources: tuple[str, ...] = tuple(resolved_sources)
+            source_cache_key = "CONFLICT:" + "|".join(resolved_sources)
+        elif len(resolved_sources) == 1:
+            resolved_source_id = resolved_sources[0]
+            conflicting_sources = ()
+            source_cache_key = resolved_source_id
+        else:
+            resolved_source_id = None
+            conflicting_sources = ()
+            source_cache_key = "__UNKNOWN__"
+        cache_key = (raw_hash, source_cache_key)
+        if cache_key not in extraction_cache:
+            extraction_cache[cache_key] = extract_body_for_source(
+                info["path"],
+                info["content_type_detected"],
+                source_id=resolved_source_id,
+                conflicting_sources=conflicting_sources,
+            )
+        extraction = extraction_cache[cache_key]
         body_variant_id = None
         exact_cluster_id = None
+        if extraction.get("source_issue_type") == "UNREGISTERED_PARSER_SOURCE":
+            missing_rows.append(
+                make_row(
+                    "missing_coverage_ledger",
+                    issue_id=stable_id(
+                        "issue",
+                        {"raw_candidate_id": info["raw_candidate_id"], "kind": "unregistered_parser_source", "source_id": resolved_source_id},
+                    ),
+                    issue_type="UNREGISTERED_PARSER_SOURCE",
+                    raw_candidate_id=info["raw_candidate_id"],
+                    raw_blob_sha256=raw_hash,
+                    severity="REVIEW",
+                    blocks_strict_input=False,
+                    reason=str(extraction.get("source_issue_reason") or "Unregistered parser source_id"),
+                    recommended_next_action="Register a versioned source parser or verify generic extraction output.",
+                )
+            )
         if extraction["body_text"]:
             clean_text = normalize_clean_text(extraction["body_text"], IDENTITY_NORMALIZATION_VERSION)
             body_sha256 = sha256_text(clean_text)
@@ -1709,7 +2031,22 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                     normalization_version=IDENTITY_NORMALIZATION_VERSION,
                 ),
             )
+            if extraction.get("component_issue_reason"):
+                missing_rows.append(
+                    make_row(
+                        "missing_coverage_ledger",
+                        issue_id=stable_id("issue", {"raw_candidate_id": info["raw_candidate_id"], "kind": "body_component_missing"}),
+                        issue_type="BODY_COMPONENT_MISSING",
+                        raw_candidate_id=info["raw_candidate_id"],
+                        raw_blob_sha256=raw_hash,
+                        severity="REVIEW",
+                        blocks_strict_input=False,
+                        reason=f"{extraction['component_issue_reason']} flags={canonical_json(extraction['quality_flags'])}",
+                        recommended_next_action="Verify missing headline/sapo/body region before promoting to automatic relation extraction.",
+                    )
+                )
         else:
+            not_ready_detail = extraction.get("source_issue_reason") or canonical_json(extraction["quality_flags"])
             missing_rows.append(
                 make_row(
                     "missing_coverage_ledger",
@@ -1719,7 +2056,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                     raw_blob_sha256=raw_hash,
                     severity="REVIEW",
                     blocks_strict_input=False,
-                    reason=f"{extraction['extraction_status']}: {canonical_json(extraction['quality_flags'])}",
+                    reason=f"{extraction['extraction_status']}: {not_ready_detail}",
                     recommended_next_action="Review parser evidence without treating this as a corpus filter decision.",
                 )
             )
@@ -2124,6 +2461,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
         "table_semantic_hashes": {name: manifest["semantic_sha256"] for name, manifest in table_manifests.items()},
         "eligibility_rule_version": ELIGIBILITY_RULE,
         "soft404_destination_rule_version": SOFT404_DESTINATION_RULE_VERSION,
+        "body_parser_version": PARSER_VERSION,
         "canonical_review_sha256": sha256_file(repo_root / CANONICAL_REVIEW) if (repo_root / CANONICAL_REVIEW).is_file() else None,
         "raw_summary": {
             "source_registry": len(source_registry_rows),

@@ -10,6 +10,7 @@ import json
 import re
 from collections.abc import Iterable
 from datetime import datetime
+from typing import Any
 
 from bs4 import BeautifulSoup
 
@@ -28,14 +29,14 @@ def _clean(text: str) -> str:
     return _SPACES.sub(" ", text).strip()
 
 
-def parse_tuoitre(html: str) -> dict[str, str]:
-    """Return title, sapo, body, text (title + sapo + body) and published_at (ISO with offset)."""
+def extract_tuoitre_components(html: str) -> dict[str, Any]:
+    """Extract headline, sapo, body, and JSON-LD datePublished status without dropping missing-date or edge articles."""
     soup = BeautifulSoup(html, "html.parser")
     title = soup.select_one("h1.detail-title")
+    sapo_node = soup.select_one("p.detail-sapo, h2.detail-sapo")
     content = soup.select_one('div[data-role="content"]')
-    if title is None or content is None:
-        raise ParseError("TUOITRE_ARTICLE_FIELDS_MISSING")
-    published = None
+
+    published: str | None = None
     for script in soup.find_all("script", type="application/ld+json"):
         try:
             data = json.loads(script.string or "")
@@ -47,19 +48,70 @@ def parse_tuoitre(html: str) -> dict[str, str]:
                 break
         if published:
             break
+
     if not published:
-        raise ParseError("TUOITRE_DATE_PUBLISHED_MISSING")
-    if datetime.fromisoformat(published).utcoffset() is None:
-        raise ParseError("TUOITRE_DATE_PUBLISHED_NO_TIMEZONE")
-    for node in content.find_all(class_=_NOISE_CLASS):
-        node.decompose()
-    paragraphs = [_clean(p.get_text(" ")) for p in content.find_all(["p", "h2", "h3"])]
-    body = "\n".join(p for p in paragraphs if p)
-    sapo_node = soup.select_one("p.detail-sapo, h2.detail-sapo")
-    sapo = _clean(sapo_node.get_text(" ")) if sapo_node else ""
-    title_text = _clean(title.get_text(" "))
+        date_status = "MISSING"
+    else:
+        try:
+            date_status = "NO_TIMEZONE" if datetime.fromisoformat(published).utcoffset() is None else "VALID"
+        except ValueError:
+            date_status = "INVALID"
+
+    body = ""
+    if content is not None:
+        for node in content.find_all(class_=_NOISE_CLASS):
+            node.decompose()
+        paragraphs = [_clean(p.get_text(" ")) for p in content.find_all(["p", "h2", "h3"])]
+        body = "\n".join(p for p in paragraphs if p)
+
+    title_text = _clean(title.get_text(" ")) if title is not None else ""
+    sapo = _clean(sapo_node.get_text(" ")) if sapo_node is not None else ""
     text = "\n".join(part for part in (title_text, sapo, body) if part)
-    return {"title": title_text, "sapo": sapo, "body": body, "text": text, "published_at": published}
+
+    missing_components: list[str] = []
+    if not title_text:
+        missing_components.append("MISSING_TITLE")
+    if not sapo:
+        missing_components.append("MISSING_SAPO")
+    if content is None:
+        missing_components.append("MISSING_CONTENT_NODE")
+    elif not body:
+        missing_components.append("MISSING_BODY_CONTENT")
+
+    return {
+        "title": title_text,
+        "sapo": sapo,
+        "body": body,
+        "text": text,
+        "published_at": published,
+        "date_published_status": date_status,
+        "has_title": bool(title_text),
+        "has_sapo": bool(sapo),
+        "has_content_node": content is not None,
+        "has_body": bool(body),
+        "missing_components": missing_components,
+    }
+
+
+def parse_tuoitre(html: str) -> dict[str, str]:
+    """Return title, sapo, body, text (title + sapo + body) and published_at (ISO with offset)."""
+    parts = extract_tuoitre_components(html)
+    if not parts["has_title"] or not parts["has_content_node"]:
+        raise ParseError("TUOITRE_ARTICLE_FIELDS_MISSING")
+    date_status = parts["date_published_status"]
+    if date_status == "MISSING":
+        raise ParseError("TUOITRE_DATE_PUBLISHED_MISSING")
+    if date_status == "NO_TIMEZONE":
+        raise ParseError("TUOITRE_DATE_PUBLISHED_NO_TIMEZONE")
+    published = str(parts["published_at"])
+    datetime.fromisoformat(published)
+    return {
+        "title": str(parts["title"]),
+        "sapo": str(parts["sapo"]),
+        "body": str(parts["body"]),
+        "text": str(parts["text"]),
+        "published_at": published,
+    }
 
 
 def matches_domain_keywords(text: str, keywords: Iterable[str]) -> list[str]:

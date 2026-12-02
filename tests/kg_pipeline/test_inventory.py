@@ -2149,3 +2149,303 @@ def test_document_memberships_end_to_end_contract_excludes_adverse_blobs_and_pre
     assert dm_rows[0]["strict_input_eligible"] is True
     assert len(json.loads(dm_rows[0]["retrieval_ids_json"])) == 2
     assert {r["raw_blob_sha256"] for r in dm_rows} == {shared_hash}
+
+
+def _write_raw_html_blob(repo_root: Path, html: str) -> str:
+    payload = html.encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()
+    path = repo_root / "data" / "raw" / "stage_4_4" / "blobs" / "sha256" / digest[:2] / f"{digest}.bin"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(payload)
+    return digest
+
+
+def _write_both_sources(repo_root: Path) -> None:
+    sources_cfg = repo_root / "config" / "sources.yaml"
+    sources_cfg.parent.mkdir(parents=True, exist_ok=True)
+    sources_cfg.write_text(
+        yaml.safe_dump(
+            {
+                "source_registry_version": "1.0.0",
+                "sources": {
+                    "vnexpress_sohoa": {
+                        "source_id": "vnexpress_sohoa",
+                        "name": "VnExpress So Hoa",
+                        "domain": "vnexpress.net",
+                        "source_type": "news",
+                        "rss": "https://vnexpress.net/rss/so-hoa.rss",
+                        "enabled": True,
+                    },
+                    "tuoitre_congnghe": {
+                        "source_id": "tuoitre_congnghe",
+                        "name": "Tuoi Tre Cong Nghe",
+                        "domain": "tuoitre.vn",
+                        "source_type": "news",
+                        "rss": "https://tuoitre.vn/rss/nhip-song-so.rss",
+                        "enabled": True,
+                    },
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_body_parser_02_tuoitre_ignores_related_teaser_and_handles_edge_cases(tmp_path: Path):
+    _write_both_sources(tmp_path)
+    normal_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><head>
+        <script type="application/ld+json">{"datePublished": "2026-01-13T15:31:00+07:00"}</script></head><body>
+        <div class="box-category-middle"><article class="box-category-item">Teaser bài liên quan sai hoàn toàn</article></div>
+        <h1 class="detail-title">Mô hình AI Việt mới</h1>
+        <p class="detail-sapo">Sapo chuẩn xác.</p>
+        <div data-role="content"><p>Nội dung bài viết đầy đủ.</p></div>
+        </body></html>""",
+    )
+    missing_date_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <div class="box-category-middle"><article class="box-category-item">Teaser ngắn</article></div>
+        <h1 class="detail-title">Bài thiếu datePublished</h1>
+        <p class="detail-sapo">Sapo vẫn đủ.</p>
+        <div data-role="content"><p>Văn bản vẫn trích bình thường.</p></div>
+        </body></html>""",
+    )
+    missing_title_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><head><title>Tiêu đề trên tab không tự điền</title></head><body>
+        <div class="box-category-middle"><article class="box-category-item">Teaser không được lấy làm tiêu đề</article></div>
+        <div data-role="content"><p>Megastory đoạn một.</p><p>Megastory đoạn hai.</p></div>
+        </body></html>""",
+    )
+    empty_body_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <article class="box-category-item">Teaser bài khác</article>
+        <h1 class="detail-title">Infographic quy định mới</h1>
+        <p class="detail-sapo">Sapo ngắn hơn 100 ký tự.</p>
+        <div data-role="content"><figure class="VCSortableInPreviewMode"><p class="PhotoCMS_Caption">Ảnh đồ họa</p></figure></div>
+        </body></html>""",
+    )
+
+    log_path = tmp_path / "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    records = [
+        {
+            "acquisition_event_id": f"tt_{idx}",
+            "payload_sha256": digest,
+            "source_id": "tuoitre_congnghe",
+            "requested_url": f"https://tuoitre.vn/bai-{idx}.htm",
+            "final_url": f"https://tuoitre.vn/bai-{idx}.htm",
+            "retrieved_at_real": f"2026-09-07T0{idx}:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        }
+        for idx, digest in enumerate([normal_hash, missing_date_hash, missing_title_hash, empty_body_hash], start=1)
+    ]
+    log_path.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+
+    init_run(tmp_path, "tt_parser02_run", mode="inventory")
+    run_inventory(tmp_path, "tt_parser02_run", verify_inputs=False)
+    run_dir = get_run_dir(tmp_path, "tt_parser02_run")
+
+    dm_by_hash = {r["raw_blob_sha256"]: r for r in pq.read_table(run_dir / "tables" / "document_memberships.parquet").to_pylist()}
+    bv_by_id = {r["body_variant_id"]: r for r in pq.read_table(run_dir / "tables" / "body_variants.parquet").to_pylist()}
+    ledger = pq.read_table(run_dir / "tables" / "missing_coverage_ledger.parquet").to_pylist()
+    input_lock = read_json(run_dir / "inputs" / "input_lock.json")
+
+    assert input_lock["body_parser_version"] == "html_body_extract_v2"
+    assert len(dm_by_hash) == 4
+    assert all(dm["body_variant_id"] is not None for dm in dm_by_hash.values())
+
+    def _text_and_flags(raw_sha: str) -> tuple[str, dict, list[str]]:
+        bv = bv_by_id[dm_by_hash[raw_sha]["body_variant_id"]]
+        txt = (run_dir / bv["body_blob_relative_path"]).read_bytes().decode("utf-8")
+        return txt, bv, json.loads(bv["quality_flags_json"])
+
+    norm_txt, norm_bv, _ = _text_and_flags(normal_hash)
+    assert norm_bv["parser_version"] == "html_body_extract_v2"
+    assert "Mô hình AI Việt mới" in norm_txt and "Nội dung bài viết đầy đủ." in norm_txt
+    assert "Teaser bài liên quan" not in norm_txt
+
+    nodate_txt, _, nodate_flags = _text_and_flags(missing_date_hash)
+    assert "Bài thiếu datePublished" in nodate_txt and "Văn bản vẫn trích bình thường." in nodate_txt
+    assert "TUOITRE_DATE_PUBLISHED_MISSING" in nodate_flags
+
+    notitle_txt, _, notitle_flags = _text_and_flags(missing_title_hash)
+    assert notitle_txt == "Megastory đoạn một.\nMegastory đoạn hai."
+    assert "Teaser" not in notitle_txt and "Tiêu đề trên tab" not in notitle_txt
+    assert {"MISSING_TITLE", "MISSING_SAPO", "UNVERIFIED_ARTICLE_REGION_HOLD"} <= set(notitle_flags)
+
+    empty_txt, _, empty_flags = _text_and_flags(empty_body_hash)
+    assert empty_txt == "Infographic quy định mới\nSapo ngắn hơn 100 ký tự."
+    assert len(empty_txt) < 100  # Not dropped solely for < 100 chars
+    assert {"MISSING_BODY_CONTENT", "TITLE_SAPO_ONLY"} <= set(empty_flags)
+
+    comp_issues = {r["raw_blob_sha256"] for r in ledger if r["issue_type"] == "BODY_COMPONENT_MISSING"}
+    assert comp_issues == {missing_title_hash, empty_body_hash}
+
+
+def test_body_parser_02_vnexpress_layouts_and_node_containment_without_sentence_dedup(tmp_path: Path):
+    _write_both_sources(tmp_path)
+    video_short_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <div class="sidebar-1">
+          <h1 class="title-detail">Trải nghiệm AI trên điện thoại mới</h1>
+          <p class="description">Video giới thiệu tính năng mới vừa ra mắt sáng nay tại triển lãm công nghệ thường niên.</p>
+          <article class="fck_detail"><p class="Normal">Tuấn Hưng</p></article>
+        </div></body></html>""",
+    )
+    sidebar_repeat_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <div class="sidebar-1">
+          <h1 class="title-detail">Công nghệ pin mới cho xe điện</h1>
+          <p class="description">Pin mới tăng mật độ năng lượng thêm 20%.</p>
+          <article class="fck_detail">
+            <p class="Normal">Pin mới tăng mật độ năng lượng thêm 20%.</p>
+            <p class="Normal">Đoạn phân tích chi tiết của bài.</p>
+          </article>
+        </div></body></html>""",
+    )
+    clearfix_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <main class="clearfix">
+          <article class="fck_detail">
+            <h1 class="title-detail">Tiêu đề nằm trong fck_detail</h1>
+            <p class="description">Sapo nằm trong fck_detail.</p>
+            <p class="Normal">Thân bài mở rộng.</p>
+          </article>
+        </main></body></html>""",
+    )
+    longform_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <section class="section page-detail top-detail">
+          <div class="width_common longform_wrapper">
+            <h1>Longform công nghệ 2026</h1>
+            <p class="Normal">Nội dung longform dài đầy đủ.</p>
+          </div>
+        </section></body></html>""",
+    )
+
+    log_path = tmp_path / "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    records = [
+        {
+            "acquisition_event_id": f"vne_{idx}",
+            "payload_sha256": digest,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": f"https://vnexpress.net/vne-{idx}.html",
+            "final_url": f"https://vnexpress.net/vne-{idx}.html",
+            "retrieved_at_real": f"2026-09-07T0{idx}:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        }
+        for idx, digest in enumerate([video_short_hash, sidebar_repeat_hash, clearfix_hash, longform_hash], start=1)
+    ]
+    log_path.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+
+    init_run(tmp_path, "vne_parser02_run", mode="inventory")
+    run_inventory(tmp_path, "vne_parser02_run", verify_inputs=False)
+    run_dir = get_run_dir(tmp_path, "vne_parser02_run")
+
+    dm_by_hash = {r["raw_blob_sha256"]: r for r in pq.read_table(run_dir / "tables" / "document_memberships.parquet").to_pylist()}
+    bv_by_id = {r["body_variant_id"]: r for r in pq.read_table(run_dir / "tables" / "body_variants.parquet").to_pylist()}
+
+    def _body_text(raw_sha: str) -> str:
+        bv = bv_by_id[dm_by_hash[raw_sha]["body_variant_id"]]
+        return (run_dir / bv["body_blob_relative_path"]).read_bytes().decode("utf-8")
+
+    vid_txt = _body_text(video_short_hash)
+    assert "Trải nghiệm AI trên điện thoại mới" in vid_txt
+    assert "Video giới thiệu tính năng mới" in vid_txt
+    assert "Tuấn Hưng" in vid_txt
+
+    # Genuine repeated sentence in body is NOT deleted by string dedup.
+    rep_txt = _body_text(sidebar_repeat_hash)
+    assert rep_txt.count("Pin mới tăng mật độ năng lượng thêm 20%.") == 2
+
+    # Same DOM node inside fck_detail is NOT duplicated.
+    clf_txt = _body_text(clearfix_hash)
+    assert clf_txt.count("Tiêu đề nằm trong fck_detail") == 1
+    assert clf_txt.count("Sapo nằm trong fck_detail.") == 1
+
+    lf_txt = _body_text(longform_hash)
+    assert "Longform công nghệ 2026" in lf_txt and "Nội dung longform dài đầy đủ." in lf_txt
+
+
+def test_body_parser_02_flags_unknown_and_blocks_conflicting_sources_with_source_keyed_cache(tmp_path: Path):
+    _write_both_sources(tmp_path)
+    conflict_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <h1 class="detail-title">Shared HTML</h1>
+        <div data-role="content"><p>Content body.</p></div>
+        </body></html>""",
+    )
+    unknown_hash = _write_raw_html_blob(
+        tmp_path,
+        "<!doctype html><html><body><article><p>Article from unknown publisher.</p></article></body></html>",
+    )
+
+    log_path = tmp_path / "logs/mixed_sources.jsonl"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    records = [
+        {
+            "event_id": "conf_1",
+            "status": "SUCCESS",
+            "payload_sha256": conflict_hash,
+            "source_id": "tuoitre_congnghe",
+            "final_url": "https://tuoitre.vn/shared.htm",
+            "retrieved_at_real": "2026-09-07T01:00:00+00:00",
+        },
+        {
+            "event_id": "conf_2",
+            "status": "SUCCESS",
+            "payload_sha256": conflict_hash,
+            "source_id": "vnexpress_sohoa",
+            "final_url": "https://vnexpress.net/shared.html",
+            "retrieved_at_real": "2026-09-07T02:00:00+00:00",
+        },
+        {
+            "event_id": "unk_1",
+            "status": "SUCCESS",
+            "payload_sha256": unknown_hash,
+            "source_id": "unknown_publisher_x",
+            "final_url": "https://unknown.test/post.html",
+            "retrieved_at_real": "2026-09-07T03:00:00+00:00",
+        },
+    ]
+    log_path.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+
+    init_run(tmp_path, "src_conflict_unk_run", mode="inventory")
+    run_inventory(tmp_path, "src_conflict_unk_run", verify_inputs=False)
+    run_dir = get_run_dir(tmp_path, "src_conflict_unk_run")
+
+    dm_by_hash = {r["raw_blob_sha256"]: r for r in pq.read_table(run_dir / "tables" / "document_memberships.parquet").to_pylist()}
+    bv_by_id = {r["body_variant_id"]: r for r in pq.read_table(run_dir / "tables" / "body_variants.parquet").to_pylist()}
+    ledger = pq.read_table(run_dir / "tables" / "missing_coverage_ledger.parquet").to_pylist()
+
+    assert dm_by_hash[conflict_hash]["body_variant_id"] is None
+    assert dm_by_hash[conflict_hash]["membership_status"] == "CONFLICTING_SOURCE_ID"
+    assert any(
+        r["issue_type"] == "BODY_EXTRACTION_NOT_READY"
+        and r["raw_blob_sha256"] == conflict_hash
+        and "CONFLICTING_SOURCE_ID" in str(r["reason"])
+        for r in ledger
+    )
+
+    unk_bv = bv_by_id[dm_by_hash[unknown_hash]["body_variant_id"]]
+    unk_flags = json.loads(unk_bv["quality_flags_json"])
+    assert "UNREGISTERED_PARSER_SOURCE:unknown_publisher_x" in unk_flags
+    assert any(
+        r["issue_type"] == "UNREGISTERED_PARSER_SOURCE" and r["raw_blob_sha256"] == unknown_hash
+        for r in ledger
+    )

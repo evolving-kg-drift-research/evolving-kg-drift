@@ -26,7 +26,13 @@ from kg_pipeline.evidence import (
     normalize_clean_text,
 )
 from kg_pipeline.hashing import sha256_text
-from kg_pipeline.inventory import _recovery_row, extract_body
+from kg_pipeline.inventory import (
+    LEGACY_PARSER_VERSION,
+    PARSER_VERSION,
+    _recovery_row,
+    extract_body,
+    extract_body_for_source,
+)
 from kg_pipeline.run import init_run, load_run_manifest
 from kg_pipeline.storage import ArtifactConflict, verify_parquet_artifact, write_parquet_immutable
 from temporal.schema import ContractError as TemporalContractError
@@ -492,6 +498,38 @@ def test_extract_body_statuses_and_nullable_fields(tmp_path: Path):
     assert ok["body_text"] == "Cafe\u0301 test"
     assert ok["decoder"] == "utf-8"
     assert ok["selector"] == "article"
+
+
+def test_legacy_extract_body_preserves_v1_for_historical_callers_while_v2_dispatches_by_source(tmp_path: Path):
+    assert LEGACY_PARSER_VERSION == "html_body_extract_v1"
+    assert PARSER_VERSION == "html_body_extract_v2"
+
+    tt_html = tmp_path / "tt.html"
+    tt_html.write_text(
+        """<html><body>
+        <div class="box-category-middle"><article class="box-category-item">Teaser bài liên quan</article></div>
+        <h1 class="detail-title">Bài viết chính thức</h1>
+        <p class="detail-sapo">Sapo chính thức.</p>
+        <div data-role="content"><p>Nội dung thân bài thật.</p></div>
+        </body></html>""",
+        encoding="utf-8",
+    )
+    # Legacy 2-arg extract_body preserves exact v1 behavior for historical scripts (s410_dev04*).
+    legacy = extract_body(tt_html, "text/html")
+    assert legacy["selector"] == "article"
+    assert legacy["body_text"] == "Teaser bài liên quan"
+
+    # New source-aware extractor recovers authentic article and preserves v2 metadata.
+    v2_tt = extract_body_for_source(tt_html, "text/html", source_id="tuoitre_congnghe")
+    assert v2_tt["extraction_status"] == "EXTRACTED"
+    assert "Bài viết chính thức" in (v2_tt["body_text"] or "")
+    assert "Nội dung thân bài thật." in (v2_tt["body_text"] or "")
+    assert "Teaser bài liên quan" not in (v2_tt["body_text"] or "")
+
+    # Same HTML bytes dispatched under another registered source yields source-specific output (cache-key separation).
+    v2_vne_on_same = extract_body_for_source(tt_html, "text/html", source_id="vnexpress_sohoa")
+    assert v2_vne_on_same["body_text"] != v2_tt["body_text"]
+    assert "VNEXPRESS_GENERIC_FALLBACK" in v2_vne_on_same["quality_flags"]
 
 
 def test_stage_4_4_three_tables_pass_official_schema_audit():

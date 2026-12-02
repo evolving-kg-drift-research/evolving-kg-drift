@@ -348,3 +348,148 @@ def test_zero_claims_still_write_empty_provenance_table(tmp_path: Path, monkeypa
     assert result["extracted_claims_count"] == 0
     assert result["claim_provenance_count"] == 0
     assert pq.read_table(run_dir / "tables" / "claim_provenance.parquet").num_rows == 0
+
+
+def test_extraction_holds_unverified_missing_title_body_variants_from_relation_extraction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    run_dir = _setup_run(tmp_path, monkeypatch, claims=[_claim("bv_verified")])
+    tables = run_dir / "tables"
+    for suffix in ("body_variants.parquet", "body_variants.parquet.manifest.json"):
+        stale = tables / suffix
+        if stale.exists():
+            stale.unlink()
+
+    verified_text = "Alpha is CEO of Beta in verified body."
+    held_text = "Megastory content only without standard h1 title or sapo."
+    for rel, text in (("body_blobs/verified.txt", verified_text), ("body_blobs/held.txt", held_text)):
+        path = run_dir / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    write_parquet_immutable(
+        tables / "body_variants.parquet",
+        "body_variants",
+        [
+            make_row(
+                "body_variants",
+                body_variant_id="bv_verified",
+                body_text_sha256=sha256_text(verified_text),
+                body_blob_relative_path="body_blobs/verified.txt",
+                parser_version="html_body_extract_v2",
+                parser_fingerprint_sha256="a" * 64,
+                decoder="utf-8",
+                selector="tuoitre_parser_v2",
+                text_char_count=len(verified_text),
+                extraction_status="EXTRACTED",
+                quality_flags_json='["BODY_EXTRACTED"]',
+                normalization_version=IDENTITY_NORMALIZATION_VERSION,
+            ),
+            make_row(
+                "body_variants",
+                body_variant_id="bv_held",
+                body_text_sha256=sha256_text(held_text),
+                body_blob_relative_path="body_blobs/held.txt",
+                parser_version="html_body_extract_v2",
+                parser_fingerprint_sha256="a" * 64,
+                decoder="utf-8",
+                selector="tuoitre_parser_v2:content_only",
+                text_char_count=len(held_text),
+                extraction_status="EXTRACTED",
+                quality_flags_json='["BODY_EXTRACTED","MISSING_SAPO","MISSING_TITLE","UNVERIFIED_ARTICLE_REGION_HOLD"]',
+                normalization_version=IDENTITY_NORMALIZATION_VERSION,
+            ),
+        ],
+    )
+    memberships = [
+        make_row(
+            "document_memberships",
+            membership_id="mem_v",
+            raw_blob_sha256="a" * 64,
+            raw_candidate_id="raw_v",
+            body_variant_id="bv_verified",
+            exact_cluster_id="cl_v",
+            retrieval_ids_json='["ret_v"]',
+            source_provenance_status="STRICT",
+            strict_input_eligible=True,
+            membership_status="BODY_EXTRACTED",
+            reason=None,
+        ),
+        make_row(
+            "document_memberships",
+            membership_id="mem_h",
+            raw_blob_sha256="b" * 64,
+            raw_candidate_id="raw_h",
+            body_variant_id="bv_held",
+            exact_cluster_id="cl_h",
+            retrieval_ids_json='["ret_h"]',
+            source_provenance_status="STRICT",
+            strict_input_eligible=True,
+            membership_status="BODY_EXTRACTED",
+            reason=None,
+        ),
+    ]
+    retrievals = [
+        make_row(
+            "retrievals",
+            retrieval_id=rid,
+            raw_blob_sha256=rsha,
+            source_id="tuoitre_congnghe",
+            requested_url=url,
+            final_url=url,
+            retrieved_at_real="2025-01-01T00:00:00Z",
+            archive_datetime=None,
+            recorded_event_at="2025-01-01T00:00:00Z",
+            recorded_event_time_field="retrieved_at_real",
+            provenance_status="VERIFIED_ACQUISITION_EVIDENCE",
+            strict_source_input_eligible=True,
+            evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+            evidence_locator=f"line:{idx}",
+            evidence_file_sha256="c" * 64,
+            evidence_record_sha256="d" * 64,
+        )
+        for idx, (rid, rsha, url) in enumerate(
+            [("ret_v", "a" * 64, "https://tuoitre.vn/v.htm"), ("ret_h", "b" * 64, "https://tuoitre.vn/h.htm")],
+            start=1,
+        )
+    ]
+    source_versions = [
+        make_row(
+            "source_versions",
+            source_version_id=svid,
+            raw_blob_sha256=rsha,
+            retrieval_id=rid,
+            source_id="tuoitre_congnghe",
+            canonical_or_final_url=url,
+            retrieved_at_real="2025-01-01T00:00:00Z",
+            archive_datetime=None,
+            source_version_status="VERIFIED_ACQUISITION_EVIDENCE",
+            strict_source_input_eligible=True,
+            evidence_path="data/stage_4_4_runs/fixture/raw_acquisition_log.jsonl",
+            evidence_locator=f"line:{idx}",
+        )
+        for idx, (svid, rid, rsha, url) in enumerate(
+            [("sv_v", "ret_v", "a" * 64, "https://tuoitre.vn/v.htm"), ("sv_h", "ret_h", "b" * 64, "https://tuoitre.vn/h.htm")],
+            start=1,
+        )
+    ]
+    _write_provenance_inputs(
+        run_dir,
+        membership_rows=memberships,
+        retrieval_rows=retrievals,
+        source_version_rows=source_versions,
+    )
+
+    def _fail_if_called_on_held(*args, **kwargs):
+        if kwargs.get("body_variant_id") == "bv_held":
+            raise AssertionError("Relation extraction must not run on held missing-title body_variant")
+        return [_claim("bv_verified")], []
+
+    monkeypatch.setattr(extract, "extract_claims", _fail_if_called_on_held)
+    result = extract.run_extraction(tmp_path, RUN_ID)
+
+    assert result["extracted_claims_count"] == 1
+    assert result["dlq_count"] == 1
+    dlq_payload = json.loads((run_dir / "reports" / "extraction_dlq.json").read_text(encoding="utf-8"))
+    assert dlq_payload["dlq_records"][0]["body_variant_id"] == "bv_held"
+    assert dlq_payload["dlq_records"][0]["reason"] == "HELD_PENDING_REGION_VERIFICATION"

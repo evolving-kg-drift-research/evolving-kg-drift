@@ -3,7 +3,12 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from kg_pipeline.tuoitre_parser_v2 import ParseError, matches_domain_keywords, parse_tuoitre
+from kg_pipeline.tuoitre_parser_v2 import (
+    ParseError,
+    extract_tuoitre_components,
+    matches_domain_keywords,
+    parse_tuoitre,
+)
 from scripts.x1_prepare_pilot import draw, order_key
 
 PAGE = """<html><head><script type="application/ld+json">{{"datePublished": "{date}"}}</script></head><body>
@@ -51,3 +56,44 @@ def test_draw_is_deterministic_disjoint_and_proportional() -> None:
     for t, group in frame.sort_values("order_key").groupby("tertile"):  # gold = lowest keys, dev = next
         g = gold[gold.tertile == t].item_id.tolist()
         assert group.item_id.tolist()[: len(g)] == g
+
+
+def test_extract_tuoitre_components_separates_edge_cases_while_parse_tuoitre_stays_strict() -> None:
+    missing_date_html = PAGE.replace("datePublished", "dateModified").format(date="2026-01-13T15:31:00+07:00")
+    with pytest.raises(ParseError, match="TUOITRE_DATE_PUBLISHED_MISSING"):
+        parse_tuoitre(missing_date_html)
+
+    extracted = extract_tuoitre_components(missing_date_html)
+    assert extracted["title"] == "OpenAI ra mắt GPT-5"
+    assert extracted["sapo"] == "Sapo của bài."
+    assert extracted["body"] == "Đoạn một nói về AI.\nTiêu đề phụ\nĐoạn hai."
+    assert "Tin liên quan ngắn" not in extracted["text"]
+    assert extracted["date_published_status"] == "MISSING"
+    assert extracted["published_at"] is None
+
+    missing_title_html = """<html><head><title>Tiêu đề HTML tag không lấy</title></head><body>
+    <article class="box-category-item"><a>Widget liên quan không được lấy</a></article>
+    <div data-role="content"><p>Nội dung Megastory đoạn một.</p><p>Đoạn hai.</p></div>
+    </body></html>"""
+    with pytest.raises(ParseError, match="TUOITRE_ARTICLE_FIELDS_MISSING"):
+        parse_tuoitre(missing_title_html)
+    missing_title = extract_tuoitre_components(missing_title_html)
+    assert missing_title["title"] == ""
+    assert missing_title["sapo"] == ""
+    assert missing_title["body"] == "Nội dung Megastory đoạn một.\nĐoạn hai."
+    assert "Widget liên quan" not in missing_title["text"]
+    assert "MISSING_TITLE" in missing_title["missing_components"]
+    assert "MISSING_SAPO" in missing_title["missing_components"]
+
+    empty_body_html = """<html><body>
+    <article class="box-category-item"><a>Teaser không lấy</a></article>
+    <h1 class="detail-title">Infographic AI Việt Nam</h1>
+    <p class="detail-sapo">Tóm tắt đồ họa thông tin.</p>
+    <div data-role="content"><figure class="VCSortableInPreviewMode"><p>Chú thích ảnh</p></figure></div>
+    </body></html>"""
+    empty_body = extract_tuoitre_components(empty_body_html)
+    assert empty_body["title"] == "Infographic AI Việt Nam"
+    assert empty_body["sapo"] == "Tóm tắt đồ họa thông tin."
+    assert empty_body["body"] == ""
+    assert empty_body["text"] == "Infographic AI Việt Nam\nTóm tắt đồ họa thông tin."
+    assert "MISSING_BODY_CONTENT" in empty_body["missing_components"]
