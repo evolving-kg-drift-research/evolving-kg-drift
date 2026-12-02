@@ -1,0 +1,59 @@
+{
+  "wave_id": "M1-INVENTORY-REPLAY-01",
+  "run_id": "m1_inventory_replay_01",
+  "branch": "codex/x1-data-pilot",
+  "code_commit_sha": "0144965043a77bc3e2c6ca0fc1948ee701c20482",
+  "audit_docs_commit_sha": "f96e110ee0f73dfede63c95ebd7ee55457cddb78",
+  "isolated_workspace": "outputs/m1_inventory_replay_01/workspace",
+  "network_requests": 0,
+  "rules": {
+    "capture_adapter_version": "historical_wayback_memento_capture_v1",
+    "retrieval_identity_rule_version": "retrieval_event_identity_v1",
+    "eligibility_rule_version": "acquisition_success_v2"
+  },
+  "locked_configs_and_manifests": {
+    "requirements.lock.txt": {
+      "sha256": "7eb50097473de7a25f851307432bf7d4de9e765a38966d01f436fef1a44638d4",
+      "bytes": 961
+    },
+    "pyproject.toml": {
+      "sha256": "4af6978cabab40c070fe5e58efc397f6a431fa5230c98ed79459831a710b0fc5",
+      "bytes": 560
+    },
+    "config/sources.yaml": {
+      "sha256": "6629085974cf2d4ab66c9dbd50ffb040d66ce3ee21aaa8c645fb13acb7527abb",
+      "bytes": 920
+    },
+    "config/schema.yaml": {
+      "sha256": "30e72b1bfa29119c861882c471abd242b152e7f37a263aad65d33e0f9467d0d2",
+      "bytes": 18419
+    },
+    "configs/protocol_v1.yaml": {
+      "sha256": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+      "bytes": 2748
+    },
+    "data/manifests/sources.lock.json": {
+      "sha256": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+      "bytes": 492
+    },
+    "data/manifests/config_baseline.json": {
+      "sha256": "03a5af08fcca9a215408ff0e47a6b26032f792e1acafee6695f85ba0040347ec",
+      "bytes": 1422
+    },
+    "decisions/decision_log.jsonl": {
+      "sha256": "a0c04c74d4ddfd3c9fce246016f77ac1dde6255bc7bf2f3b0cdeed8cb8cd209f",
+      "bytes": 105223
+    }
+  },
+  "locked_code_sha256": {
+    "src/kg_pipeline/inventory.py": "f4862d1d30f0bcf3c0bab6a58ac268f9a63fc0d0f7ba1b2407ff39f476902df4",
+    "src/kg_pipeline/retrieval_evidence.py": "9f75384fdc3818f5f1d7ea843df9840cbd41b2e13e60c54f46dd30251e723a11"
+  },
+  "reference_benchmark_v31": {
+    "retrievals_parquet_path": "data/evolving_kg_downstream_v3_1/tables/retrievals.parquet",
+    "retrievals_parquet_sha256": "23d67689080d7c10dfd4db32d409698459c048baa1ed6d281fc74b8cab29e5da",
+    "total_rows": 20698,
+    "strict_rows": 5271,
+    "note": "Reference benchmark only; replay output count is not forced to match 5210 or 5271."
+  }
+}
