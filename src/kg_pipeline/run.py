@@ -97,7 +97,7 @@ def machine_schema_identity(repo_root: Path) -> dict[str, Any]:
     }
 
 
-def _bundle_payload(repo_root: Path) -> dict[str, Any]:
+def _bundle_payload(repo_root: Path, *, mode: str | None = None) -> dict[str, Any]:
     candidate_files = config_fingerprints(repo_root)
 
     resolved_config: dict[str, Any] = {}
@@ -182,7 +182,7 @@ def _bundle_payload(repo_root: Path) -> dict[str, Any]:
     semantic = {
         "bundle_version": "ticket_a_proposed_baseline_v4",
         "machine_schema": machine_schema_identity(repo_root),
-        **inspect_config_approval(repo_root, candidate_files),
+        **inspect_config_approval(repo_root, candidate_files, mode=mode),
         "candidate_files": candidate_files,
         "resolved_config": resolved_config,
         "entity_catalog": entity_catalog,
@@ -211,7 +211,7 @@ def init_run(
     if type(scientific_locked) is not bool:
         raise ValueError("scientific_locked must be a boolean")
     candidates = config_fingerprints(repo_root)
-    approval = inspect_config_approval(repo_root, candidates)
+    approval = inspect_config_approval(repo_root, candidates, mode=mode)
     if scientific_locked and approval.get("status") != "FROZEN":
         raise ArtifactConflict(
             "Scientific locked run cannot be initialized from a draft or unapproved configuration baseline"
@@ -228,7 +228,7 @@ def init_run(
             raise ArtifactConflict(
                 "Scientific locked run requires every declared runtime/build dependency to be exactly pinned in requirements.lock.txt"
             ) from exc
-    bundle = _bundle_payload(repo_root)
+    bundle = _bundle_payload(repo_root, mode=mode)
     bundle["scientific_locked"] = scientific_locked
     if scientific_locked and not isinstance(bundle["resolved_config"].get("protocol"), dict):
         raise ArtifactConflict(
@@ -343,7 +343,7 @@ def load_run_manifest(repo_root: Path, run_id: str, *, check_workspace: bool = T
         raise ArtifactConflict("Executing code differs from the initialized run; create a new run")
     if check_workspace and manifest.get("config_candidates") != config_fingerprints(repo_root):
         raise ArtifactConflict("Configuration differs from the initialized run; create a new run")
-    if check_workspace and manifest.get("config_approval") != inspect_config_approval(repo_root, config_fingerprints(repo_root)):
+    if check_workspace and manifest.get("config_approval") != inspect_config_approval(repo_root, config_fingerprints(repo_root), mode=manifest.get("mode")):
         raise ArtifactConflict("Configuration approval differs from the initialized run; create a new run")
     return manifest
 

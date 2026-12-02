@@ -83,3 +83,61 @@ def test_changed_approval_prevents_resume(tmp_path, monkeypatch):
 
     with pytest.raises(ArtifactConflict, match="Configuration approval differs"):
         load_run_manifest(tmp_path, "approval_fixture")
+
+
+def test_adding_llm_adapter_invalidates_inventory_baseline_resume(tmp_path):
+    import json
+    from kg_pipeline.hashing import sha256_json
+    from kg_pipeline.run import config_fingerprints
+
+    (tmp_path / "configs").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "config").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "data/manifests").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "decisions").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "configs/protocol_v1.yaml").write_text("sources: {vnexpress: {}, tuoitre: {}}\n", encoding="utf-8")
+    (tmp_path / "configs/data.yaml").write_text("version: 1\n", encoding="utf-8")
+    (tmp_path / "config/protocol.yaml").write_text("protocol_version: 0.1.0\n", encoding="utf-8")
+    (tmp_path / "config/ontology.yaml").write_text("relations: {r: {}}\n", encoding="utf-8")
+    (tmp_path / "config/schema.yaml").write_text("schema_version: '1.0'\nraw_inventory:\n  fields: [raw_path]\n", encoding="utf-8")
+    (tmp_path / "config/sources.yaml").write_text("sources: {}\n", encoding="utf-8")
+    (tmp_path / "config/corpus_scope.yaml").write_text("historical_window: {start: '2025-03-01', end: '2026-08-31'}\n", encoding="utf-8")
+    (tmp_path / "config/filter_policy_v1.yaml").write_text("filter_version: '1.0.0'\n", encoding="utf-8")
+    (tmp_path / "config/stage_4_3.yaml").write_text("expected_blocks: 108\n", encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text('[project]\nname="fixture"\nversion="0.0.1"\ndependencies=["fixture==1.0.0"]\n', encoding="utf-8")
+    (tmp_path / "requirements.lock.txt").write_text("fixture==1.0.0\n", encoding="utf-8")
+    (tmp_path / "data/manifests/sources.lock.json").write_text('{"locked": true}\n', encoding="utf-8")
+
+    excluded = ["config/snapshot_cutoffs.yaml", "config/entity_catalog.yaml", "configs/kge.yaml", "configs/statistics.yaml"]
+    files = {item["path"]: item["sha256"] for item in config_fingerprints(tmp_path) if item["path"] not in excluded}
+    digest = sha256_json({
+        "baseline_id": "inv_resume_fixture",
+        "baseline_scope": "inventory",
+        "allowed_modes": ["inventory"],
+        "files": files,
+        "unconfigured_optional_files": ["config/llm_adapter.yaml"],
+        "excluded_downstream_unapproved_files": excluded,
+    })
+    (tmp_path / "data/manifests/config_baseline.json").write_text(json.dumps({
+        "status": "APPROVED",
+        "baseline_id": "inv_resume_fixture",
+        "baseline_scope": "inventory",
+        "allowed_modes": ["inventory"],
+        "decision_id": "approve_inv_resume",
+        "unconfigured_optional_files": ["config/llm_adapter.yaml"],
+        "excluded_downstream_unapproved_files": excluded,
+        "files": files,
+    }), encoding="utf-8")
+    (tmp_path / "decisions/decision_log.jsonl").write_text(json.dumps({
+        "decision_id": "approve_inv_resume",
+        "action": "approve_config_baseline",
+        "baseline_scope": "inventory",
+        "baseline_sha256": digest,
+        "approved_by": "synthetic-test-reviewer",
+        "date_real": "2026-12-02",
+    }) + "\n", encoding="utf-8")
+
+    init_run(tmp_path, "inv_baseline_resume", mode="inventory", scientific_locked=True)
+
+    (tmp_path / "config/llm_adapter.yaml").write_text("type: local\nmodel: test\n", encoding="utf-8")
+    with pytest.raises(ArtifactConflict, match="Configuration differs"):
+        load_run_manifest(tmp_path, "inv_baseline_resume")

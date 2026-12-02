@@ -244,7 +244,7 @@ def evaluate_gate_a(repo_root: Path, run_id: str) -> dict[str, Any]:
     )
     bundle_path = run_dir / "inputs" / "proposed_config_bundle.yaml"
     bundle = read_yaml(bundle_path) if bundle_path.is_file() else {}
-    current_approval = inspect_config_approval(repo_root, config_fingerprints(repo_root))
+    current_approval = inspect_config_approval(repo_root, config_fingerprints(repo_root), mode=manifest.get("mode"))
     approval_matches = current_approval["status"] == "FROZEN" and all(bundle.get(key) == value for key, value in current_approval.items())
     checks.append(
         _check(
