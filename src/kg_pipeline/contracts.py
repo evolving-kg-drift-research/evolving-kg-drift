@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from datetime import datetime
+import json
 import math
 import re
 from pathlib import PurePosixPath
@@ -549,6 +550,8 @@ def validate_rows(table_name: str, rows: Iterable[dict[str, Any]]) -> list[dict[
         validate_raw_source_version_rows(normalized)
     if table_name == "body_variants":
         validate_body_variant_rows(normalized)
+    if table_name == "document_memberships":
+        validate_document_membership_rows(normalized)
     if table_name == "extracted_claims":
         validate_extracted_claim_rows(normalized)
     if table_name == "fact_versions":
@@ -638,6 +641,79 @@ def validate_body_variant_rows(rows: Iterable[dict[str, Any]]) -> None:
                 f"body_variants.normalization_version must be one of {sorted(allowed_normalizations)}, "
                 f"got {row['normalization_version']!r}"
             )
+
+
+_INELIGIBLE_MEMBERSHIP_STATUSES = {
+    "UNRESOLVED_NO_ACQUISITION_EVIDENCE",
+    "PARTIAL_ACQUISITION_EVIDENCE",
+    "ERROR_UNREADABLE_RAW",
+}
+
+
+def _parse_membership_retrieval_ids(raw_value: Any, *, context: str, require_non_empty: bool = False) -> list[str]:
+    if not isinstance(raw_value, str) or not raw_value.strip():
+        raise ContractError(f"{context} requires non-empty JSON retrieval_ids_json")
+    try:
+        parsed = json.loads(raw_value)
+    except json.JSONDecodeError as exc:
+        raise ContractError(f"{context} invalid JSON in retrieval_ids_json: {exc}") from exc
+    if not isinstance(parsed, list) or any(not _is_non_blank_str(item) for item in parsed):
+        raise ContractError(f"{context} retrieval_ids_json must decode to a list of retrieval IDs")
+    if require_non_empty and not parsed:
+        raise ContractError(f"{context} strict membership requires non-empty retrieval_ids_json")
+    if len(set(parsed)) != len(parsed):
+        raise ContractError(f"{context} retrieval_ids_json must not contain duplicate retrieval IDs")
+    return parsed
+
+
+def validate_document_membership_rows(rows: Iterable[dict[str, Any]]) -> None:
+    """Enforce document_memberships PK/provenance/eligibility invariants while keeping historical read compat."""
+    for index, row in enumerate(rows):
+        context = f"document_memberships[{index}]"
+        for field_name in (
+            "membership_id",
+            "raw_blob_sha256",
+            "raw_candidate_id",
+            "source_provenance_status",
+            "membership_status",
+        ):
+            if not _is_non_blank_str(row.get(field_name)):
+                raise ContractError(f"{context} requires non-empty {field_name}")
+
+        strict_flag = row.get("strict_input_eligible")
+        if type(strict_flag) is not bool:
+            raise ContractError(f"{context} strict_input_eligible must be boolean, got {strict_flag!r}")
+
+        _parse_membership_retrieval_ids(
+            row.get("retrieval_ids_json"),
+            context=context,
+            require_non_empty=strict_flag,
+        )
+
+        prov_status = str(row["source_provenance_status"])
+        if strict_flag:
+            if prov_status in _INELIGIBLE_MEMBERSHIP_STATUSES or prov_status.startswith("acquisition_success_v"):
+                raise ContractError(
+                    f"{context} strict membership cannot carry ineligible source_provenance_status={prov_status!r}"
+                )
+        elif prov_status == STRICT_PROVENANCE_STATUS:
+            raise ContractError(
+                f"{context} non-strict membership cannot carry source_provenance_status={STRICT_PROVENANCE_STATUS!r}"
+            )
+
+        body_variant_id = row.get("body_variant_id")
+        exact_cluster_id = row.get("exact_cluster_id")
+        membership_status = row["membership_status"]
+        if body_variant_id is None:
+            if exact_cluster_id is not None:
+                raise ContractError(f"{context} exact_cluster_id must be null when body_variant_id is null")
+            if membership_status == "BODY_EXTRACTED":
+                raise ContractError(f"{context} BODY_EXTRACTED requires non-null body_variant_id")
+        else:
+            if not _is_non_blank_str(body_variant_id):
+                raise ContractError(f"{context} body_variant_id must be a non-empty string when present")
+            if membership_status == "BODY_EXTRACTED" and not _is_non_blank_str(exact_cluster_id):
+                raise ContractError(f"{context} BODY_EXTRACTED requires non-empty exact_cluster_id")
 
 
 def validate_source_registry_rows(rows: Iterable[dict[str, Any]]) -> None:
@@ -944,7 +1020,103 @@ def validate_foreign_keys(table_rows: dict[str, list[dict[str, Any]]]) -> list[s
                 val = row.get(child_col)
                 if val is not None and val not in parent_keys:
                     fk_errors.append(f"{child_table}[{index}].{child_col}='{val}' not found in {parent_table}.{parent_col}")
+    if "document_memberships" in table_rows:
+        if "retrievals" not in table_rows:
+            fk_errors.append("Missing parent table retrievals required by document_memberships.retrieval_ids_json")
+        else:
+            known_retrievals = {
+                row.get("retrieval_id") for row in table_rows["retrievals"] if row.get("retrieval_id") is not None
+            }
+            for index, row in enumerate(table_rows["document_memberships"]):
+                try:
+                    rids = _parse_membership_retrieval_ids(
+                        row.get("retrieval_ids_json"), context=f"document_memberships[{index}]"
+                    )
+                except ContractError as exc:
+                    fk_errors.append(str(exc))
+                    continue
+                for rid in rids:
+                    if rid not in known_retrievals:
+                        fk_errors.append(
+                            f"document_memberships[{index}].retrieval_ids_json='{rid}' not found in retrievals.retrieval_id"
+                        )
     return fk_errors
+
+
+def validate_document_membership_provenance(table_rows: dict[str, list[dict[str, Any]]]) -> list[str]:
+    """Verify end-to-end document_memberships PK, FKs, strict eligibility, and multi-retrieval provenance."""
+    errors: list[str] = []
+    memberships = table_rows.get("document_memberships")
+    if memberships is None:
+        return ["Missing table document_memberships"]
+    try:
+        validate_rows("document_memberships", memberships)
+    except ContractError as exc:
+        errors.append(str(exc))
+        return errors
+
+    errors.extend(
+        validate_foreign_keys({
+            name: table_rows[name]
+            for name in ("document_memberships", "raw_inventory", "retrievals", "body_variants", "document_clusters")
+            if name in table_rows
+        })
+    )
+    for req_parent in ("raw_inventory", "retrievals", "body_variants", "document_clusters"):
+        if req_parent not in table_rows:
+            return errors
+
+    raw_by_cand = {row.get("raw_candidate_id"): row for row in table_rows["raw_inventory"]}
+    raw_by_blob: dict[str, list[dict[str, Any]]] = {}
+    for raw_row in table_rows["raw_inventory"]:
+        blob = raw_row.get("raw_blob_sha256")
+        if blob:
+            raw_by_blob.setdefault(blob, []).append(raw_row)
+
+    ret_by_id = {row.get("retrieval_id"): row for row in table_rows["retrievals"]}
+    rets_by_blob: dict[str, set[str]] = {}
+    for ret_row in table_rows["retrievals"]:
+        blob = ret_row.get("raw_blob_sha256")
+        rid = ret_row.get("retrieval_id")
+        if blob and rid:
+            rets_by_blob.setdefault(blob, set()).add(rid)
+    cluster_by_id = {row.get("cluster_id"): row for row in table_rows["document_clusters"]}
+
+    for index, row in enumerate(memberships):
+        mid = row["membership_id"]
+        blob = row["raw_blob_sha256"]
+        rids = json.loads(row["retrieval_ids_json"])
+        for rid in rids:
+            ret_row = ret_by_id.get(rid)
+            if ret_row is not None and ret_row.get("raw_blob_sha256") != blob:
+                errors.append(f"document_memberships[{index}] ({mid}): RETRIEVAL_BLOB_MISMATCH:{rid}")
+
+        raw_row = raw_by_cand.get(row["raw_candidate_id"])
+        if raw_row is not None and raw_row.get("raw_blob_sha256") != blob:
+            errors.append(
+                f"document_memberships[{index}] ({mid}): CANDIDATE_BLOB_MISMATCH:{row['raw_candidate_id']}"
+            )
+        if row["strict_input_eligible"] is True:
+            if raw_row is None or raw_row.get("strict_input_eligible") is not True or (
+                raw_row.get("source_provenance_status") != STRICT_PROVENANCE_STATUS
+            ):
+                errors.append(f"document_memberships[{index}] ({mid}): RAW_INPUT_NOT_STRICT")
+            if not any(
+                (ret_by_id.get(rid) or {}).get("strict_source_input_eligible") is True
+                for rid in rids
+            ):
+                errors.append(f"document_memberships[{index}] ({mid}): STRICT_MEMBERSHIP_REQUIRES_STRICT_RETRIEVAL")
+            expected_blob_rids = rets_by_blob.get(blob, set())
+            if set(rids) != expected_blob_rids:
+                missing_rids = sorted(expected_blob_rids - set(rids))
+                errors.append(
+                    f"document_memberships[{index}] ({mid}): MISSING_BLOB_RETRIEVAL_PROVENANCE:{missing_rids}"
+                )
+            cid = row.get("exact_cluster_id")
+            if cid is not None and cid in cluster_by_id:
+                if cluster_by_id[cid].get("body_variant_id") != row.get("body_variant_id"):
+                    errors.append(f"document_memberships[{index}] ({mid}): CLUSTER_BODY_VARIANT_MISMATCH:{cid}")
+    return errors
 
 
 def table_from_rows(table_name: str, rows: Iterable[dict[str, Any]]) -> pa.Table:

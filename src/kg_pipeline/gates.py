@@ -12,7 +12,13 @@ from uuid import uuid4
 import pyarrow.parquet as pq
 
 from .baseline import inspect_config_approval, inspect_source_lock
-from .contracts import CONTRACT_VERSION, TABLE_SCHEMAS, validate_foreign_keys, validate_retrieval_rows
+from .contracts import (
+    CONTRACT_VERSION,
+    TABLE_SCHEMAS,
+    validate_document_membership_provenance,
+    validate_foreign_keys,
+    validate_retrieval_rows,
+)
 from .evidence import certify_body_variant_span
 from .hashing import sha256_file, sha256_json, stable_id, utc_now_iso
 from .inventory import (
@@ -282,6 +288,20 @@ def evaluate_gate_a(repo_root: Path, run_id: str) -> dict[str, Any]:
             "PASS" if not fk_errors else "FAIL",
             "all foreign keys resolve" if not fk_errors else f"{len(fk_errors)} FK violations; first: {fk_errors[0]}",
             "tables/",
+        )
+    )
+
+    membership_errors = validate_document_membership_provenance(table_rows)
+    checks.append(
+        _check(
+            "A-012",
+            "PASS" if not membership_errors else "FAIL",
+            (
+                "document_memberships provenance and strict eligibility verified"
+                if not membership_errors
+                else f"{len(membership_errors)} membership provenance violations; first: {membership_errors[0]}"
+            ),
+            "tables/document_memberships.parquet",
         )
     )
 

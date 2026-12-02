@@ -650,6 +650,52 @@ document_memberships:
     - strict_input_eligible
     - membership_status
     - reason
+  columns:
+    membership_id:
+      arrow_type: string
+      nullable: true
+    raw_blob_sha256:
+      arrow_type: string
+      nullable: true
+    raw_candidate_id:
+      arrow_type: string
+      nullable: true
+    body_variant_id:
+      arrow_type: string
+      nullable: true
+    exact_cluster_id:
+      arrow_type: string
+      nullable: true
+    retrieval_ids_json:
+      arrow_type: string
+      nullable: true
+    source_provenance_status:
+      arrow_type: string
+      nullable: true
+    strict_input_eligible:
+      arrow_type: bool
+      nullable: true
+    membership_status:
+      arrow_type: string
+      nullable: true
+    reason:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - membership_id
+  foreign_keys:
+    raw_blob_sha256:
+      - raw_inventory
+      - raw_blob_sha256
+    raw_candidate_id:
+      - raw_inventory
+      - raw_candidate_id
+    body_variant_id:
+      - body_variants
+      - body_variant_id
+    exact_cluster_id:
+      - document_clusters
+      - cluster_id
 
 # =========================================================
 # 8. ADJUDICATION

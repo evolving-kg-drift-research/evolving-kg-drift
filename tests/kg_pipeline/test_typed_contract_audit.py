@@ -8,7 +8,17 @@ import pytest
 import yaml
 
 from kg_pipeline.contract_authority import audit_machine_contract
-from kg_pipeline.contracts import CONTRACT_VERSION, FOREIGN_KEYS, PRIMARY_KEYS, TABLE_SCHEMAS, ContractError, make_row, table_from_rows, validate_foreign_keys
+from kg_pipeline.contracts import (
+    CONTRACT_VERSION,
+    FOREIGN_KEYS,
+    PRIMARY_KEYS,
+    TABLE_SCHEMAS,
+    ContractError,
+    make_row,
+    table_from_rows,
+    validate_document_membership_provenance,
+    validate_foreign_keys,
+)
 from kg_pipeline.evidence import (
     IDENTITY_NORMALIZATION_VERSION,
     NFC_NORMALIZATION_VERSION,
@@ -773,3 +783,167 @@ def test_retrieval_and_source_version_literal_declaration_passes_then_nullabilit
     blocked = audit_machine_contract(tmp_path, ["retrievals", "source_versions"])
     assert blocked["status"] == "BLOCKED"
     assert "NULLABILITY_MISMATCH:retrieval_id" in blocked["tables"][0]["physical_contract"]["issues"]
+
+
+def test_repo_document_memberships_schema_audit_passes_while_document_clusters_stays_blocked():
+    repo_root = Path(__file__).resolve().parents[2]
+    audit = audit_machine_contract(repo_root, ["document_memberships", "document_clusters"])
+    by_table = {entry["table"]: entry for entry in audit["tables"]}
+    assert by_table["document_memberships"]["status"] == "PASS"
+    assert by_table["document_memberships"]["physical_contract"]["status"] == "PASS"
+    assert by_table["document_clusters"]["status"] == "BLOCKED"
+    assert "PHYSICAL_CONTRACT_MISMATCH" in by_table["document_clusters"]["blockers"]
+
+
+def test_document_memberships_contract_checks_pk_fks_strictness_and_multi_retrieval_provenance():
+    import json
+
+    blob_hash = "d" * 64
+    raw_ok = make_row(
+        "raw_inventory",
+        inventory_row_id="inv_ok",
+        raw_candidate_id="raw_ok",
+        raw_kind="RAW_BLOB",
+        relative_path=f"data/raw/stage_4_4/blobs/sha256/{blob_hash[:2]}/{blob_hash}.bin",
+        raw_blob_sha256=blob_hash,
+        filename_sha256=blob_hash,
+        filename_hash_status="MATCH",
+        bytes=120,
+        content_type_detected="text/html",
+        content_type_basis="test",
+        read_status="OK",
+        read_error=None,
+        hash_computed_now=True,
+        historical_hash_evidence_status="VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+        historical_hash_evidence_count=2,
+        source_provenance_status="VERIFIED_ACQUISITION_EVIDENCE",
+        strict_input_eligible=True,
+        unknown_reason=None,
+    )
+    ret_1 = _retrieval(
+        retrieval_id="ret_shared_1",
+        raw_blob_sha256=blob_hash,
+        evidence_locator="line:1",
+    )
+    ret_2 = _retrieval(
+        retrieval_id="ret_shared_2",
+        raw_blob_sha256=blob_hash,
+        evidence_locator="line:2",
+        retrieved_at_real="2026-09-07T06:05:00+00:00",
+        recorded_event_at="2026-09-07T06:05:00+00:00",
+    )
+    bv_row = make_row(
+        "body_variants",
+        body_variant_id="bv_shared",
+        body_text_sha256="e" * 64,
+        body_blob_relative_path="body_blobs/e.txt",
+        parser_version="html_body_extract_v1",
+        parser_fingerprint_sha256="f" * 64,
+        decoder="html",
+        selector="article",
+        text_char_count=120,
+        extraction_status="EXTRACTED",
+        quality_flags_json="[]",
+        normalization_version=IDENTITY_NORMALIZATION_VERSION,
+    )
+    cluster_row = make_row(
+        "document_clusters",
+        cluster_id="cluster_shared",
+        cluster_type="EXACT_BODY",
+        body_variant_id="bv_shared",
+        member_count=1,
+        member_ids_json=json.dumps(["mem_shared"]),
+        dedup_method="NORMALIZED_BODY_SHA256_V1",
+        policy_status="IMPLEMENTED_EXACT_ONLY",
+    )
+    mem_row = make_row(
+        "document_memberships",
+        membership_id="mem_shared",
+        raw_blob_sha256=blob_hash,
+        raw_candidate_id="raw_ok",
+        body_variant_id="bv_shared",
+        exact_cluster_id="cluster_shared",
+        retrieval_ids_json=json.dumps(["ret_shared_1", "ret_shared_2"]),
+        source_provenance_status="VERIFIED_ACQUISITION_EVIDENCE",
+        strict_input_eligible=True,
+        membership_status="BODY_EXTRACTED",
+        reason="No content scope/filter decision was made in Ticket A.",
+    )
+    valid_tables = {
+        "raw_inventory": [raw_ok],
+        "retrievals": [ret_1, ret_2],
+        "body_variants": [bv_row],
+        "document_clusters": [cluster_row],
+        "document_memberships": [mem_row],
+    }
+
+    # Valid multi-retrieval strict membership passes row, FK, and cross-table provenance checks.
+    assert len(table_from_rows("document_memberships", [mem_row]).to_pylist()) == 1
+    assert validate_foreign_keys(valid_tables) == []
+    assert validate_document_membership_provenance(valid_tables) == []
+
+    # Primary key uniqueness enforced.
+    with pytest.raises(ContractError, match="duplicate primary key"):
+        table_from_rows("document_memberships", [mem_row, dict(mem_row)])
+
+    # Strict membership cannot carry ineligible provenance status.
+    with pytest.raises(ContractError, match="source_provenance_status"):
+        table_from_rows(
+            "document_memberships",
+            [{**mem_row, "source_provenance_status": "PARTIAL_ACQUISITION_EVIDENCE"}],
+        )
+
+    # Non-empty unique JSON list required for strict memberships; unresolved non-strict allows [].
+    for bad_rids in ("[]", "not-json", json.dumps(["ret_shared_1", "ret_shared_1"])):
+        with pytest.raises(ContractError, match="retrieval_ids_json"):
+            table_from_rows("document_memberships", [{**mem_row, "retrieval_ids_json": bad_rids}])
+
+    non_strict_unresolved = {
+        **mem_row,
+        "membership_id": "mem_unresolved",
+        "strict_input_eligible": False,
+        "source_provenance_status": "UNRESOLVED_NO_ACQUISITION_EVIDENCE",
+        "retrieval_ids_json": "[]",
+    }
+    assert len(table_from_rows("document_memberships", [non_strict_unresolved]).to_pylist()) == 1
+
+    # BODY_EXTRACTED requires non-null body_variant_id and exact_cluster_id.
+    with pytest.raises(ContractError, match="body_variant_id"):
+        table_from_rows("document_memberships", [{**mem_row, "body_variant_id": None, "exact_cluster_id": None}])
+
+    # FK check catches orphan retrieval ID inside retrieval_ids_json.
+    orphan_rids_tables = {
+        **valid_tables,
+        "document_memberships": [{**mem_row, "retrieval_ids_json": json.dumps(["ret_shared_1", "ret_missing"])}],
+    }
+    assert any("retrieval_ids_json" in err and "ret_missing" in err for err in validate_foreign_keys(orphan_rids_tables))
+
+    # Cross-table provenance catches dropped multi-retrieval provenance and non-strict raw input.
+    dropped_ret_tables = {
+        **valid_tables,
+        "document_memberships": [{**mem_row, "retrieval_ids_json": json.dumps(["ret_shared_1"])}],
+    }
+    assert any("MISSING_BLOB_RETRIEVAL_PROVENANCE" in err for err in validate_document_membership_provenance(dropped_ret_tables))
+
+    adverse_raw_tables = {
+        **valid_tables,
+        "raw_inventory": [{**raw_ok, "strict_input_eligible": False, "source_provenance_status": "PARTIAL_ACQUISITION_EVIDENCE"}],
+    }
+    assert any("RAW_INPUT_NOT_STRICT" in err for err in validate_document_membership_provenance(adverse_raw_tables))
+
+    # M1-DOC-REVIEW-01: swapping raw_candidate_id to a strict candidate from a DIFFERENT blob must be rejected.
+    other_blob_hash = "9" * 64
+    raw_other_strict = {
+        **raw_ok,
+        "inventory_row_id": "inv_other",
+        "raw_candidate_id": "raw_other_strict",
+        "relative_path": f"data/raw/stage_4_4/blobs/sha256/{other_blob_hash[:2]}/{other_blob_hash}.bin",
+        "raw_blob_sha256": other_blob_hash,
+        "filename_sha256": other_blob_hash,
+    }
+    candidate_mismatch_tables = {
+        **valid_tables,
+        "raw_inventory": [raw_ok, raw_other_strict],
+        "document_memberships": [{**mem_row, "raw_candidate_id": "raw_other_strict"}],
+    }
+    assert any("CANDIDATE_BLOB_MISMATCH" in err for err in validate_document_membership_provenance(candidate_mismatch_tables))

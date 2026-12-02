@@ -9,7 +9,7 @@ import pyarrow.parquet as pq
 import pytest
 import yaml
 
-from kg_pipeline.contracts import CONTRACT_VERSION, ContractError
+from kg_pipeline.contracts import CONTRACT_VERSION, ContractError, validate_document_membership_provenance, validate_foreign_keys
 from kg_pipeline.evidence import IDENTITY_NORMALIZATION_VERSION, certify_body_variant_span
 from kg_pipeline.gates import evaluate_gate_a, evaluate_m1_structure, validate_stage_4_4_gate
 from kg_pipeline.hashing import sha256_text
@@ -2078,3 +2078,74 @@ def test_vnexpress_soft404_destination_v1_blocks_pilot_and_preserves_valid_contr
         and "vnexpress_soft404_destination_v1" in str(p["reason"])
         for p in prov_rows
     )
+
+
+def test_document_memberships_end_to_end_contract_excludes_adverse_blobs_and_preserves_multi_retrieval_provenance(
+    tmp_path, blob_writer
+):
+    _write_minimal_sources(tmp_path)
+    _, shared_hash = blob_writer(
+        tmp_path,
+        "<html><body><article><p>" + ("Noi dung hop le duoc thu hai lan cung blob. " * 6) + "</p></article></body></html>",
+    )
+    _, adverse_hash = blob_writer(
+        tmp_path,
+        "<html><body><div>Trang loi 404 HTML khong phai bai bao hop le.</div></body></html>",
+    )
+
+    log_path = tmp_path / "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    records = [
+        {
+            "acquisition_event_id": "acq_shared_1",
+            "payload_sha256": shared_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://vnexpress.net/shared-article-1.html",
+            "final_url": "https://vnexpress.net/shared-article-1.html",
+            "retrieved_at_real": "2026-09-07T06:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        {
+            "acquisition_event_id": "acq_shared_2",
+            "payload_sha256": shared_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://vnexpress.net/shared-article-1.html",
+            "final_url": "https://vnexpress.net/shared-article-1.html",
+            "retrieved_at_real": "2026-09-07T07:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        {
+            "acquisition_event_id": "acq_adverse_only",
+            "payload_sha256": adverse_hash,
+            "source_id": "vnexpress_sohoa",
+            "requested_url": "https://vnexpress.net/missing-page.html",
+            "final_url": "https://vnexpress.net/404.html",
+            "retrieved_at_real": "2026-09-07T08:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+    ]
+    log_path.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+
+    init_run(tmp_path, "doc_mem_contract_run", mode="inventory")
+    run_inventory(tmp_path, "doc_mem_contract_run", verify_inputs=False)
+    run_dir = get_run_dir(tmp_path, "doc_mem_contract_run")
+
+    tables = {
+        name: pq.read_table(run_dir / "tables" / f"{name}.parquet").to_pylist()
+        for name in ("raw_inventory", "retrievals", "body_variants", "document_clusters", "document_memberships")
+    }
+    assert validate_foreign_keys(tables) == []
+    assert validate_document_membership_provenance(tables) == []
+
+    dm_rows = tables["document_memberships"]
+    assert len(dm_rows) == 1
+    assert dm_rows[0]["raw_blob_sha256"] == shared_hash
+    assert dm_rows[0]["strict_input_eligible"] is True
+    assert len(json.loads(dm_rows[0]["retrieval_ids_json"])) == 2
+    assert {r["raw_blob_sha256"] for r in dm_rows} == {shared_hash}
