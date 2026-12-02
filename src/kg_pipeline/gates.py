@@ -357,7 +357,7 @@ def _verify_stage_4_5_locked_inputs(
     manifest: dict[str, Any] | None,
     stage_inputs_ref: dict[str, Any] | None,
     blockers: list[str],
-) -> tuple[dict[str, Any] | None, dict[str, Any] | None, dict[str, dict[str, Any]]]:
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, dict[str, dict[str, Any]], str | None]:
     ref = stage_inputs_ref
     if ref is None:
         ref_path = run_dir / "inputs" / "stage_4_5_inputs.ref.json"
@@ -372,7 +372,7 @@ def _verify_stage_4_5_locked_inputs(
         _add_blocker(blockers, "STAGE_4_5_LOCKED_INPUTS_MISSING")
         _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_MISSING")
         _add_blocker(blockers, "NEAR_DUPLICATE_POLICY_NOT_LOCKED")
-        return None, None, {}
+        return None, None, {}, None
 
     try:
         inputs = read_verified(repo_root, ref)
@@ -380,7 +380,8 @@ def _verify_stage_4_5_locked_inputs(
         _add_blocker(blockers, "STAGE_4_5_LOCKED_INPUTS_INVALID")
         _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_MISSING")
         _add_blocker(blockers, "NEAR_DUPLICATE_POLICY_NOT_LOCKED")
-        return None, None, {}
+        return None, None, {}, None
+    resolved_input_sha = str(ref["sha256"])
 
     expected_manifest_sha = (manifest or {}).get("semantic_sha256")
     if (
@@ -411,7 +412,7 @@ def _verify_stage_4_5_locked_inputs(
     refs = inputs.get("references") if isinstance(inputs, dict) else None
     if not isinstance(refs, dict) or set(refs) != {"dedup_policy", "copy_origin_evidence"}:
         _add_blocker(blockers, "STAGE_4_5_INPUT_REFERENCES_INVALID")
-        return None, None, {}
+        return None, None, {}, resolved_input_sha
 
     locked_policy: dict[str, Any] | None = None
     try:
@@ -497,7 +498,7 @@ def _verify_stage_4_5_locked_inputs(
         _add_blocker(blockers, "COPY_ORIGIN_EVIDENCE_MISSING")
         attested_basis = {}
 
-    return locked_policy, copy_origin, attested_basis
+    return locked_policy, copy_origin, attested_basis, resolved_input_sha
 
 
 def _verify_stage_4_5_tables(
@@ -508,16 +509,16 @@ def _verify_stage_4_5_tables(
     copy_origin: dict[str, Any] | None,
     attested_basis: dict[str, dict[str, Any]],
     blockers: list[str],
-) -> tuple[int, int]:
+) -> tuple[list[str], int, dict[str, Path], str]:
     attested_lineage_rows = 0
-    strict_membership_count = 0
-
     validators = {
         "document_clusters": validate_document_cluster_rows,
         "near_duplicate_candidates": validate_near_duplicate_candidate_rows,
         "lineage_edges": validate_lineage_edge_rows,
     }
     loaded: dict[str, list[dict[str, Any]]] = {}
+    table_paths: dict[str, Path] = {}
+    lineage_table_invalid = False
     for table_name in ("document_memberships", "document_clusters", "near_duplicate_candidates", "lineage_edges"):
         local_path = run_dir / "tables" / f"{table_name}.parquet"
         path: Path | None = local_path if local_path.is_file() else None
@@ -528,6 +529,8 @@ def _verify_stage_4_5_tables(
                 path = None
             except Exception:  # noqa: BLE001 - fail-closed on parent lineage / producer conflicts.
                 _add_blocker(blockers, f"STAGE_4_5_TABLE_INVALID:{table_name}")
+                if table_name == "lineage_edges":
+                    lineage_table_invalid = True
                 continue
         if path is None or not path.is_file():
             continue
@@ -538,12 +541,17 @@ def _verify_stage_4_5_tables(
             if table_name in validators:
                 validators[table_name](rows)
             loaded[table_name] = rows
+            table_paths[table_name] = path
         except Exception:  # noqa: BLE001 - fail-closed on any corrupt or schema-invalid Stage 4.5 table.
             _add_blocker(blockers, f"STAGE_4_5_TABLE_INVALID:{table_name}")
+            if table_name == "lineage_edges":
+                lineage_table_invalid = True
 
-    strict_membership_count = sum(
-        1 for row in loaded.get("document_memberships", []) if row.get("strict_input_eligible") is True
-    )
+    strict_membership_ids = [
+        str(row["membership_id"])
+        for row in loaded.get("document_memberships", [])
+        if row.get("strict_input_eligible") is True and isinstance(row.get("membership_id"), str) and row["membership_id"]
+    ]
 
     for row in loaded.get("near_duplicate_candidates", []):
         pstat = row.get("policy_status")
@@ -569,7 +577,104 @@ def _verify_stage_4_5_tables(
             elif ev_path is not None and ev_path != attested_basis[bref]["path"]:
                 _add_blocker(blockers, "UNVERIFIED_ATTESTED_LINEAGE_EDGE")
 
-    return strict_membership_count, attested_lineage_rows
+    if lineage_table_invalid:
+        lineage_table_state = "INVALID"
+    elif "lineage_edges" not in loaded:
+        lineage_table_state = "NOT_CREATED"
+    elif len(loaded["lineage_edges"]) == 0:
+        lineage_table_state = "EXISTS_EMPTY"
+    else:
+        lineage_table_state = "POPULATED"
+
+    return strict_membership_ids, attested_lineage_rows, table_paths, lineage_table_state
+
+
+def _verify_stage_4_5_execution(
+    repo_root: Path,
+    run_id: str,
+    run_dir: Path,
+    manifest: dict[str, Any] | None,
+    input_manifest_sha256: str | None,
+    input_readiness_status: str,
+    strict_membership_ids: list[str],
+    attested_lineage_rows: int,
+    table_paths: dict[str, Path],
+    lineage_table_state: str,
+    stage_execution_ref: dict[str, Any] | None,
+) -> tuple[str, list[str]]:
+    exec_blockers: list[str] = []
+    ref = stage_execution_ref
+    if ref is None:
+        ref_path = run_dir / "reports" / "stage_4_5_execution.ref.json"
+        if ref_path.is_file():
+            try:
+                loaded_ref = read_json(ref_path)
+                if isinstance(loaded_ref, dict):
+                    ref = loaded_ref
+            except Exception:
+                ref = None
+
+    if not isinstance(ref, dict) or not ref.get("path") or not ref.get("sha256"):
+        if input_readiness_status != "PASS":
+            return "BLOCKED", ["INPUT_READINESS_BLOCKED"]
+        return "NOT_RUN_OR_INCOMPLETE", ["STAGE_4_5_EXECUTION_RECORD_MISSING"]
+
+    if input_readiness_status != "PASS":
+        _add_blocker(exec_blockers, "INPUT_READINESS_BLOCKED")
+
+    try:
+        exec_payload = read_verified(repo_root, ref)
+    except (RebuildBlocked, OSError, ValueError):
+        _add_blocker(exec_blockers, "STAGE_4_5_EXECUTION_RECORD_INVALID")
+        return "BLOCKED", exec_blockers
+
+    expected_manifest_sha = (manifest or {}).get("semantic_sha256")
+    if (
+        not isinstance(exec_payload, dict)
+        or manifest is None
+        or not input_manifest_sha256
+        or exec_payload.get("run_id") != run_id
+        or exec_payload.get("stage") != "4.5"
+        or exec_payload.get("status") != "COMPLETE"
+        or exec_payload.get("run_manifest_sha256") != expected_manifest_sha
+        or exec_payload.get("input_manifest_sha256") != input_manifest_sha256
+    ):
+        _add_blocker(exec_blockers, "EXECUTION_RECORD_INVALID_OR_SCOPE_MISMATCH")
+
+    evaluated_ids = exec_payload.get("evaluated_membership_ids") if isinstance(exec_payload, dict) else None
+    if (
+        not strict_membership_ids
+        or not isinstance(evaluated_ids, list)
+        or any(not isinstance(mid, str) or not mid for mid in evaluated_ids)
+        or len(set(evaluated_ids)) != len(evaluated_ids)
+        or set(evaluated_ids) != set(strict_membership_ids)
+    ):
+        _add_blocker(exec_blockers, "EXECUTION_MEMBERSHIP_COVERAGE_MISMATCH")
+
+    if exec_payload.get("attested_edge_count") != attested_lineage_rows:
+        _add_blocker(exec_blockers, "EXECUTION_LINEAGE_COUNT_MISMATCH")
+
+    required_outputs = ("document_clusters", "near_duplicate_candidates", "lineage_edges")
+    out_refs = exec_payload.get("output_artifacts") if isinstance(exec_payload, dict) else None
+    if lineage_table_state == "NOT_CREATED" or not isinstance(out_refs, dict):
+        _add_blocker(exec_blockers, "EXECUTION_OUTPUT_ARTIFACT_INVALID")
+    else:
+        for table_name in required_outputs:
+            actual_path = table_paths.get(table_name)
+            art_ref = out_refs.get(table_name)
+            if actual_path is None or not isinstance(art_ref, dict):
+                _add_blocker(exec_blockers, "EXECUTION_OUTPUT_ARTIFACT_INVALID")
+                continue
+            try:
+                verified_out = verified_path(repo_root, art_ref)
+                if verified_out.resolve() != actual_path.resolve():
+                    _add_blocker(exec_blockers, "EXECUTION_OUTPUT_ARTIFACT_INVALID")
+            except (RebuildBlocked, OSError, ValueError):
+                _add_blocker(exec_blockers, "EXECUTION_OUTPUT_ARTIFACT_INVALID")
+
+    if exec_blockers:
+        return "BLOCKED", exec_blockers
+    return "PASS", []
 
 
 def evaluate_stage_4_5_readiness(
@@ -577,6 +682,7 @@ def evaluate_stage_4_5_readiness(
     run_id: str,
     *,
     stage_inputs_ref: dict[str, Any] | None = None,
+    stage_execution_ref: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Separate schema compliance, locked Stage 4.5 input readiness, and execution coverage verification."""
     run_dir = get_run_dir(repo_root, run_id)
@@ -606,7 +712,7 @@ def evaluate_stage_4_5_readiness(
         manifest = None
         _add_blocker(evidence_blockers, "RUN_MANIFEST_INVALID_OR_MISSING")
 
-    locked_policy, copy_origin, attested_basis = _verify_stage_4_5_locked_inputs(
+    locked_policy, copy_origin, attested_basis, input_manifest_sha256 = _verify_stage_4_5_locked_inputs(
         repo_root,
         run_id,
         run_dir,
@@ -614,7 +720,7 @@ def evaluate_stage_4_5_readiness(
         stage_inputs_ref,
         evidence_blockers,
     )
-    strict_membership_count, attested_lineage_rows = _verify_stage_4_5_tables(
+    strict_membership_ids, attested_lineage_rows, table_paths, lineage_table_state = _verify_stage_4_5_tables(
         repo_root,
         run_id,
         run_dir,
@@ -628,17 +734,19 @@ def evaluate_stage_4_5_readiness(
     evidence_status = "PASS" if not evidence_blockers else "BLOCKED"
     overall_status = input_readiness_status
 
-    if input_readiness_status != "PASS":
-        execution_verification_status = "BLOCKED"
-    elif (
-        copy_origin is not None
-        and copy_origin.get("coverage_status") == "COMPLETE"
-        and copy_origin.get("evaluated_member_count") == strict_membership_count
-        and copy_origin.get("attested_edge_count") == attested_lineage_rows
-    ):
-        execution_verification_status = "PASS"
-    else:
-        execution_verification_status = "NOT_RUN_OR_INCOMPLETE"
+    execution_verification_status, execution_blockers = _verify_stage_4_5_execution(
+        repo_root,
+        run_id,
+        run_dir,
+        manifest,
+        input_manifest_sha256,
+        input_readiness_status,
+        strict_membership_ids,
+        attested_lineage_rows,
+        table_paths,
+        lineage_table_state,
+        stage_execution_ref,
+    )
 
     blocker_guidance = dict(GATE_A_BLOCKER_REMEDIATION)
     for check in gate_a.get("checks", []):
@@ -653,9 +761,11 @@ def evaluate_stage_4_5_readiness(
         "input_readiness_status": input_readiness_status,
         "evidence_status": evidence_status,
         "execution_verification_status": execution_verification_status,
+        "execution_blockers": execution_blockers,
+        "lineage_table_state": lineage_table_state,
         "zero_attested_edges_implies_independence": False,
         "attested_lineage_edge_count": attested_lineage_rows,
-        "strict_membership_count": strict_membership_count,
+        "strict_membership_count": len(strict_membership_ids),
         "gate_a_status": gate_a_status,
         "contract_tables": list(STAGE_4_5_CONTRACT_TABLES),
         "schema_audit": schema_audit,

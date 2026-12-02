@@ -101,9 +101,7 @@ def _setup_stage_4_5_lock(
     evidence_items: dict[str, dict],
     policy_run_id: str | None = None,
     evidence_run_id: str | None = None,
-    coverage_status: str = "NOT_RUN",
-    evaluated_member_count: int = 0,
-    attested_edge_count: int = 0,
+    extra_evidence_fields: dict | None = None,
 ) -> dict[str, str]:
     from kg_pipeline.hashing import sha256_file
     from kg_pipeline.run import load_run_manifest
@@ -127,10 +125,8 @@ def _setup_stage_4_5_lock(
         "run_id": evidence_run_id or run_id,
         "run_manifest_sha256": manifest["semantic_sha256"],
         "rule_version": "lineage_evidence_v1",
-        "coverage_status": coverage_status,
-        "evaluated_member_count": evaluated_member_count,
-        "attested_edge_count": attested_edge_count,
         "evidence_items": evidence_items,
+        **(extra_evidence_fields or {}),
     }
     ev_path.write_text(json.dumps(ev_payload), encoding="utf-8")
 
@@ -179,10 +175,59 @@ def _setup_stage_4_5_lock(
     return ref_obj
 
 
+def _write_stage_4_5_execution_record(
+    repo_root: Path,
+    run_id: str,
+    input_manifest_sha256: str,
+    *,
+    evaluated_membership_ids: list[str],
+    attested_edge_count: int,
+    status: str = "COMPLETE",
+    output_overrides: dict[str, dict[str, str]] | None = None,
+) -> dict[str, str]:
+    from kg_pipeline.hashing import sha256_file
+    from kg_pipeline.run import load_run_manifest
+
+    manifest = load_run_manifest(repo_root, run_id, check_workspace=False)
+    run_dir = get_run_dir(repo_root, run_id)
+    reports_dir = run_dir / "reports"
+    reports_dir.mkdir(parents=True, exist_ok=True)
+
+    outputs: dict[str, dict[str, str]] = {}
+    for table_name in ("document_clusters", "near_duplicate_candidates", "lineage_edges"):
+        tpath = run_dir / "tables" / f"{table_name}.parquet"
+        if tpath.is_file():
+            outputs[table_name] = {
+                "path": tpath.relative_to(repo_root).as_posix(),
+                "sha256": sha256_file(tpath),
+            }
+    if output_overrides is not None:
+        outputs.update(output_overrides)
+
+    exec_path = reports_dir / "stage_4_5_execution.json"
+    exec_payload = {
+        "run_id": run_id,
+        "stage": "4.5",
+        "status": status,
+        "run_manifest_sha256": manifest["semantic_sha256"],
+        "input_manifest_sha256": input_manifest_sha256,
+        "evaluated_membership_ids": evaluated_membership_ids,
+        "attested_edge_count": attested_edge_count,
+        "output_artifacts": outputs,
+    }
+    exec_path.write_text(json.dumps(exec_payload), encoding="utf-8")
+    exec_ref = {
+        "path": exec_path.relative_to(repo_root).as_posix(),
+        "sha256": sha256_file(exec_path),
+    }
+    (reports_dir / "stage_4_5_execution.ref.json").write_text(json.dumps(exec_ref), encoding="utf-8")
+    return exec_ref
+
+
 def _rewrite_table_with_manifest(run_dir: Path, table_name: str, rows: list[dict]) -> None:
     path = run_dir / "tables" / f"{table_name}.parquet"
-    path.unlink()
-    path.with_suffix(".parquet.manifest.json").unlink()
+    path.unlink(missing_ok=True)
+    path.with_suffix(".parquet.manifest.json").unlink(missing_ok=True)
     write_parquet_immutable(path, table_name, rows)
 
 
@@ -305,9 +350,6 @@ def test_stage_4_5_readiness_blocks_label_only_tampered_cross_run_and_partial_ro
                 "artifact_ref": {"path": good_ev_rel, "sha256": good_ev_sha},
             }
         },
-        coverage_status="COMPLETE",
-        evaluated_member_count=1,
-        attested_edge_count=1,
     )
     _rewrite_table_with_manifest(
         run_dir,
@@ -349,10 +391,16 @@ def test_stage_4_5_readiness_blocks_label_only_tampered_cross_run_and_partial_ro
     assert partial_bad["status"] == "BLOCKED"
     assert "UNVERIFIED_ATTESTED_LINEAGE_EDGE" in partial_bad["evidence_blockers"]
 
-    # 4. Empty lineage_edges separates pre-run readiness from completion verification:
-    _rewrite_table_with_manifest(run_dir, "lineage_edges", [])
-    # 4a. Before Stage 4.5 completes (coverage_status="NOT_RUN"): ready to RUN, NOT completed!
-    _setup_stage_4_5_lock(
+    # 4. Empty / uncreated lineage_edges separates input readiness from execution verification:
+    mem_rows = pq.read_table(run_dir / "tables" / "document_memberships.parquet").to_pylist()
+    strict_mids = [r["membership_id"] for r in mem_rows if r.get("strict_input_eligible") is True]
+    assert len(strict_mids) == 1
+
+    # 4a. Input packet fraudulently asserting COMPLETE/0/0 with NO output tables -> NEVER execution PASS!
+    for tbl in ("document_clusters", "near_duplicate_candidates", "lineage_edges"):
+        (run_dir / "tables" / f"{tbl}.parquet").unlink()
+        (run_dir / "tables" / f"{tbl}.parquet.manifest.json").unlink()
+    locked_ref_00 = _setup_stage_4_5_lock(
         tmp_path,
         "s45_verify_run",
         evidence_items={
@@ -361,32 +409,118 @@ def test_stage_4_5_readiness_blocks_label_only_tampered_cross_run_and_partial_ro
                 "artifact_ref": {"path": good_ev_rel, "sha256": good_ev_sha},
             }
         },
-        coverage_status="NOT_RUN",
-        evaluated_member_count=0,
+        extra_evidence_fields={
+            "coverage_status": "COMPLETE",
+            "evaluated_member_count": 0,
+            "attested_edge_count": 0,
+        },
+    )
+    no_output_res = evaluate_stage_4_5_readiness(tmp_path, "s45_verify_run")
+    assert no_output_res["input_readiness_status"] == "PASS"
+    assert no_output_res["execution_verification_status"] == "NOT_RUN_OR_INCOMPLETE"
+    assert no_output_res["lineage_table_state"] == "NOT_CREATED"
+    assert no_output_res["zero_attested_edges_implies_independence"] is False
+
+    # Even if an execution record claims COMPLETE with 0/0 while outputs are absent -> BLOCKED!
+    _write_stage_4_5_execution_record(
+        tmp_path,
+        "s45_verify_run",
+        locked_ref_00["sha256"],
+        evaluated_membership_ids=[],
         attested_edge_count=0,
     )
-    empty_prer = evaluate_stage_4_5_readiness(tmp_path, "s45_verify_run")
-    assert empty_prer["input_readiness_status"] == "PASS"
-    assert empty_prer["status"] == "PASS"
-    assert empty_prer["execution_verification_status"] == "NOT_RUN_OR_INCOMPLETE"
-    assert empty_prer["zero_attested_edges_implies_independence"] is False
+    fake_complete_no_out = evaluate_stage_4_5_readiness(tmp_path, "s45_verify_run")
+    assert fake_complete_no_out["execution_verification_status"] == "BLOCKED"
+    assert "EXECUTION_OUTPUT_ARTIFACT_INVALID" in fake_complete_no_out["execution_blockers"]
 
-    # 4b. After full coverage over 1 strict membership with 0 attested edges: both ready & execution PASS,
-    #     and zero_attested_edges_implies_independence stays False.
-    _setup_stage_4_5_lock(
+    # Restore valid cluster + near_dup + existing empty lineage_edges tables.
+    _rewrite_table_with_manifest(run_dir, "lineage_edges", [])
+    # Rebuild clusters and near_dups cleanly from current valid inventory rows by copying a minimal valid row.
+    from kg_pipeline.contracts import make_row as _mk
+
+    bv_rows = pq.read_table(run_dir / "tables" / "body_variants.parquet").to_pylist()
+    write_parquet_immutable(
+        run_dir / "tables" / "document_clusters.parquet",
+        "document_clusters",
+        [
+            _mk(
+                "document_clusters",
+                cluster_id=mem_rows[0]["exact_cluster_id"],
+                cluster_type="EXACT_BODY",
+                body_variant_id=bv_rows[0]["body_variant_id"],
+                canonical_document_id=strict_mids[0],
+                canonical_selection_rule="MIN_LEX_MEMBERSHIP_ID_V1",
+                member_count=1,
+                member_ids_json=json.dumps(strict_mids),
+                dedup_method="NORMALIZED_BODY_SHA256_V1",
+                dedup_score=None,
+                algorithm_version="exact_body_sha256_v1",
+                policy_status="IMPLEMENTED_EXACT_ONLY",
+            )
+        ],
+    )
+    write_parquet_immutable(
+        run_dir / "tables" / "near_duplicate_candidates.parquet",
+        "near_duplicate_candidates",
+        [
+            _mk(
+                "near_duplicate_candidates",
+                candidate_id="cand_exact_only",
+                left_body_variant_id=None,
+                right_body_variant_id=None,
+                similarity_method=None,
+                similarity_score=None,
+                algorithm_version="EXACT_ONLY_STAGE_A_V1",
+                candidate_generation_status="NOT_RUN_BY_FROZEN_STAGE_A_POLICY",
+                merge_decision="NOT_APPLICABLE",
+                basis_ref=None,
+                reason="Exact only",
+                policy_status="VERSIONED_EXACT_ONLY_STAGE_A",
+            )
+        ],
+    )
+
+    # 4b. Matching membership count (len == 1) but WRONG membership ID set -> BLOCKED!
+    _write_stage_4_5_execution_record(
         tmp_path,
         "s45_verify_run",
-        evidence_items={
-            "basis_good": {
-                "run_id": "s45_verify_run",
-                "artifact_ref": {"path": good_ev_rel, "sha256": good_ev_sha},
+        locked_ref_00["sha256"],
+        evaluated_membership_ids=["mem_wrong_identity"],
+        attested_edge_count=0,
+    )
+    wrong_set_res = evaluate_stage_4_5_readiness(tmp_path, "s45_verify_run")
+    assert wrong_set_res["execution_verification_status"] == "BLOCKED"
+    assert "EXECUTION_MEMBERSHIP_COVERAGE_MISMATCH" in wrong_set_res["execution_blockers"]
+
+    # 4c. Wrong SHA-256 output artifact hash -> BLOCKED!
+    _write_stage_4_5_execution_record(
+        tmp_path,
+        "s45_verify_run",
+        locked_ref_00["sha256"],
+        evaluated_membership_ids=strict_mids,
+        attested_edge_count=0,
+        output_overrides={
+            "lineage_edges": {
+                "path": "runs/s45_verify_run/tables/lineage_edges.parquet",
+                "sha256": "0" * 64,
             }
         },
-        coverage_status="COMPLETE",
-        evaluated_member_count=1,
+    )
+    bad_hash_res = evaluate_stage_4_5_readiness(tmp_path, "s45_verify_run")
+    assert bad_hash_res["execution_verification_status"] == "BLOCKED"
+    assert "EXECUTION_OUTPUT_ARTIFACT_INVALID" in bad_hash_res["execution_blockers"]
+
+    # 4d. Valid separate execution record bound to run + inputs + verified outputs + full membership set,
+    #     with existing empty lineage_edges -> execution PASS, EXISTS_EMPTY, and zero edges != independence.
+    _write_stage_4_5_execution_record(
+        tmp_path,
+        "s45_verify_run",
+        locked_ref_00["sha256"],
+        evaluated_membership_ids=strict_mids,
         attested_edge_count=0,
     )
     empty_done = evaluate_stage_4_5_readiness(tmp_path, "s45_verify_run")
     assert empty_done["input_readiness_status"] == "PASS"
     assert empty_done["execution_verification_status"] == "PASS"
+    assert empty_done["lineage_table_state"] == "EXISTS_EMPTY"
     assert empty_done["zero_attested_edges_implies_independence"] is False
