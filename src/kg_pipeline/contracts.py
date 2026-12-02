@@ -159,17 +159,26 @@ TABLE_SCHEMAS: dict[str, pa.Schema] = {
         ("cluster_id", S),
         ("cluster_type", S),
         ("body_variant_id", S),
+        ("canonical_document_id", S),
+        ("canonical_selection_rule", S),
         ("member_count", INT64),
         ("member_ids_json", S),
         ("dedup_method", S),
+        ("dedup_score", F64),
+        ("algorithm_version", S),
         ("policy_status", S),
     ),
     "lineage_edges": _schema(
         ("lineage_edge_id", S),
         ("from_source_version_id", S),
         ("to_source_version_id", S),
+        ("source_lineage_group_id", S),
+        ("upstream_origin_id", S),
         ("relation_type", S),
+        ("is_syndicated_copy", B),
         ("evidence_status", S),
+        ("basis_ref", S),
+        ("rule_version", S),
         ("reason", S),
         ("evidence_path", S),
     ),
@@ -198,7 +207,12 @@ TABLE_SCHEMAS: dict[str, pa.Schema] = {
         ("candidate_id", S),
         ("left_body_variant_id", S),
         ("right_body_variant_id", S),
+        ("similarity_method", S),
+        ("similarity_score", F64),
+        ("algorithm_version", S),
         ("candidate_generation_status", S),
+        ("merge_decision", S),
+        ("basis_ref", S),
         ("reason", S),
         ("policy_status", S),
     ),
@@ -428,7 +442,10 @@ FOREIGN_KEYS: dict[str, dict[str, tuple[str, str]]] = {
         "body_variant_id": ("body_variants", "body_variant_id"),
         "exact_cluster_id": ("document_clusters", "cluster_id"),
     },
-    "document_clusters": {"body_variant_id": ("body_variants", "body_variant_id")},
+    "document_clusters": {
+        "body_variant_id": ("body_variants", "body_variant_id"),
+        "canonical_document_id": ("document_memberships", "membership_id"),
+    },
     "lineage_edges": {
         "from_source_version_id": ("source_versions", "source_version_id"),
         "to_source_version_id": ("source_versions", "source_version_id"),
@@ -552,6 +569,12 @@ def validate_rows(table_name: str, rows: Iterable[dict[str, Any]]) -> list[dict[
         validate_body_variant_rows(normalized)
     if table_name == "document_memberships":
         validate_document_membership_rows(normalized)
+    if table_name == "document_clusters":
+        validate_document_cluster_rows(normalized)
+    if table_name == "near_duplicate_candidates":
+        validate_near_duplicate_candidate_rows(normalized)
+    if table_name == "lineage_edges":
+        validate_lineage_edge_rows(normalized)
     if table_name == "extracted_claims":
         validate_extracted_claim_rows(normalized)
     if table_name == "fact_versions":
@@ -714,6 +737,182 @@ def validate_document_membership_rows(rows: Iterable[dict[str, Any]]) -> None:
                 raise ContractError(f"{context} body_variant_id must be a non-empty string when present")
             if membership_status == "BODY_EXTRACTED" and not _is_non_blank_str(exact_cluster_id):
                 raise ContractError(f"{context} BODY_EXTRACTED requires non-empty exact_cluster_id")
+
+
+def validate_document_cluster_rows(
+    rows: Iterable[dict[str, Any]],
+    *,
+    allow_historical: bool = False,
+) -> None:
+    """Enforce technical exact-body clustering, deterministic canonical member, and algorithm_version."""
+    for index, row in enumerate(rows):
+        context = f"document_clusters[{index}]"
+        for field_name in ("cluster_id", "cluster_type", "body_variant_id", "dedup_method", "policy_status"):
+            if not _is_non_blank_str(row.get(field_name)):
+                raise ContractError(f"{context} requires non-empty {field_name}")
+
+        member_count = row.get("member_count")
+        if type(member_count) is not int or member_count < 1:
+            raise ContractError(f"{context} member_count must be positive integer, got {member_count!r}")
+        raw_members = row.get("member_ids_json")
+        if not _is_non_blank_str(raw_members):
+            raise ContractError(f"{context} requires non-empty member_ids_json")
+        try:
+            member_ids = json.loads(raw_members)
+        except json.JSONDecodeError as exc:
+            raise ContractError(f"{context} invalid member_ids_json: {exc}") from exc
+        if (
+            not isinstance(member_ids, list)
+            or len(member_ids) != member_count
+            or len(set(member_ids)) != len(member_ids)
+            or any(not _is_non_blank_str(mid) for mid in member_ids)
+        ):
+            raise ContractError(f"{context} member_ids_json must match member_count unique non-empty ids")
+
+        canonical_id = row.get("canonical_document_id")
+        canonical_rule = row.get("canonical_selection_rule")
+        algorithm_version = row.get("algorithm_version")
+        dedup_score = row.get("dedup_score")
+
+        if not allow_historical:
+            for field_name in ("canonical_document_id", "canonical_selection_rule", "algorithm_version"):
+                if not _is_non_blank_str(row.get(field_name)):
+                    raise ContractError(f"{context} requires non-empty {field_name}")
+        else:
+            if canonical_id is not None and not _is_non_blank_str(canonical_id):
+                raise ContractError(f"{context} canonical_document_id must be a non-empty string when present")
+            if algorithm_version is not None and not _is_non_blank_str(algorithm_version):
+                raise ContractError(f"{context} algorithm_version must be a non-empty string when present")
+
+        if _is_non_blank_str(canonical_id):
+            if canonical_id not in member_ids:
+                raise ContractError(
+                    f"{context} canonical_document_id={canonical_id!r} must belong to member_ids_json"
+                )
+            if canonical_rule == "MIN_LEX_MEMBERSHIP_ID_V1" and canonical_id != min(member_ids):
+                raise ContractError(
+                    f"{context} canonical_document_id={canonical_id!r} violates MIN_LEX_MEMBERSHIP_ID_V1"
+                )
+
+        if dedup_score is not None:
+            if type(dedup_score) is bool or not isinstance(dedup_score, (int, float)) or not math.isfinite(float(dedup_score)):
+                raise ContractError(f"{context} dedup_score must be finite float or null, got {dedup_score!r}")
+            if not (0.0 <= float(dedup_score) <= 1.0):
+                raise ContractError(f"{context} dedup_score must be within [0.0, 1.0], got {dedup_score!r}")
+            if row.get("cluster_type") == "EXACT_BODY" and row.get("dedup_method") == "NORMALIZED_BODY_SHA256_V1":
+                raise ContractError(f"{context} EXACT_BODY SHA-256 cluster must leave dedup_score=null")
+
+
+def validate_near_duplicate_candidate_rows(
+    rows: Iterable[dict[str, Any]],
+    *,
+    allow_historical: bool = False,
+) -> None:
+    """Ensure near-duplicate similarity scores stay candidate evidence only unless locked Stage 4.5 policy + basis_ref exist."""
+    allowed_decisions = {"NOT_APPLICABLE", "NO_AUTO_MERGE", "MERGED"}
+    for index, row in enumerate(rows):
+        context = f"near_duplicate_candidates[{index}]"
+        for field_name in ("candidate_id", "candidate_generation_status", "reason", "policy_status"):
+            if not _is_non_blank_str(row.get(field_name)):
+                raise ContractError(f"{context} requires non-empty {field_name}")
+
+        left_id = row.get("left_body_variant_id")
+        right_id = row.get("right_body_variant_id")
+        if left_id is not None and not _is_non_blank_str(left_id):
+            raise ContractError(f"{context} left_body_variant_id must be non-empty or null")
+        if right_id is not None and not _is_non_blank_str(right_id):
+            raise ContractError(f"{context} right_body_variant_id must be non-empty or null")
+        if left_id is not None and right_id is not None and left_id == right_id:
+            raise ContractError(f"{context} self-comparison is forbidden for body_variant_id={left_id!r}")
+
+        has_modern_cols = "algorithm_version" in row or "merge_decision" in row
+        if not allow_historical or has_modern_cols:
+            if not _is_non_blank_str(row.get("algorithm_version")):
+                raise ContractError(f"{context} requires non-empty algorithm_version")
+            merge_decision = row.get("merge_decision")
+            if merge_decision not in allowed_decisions:
+                raise ContractError(
+                    f"{context} merge_decision must be one of {sorted(allowed_decisions)}, got {merge_decision!r}"
+                )
+        else:
+            merge_decision = row.get("merge_decision")
+
+        score = row.get("similarity_score")
+        if score is not None:
+            if type(score) is bool or not isinstance(score, (int, float)) or not math.isfinite(float(score)):
+                raise ContractError(f"{context} similarity_score must be finite float or null, got {score!r}")
+            if not (0.0 <= float(score) <= 1.0):
+                raise ContractError(f"{context} similarity_score must be within [0.0, 1.0], got {score!r}")
+            if not _is_non_blank_str(row.get("similarity_method")):
+                raise ContractError(f"{context} requires similarity_method when similarity_score is set")
+
+        if merge_decision == "MERGED":
+            if row.get("policy_status") != "STAGE_4_5_LOCKED_POLICY":
+                raise ContractError(
+                    f"{context} merge_decision='MERGED' requires policy_status='STAGE_4_5_LOCKED_POLICY'"
+                )
+            if not _is_non_blank_str(row.get("basis_ref")) or not _is_non_blank_str(row.get("algorithm_version")):
+                raise ContractError(
+                    f"{context} merge_decision='MERGED' requires non-empty algorithm_version and basis_ref"
+                )
+            if left_id is None or right_id is None:
+                raise ContractError(f"{context} merge_decision='MERGED' requires both body_variant_id endpoints")
+
+
+def validate_lineage_edge_rows(
+    rows: Iterable[dict[str, Any]],
+    *,
+    allow_historical: bool = False,
+) -> None:
+    """Enforce evidence-backed basis_ref on lineage/syndication assertions; unresolved edges remain UNKNOWN."""
+    allowed_statuses = {"ATTESTED", "UNKNOWN", "UNRESOLVED"}
+    for index, row in enumerate(rows):
+        context = f"lineage_edges[{index}]"
+        for field_name in ("lineage_edge_id", "from_source_version_id", "relation_type", "evidence_status", "reason"):
+            if not _is_non_blank_str(row.get(field_name)):
+                raise ContractError(f"{context} requires non-empty {field_name}")
+
+        from_sv = row["from_source_version_id"]
+        to_sv = row.get("to_source_version_id")
+        if to_sv is not None and not _is_non_blank_str(to_sv):
+            raise ContractError(f"{context} to_source_version_id must be non-empty string or null")
+        if to_sv is not None and from_sv == to_sv:
+            raise ContractError(f"{context} self-loop lineage edge is forbidden ({from_sv})")
+
+        ev_status = row["evidence_status"]
+        if ev_status not in allowed_statuses:
+            raise ContractError(
+                f"{context} evidence_status must be one of {sorted(allowed_statuses)}, got {ev_status!r}"
+            )
+        is_synd = row.get("is_syndicated_copy")
+        if is_synd is not None and type(is_synd) is not bool:
+            raise ContractError(f"{context} is_syndicated_copy must be bool or null, got {is_synd!r}")
+
+        lgroup = row.get("source_lineage_group_id")
+        upstream = row.get("upstream_origin_id")
+        if lgroup is not None and not _is_non_blank_str(lgroup):
+            raise ContractError(f"{context} source_lineage_group_id must be non-empty or null")
+        if upstream is not None and not _is_non_blank_str(upstream):
+            raise ContractError(f"{context} upstream_origin_id must be non-empty or null")
+
+        claims_lineage = (
+            ev_status == "ATTESTED"
+            or lgroup is not None
+            or upstream is not None
+            or is_synd is True
+            or row["relation_type"] != "UNRESOLVED_UNKNOWN"
+        )
+        if claims_lineage:
+            if ev_status != "ATTESTED":
+                raise ContractError(
+                    f"{context} lineage/syndication assertion requires evidence_status='ATTESTED', got {ev_status!r}"
+                )
+            if not _is_non_blank_str(row.get("basis_ref")) or not _is_non_blank_str(row.get("rule_version")):
+                raise ContractError(
+                    f"{context} ATTESTED lineage edge requires non-empty basis_ref and rule_version"
+                )
+        elif not allow_historical and not _is_non_blank_str(row.get("rule_version")):
+            raise ContractError(f"{context} requires non-empty rule_version")
 
 
 def validate_source_registry_rows(rows: Iterable[dict[str, Any]]) -> None:
@@ -1114,8 +1313,20 @@ def validate_document_membership_provenance(table_rows: dict[str, list[dict[str,
                 )
             cid = row.get("exact_cluster_id")
             if cid is not None and cid in cluster_by_id:
-                if cluster_by_id[cid].get("body_variant_id") != row.get("body_variant_id"):
+                cluster_row = cluster_by_id[cid]
+                if cluster_row.get("body_variant_id") != row.get("body_variant_id"):
                     errors.append(f"document_memberships[{index}] ({mid}): CLUSTER_BODY_VARIANT_MISMATCH:{cid}")
+                raw_mids = cluster_row.get("member_ids_json")
+                if _is_non_blank_str(raw_mids):
+                    try:
+                        cluster_mids = set(json.loads(raw_mids))
+                    except json.JSONDecodeError:
+                        cluster_mids = set()
+                    if mid not in cluster_mids:
+                        errors.append(f"document_memberships[{index}] ({mid}): MISSING_FROM_CLUSTER_MEMBERS:{cid}")
+                    canon_id = cluster_row.get("canonical_document_id")
+                    if canon_id is not None and canon_id not in cluster_mids:
+                        errors.append(f"document_clusters ({cid}): CANONICAL_MEMBER_NOT_IN_CLUSTER:{canon_id}")
     return errors
 
 

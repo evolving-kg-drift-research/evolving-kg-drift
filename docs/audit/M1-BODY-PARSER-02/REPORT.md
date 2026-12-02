@@ -4,7 +4,7 @@
 - **Nhánh:** `codex/x1-data-pilot` (commit nền `f34a7b4b6bab9775029f4a39f6af751edb55f727`)
 - **Workspace cô lập:** `outputs/m1_body_parser_02/workspace` (`run_id = m1_body_parser_02`)
 - **Ngân sách mạng:** `0` request mạng (`network_requests: 0`)
-- **Trạng thái (`AGENTS.md §5.1`):** **`EXECUTED / VERIFIED`** trong phạm vi inventory với văn bản mới trên đúng đầu vào khóa của `replay-02`; giữ nguyên đóng `Stage 4.5` extraction, `document_clusters` policy (`BLOCKED`), `Gate A` (`FAIL`), `audit-schema` (`BLOCKED`), `G1/G2`, `Stage 4.10` (`304/319` Dev), `Stage 4.11+`, `v3.1`, `replay-01`, `replay-02` và `data/locked_test/`.
+- **Trạng thái (`AGENTS.md §5.1`):** **`EXECUTED / VERIFIED`** trong phạm vi inventory với văn bản mới trên đúng đầu vào khóa của `replay-02`; giữ nguyên đóng `Stage 4.5` (clustering/source lineage), `Stage 4.9` (trích xuất quan hệ), `document_clusters` policy (`BLOCKED`), `Gate A` (`FAIL`), `audit-schema` (`BLOCKED`), `G1/G2`, `Stage 4.10` (`304/319` Dev), `Stage 4.11+`, `v3.1`, `replay-01`, `replay-02` và `data/locked_test/`.
 
 ---
 

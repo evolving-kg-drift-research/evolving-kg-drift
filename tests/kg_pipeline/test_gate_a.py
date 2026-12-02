@@ -5,7 +5,7 @@ import json
 import pyarrow.parquet as pq
 
 from kg_pipeline.cli import main
-from kg_pipeline.gates import evaluate_gate_a
+from kg_pipeline.gates import evaluate_gate_a, evaluate_stage_4_5_readiness
 from kg_pipeline.inventory import run_inventory
 from kg_pipeline.run import get_run_dir, init_run
 from kg_pipeline.storage import write_parquet_immutable
@@ -65,3 +65,24 @@ def test_gate_a_fails_when_membership_drops_shared_blob_retrieval_provenance(
     assert a012["status"] == "FAIL"
     assert "MISSING_BLOB_RETRIEVAL_PROVENANCE" in a012["detail"]
     assert main(["--repo-root", str(tmp_path), "verify", "--run", "gate_a_mem_prov", "--gate", "A"]) == 2
+
+
+def test_evaluate_stage_4_5_readiness_separates_schema_match_from_evidence_and_keeps_gate_a_strict(
+    tmp_path, blob_writer, acquisition_log_writer
+):
+    _, digest = blob_writer(tmp_path, "Stage 4.5 readiness separation fixture body. " * 6)
+    acquisition_log_writer(tmp_path, digest, count=1)
+    init_run(tmp_path, "s45_readiness_run", mode="inventory")
+    run_inventory(tmp_path, "s45_readiness_run", verify_inputs=False)
+
+    # Gate A remains non-PASS (missing config freeze, Stage 4.3, source lock, etc.) - never relaxed.
+    gate_a = evaluate_gate_a(tmp_path, "s45_readiness_run")
+    assert gate_a["status"] in {"FAIL", "BLOCKED"}
+
+    readiness = evaluate_stage_4_5_readiness(tmp_path, "s45_readiness_run")
+    assert readiness["schema_status"] == "PASS"
+    assert readiness["evidence_status"] == "BLOCKED"
+    assert readiness["status"] == "BLOCKED"
+    assert "GATE_A_NOT_PASS" in readiness["evidence_blockers"]
+    assert "COPY_ORIGIN_EVIDENCE_MISSING" in readiness["evidence_blockers"]
+    assert set(readiness["gate_a_blocker_guidance"]) >= {"A-001", "A-005", "A-007", "A-010"}

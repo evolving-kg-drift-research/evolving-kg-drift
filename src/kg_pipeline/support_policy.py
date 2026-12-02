@@ -213,6 +213,8 @@ def evaluate_source_independence(
     origin_by_key: dict[str, str] = {}
     origin_records: dict[str, list[dict[str, Any]]] = {}
     collapsed_reasons: set[str] = set()
+    publishers_by_text_key: dict[tuple[str, str], set[str]] = {}
+    origins_by_text_key: dict[tuple[str, str], set[str]] = {}
 
     for idx, record in enumerate(records):
         key = _non_empty_str(record.get("provenance_id")) or _non_empty_str(record.get("claim_id")) or f"rec_{idx}"
@@ -224,6 +226,27 @@ def evaluate_source_independence(
                 origin_id_by_key={},
                 reason="MISSING_PUBLISHER_SOURCE_ID",
             )
+        lineage_status = (_non_empty_str(record.get("lineage_evidence_status")) or "").upper()
+        lineage_basis = (
+            _non_empty_str(record.get("lineage_basis_ref"))
+            or _non_empty_str(record.get("basis_ref"))
+            or _non_empty_str(record.get("origin_basis_ref"))
+        )
+        if lineage_status in {"UNKNOWN", "UNRESOLVED"}:
+            return IndependenceEvaluation(
+                status="UNKNOWN",
+                origin_ids=(),
+                origin_id_by_key={},
+                reason="UNVERIFIED_LINEAGE_EVIDENCE",
+            )
+        if lineage_status == "ATTESTED" and not lineage_basis:
+            return IndependenceEvaluation(
+                status="UNKNOWN",
+                origin_ids=(),
+                origin_id_by_key={},
+                reason="UNVERIFIED_LINEAGE_EVIDENCE",
+            )
+
         upstream = _non_empty_str(record.get("upstream_origin_id"))
         lineage_group = _non_empty_str(record.get("source_lineage_group_id"))
         story_group = _non_empty_str(record.get("story_group_id"))
@@ -249,8 +272,26 @@ def evaluate_source_independence(
         else:
             origin_id = f"publisher:{publisher}"
 
+        exact_cid = _non_empty_str(record.get("exact_cluster_id"))
+        if exact_cid:
+            publishers_by_text_key.setdefault(("exact_cluster_id", exact_cid), set()).add(publisher)
+            origins_by_text_key.setdefault(("exact_cluster_id", exact_cid), set()).add(origin_id)
+        body_vid = _non_empty_str(record.get("body_variant_id"))
+        if body_vid:
+            publishers_by_text_key.setdefault(("body_variant_id", body_vid), set()).add(publisher)
+            origins_by_text_key.setdefault(("body_variant_id", body_vid), set()).add(origin_id)
+
         origin_by_key[key] = origin_id
         origin_records.setdefault(origin_id, []).append(record)
+
+    for text_key, pub_set in publishers_by_text_key.items():
+        if len(pub_set) >= 2 and len(origins_by_text_key.get(text_key, set())) >= 2:
+            return IndependenceEvaluation(
+                status="UNKNOWN",
+                origin_ids=(),
+                origin_id_by_key={},
+                reason="SHARED_EXACT_BODY_MISSING_LINEAGE",
+            )
 
     distinct_origins = tuple(sorted(origin_records))
     if len(distinct_origins) >= 2:

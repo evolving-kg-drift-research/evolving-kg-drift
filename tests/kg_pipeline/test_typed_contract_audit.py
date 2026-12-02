@@ -16,8 +16,11 @@ from kg_pipeline.contracts import (
     ContractError,
     make_row,
     table_from_rows,
+    validate_document_cluster_rows,
     validate_document_membership_provenance,
     validate_foreign_keys,
+    validate_lineage_edge_rows,
+    validate_near_duplicate_candidate_rows,
 )
 from kg_pipeline.evidence import (
     IDENTITY_NORMALIZATION_VERSION,
@@ -823,14 +826,18 @@ def test_retrieval_and_source_version_literal_declaration_passes_then_nullabilit
     assert "NULLABILITY_MISMATCH:retrieval_id" in blocked["tables"][0]["physical_contract"]["issues"]
 
 
-def test_repo_document_memberships_schema_audit_passes_while_document_clusters_stays_blocked():
+def test_repo_stage_4_5_schema_audit_passes_for_four_contract_tables():
     repo_root = Path(__file__).resolve().parents[2]
-    audit = audit_machine_contract(repo_root, ["document_memberships", "document_clusters"])
+    audit = audit_machine_contract(
+        repo_root,
+        ["document_memberships", "document_clusters", "near_duplicate_candidates", "lineage_edges"],
+    )
+    assert audit["status"] == "PASS"
+    assert audit["physical_contract_status"] == "PASS"
     by_table = {entry["table"]: entry for entry in audit["tables"]}
-    assert by_table["document_memberships"]["status"] == "PASS"
-    assert by_table["document_memberships"]["physical_contract"]["status"] == "PASS"
-    assert by_table["document_clusters"]["status"] == "BLOCKED"
-    assert "PHYSICAL_CONTRACT_MISMATCH" in by_table["document_clusters"]["blockers"]
+    for table_name in ("document_memberships", "document_clusters", "near_duplicate_candidates", "lineage_edges"):
+        assert by_table[table_name]["status"] == "PASS"
+        assert by_table[table_name]["physical_contract"]["status"] == "PASS"
 
 
 def test_document_memberships_contract_checks_pk_fks_strictness_and_multi_retrieval_provenance():
@@ -889,9 +896,13 @@ def test_document_memberships_contract_checks_pk_fks_strictness_and_multi_retrie
         cluster_id="cluster_shared",
         cluster_type="EXACT_BODY",
         body_variant_id="bv_shared",
+        canonical_document_id="mem_shared",
+        canonical_selection_rule="MIN_LEX_MEMBERSHIP_ID_V1",
         member_count=1,
         member_ids_json=json.dumps(["mem_shared"]),
         dedup_method="NORMALIZED_BODY_SHA256_V1",
+        dedup_score=None,
+        algorithm_version="exact_body_sha256_v1",
         policy_status="IMPLEMENTED_EXACT_ONLY",
     )
     mem_row = make_row(
@@ -985,3 +996,111 @@ def test_document_memberships_contract_checks_pk_fks_strictness_and_multi_retrie
         "document_memberships": [{**mem_row, "raw_candidate_id": "raw_other_strict"}],
     }
     assert any("CANDIDATE_BLOB_MISMATCH" in err for err in validate_document_membership_provenance(candidate_mismatch_tables))
+
+
+def test_stage_4_5_contracts_separate_exact_near_dup_canonical_and_lineage_with_historical_compat():
+    # 1. Historical document_clusters & near_duplicate_candidates remain readable under allow_historical=True.
+    legacy_cluster = {
+        "schema_version": CONTRACT_VERSION,
+        "cluster_id": "cluster_hist_1",
+        "cluster_type": "EXACT_BODY",
+        "body_variant_id": "bv_hist_1",
+        "member_count": 1,
+        "member_ids_json": '["mem_hist_1"]',
+        "dedup_method": "NORMALIZED_BODY_SHA256_V1",
+        "policy_status": "IMPLEMENTED_EXACT_ONLY",
+    }
+    validate_document_cluster_rows([legacy_cluster], allow_historical=True)
+    with pytest.raises(ContractError, match="canonical_document_id|algorithm_version"):
+        validate_document_cluster_rows([legacy_cluster], allow_historical=False)
+
+    legacy_near_dup = {
+        "schema_version": CONTRACT_VERSION,
+        "candidate_id": "nearcand_hist_1",
+        "left_body_variant_id": None,
+        "right_body_variant_id": None,
+        "candidate_generation_status": "NOT_RUN_BY_FROZEN_STAGE_A_POLICY",
+        "reason": "Legacy exact-only marker",
+        "policy_status": "VERSIONED_EXACT_ONLY_STAGE_A",
+    }
+    validate_near_duplicate_candidate_rows([legacy_near_dup], allow_historical=True)
+
+    # 2. Canonical member must belong to member_ids_json on new clusters.
+    bad_canon = make_row(
+        "document_clusters",
+        cluster_id="cluster_new_1",
+        cluster_type="EXACT_BODY",
+        body_variant_id="bv_1",
+        canonical_document_id="mem_other",
+        canonical_selection_rule="MIN_LEX_MEMBERSHIP_ID_V1",
+        member_count=1,
+        member_ids_json='["mem_1"]',
+        dedup_method="NORMALIZED_BODY_SHA256_V1",
+        dedup_score=None,
+        algorithm_version="exact_body_sha256_v1",
+        policy_status="IMPLEMENTED_EXACT_ONLY",
+    )
+    with pytest.raises(ContractError, match="canonical_document_id"):
+        validate_document_cluster_rows([bad_canon])
+
+    # 3. Near-duplicate score is candidate evidence only; cannot auto-merge without locked policy + basis_ref.
+    cand_unmerged = make_row(
+        "near_duplicate_candidates",
+        candidate_id="cand_score_only",
+        left_body_variant_id="bv_a",
+        right_body_variant_id="bv_b",
+        similarity_method="MINHASH_V1",
+        similarity_score=0.96,
+        algorithm_version="minhash_candidate_v1",
+        candidate_generation_status="CANDIDATE_SCORED_NOT_MERGED",
+        merge_decision="NO_AUTO_MERGE",
+        basis_ref=None,
+        reason="Candidate similarity scored only; no cluster auto-merge without locked Stage 4.5 policy.",
+        policy_status="VERSIONED_EXACT_ONLY_STAGE_A",
+    )
+    validate_near_duplicate_candidate_rows([cand_unmerged])
+
+    cand_illegal_merge = {
+        **cand_unmerged,
+        "candidate_id": "cand_illegal_merge",
+        "merge_decision": "MERGED",
+    }
+    with pytest.raises(ContractError, match="STAGE_4_5_LOCKED_POLICY|basis_ref"):
+        validate_near_duplicate_candidate_rows([cand_illegal_merge])
+
+    # 4. Lineage edges require basis_ref for attested claims; missing basis stays UNKNOWN with null lineage flags.
+    unknown_edge = make_row(
+        "lineage_edges",
+        lineage_edge_id="lin_unk_1",
+        from_source_version_id="sv_1",
+        to_source_version_id="sv_2",
+        source_lineage_group_id=None,
+        upstream_origin_id=None,
+        relation_type="UNRESOLVED_UNKNOWN",
+        is_syndicated_copy=None,
+        evidence_status="UNKNOWN",
+        basis_ref=None,
+        rule_version="lineage_evidence_v1",
+        reason="No copy/syndication basis_ref available.",
+        evidence_path=None,
+    )
+    validate_lineage_edge_rows([unknown_edge])
+
+    unattested_synd = {
+        **unknown_edge,
+        "lineage_edge_id": "lin_bad_synd",
+        "relation_type": "SYNDICATED_COPY",
+        "is_syndicated_copy": True,
+        "evidence_status": "ATTESTED",
+        "source_lineage_group_id": "lg_1",
+        "basis_ref": None,
+    }
+    with pytest.raises(ContractError, match="basis_ref"):
+        validate_lineage_edge_rows([unattested_synd])
+
+    attested_edge = {
+        **unattested_synd,
+        "lineage_edge_id": "lin_ok_synd",
+        "basis_ref": "byline_reprint_notice:sv_1:line_12",
+    }
+    validate_lineage_edge_rows([attested_edge])

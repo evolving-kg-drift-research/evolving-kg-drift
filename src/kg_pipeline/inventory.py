@@ -2089,9 +2089,13 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                 cluster_id=cluster_id,
                 cluster_type="EXACT_BODY",
                 body_variant_id=members[0]["body_variant_id"],
+                canonical_document_id=members[0]["membership_id"],
+                canonical_selection_rule="MIN_LEX_MEMBERSHIP_ID_V1",
                 member_count=len(members),
                 member_ids_json=canonical_json([member["membership_id"] for member in members]),
                 dedup_method="NORMALIZED_BODY_SHA256_V1",
+                dedup_score=None,
+                algorithm_version="exact_body_sha256_v1",
                 policy_status="IMPLEMENTED_EXACT_ONLY",
             )
         )
@@ -2105,7 +2109,12 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
             ),
             left_body_variant_id=None,
             right_body_variant_id=None,
+            similarity_method=None,
+            similarity_score=None,
+            algorithm_version="EXACT_ONLY_STAGE_A_V1",
             candidate_generation_status="NOT_RUN_BY_FROZEN_STAGE_A_POLICY",
+            merge_decision="NOT_APPLICABLE",
+            basis_ref=None,
             reason=(
                 "ADR 0005 freezes Stage A at Exact-body CAS Deduplication. "
                 "Near-duplicate/copy/lineage inference is intentionally deferred "

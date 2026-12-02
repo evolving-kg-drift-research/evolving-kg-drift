@@ -105,4 +105,4 @@ Ngoài `40` mẫu trong [`sample_audit.jsonl`](sample_audit.jsonl), đã chạy 
 ## 5. Trạng thái các gate & artifact giữ nguyên
 
 - **Trạng thái nghiệm thu `M1-BODY-QUALITY-01`:** Hoàn tất chẩn đoán ngoại tuyến trên `replay-02` (`40` mẫu khóa + quét chỉ đọc `1.529` blob Tuổi Trẻ & `34` blob VnExpress `< 100`); xác định nguyên nhân gốc và phạm vi sửa parser tối thiểu.
-- **Chưa thực hiện (giữ nguyên chặn):** Chưa sửa parser trong `inventory.py` / `tuoitre_parser_v2.py`, chưa chạy lại `inventory` mới, chưa mở `Stage 4.5` extraction, `document_clusters`, `Gate A`, `G1/G2`, `Stage 4.10+`, `v3.1`, `304/319` Dev hay `data/locked_test/`.
+- **Chưa thực hiện (giữ nguyên chặn):** Chưa sửa parser trong `inventory.py` / `tuoitre_parser_v2.py`, chưa chạy lại `inventory` mới, chưa mở `Stage 4.5` (clustering/source lineage), `Stage 4.9` (trích xuất quan hệ), `document_clusters`, `Gate A`, `G1/G2`, `Stage 4.10+`, `v3.1`, `304/319` Dev hay `data/locked_test/`.

@@ -2449,3 +2449,147 @@ def test_body_parser_02_flags_unknown_and_blocks_conflicting_sources_with_source
         r["issue_type"] == "UNREGISTERED_PARSER_SOURCE" and r["raw_blob_sha256"] == unknown_hash
         for r in ledger
     )
+
+
+def test_s45_contract_02_inventory_exact_canonical_preserves_multi_retrieval_hold_and_title_sapo_only(tmp_path: Path):
+    _write_both_sources(tmp_path)
+    # Identical article text in two separate raw HTML blobs (different comments -> distinct raw_blob_sha256, same body_text)
+    same_text_a = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><!-- crawl A --><body>
+        <h1 class="detail-title">Bài viết chuẩn hai bản thu</h1>
+        <p class="detail-sapo">Sapo giống hệt.</p>
+        <div data-role="content"><p>Nội dung giống nhau hoàn toàn.</p></div>
+        </body></html>""",
+    )
+    same_text_b = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><!-- crawl B --><body>
+        <h1 class="detail-title">Bài viết chuẩn hai bản thu</h1>
+        <p class="detail-sapo">Sapo giống hệt.</p>
+        <div data-role="content"><p>Nội dung giống nhau hoàn toàn.</p></div>
+        </body></html>""",
+    )
+    hold_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <div data-role="content"><p>Megastory HOLD không có h1.detail-title.</p></div>
+        </body></html>""",
+    )
+    title_sapo_hash = _write_raw_html_blob(
+        tmp_path,
+        """<!doctype html><html><body>
+        <h1 class="detail-title">Bài chỉ có tiêu đề và sapo</h1>
+        <p class="detail-sapo">Sapo thật.</p>
+        <div data-role="content"><figure class="VCSortableInPreviewMode"><p>Ảnh</p></figure></div>
+        </body></html>""",
+    )
+
+    log_path = tmp_path / "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    records = [
+        # Two distinct retrievals pointing to same_text_a
+        {
+            "acquisition_event_id": "s45_a1",
+            "payload_sha256": same_text_a,
+            "source_id": "tuoitre_congnghe",
+            "requested_url": "https://tuoitre.vn/a.htm",
+            "final_url": "https://tuoitre.vn/a.htm",
+            "retrieved_at_real": "2026-09-07T01:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        {
+            "acquisition_event_id": "s45_a2",
+            "payload_sha256": same_text_a,
+            "source_id": "tuoitre_congnghe",
+            "requested_url": "https://tuoitre.vn/a-mirror.htm",
+            "final_url": "https://tuoitre.vn/a-mirror.htm",
+            "retrieved_at_real": "2026-09-07T02:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        {
+            "acquisition_event_id": "s45_b1",
+            "payload_sha256": same_text_b,
+            "source_id": "tuoitre_congnghe",
+            "requested_url": "https://tuoitre.vn/b.htm",
+            "final_url": "https://tuoitre.vn/b.htm",
+            "retrieved_at_real": "2026-09-07T03:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        {
+            "acquisition_event_id": "s45_hold",
+            "payload_sha256": hold_hash,
+            "source_id": "tuoitre_congnghe",
+            "requested_url": "https://tuoitre.vn/hold.htm",
+            "final_url": "https://tuoitre.vn/hold.htm",
+            "retrieved_at_real": "2026-09-07T04:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+        {
+            "acquisition_event_id": "s45_ts",
+            "payload_sha256": title_sapo_hash,
+            "source_id": "tuoitre_congnghe",
+            "requested_url": "https://tuoitre.vn/ts.htm",
+            "final_url": "https://tuoitre.vn/ts.htm",
+            "retrieved_at_real": "2026-09-07T05:00:00+00:00",
+            "http_status": 200,
+            "version_eligible": True,
+            "provenance_status": "complete",
+        },
+    ]
+    log_path.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+
+    init_run(tmp_path, "s45_contract_inv_run", mode="inventory")
+    run_inventory(tmp_path, "s45_contract_inv_run", verify_inputs=False)
+    run_dir = get_run_dir(tmp_path, "s45_contract_inv_run")
+
+    tables = {
+        name: pq.read_table(run_dir / "tables" / f"{name}.parquet").to_pylist()
+        for name in (
+            "raw_inventory", "retrievals", "source_versions", "body_variants", "document_clusters",
+            "document_memberships", "near_duplicate_candidates", "lineage_edges", "missing_coverage_ledger",
+        )
+    }
+    assert validate_foreign_keys(tables) == []
+    assert validate_document_membership_provenance(tables) == []
+
+    dm_by_hash = {r["raw_blob_sha256"]: r for r in tables["document_memberships"]}
+    # Multiple retrievals preserved on member a without losing provenance, while size-2 cluster gets technical canonical.
+    assert len(json.loads(dm_by_hash[same_text_a]["retrieval_ids_json"])) == 2
+    assert len(json.loads(dm_by_hash[same_text_b]["retrieval_ids_json"])) == 1
+    assert dm_by_hash[same_text_a]["exact_cluster_id"] == dm_by_hash[same_text_b]["exact_cluster_id"]
+
+    cluster_by_id = {r["cluster_id"]: r for r in tables["document_clusters"]}
+    shared_cluster = cluster_by_id[dm_by_hash[same_text_a]["exact_cluster_id"]]
+    expected_members = sorted([dm_by_hash[same_text_a]["membership_id"], dm_by_hash[same_text_b]["membership_id"]])
+    assert shared_cluster["member_count"] == 2
+    assert json.loads(shared_cluster["member_ids_json"]) == expected_members
+    assert shared_cluster["canonical_document_id"] == expected_members[0]
+    assert shared_cluster["canonical_selection_rule"] == "MIN_LEX_MEMBERSHIP_ID_V1"
+    assert shared_cluster["algorithm_version"] == "exact_body_sha256_v1"
+    assert shared_cluster["dedup_score"] is None
+    assert "source_lineage_group_id" not in shared_cluster
+
+    # HOLD and title+sapo-only preserved in inventory + missing_coverage_ledger.
+    assert dm_by_hash[hold_hash]["body_variant_id"] is not None
+    assert dm_by_hash[title_sapo_hash]["body_variant_id"] is not None
+    bv_by_id = {r["body_variant_id"]: r for r in tables["body_variants"]}
+    assert "UNVERIFIED_ARTICLE_REGION_HOLD" in json.loads(bv_by_id[dm_by_hash[hold_hash]["body_variant_id"]]["quality_flags_json"])
+    assert "TITLE_SAPO_ONLY" in json.loads(bv_by_id[dm_by_hash[title_sapo_hash]["body_variant_id"]]["quality_flags_json"])
+    comp_hashes = {r["raw_blob_sha256"] for r in tables["missing_coverage_ledger"] if r["issue_type"] == "BODY_COMPONENT_MISSING"}
+    assert comp_hashes == {hold_hash, title_sapo_hash}
+
+    # Near-duplicate stays disabled/not merged and lineage_edges stays empty without attested copy_origin_evidence.
+    near_rows = tables["near_duplicate_candidates"]
+    assert len(near_rows) == 1
+    assert near_rows[0]["merge_decision"] == "NOT_APPLICABLE"
+    assert near_rows[0]["algorithm_version"] == "EXACT_ONLY_STAGE_A_V1"
+    assert tables["lineage_edges"] == []

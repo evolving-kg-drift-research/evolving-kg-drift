@@ -373,15 +373,178 @@ body_variants:
 # =========================================================
 document_clusters:
   fields:
-    - document_cluster_id
-    - raw_source_id
-    - duplicate_cluster_id
+    - cluster_id
+    - cluster_type
+    - body_variant_id
     - canonical_document_id
-    - source_lineage_group_id
-    - is_syndicated_copy
+    - canonical_selection_rule
+    - member_count
+    - member_ids_json
     - dedup_method
     - dedup_score
     - algorithm_version
+    - policy_status
+  columns:
+    cluster_id:
+      arrow_type: string
+      nullable: true
+    cluster_type:
+      arrow_type: string
+      nullable: true
+    body_variant_id:
+      arrow_type: string
+      nullable: true
+    canonical_document_id:
+      arrow_type: string
+      nullable: true
+    canonical_selection_rule:
+      arrow_type: string
+      nullable: true
+    member_count:
+      arrow_type: int64
+      nullable: true
+    member_ids_json:
+      arrow_type: string
+      nullable: true
+    dedup_method:
+      arrow_type: string
+      nullable: true
+    dedup_score:
+      arrow_type: double
+      nullable: true
+    algorithm_version:
+      arrow_type: string
+      nullable: true
+    policy_status:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - cluster_id
+  foreign_keys:
+    body_variant_id:
+      - body_variants
+      - body_variant_id
+    canonical_document_id:
+      - document_memberships
+      - membership_id
+
+near_duplicate_candidates:
+  fields:
+    - candidate_id
+    - left_body_variant_id
+    - right_body_variant_id
+    - similarity_method
+    - similarity_score
+    - algorithm_version
+    - candidate_generation_status
+    - merge_decision
+    - basis_ref
+    - reason
+    - policy_status
+  columns:
+    candidate_id:
+      arrow_type: string
+      nullable: true
+    left_body_variant_id:
+      arrow_type: string
+      nullable: true
+    right_body_variant_id:
+      arrow_type: string
+      nullable: true
+    similarity_method:
+      arrow_type: string
+      nullable: true
+    similarity_score:
+      arrow_type: double
+      nullable: true
+    algorithm_version:
+      arrow_type: string
+      nullable: true
+    candidate_generation_status:
+      arrow_type: string
+      nullable: true
+    merge_decision:
+      arrow_type: string
+      nullable: true
+    basis_ref:
+      arrow_type: string
+      nullable: true
+    reason:
+      arrow_type: string
+      nullable: true
+    policy_status:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - candidate_id
+  foreign_keys:
+    left_body_variant_id:
+      - body_variants
+      - body_variant_id
+    right_body_variant_id:
+      - body_variants
+      - body_variant_id
+
+lineage_edges:
+  fields:
+    - lineage_edge_id
+    - from_source_version_id
+    - to_source_version_id
+    - source_lineage_group_id
+    - upstream_origin_id
+    - relation_type
+    - is_syndicated_copy
+    - evidence_status
+    - basis_ref
+    - rule_version
+    - reason
+    - evidence_path
+  columns:
+    lineage_edge_id:
+      arrow_type: string
+      nullable: true
+    from_source_version_id:
+      arrow_type: string
+      nullable: true
+    to_source_version_id:
+      arrow_type: string
+      nullable: true
+    source_lineage_group_id:
+      arrow_type: string
+      nullable: true
+    upstream_origin_id:
+      arrow_type: string
+      nullable: true
+    relation_type:
+      arrow_type: string
+      nullable: true
+    is_syndicated_copy:
+      arrow_type: bool
+      nullable: true
+    evidence_status:
+      arrow_type: string
+      nullable: true
+    basis_ref:
+      arrow_type: string
+      nullable: true
+    rule_version:
+      arrow_type: string
+      nullable: true
+    reason:
+      arrow_type: string
+      nullable: true
+    evidence_path:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - lineage_edge_id
+  foreign_keys:
+    from_source_version_id:
+      - source_versions
+      - source_version_id
+    to_source_version_id:
+      - source_versions
+      - source_version_id
 
 # =========================================================
 # 4. CORPUS FILTER

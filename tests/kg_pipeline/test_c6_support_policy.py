@@ -995,3 +995,108 @@ def test_q7_real_reader_blocks_missing_or_null_flags_from_policy_auto_accept(
         assert var_dec[0]["decision_type"] == "PENDING_REVIEW", variant_name
         assert var_dec[0]["acceptance_mode"] is None, variant_name
         assert var_dec[0]["reason"] == expected_reason, variant_name
+
+
+def test_c6_s45_contract_02_four_provenance_and_lineage_invariants():
+    policy = load_c6_support_policy(ROOT / "configs" / "c6_support_policy.yaml")
+
+    # 1. Multiple retrievals for same publisher/document keep full retrieval provenance without creating multi-origin.
+    multi_ret = evaluate_source_independence(
+        [
+            {
+                "claim_id": "c1",
+                "provenance_id": "p1",
+                "retrieval_id": "ret_1",
+                "publisher_source_id": "tuoitre_congnghe",
+                "exact_cluster_id": "cluster_tt_1",
+                "origin_basis_ref": "rep_tt_1",
+            },
+            {
+                "claim_id": "c1",
+                "provenance_id": "p2",
+                "retrieval_id": "ret_2",
+                "publisher_source_id": "tuoitre_congnghe",
+                "exact_cluster_id": "cluster_tt_1",
+                "origin_basis_ref": "rep_tt_2",
+            },
+        ],
+        policy=policy,
+    )
+    assert multi_ret.status == "COLLAPSED_SAME_ORIGIN"
+    assert len(multi_ret.origin_id_by_key) == 2
+    assert multi_ret.origin_ids == ("publisher:tuoitre_congnghe",)
+
+    # 2. Same text (shared exact_cluster_id) across different outlets NEVER becomes multiple independent origins.
+    same_text_cross_pub = evaluate_source_independence(
+        [
+            {
+                "claim_id": "c1",
+                "provenance_id": "p_vne",
+                "retrieval_id": "ret_vne",
+                "publisher_source_id": "vnexpress_sohoa",
+                "exact_cluster_id": "cluster_shared_exact",
+                "origin_basis_ref": "claim_basis_vne",
+            },
+            {
+                "claim_id": "c1",
+                "provenance_id": "p_tto",
+                "retrieval_id": "ret_tto",
+                "publisher_source_id": "tuoitre_congnghe",
+                "exact_cluster_id": "cluster_shared_exact",
+                "origin_basis_ref": "claim_basis_tto",
+            },
+        ],
+        policy=policy,
+    )
+    assert same_text_cross_pub.status == "UNKNOWN"
+    assert same_text_cross_pub.reason == "SHARED_EXACT_BODY_MISSING_LINEAGE"
+    assert same_text_cross_pub.origin_ids == ()
+
+    # 3. Different texts (distinct exact_cluster_id) across two outlets do NOT become independent without origin_basis_ref.
+    diff_text_unattested = evaluate_source_independence(
+        [
+            {
+                "claim_id": "c1",
+                "provenance_id": "p_vne",
+                "retrieval_id": "ret_vne",
+                "publisher_source_id": "vnexpress_sohoa",
+                "exact_cluster_id": "cluster_diff_vne",
+            },
+            {
+                "claim_id": "c1",
+                "provenance_id": "p_tto",
+                "retrieval_id": "ret_tto",
+                "publisher_source_id": "tuoitre_congnghe",
+                "exact_cluster_id": "cluster_diff_tto",
+            },
+        ],
+        policy=policy,
+    )
+    assert diff_text_unattested.status == "UNKNOWN"
+    assert diff_text_unattested.reason == "MISSING_ORIGIN_BASIS_FOR_MULTI_ORIGIN"
+    assert diff_text_unattested.origin_ids == ()
+
+    # 4. Lineage missing basis_ref / UNKNOWN lineage_evidence_status stays UNKNOWN.
+    unverified_lineage = evaluate_source_independence(
+        [
+            {
+                "claim_id": "c1",
+                "provenance_id": "p_vne",
+                "retrieval_id": "ret_vne",
+                "publisher_source_id": "vnexpress_sohoa",
+                "exact_cluster_id": "cluster_diff_vne",
+                "lineage_evidence_status": "UNKNOWN",
+            },
+            {
+                "claim_id": "c1",
+                "provenance_id": "p_tto",
+                "retrieval_id": "ret_tto",
+                "publisher_source_id": "tuoitre_congnghe",
+                "exact_cluster_id": "cluster_diff_tto",
+                "origin_basis_ref": "tto_basis",
+            },
+        ],
+        policy=policy,
+    )
+    assert unverified_lineage.status == "UNKNOWN"
+    assert unverified_lineage.origin_ids == ()

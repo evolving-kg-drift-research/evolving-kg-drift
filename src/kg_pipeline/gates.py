@@ -12,6 +12,7 @@ from uuid import uuid4
 import pyarrow.parquet as pq
 
 from .baseline import inspect_config_approval, inspect_source_lock
+from .contract_authority import audit_machine_contract
 from .contracts import (
     CONTRACT_VERSION,
     TABLE_SCHEMAS,
@@ -322,6 +323,91 @@ def evaluate_gate_a(repo_root: Path, run_id: str) -> dict[str, Any]:
     result = {**semantic, "evaluated_at_real": utc_now_iso(), "semantic_sha256": sha256_json(semantic)}
     _persist_evaluation(run_dir, result)
     return result
+
+
+STAGE_4_5_CONTRACT_TABLES: tuple[str, ...] = (
+    "document_memberships",
+    "document_clusters",
+    "near_duplicate_candidates",
+    "lineage_edges",
+)
+
+GATE_A_BLOCKER_REMEDIATION: dict[str, str] = {
+    "A-001": "Approve and lock config/protocol.yaml & protocol_v1.yaml via config baseline approval before production Stage 4.5.",
+    "A-005": "Ensure all raw_inventory candidates trace cleanly to strict acquisition logs with zero unresolved provenance gaps.",
+    "A-007": "Anchor the run to verified Stage 4.3 / production acquisition manifests instead of an isolated dev subset.",
+    "A-010": "Lock and verify data/manifests/sources.lock.json (W1) without unapproved modifications.",
+}
+
+
+def evaluate_stage_4_5_readiness(repo_root: Path, run_id: str) -> dict[str, Any]:
+    """Separate Stage 4.5 contract schema compliance from Gate A & copy-origin evidence readiness."""
+    contract_root = (
+        repo_root
+        if (repo_root / "config" / "schema.yaml").is_file()
+        else Path(__file__).resolve().parents[2]
+    )
+    schema_audit = audit_machine_contract(contract_root, list(STAGE_4_5_CONTRACT_TABLES))
+    schema_status = "PASS" if schema_audit.get("status") == "PASS" else "BLOCKED"
+
+    gate_a = evaluate_gate_a(repo_root, run_id)
+    gate_a_status = str(gate_a.get("status", "BLOCKED"))
+    failing_gate_a_checks = [
+        check["check_id"]
+        for check in gate_a.get("checks", [])
+        if check.get("status") != "PASS"
+    ]
+
+    evidence_blockers: list[str] = []
+    if gate_a_status != "PASS":
+        evidence_blockers.append("GATE_A_NOT_PASS")
+
+    try:
+        lineage_path = resolve_run_table_path(repo_root, run_id, "lineage_edges")
+    except Exception:
+        lineage_path = None
+    attested_lineage_count = 0
+    if lineage_path is not None and lineage_path.is_file():
+        for row in pq.read_table(lineage_path).to_pylist():
+            if row.get("evidence_status") == "ATTESTED" and row.get("basis_ref"):
+                attested_lineage_count += 1
+    if attested_lineage_count == 0:
+        evidence_blockers.append("COPY_ORIGIN_EVIDENCE_MISSING")
+
+    try:
+        near_dup_path = resolve_run_table_path(repo_root, run_id, "near_duplicate_candidates")
+    except Exception:
+        near_dup_path = None
+    has_locked_near_dup_policy = False
+    if near_dup_path is not None and near_dup_path.is_file():
+        for row in pq.read_table(near_dup_path).to_pylist():
+            if row.get("policy_status") == "STAGE_4_5_LOCKED_POLICY":
+                has_locked_near_dup_policy = True
+                break
+    if not has_locked_near_dup_policy:
+        evidence_blockers.append("NEAR_DUPLICATE_POLICY_NOT_LOCKED")
+
+    evidence_status = "PASS" if not evidence_blockers else "BLOCKED"
+    overall_status = "PASS" if (schema_status == "PASS" and evidence_status == "PASS") else "BLOCKED"
+
+    blocker_guidance = dict(GATE_A_BLOCKER_REMEDIATION)
+    for check in gate_a.get("checks", []):
+        cid = check.get("check_id")
+        if check.get("status") != "PASS" and cid and cid not in blocker_guidance:
+            blocker_guidance[cid] = str(check.get("detail") or f"Resolve failing Gate A check {cid}.")
+
+    return {
+        "run_id": run_id,
+        "status": overall_status,
+        "schema_status": schema_status,
+        "evidence_status": evidence_status,
+        "gate_a_status": gate_a_status,
+        "contract_tables": list(STAGE_4_5_CONTRACT_TABLES),
+        "schema_audit": schema_audit,
+        "evidence_blockers": evidence_blockers,
+        "failing_gate_a_checks": failing_gate_a_checks,
+        "gate_a_blocker_guidance": blocker_guidance,
+    }
 
 
 def latest_gate_g2_report(run_dir: Path) -> dict[str, Any] | None:
