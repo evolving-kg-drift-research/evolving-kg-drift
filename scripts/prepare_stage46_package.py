@@ -63,11 +63,11 @@ def prepare(
         for record in config_fingerprints(root):
             if record["path"] in files and files[record["path"]] != record["sha256"]:
                 raise ValueError("Root/workspace config mismatch")
-        semantic = {"baseline_id": f"config_baseline_s46_preexec_v{major}",
+        semantic = {"baseline_id": f"config_baseline_s46_policy_v{major}_lf",
                     "baseline_scope": "inventory", "allowed_modes": ["inventory"],
                     "files": files, "unconfigured_optional_files": old["unconfigured_optional_files"],
                     "excluded_downstream_unapproved_files": old["excluded_downstream_unapproved_files"]}
-        baseline = {**semantic, "status": "APPROVED", "decision_id": f"approve_config_baseline_s46_preexec_v{major}"}
+        baseline = {**semantic, "status": "APPROVED", "decision_id": f"approve_config_baseline_s46_policy_v{major}_lf"}
         now = datetime.now(timezone.utc).isoformat()
         records = [
             {"decision_id": f"stage46_publication_content_policy_v{major}_20261203",
@@ -84,7 +84,8 @@ def prepare(
              "scope": "Typed Stage 4.6 schema preparation only; downstream modes remain unapproved"},
         ]
         prefixes = {}
-        for base in (root, workspace):
+        targets = [root] if root.resolve() == workspace.resolve() else [root, workspace]
+        for base in targets:
             log = base / "decisions/decision_log.jsonl"
             before = log.read_bytes()
             for record in records:
