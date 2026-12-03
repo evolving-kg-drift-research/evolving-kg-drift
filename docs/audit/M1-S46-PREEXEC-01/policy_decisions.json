@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "action": "approve_operational_filter_policy",
+      "approved_by": "project owner, explicit replies in this session",
+      "change": "Publication dates from owned source declarations; missing/conflicting dates pending. Keywords diagnostic only; domain/relation decisions require reviewed exact content evidence. Unclear content pending.",
+      "date_real": "2026-12-03T06:27:17.766601+00:00",
+      "decision_id": "stage46_publication_content_policy_v2_20261203",
+      "engineering_contract": "Membership ledger; accepted-only cluster projection; no date fallback; immutable bundle bytes; missing reviews/audit prevent scientific PASS.",
+      "policy_sha256": "9bc19cb6467ad566e7313a56fd7e715e9d0a0f972eee77760db38b54e3d6ad51",
+      "protocol_parameters_changed": false,
+      "scope": "NEW_RUN_ONLY; preparation, no Stage 4.6 execution approval"
+    },
+    {
+      "action": "approve_config_baseline",
+      "approved_by": "user-delegated Stage 4.6 preparation",
+      "baseline_scope": "inventory",
+      "baseline_sha256": "33ab8e11270ee77b028218bcd5923dfda7aa23c51ccd82f4cb4a0522ea5b24dd",
+      "date_real": "2026-12-03T06:27:17.766601+00:00",
+      "decision_id": "approve_config_baseline_s46_preexec_v3",
+      "scope": "Typed Stage 4.6 schema preparation only; downstream modes remain unapproved"
+    }
+  ]
+}

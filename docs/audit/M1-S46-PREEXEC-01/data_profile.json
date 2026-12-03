@@ -1,0 +1,64 @@
+{
+  "scope": "offline_input_diagnostics_not_filter_decisions",
+  "memberships": 5147,
+  "body_variants": 4957,
+  "source_memberships": {
+    "vnexpress_sohoa": 3618,
+    "tuoitre_congnghe": 1529
+  },
+  "unique_url_strings": 7034,
+  "source_unique_url_strings": {
+    "vnexpress_sohoa": 5505,
+    "tuoitre_congnghe": 1529
+  },
+  "publication_evidence_status": {
+    "PUBLICATION_IDENTITY_CONFLICT": 1824,
+    "PASS": 3318,
+    "PUBLICATION_INVALID_JSONLD": 5
+  },
+  "publication_month_memberships": {
+    "2025-03": 117,
+    "2025-04": 166,
+    "2025-05": 206,
+    "2025-06": 246,
+    "2025-07": 218,
+    "2025-08": 182,
+    "2025-09": 181,
+    "2025-10": 157,
+    "2025-11": 151,
+    "2025-12": 250,
+    "2026-01": 212,
+    "2026-02": 154,
+    "2026-03": 154,
+    "2026-04": 145,
+    "2026-05": 197,
+    "2026-06": 178,
+    "2026-07": 230,
+    "2026-08": 173,
+    "2026-09": 1
+  },
+  "body_quality_flag_counts": {
+    "BODY_EXTRACTED": 4957,
+    "VNEXPRESS_LONGFORM_OR_ALT_LAYOUT": 8,
+    "TUOITRE_DATE_PUBLISHED_MISSING": 5,
+    "MISSING_BODY_CONTENT": 4,
+    "SHORT_BODY_LT_200_CHARS": 5,
+    "TITLE_SAPO_ONLY": 4,
+    "MISSING_SAPO": 4,
+    "MISSING_TITLE": 4,
+    "UNVERIFIED_ARTICLE_REGION_HOLD": 4
+  },
+  "keyword_hit_body_variants": 2603,
+  "keyword_miss_body_variants": 2354,
+  "keyword_miss_is_exclusion": false,
+  "retrievals": 5205,
+  "retrievals_with_archive_datetime": 1882,
+  "archive_metadata_is_claim_time_certification": false,
+  "content_reviews_completed_in_package": 0,
+  "relation_coverage": "NOT_MEASURED",
+  "multi_hop_feasibility": "NOT_MEASURED",
+  "independent_origin_coverage": "NOT_CERTIFIED",
+  "document_bundle_sha256": "b485d23d2ad22cbbd7217b31e6e55aac412c9ed0549c9948464e29999955696a",
+  "network_requests": 0,
+  "stage_4_6_executed": false
+}

@@ -1,0 +1,7 @@
+{
+  "network_requests": 0,
+  "producer_executed": false,
+  "reason": "Corpus historical window conflicts with policy",
+  "scientific_status": "BLOCKED",
+  "technical_status": "BLOCKED"
+}

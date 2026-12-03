@@ -1,0 +1,32 @@
+{
+  "verification": "PREPARATION_ONLY",
+  "tests": {
+    "affected_regression_suites": 91,
+    "result": "PASS",
+    "full_repo_pytest_rerun": false
+  },
+  "ruff": "PASS",
+  "w1": "PASS scaffold/contracts",
+  "g1": "CODE_CONFORMANCE_PASS only; 4 tests",
+  "w7": "exit 0; no freeze tag",
+  "old_stage45_code_fingerprint": "a3e2e56cb8d587cefb92b22114c86eab00191f1c04827a4e983c793f9efc3086",
+  "new_code_fingerprint": "5cea528672d3bea94fa51fdd73a843cd4539d7da0ec81cc5c7db2bf1e853e212",
+  "source_hashes": {
+    "src/kg_pipeline/stage_4_6.py": "193b339f0071bf8f01526cd9b65332a3e33038e903176c65d8c1ad8e11146cc8",
+    "src/kg_pipeline/contracts.py": "f3c741d8165ee8262afcd4b46bef78db79324a4380e02d4482c96ba49105f126",
+    "src/kg_pipeline/acceptance_runner.py": "63c156120d0c5d5a0d7697834e9daf9e08cb16436a4e9926ed6df6062d0d70b2",
+    "config/schema.yaml": "e599b4f6af5ac15053355a09da4bd1e31f4ec8055763365f2013c813b11f1fe4",
+    "config/filter_policy_v2.yaml": "9bc19cb6467ad566e7313a56fd7e715e9d0a0f972eee77760db38b54e3d6ad51",
+    "scripts/prepare_stage46_package.py": "1cd51feb4bea3ab3f081e7164edfa22575313d01f73226bf7f897a30127a39e0",
+    "scripts/profile_stage46_inputs.py": "af0c60d655087d85fc5f5788d94cda7b56f161b854d844da924f150d479dd6b2",
+    "tests/kg_pipeline/test_stage46_activation.py": "9e53e7bd082db0465230115d75c17ff07d6173b0981760ef35ba9f57a21e4927",
+    "tests/kg_pipeline/test_stage46_contracts.py": "74457cafb99b15e3f63102f393c89e3a09fb58c76d60a94a1e5f118f285e1d70",
+    "tests/kg_pipeline/test_stage46_runner.py": "2d4f823ca46abe99f00f7546218497eabb4637e101a050757408c84b97db9a20",
+    "tests/kg_pipeline/test_stage46_review_regressions.py": "02a9d2896ed23ace195347f1b1cc7067799a7b7a719332552d395d4d4d5487da"
+  },
+  "review_queue_rows": 4957,
+  "review_queue_sha256": "f939f35a1ced55a0ef3e62c8b63a3d1953c0232407292a414f862ed2c2a6a771",
+  "stage46_production_tables": [],
+  "stage46_producer_executed": false,
+  "network_requests": 0
+}

@@ -1,0 +1,33 @@
+{
+  "publication_membership_ids": [
+    "membership_1234458b00dda928d8e538037aaa83e6",
+    "membership_1e8a83ce4c722fdd16af7d5014a18634",
+    "membership_27284f993e84ab47721545509fd4e554",
+    "membership_3fdca121ae8332de3e71ee4a5a3d8cdb",
+    "membership_64260be4d88cb1c94a8930f2f8a8613b",
+    "membership_6a8acf37e59b910bf33b95e6fa6253a6",
+    "membership_739c9fb426ac310655567b4314a70eb7",
+    "membership_78d34961eec8f840b32958f45fb7bc5f",
+    "membership_7ad00f3848d1c3ff79e40ca20887e5ee",
+    "membership_817eae4417b799def1a4c8266db4bf91",
+    "membership_bb154757c7040581dc53e292090be614",
+    "membership_ce72a74fb701fabeb29f4c5ad96749ca",
+    "membership_e47b23ba635433288414baf020d6c45f",
+    "membership_f4f5281533e2fb892159be645889cc71",
+    "membership_f764b0c81058a08430ea4a2b167aaaaf",
+    "membership_fa39fdfb89c20f045054718533ca4322"
+  ],
+  "body_quality_membership_ids": [
+    "membership_1ed3d7c39c05bb7f862d0eb836c3654e",
+    "membership_31648bbdd964d278a056c866d1e9b473",
+    "membership_8da49bb26e0fb184537422885cad6daa",
+    "membership_99239d0a9557942e8aaece16f8fc6771",
+    "membership_9e9712902a6c5f218bfcc3d6fb9208e8",
+    "membership_a1497e158316a5510f9769becfdeeff8",
+    "membership_e7b301be2749b69ea0df9fdb205b4299",
+    "membership_fb7ec77981994b87efbb84f031a19123"
+  ],
+  "overlap": [],
+  "total_distinct": 24,
+  "network_requests_authorized": 0
+}

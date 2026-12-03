@@ -1,0 +1,39 @@
+{
+  "execution_decision_id": "approve_stage_4_6_m1_s46_ready_02_NOT_GRANTED",
+  "parent_run_id": "m1_s45_exec_01",
+  "phase": "main",
+  "previous_stage_report_ref": {
+    "path": "runs/m1_s45_exec_01/reports/acceptance_c858c06688eb4f6d88c11a380632d08d.json",
+    "sha256": "dad4ef9acad12679055c5b33f575c65ffdd225b52f0eeda0b9c414539a877f59"
+  },
+  "producer_code_fingerprint_sha256": "5cea528672d3bea94fa51fdd73a843cd4539d7da0ec81cc5c7db2bf1e853e212",
+  "references": {
+    "acceptance_audit": {
+      "path": "inputs_m1_s46_ready_02/acceptance_audit.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    "content_reviews": {
+      "path": "inputs_m1_s46_ready_02/content_reviews.json",
+      "sha256": "8c1f6e8a8f0cc2d4e4a74c436878676c6ce7be8fdccfd2b5e060ebaac22e6901"
+    },
+    "corpus_scope": {
+      "path": "inputs_m1_s46_ready_02/corpus_scope.json",
+      "sha256": "3a8ddf90d2b0369dd9ec2d522ed3283e0cd113ffda41eba0ee311ce1001284c0"
+    },
+    "document_bundle": {
+      "path": "inputs_s46/document_bundle.json",
+      "sha256": "b485d23d2ad22cbbd7217b31e6e55aac412c9ed0549c9948464e29999955696a"
+    },
+    "filter_policy": {
+      "path": "inputs_m1_s46_ready_02/filter_policy.json",
+      "sha256": "bb4b900dfc2b90ab943e4acbad43602a6e95f1e357df957d2bc7ee78762c2bdc"
+    },
+    "ontology": {
+      "path": "inputs_m1_s46_ready_02/ontology.json",
+      "sha256": "d851757e3611dd9d36951d6b9aeed04d5991018a5f15f38533c4c41d1c6cac08"
+    }
+  },
+  "run_id": "m1_s46_ready_02",
+  "run_manifest_sha256": "7bbc5adfa1a54322d952c72d3f8a5a7f7f66614de1c06cd0019de1ddfad3c4c4",
+  "stage": "4.6"
+}
