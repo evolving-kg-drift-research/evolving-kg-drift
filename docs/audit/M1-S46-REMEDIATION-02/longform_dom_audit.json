@@ -1,0 +1,82 @@
+{
+  "hold_cases_count": 4,
+  "other_tuoitre_with_sp_detail_content": 0,
+  "cases": [
+    {
+      "membership_id": "membership_8da49bb26e0fb184537422885cad6daa",
+      "canonical": "https://tuoitre.vn/thanh-cong-voi-a-i-ma-khong-can-tao-ra-cu-dam-bung-no-20251124111536465.htm",
+      "has_sp_detail_content": true,
+      "sp_detail_content_classes": [
+        "detail-content",
+        "contentOuter",
+        "sp-detail-content"
+      ],
+      "sp_detail_content_chars": 8026,
+      "sp_p_count": 36,
+      "first_p": "Viettel Solutions đã bắt đầu ứng dụng và tích hợp A.I trong nội bộ như thế nào?",
+      "last_p": "Dám thử, dám sai là một tinh thần đặc trưng của văn hóa Viettel. Nhưng chúng tôi không gọi đó là sai lầm, mà có câu nói:",
+      "h1_text": null,
+      "sapo_text": null,
+      "excluded_regions_present": [
+        "header"
+      ]
+    },
+    {
+      "membership_id": "membership_a1497e158316a5510f9769becfdeeff8",
+      "canonical": "https://tuoitre.vn/viet-nam-dung-dau-tren-ban-do-ai-the-gioi-20251230103506052.htm",
+      "has_sp_detail_content": true,
+      "sp_detail_content_classes": [
+        "detail-content",
+        "contentOuter",
+        "sp-detail-content"
+      ],
+      "sp_detail_content_chars": 7064,
+      "sp_p_count": 32,
+      "first_p": "Trên thế giới, AI đã chuyển từ phòng thí nghiệm sang cuộc sống đời thường với tốc độ chóng mặt. Vậy Việt Nam đang đứng ở",
+      "last_p": "Tuy đã bị quá chậm trễ nhưng bài học của một số nước trong khu vực và trên thế giới cho thấy Việt Nam vẫn có khả năng vư",
+      "h1_text": null,
+      "sapo_text": null,
+      "excluded_regions_present": [
+        "header"
+      ]
+    },
+    {
+      "membership_id": "membership_e7b301be2749b69ea0df9fdb205b4299",
+      "canonical": "https://tuoitre.vn/dinh-vi-viet-nam-trong-ky-nguyen-ai-viet-nam-digital-20250425115254748.htm",
+      "has_sp_detail_content": true,
+      "sp_detail_content_classes": [
+        "detail-content",
+        "contentOuter",
+        "sp-detail-content"
+      ],
+      "sp_detail_content_chars": 7109,
+      "sp_p_count": 34,
+      "first_p": "Sau 50 năm, Việt Nam bước vào kỷ nguyên số, người Việt trong và ngoài nước cùng bắc nhịp cầu để “góp sức dựng xây non sô",
+      "last_p": "Nguồn: Bộ Khoa học và Công nghệ",
+      "h1_text": null,
+      "sapo_text": null,
+      "excluded_regions_present": [
+        "header"
+      ]
+    },
+    {
+      "membership_id": "membership_fb7ec77981994b87efbb84f031a19123",
+      "canonical": "https://tuoitre.vn/zalo-va-hanh-trinh-lam-chu-llm-tieng-viet-20250618224305847.htm",
+      "has_sp_detail_content": true,
+      "sp_detail_content_classes": [
+        "detail-content",
+        "contentOuter",
+        "sp-detail-content"
+      ],
+      "sp_detail_content_chars": 7260,
+      "sp_p_count": 21,
+      "first_p": "Khi cả thế giới đang dõi theo những bước tiến thần tốc trong lĩnh vực AI của các cường quốc công nghệ như Mỹ, Trung Quốc",
+      "last_p": "Việc Zalo phát triển thành công LLM tiếng Việt không chỉ là bước đi đột phá của một doanh nghiệp, mà còn mở ra tương lai",
+      "h1_text": null,
+      "sapo_text": null,
+      "excluded_regions_present": [
+        "header"
+      ]
+    }
+  ]
+}

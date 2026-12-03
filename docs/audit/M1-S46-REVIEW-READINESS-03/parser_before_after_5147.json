@@ -1,0 +1,175 @@
+{
+  "rule_version_before": "publication_content_review_v2",
+  "rule_version_after": "publication_content_review_v3_narrowed",
+  "total_memberships": 5147,
+  "v3_status_counts": {
+    "PASS": 5147
+  },
+  "v3_pass_in_window": 5146,
+  "v3_pass_out_of_window": 1,
+  "changes_in_16_resolved": 16,
+  "changes_outside_16_count": 0,
+  "changes_in_16": [
+    {
+      "membership_id": "membership_1234458b00dda928d8e538037aaa83e6",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-08-28",
+      "jsonld_invalid": true
+    },
+    {
+      "membership_id": "membership_1e8a83ce4c722fdd16af7d5014a18634",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-03-31",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_27284f993e84ab47721545509fd4e554",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-01-01",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_3fdca121ae8332de3e71ee4a5a3d8cdb",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2025-12-03",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_64260be4d88cb1c94a8930f2f8a8613b",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2025-12-29",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_6a8acf37e59b910bf33b95e6fa6253a6",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2025-12-31",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_739c9fb426ac310655567b4314a70eb7",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-01-31",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_78d34961eec8f840b32958f45fb7bc5f",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-03-12",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_7ad00f3848d1c3ff79e40ca20887e5ee",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-01-31",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_817eae4417b799def1a4c8266db4bf91",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2025-10-28",
+      "jsonld_invalid": true
+    },
+    {
+      "membership_id": "membership_bb154757c7040581dc53e292090be614",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-01-12",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_ce72a74fb701fabeb29f4c5ad96749ca",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-01-29",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_e47b23ba635433288414baf020d6c45f",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-08-04",
+      "jsonld_invalid": true
+    },
+    {
+      "membership_id": "membership_f4f5281533e2fb892159be645889cc71",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2025-05-31",
+      "jsonld_invalid": true
+    },
+    {
+      "membership_id": "membership_f764b0c81058a08430ea4a2b167aaaaf",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2025-07-16",
+      "jsonld_invalid": false
+    },
+    {
+      "membership_id": "membership_fa39fdfb89c20f045054718533ca4322",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "v2_status": "UNKNOWN",
+      "v3_status": "PASS",
+      "v3_day": "2026-08-18",
+      "jsonld_invalid": true
+    }
+  ],
+  "changes_outside_16": []
+}

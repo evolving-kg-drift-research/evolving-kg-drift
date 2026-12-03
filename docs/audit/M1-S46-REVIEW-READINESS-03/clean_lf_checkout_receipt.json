@@ -1,0 +1,49 @@
+{
+  "git_commit": "c689e10",
+  "clean_checkout_dir": "/tmp/clean-s46-replay-c689e10",
+  "run_id": "m1_s46_ready_03_lf",
+  "eol_check_clean_checkout": {
+    "config/schema.yaml": {
+      "crlf": 0,
+      "lf": 1081
+    },
+    "config/filter_policy_v3.yaml": {
+      "crlf": 0,
+      "lf": 10
+    },
+    "src/kg_pipeline/stage_4_6.py": {
+      "crlf": 0,
+      "lf": 630
+    },
+    "src/kg_pipeline/contracts.py": {
+      "crlf": 0,
+      "lf": 1400
+    },
+    "src/kg_pipeline/acceptance_runner.py": {
+      "crlf": 0,
+      "lf": 197
+    },
+    "scripts/prepare_stage46_package.py": {
+      "crlf": 0,
+      "lf": 149
+    }
+  },
+  "all_checked_files_pure_lf": true,
+  "producer_code_fingerprint_sha256_lf": "d7720d89e87d18418080e2a4afc75f4ade806e797ca23c0514d7ca194b7a81b1",
+  "input_manifest_sha256_lf": "0bd9cd5e71ef19512431fcf3b8ecb1b99bc30ec3a79d8e6167864ef8f4dca4ec",
+  "run_manifest_sha256_lf": "5b0937193d952e62cfb94626037fd8768eb6159e6c1a8318132abe1ca752dc44",
+  "filter_policy_sha256_lf": "21d72306d5e7ec6c494f4e958203cf546f75df7d9908c88a073039087a713110",
+  "preflight": {
+    "body_variants": 4957,
+    "content_reviews": 0,
+    "execution_approval_required": true,
+    "network_requests": 0,
+    "producer_executed": false,
+    "scientific_status": "BLOCKED",
+    "strict_memberships": 5147,
+    "technical_status": "PASS"
+  },
+  "stage46_tables_empty": true,
+  "ready_02_untouched": true,
+  "network_requests": 0
+}

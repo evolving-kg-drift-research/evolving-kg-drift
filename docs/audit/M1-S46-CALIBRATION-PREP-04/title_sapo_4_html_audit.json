@@ -1,0 +1,63 @@
+{
+  "network_requests": 0,
+  "cases": [
+    {
+      "membership_id": "membership_1ed3d7c39c05bb7f862d0eb836c3654e",
+      "canonical": "https://tuoitre.vn/but-pha-trai-nghiem-voi-san-pham-cong-nghe-tich-hop-a-i-20251211163543111.htm",
+      "title": "Bứt phá trải nghiệm với sản phẩm công nghệ tích hợp A.I - Tuổi Trẻ Online",
+      "extracted_body_len": 167,
+      "detail_content_found": true,
+      "detail_content_text_len": 5,
+      "detail_content_p_count": 0,
+      "detail_content_p_samples": [],
+      "detail_content_img_count": 1,
+      "detail_content_video_iframe_count": 0,
+      "assessment": "NON_TEXT_PRIMARY_MEDIA"
+    },
+    {
+      "membership_id": "membership_31648bbdd964d278a056c866d1e9b473",
+      "canonical": "https://tuoitre.vn/infographic-thong-tin-ve-ung-dung-tuyen-giao-va-dan-van-20260116135445522.htm",
+      "title": "Infographic thông tin về ứng dụng Tuyên giáo và Dân vận - Tuổi Trẻ Online",
+      "extracted_body_len": 264,
+      "detail_content_found": true,
+      "detail_content_text_len": 238,
+      "detail_content_p_count": 1,
+      "detail_content_p_samples": [
+        "Sáng 16-1, Ban Tuyên giáo và Dân vận Trung ương tổ chức lễ ra mắt ứng dụng (app) Tuyên giáo và Dân vận."
+      ],
+      "detail_content_img_count": 6,
+      "detail_content_video_iframe_count": 0,
+      "assessment": "NON_TEXT_PRIMARY_MEDIA"
+    },
+    {
+      "membership_id": "membership_99239d0a9557942e8aaece16f8fc6771",
+      "canonical": "https://tuoitre.vn/tu-hom-nay-1-11-di-chung-thuc-khong-phai-trinh-giay-to-da-duoc-tich-hop-tren-vneid-20251101092228866.htm",
+      "title": "Từ hôm nay 1-11: Đi chứng thực không phải trình giấy tờ đã được tích hợp trên VNeID - Tuổi Trẻ Online",
+      "extracted_body_len": 231,
+      "detail_content_found": true,
+      "detail_content_text_len": 225,
+      "detail_content_p_count": 1,
+      "detail_content_p_samples": [
+        "FPT là nhà mạng di động đầu tiên tại Việt Nam triển khai việc kích hoạt SIM chính chủ thông qua xác thực danh tính bằng tài khoản định danh điện tử quốc gia (VNeID)."
+      ],
+      "detail_content_img_count": 2,
+      "detail_content_video_iframe_count": 0,
+      "assessment": "NON_TEXT_PRIMARY_MEDIA"
+    },
+    {
+      "membership_id": "membership_9e9712902a6c5f218bfcc3d6fb9208e8",
+      "canonical": "https://tuoitre.vn/huong-dan-xac-thuc-thue-bao-di-dong-chinh-chu-tren-vneid-tu-15-4-2026-20260415092737833.htm",
+      "title": "Hướng dẫn xác thực thuê bao di động chính chủ trên VNeID từ 15-4-2026 - Tuổi Trẻ Online",
+      "extracted_body_len": 260,
+      "detail_content_found": true,
+      "detail_content_text_len": 230,
+      "detail_content_p_count": 1,
+      "detail_content_p_samples": [
+        "Theo lộ trình, các số thuê bao không xác thực SIM sẽ bị tạm dừng dịch vụ một chiều, sau đó hai chiều và có thể bị chấm dứt hợp đồng nếu không bổ sung thông tin."
+      ],
+      "detail_content_img_count": 2,
+      "detail_content_video_iframe_count": 0,
+      "assessment": "NON_TEXT_PRIMARY_MEDIA"
+    }
+  ]
+}

@@ -1,0 +1,887 @@
+{
+  "version": "2.0.0",
+  "prior_version_path": "docs/audit/M1-S46-EVIDENCE-RECONCILIATION-01/reconciliation_records.json",
+  "prior_version_sha256": "15f5aba91913c29425fda6c33be5fde3d0652af2a368c63ef2de465631c8dd4c",
+  "scope_ref": "docs/audit/M1-S46-PREEXEC-01/reconciliation_scope.json",
+  "network_requests": 0,
+  "total": 24,
+  "null_source_id_count": 0,
+  "all_raw_sha_match_parent": true,
+  "records": [
+    {
+      "membership_id": "membership_1234458b00dda928d8e538037aaa83e6",
+      "group": "publication",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_33a8d38301cddf540e5884a956bf7723",
+      "cause": "PUBLICATION_INVALID_JSONLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_1234458b00dda928d8e538037aaa83e6 (gzip)",
+      "raw_sha256": "74ef7cd51154c480136ea811f0a23d23c469c9a20a006811c9182866093eb45d",
+      "canonical_url_in_html": "https://tuoitre.vn/meta-siet-mang-xa-hoi-voi-tre-em-chuyen-gia-noi-tiktok-cung-can-nang-chuan-100260828101837968.htm",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta property=\"article:published_time\" content=\"2026-08-28T13:33:00&#x2B;07:00\" />"
+        ],
+        "span_dates": [
+          "28/08/2026 13:33 GMT+7"
+        ],
+        "jsonld_errors": [
+          "Invalid control character at: line 10 column 53 (char 692)"
+        ],
+        "jsonld_raw_datePublished": [
+          [
+            "2026-08-28T13:33:00+07:00"
+          ]
+        ]
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_cabdbc362f9bc3f058d0af4d0ae4103f"
+      ],
+      "parent_raw_blob_sha256": "74ef7cd51154c480136ea811f0a23d23c469c9a20a006811c9182866093eb45d",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_1e8a83ce4c722fdd16af7d5014a18634",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_2c309331066125207a54c99fd53ba3b5",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_1e8a83ce4c722fdd16af7d5014a18634 (gzip)",
+      "raw_sha256": "1995235385d7670a5cf22ad94c38e9997bfae4ef18e380dc2be4f5bdaeaff908",
+      "canonical_url_in_html": "https://vnexpress.net/hinh-dung-con-duong-cach-thiet-ke-chuong-trinh-cong-nghe-chien-luoc-5056633.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2026-03-31T09:34:58+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2026-03-31T09:34:58+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1774924498\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_09df3cfe90d11a3332b491723cdab994"
+      ],
+      "parent_raw_blob_sha256": "1995235385d7670a5cf22ad94c38e9997bfae4ef18e380dc2be4f5bdaeaff908",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_27284f993e84ab47721545509fd4e554",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_8d3f8f447e93811011b3ba8b57ddf069",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_27284f993e84ab47721545509fd4e554 (gzip)",
+      "raw_sha256": "d3128e6b0328b31ea865900403e3b0a9aee0bd41619f9ad8b7efbc307f5eee0a",
+      "canonical_url_in_html": "https://vnexpress.net/make-in-vietnam-chuyen-sang-giai-doan-tu-chu-va-dan-dat-5000382.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2026-01-01T06:00:00+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2026-01-01T06:00:00+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1767222000\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_11183f5109270c8db2ef517eff5587ea"
+      ],
+      "parent_raw_blob_sha256": "d3128e6b0328b31ea865900403e3b0a9aee0bd41619f9ad8b7efbc307f5eee0a",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_3fdca121ae8332de3e71ee4a5a3d8cdb",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_e79eee582efffa1448ec0977ff54bab8",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_3fdca121ae8332de3e71ee4a5a3d8cdb (gzip)",
+      "raw_sha256": "d3ff10a93cdbca2ebb649ebec46cbfa1e4cd9c6a5638d7009d803608d7e3e840",
+      "canonical_url_in_html": "https://vnexpress.net/cach-biet-on-tot-nhat-la-vuot-len-lam-nhung-dieu-cha-anh-chua-kip-lam-4988992.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2025-12-03T06:00:00+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2025-12-03T06:00:00+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1764716400\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_0b5117775fddc2d059cae00f21805953"
+      ],
+      "parent_raw_blob_sha256": "d3ff10a93cdbca2ebb649ebec46cbfa1e4cd9c6a5638d7009d803608d7e3e840",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_64260be4d88cb1c94a8930f2f8a8613b",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_6a4dfdd7354ae61f02ba44b2dd8c9da5",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_64260be4d88cb1c94a8930f2f8a8613b (gzip)",
+      "raw_sha256": "2a0a6d0e8d49d9e24819961b60c2737853d5a3b0f99ec4bf3d84bf187e64cbcb",
+      "canonical_url_in_html": "https://vnexpress.net/khai-niem-moi-giup-thay-doi-tu-duy-phat-trien-khoa-hoc-va-cong-nghe-4999253.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2025-12-29T06:00:00+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2025-12-29T06:00:00+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1766962800\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_cfb45b574b615133f99de5a496284018"
+      ],
+      "parent_raw_blob_sha256": "2a0a6d0e8d49d9e24819961b60c2737853d5a3b0f99ec4bf3d84bf187e64cbcb",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_6a8acf37e59b910bf33b95e6fa6253a6",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_677bc5a8e60fec550d31b319c894ab3a",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_6a8acf37e59b910bf33b95e6fa6253a6 (gzip)",
+      "raw_sha256": "b71c8dad2bd7adc852b179c8bfcf6d5b6580141462a334a054998ba5b2a759b7",
+      "canonical_url_in_html": "https://vnexpress.net/buu-chinh-la-duong-cao-toc-vat-chat-cua-quoc-gia-5000105.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2025-12-31T06:00:00+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2025-12-31T06:00:00+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1767135600\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_b293aea04642eaac71bf2e637cec3888"
+      ],
+      "parent_raw_blob_sha256": "b71c8dad2bd7adc852b179c8bfcf6d5b6580141462a334a054998ba5b2a759b7",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_739c9fb426ac310655567b4314a70eb7",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_3c34e20a3f8dc45bd9a00bbd996a8852",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_739c9fb426ac310655567b4314a70eb7 (gzip)",
+      "raw_sha256": "6426485114a62979da94404f35fb378b8e522fe57300a7675a300f61e3f383a2",
+      "canonical_url_in_html": "https://vnexpress.net/vai-tro-cua-triet-hoc-trong-thoi-dai-ai-va-chuyen-doi-so-5012074.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2026-01-31T06:00:00+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2026-01-31T06:00:00+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1769814000\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_ba77d3dac7d5881c803f473d92e56672"
+      ],
+      "parent_raw_blob_sha256": "6426485114a62979da94404f35fb378b8e522fe57300a7675a300f61e3f383a2",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_78d34961eec8f840b32958f45fb7bc5f",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_01adcfa329808995d253d0c375d67593",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_78d34961eec8f840b32958f45fb7bc5f (gzip)",
+      "raw_sha256": "f1c52b60f393019e1fbf2711662368945b488611173ae4226e0df9cd20a38254",
+      "canonical_url_in_html": "https://vnexpress.net/viet-nam-co-the-tro-thanh-trung-tam-san-xuat-drone-cua-the-gioi-5049803.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2026-03-12T17:56:02+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2026-03-12T17:56:02+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1773312962\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_b1c5e487aa32c370a10a3accc98fbe70"
+      ],
+      "parent_raw_blob_sha256": "f1c52b60f393019e1fbf2711662368945b488611173ae4226e0df9cd20a38254",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_7ad00f3848d1c3ff79e40ca20887e5ee",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_3c34e20a3f8dc45bd9a00bbd996a8852",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_7ad00f3848d1c3ff79e40ca20887e5ee (gzip)",
+      "raw_sha256": "0e431b00a887f85e132b98de2f42cd16701587eba2a3d76c5e4243620466bf97",
+      "canonical_url_in_html": "https://vnexpress.net/vai-tro-cua-triet-hoc-trong-thoi-dai-ai-va-chuyen-doi-so-5012074.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2026-01-31T06:00:00+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2026-01-31T06:00:00+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1769814000\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_2b156459189aeb804c5eb5b9e7f02007"
+      ],
+      "parent_raw_blob_sha256": "0e431b00a887f85e132b98de2f42cd16701587eba2a3d76c5e4243620466bf97",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_817eae4417b799def1a4c8266db4bf91",
+      "group": "publication",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_c8d5b164f7eae01e193c6d848b4d321c",
+      "cause": "PUBLICATION_INVALID_JSONLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_817eae4417b799def1a4c8266db4bf91 (gzip)",
+      "raw_sha256": "18d8aaf1a57d3a7133efaf42fa1390d62297123c5625a87f45d285cadc674c7d",
+      "canonical_url_in_html": "https://tuoitre.vn/elon-musk-ra-mat-bach-khoa-toan-thu-truc-tuyen-grokipedia-cung-cap-toan-bo-su-that-2025102820063597.htm",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta property=\"article:published_time\" content=\"2025-10-28T20:26:00&#x2B;07:00\" />"
+        ],
+        "span_dates": [
+          "28/10/2025 20:26 GMT+7"
+        ],
+        "jsonld_errors": [
+          "Invalid control character at: line 10 column 168 (char 825)"
+        ],
+        "jsonld_raw_datePublished": [
+          [
+            "2025-10-28T20:26:00+07:00"
+          ]
+        ]
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_6ab65a465799d91494bec142b8150cfd"
+      ],
+      "parent_raw_blob_sha256": "18d8aaf1a57d3a7133efaf42fa1390d62297123c5625a87f45d285cadc674c7d",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_bb154757c7040581dc53e292090be614",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_da42979a22b59c7f0887aa1b3624a1cd",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_bb154757c7040581dc53e292090be614 (gzip)",
+      "raw_sha256": "ebabd20533c5e0bee512c79d8559ae7562e3a4c48af4ac00eede02fc7221ff1b",
+      "canonical_url_in_html": "https://vnexpress.net/vien-thong-buu-chinh-can-doi-moi-truoc-khi-gia-5004369.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2026-01-12T06:00:00+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2026-01-12T06:00:00+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1768172400\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_805d8f12c200bb2822803236e76f0312"
+      ],
+      "parent_raw_blob_sha256": "ebabd20533c5e0bee512c79d8559ae7562e3a4c48af4ac00eede02fc7221ff1b",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_ce72a74fb701fabeb29f4c5ad96749ca",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_49fa4300131057a556d78427dcf49cae",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_ce72a74fb701fabeb29f4c5ad96749ca (gzip)",
+      "raw_sha256": "cfe2e219b6bd85819174608ba7e7eada88f5cb933ad33227edfd545123985316",
+      "canonical_url_in_html": "https://vnexpress.net/startup-hon-doanh-nghiep-lon-o-cho-duoc-phep-sai-5011213.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2026-01-29T06:00:00+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2026-01-29T06:00:00+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1769641200\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_bb26bd4a84af0a6c35e6dfb58ed920c4"
+      ],
+      "parent_raw_blob_sha256": "cfe2e219b6bd85819174608ba7e7eada88f5cb933ad33227edfd545123985316",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_e47b23ba635433288414baf020d6c45f",
+      "group": "publication",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_5e3d262d0ebf7d0a8df5f622b61d47e5",
+      "cause": "PUBLICATION_INVALID_JSONLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_e47b23ba635433288414baf020d6c45f (gzip)",
+      "raw_sha256": "9a3b2438fb95019ded5aa0789e54462dff192b955d8611f02f0884c8aa238eb4",
+      "canonical_url_in_html": "https://tuoitre.vn/ngan-hang-the-gioi-cac-nuoc-dang-phat-trien-can-nam-bat-ai-neu-khong-muon-bi-bo-lai-phia-sau-100260804221028922.htm",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta property=\"article:published_time\" content=\"2026-08-04T22:35:00&#x2B;07:00\" />"
+        ],
+        "span_dates": [
+          "04/08/2026 22:35 GMT+7"
+        ],
+        "jsonld_errors": [
+          "Invalid control character at: line 10 column 333 (char 1018)"
+        ],
+        "jsonld_raw_datePublished": [
+          [
+            "2026-08-04T22:35:00+07:00"
+          ]
+        ]
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_e3d6b128b792d2d5dac06f1c06ad74c5"
+      ],
+      "parent_raw_blob_sha256": "9a3b2438fb95019ded5aa0789e54462dff192b955d8611f02f0884c8aa238eb4",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_f4f5281533e2fb892159be645889cc71",
+      "group": "publication",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_56d97789dc4ce9142508a5a76e2d9174",
+      "cause": "PUBLICATION_INVALID_JSONLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_f4f5281533e2fb892159be645889cc71 (gzip)",
+      "raw_sha256": "969b4f1dd5a3fb97f8f4526d9663b7fa6850e11dea7eee232a64bf683a3834ca",
+      "canonical_url_in_html": "https://tuoitre.vn/bong-bong-loc-filter-bubble-nguy-co-thu-hep-tu-duy-va-chia-re-xa-hoi-2025053012312327.htm",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta property=\"article:published_time\" content=\"2025-05-31T19:00:00&#x2B;07:00\" />"
+        ],
+        "span_dates": [
+          "31/05/2025 19:00 GMT+7"
+        ],
+        "jsonld_errors": [
+          "Invalid control character at: line 10 column 226 (char 863)"
+        ],
+        "jsonld_raw_datePublished": [
+          [
+            "2025-05-31T19:00:00+07:00"
+          ]
+        ]
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_bfbfa3271b73c5409c1fc05126fe5d50"
+      ],
+      "parent_raw_blob_sha256": "969b4f1dd5a3fb97f8f4526d9663b7fa6850e11dea7eee232a64bf683a3834ca",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_f764b0c81058a08430ea4a2b167aaaaf",
+      "group": "publication",
+      "source_id": "vnexpress_sohoa",
+      "body_variant_id": "bodyvariant_aff30d0ebde538babea80f6e1373c433",
+      "cause": "PUBLICATION_MISSING_OR_UNOWNED",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_f764b0c81058a08430ea4a2b167aaaaf (gzip)",
+      "raw_sha256": "2458dd3aa9d9b8b11f99b87a2a0c468b875b332db0c8bbd7f5aebf3246bb18d2",
+      "canonical_url_in_html": "https://vnexpress.net/nhung-chuyen-dich-quan-trong-de-dua-viet-nam-vao-giai-doan-phat-trien-moi-4915181.html",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta content=\"2025-07-16T18:09:30+07:00\" itemprop=\"datePublished\" name=\"pubdate\"/>",
+          "<meta content=\"2025-07-16T18:09:30+07:00\" itemprop=\"dateModified\" name=\"lastmod\"/>",
+          "<meta name=\"its_publication\" content=\"1752664170\"/>"
+        ],
+        "span_dates": [],
+        "jsonld_errors": [],
+        "jsonld_raw_datePublished": []
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "vnexpress_sohoa"
+      ],
+      "retrieval_ids": [
+        "retrieval_5192652f527ec26653ec303c1f2dd516"
+      ],
+      "parent_raw_blob_sha256": "2458dd3aa9d9b8b11f99b87a2a0c468b875b332db0c8bbd7f5aebf3246bb18d2",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_fa39fdfb89c20f045054718533ca4322",
+      "group": "publication",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_b2d24a208ecda43847b6dff5c196464c",
+      "cause": "PUBLICATION_INVALID_JSONLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_fa39fdfb89c20f045054718533ca4322 (gzip)",
+      "raw_sha256": "049d898a5396003980bfbd98bbcc1146d84ca08a2e026b7e3348c240503bf49f",
+      "canonical_url_in_html": "https://tuoitre.vn/cong-ty-tien-so-cua-gia-dinh-ong-trump-bat-tay-nen-tang-ai-trung-quoc-10026081811571835.htm",
+      "evidence_found": {
+        "meta_dates": [
+          "<meta property=\"article:published_time\" content=\"2026-08-18T13:53:00&#x2B;07:00\" />"
+        ],
+        "span_dates": [
+          "18/08/2026 13:53 GMT+7"
+        ],
+        "jsonld_errors": [
+          "Invalid control character at: line 10 column 276 (char 898)"
+        ],
+        "jsonld_raw_datePublished": [
+          [
+            "2026-08-18T13:53:00+07:00"
+          ]
+        ]
+      },
+      "conclusion": "RESOLVABLE_WITH_PARSER_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "De xuất parser publication_content_review_v3 (xac minh ownership qua canonical + meta article:published_time / meta pubdate khop its_publication); giu PENDING cho den khi duoc duyet.",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_310a6b0e383d67418004795b48fd0290"
+      ],
+      "parent_raw_blob_sha256": "049d898a5396003980bfbd98bbcc1146d84ca08a2e026b7e3348c240503bf49f",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_1ed3d7c39c05bb7f862d0eb836c3654e",
+      "group": "body_quality",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_5a0f9d1cbb494706ff08bdc71e930f85",
+      "cause": "TITLE_SAPO_ONLY",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_1ed3d7c39c05bb7f862d0eb836c3654e (gzip)",
+      "raw_sha256": "19bc70630e25a1ce9817b06f76cc47ffc05e5dbf44a5ff82f34b00ae6f52b26e",
+      "body_text_sha256": "dd41074496c56c2d0e455387d70ca356e173be0756f801a38ebf9f9ca3d349b8",
+      "evidence_found": {
+        "quality_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_BODY_CONTENT",
+          "SHORT_BODY_LT_200_CHARS",
+          "TITLE_SAPO_ONLY"
+        ],
+        "title": "Bứt phá trải nghiệm với sản phẩm công nghệ tích hợp A.I - Tuổi Trẻ Online",
+        "body_char_len": 167,
+        "html_long_p_count": 36
+      },
+      "conclusion": "REMAIN_PENDING_INSUFFICIENT_TEXT",
+      "current_status": "PENDING",
+      "proposed_action": "Giu PENDING (khong du van ban de danh gia; khong tu dong loai va khong dung co full_body_reviewed de vuot guard).",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_6a557bcf4c6daa0d5228c57e16622505"
+      ],
+      "parent_raw_blob_sha256": "19bc70630e25a1ce9817b06f76cc47ffc05e5dbf44a5ff82f34b00ae6f52b26e",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_31648bbdd964d278a056c866d1e9b473",
+      "group": "body_quality",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_b1375eb1657e260197a5754c75675aa9",
+      "cause": "TITLE_SAPO_ONLY",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_31648bbdd964d278a056c866d1e9b473 (gzip)",
+      "raw_sha256": "3c487096d39d28459aa4f328a112614f989e692db1925bec9f7396fc31051af3",
+      "body_text_sha256": "9f06030b6d4227f2dbc42c00930f9d6a5aae8a097022c05b20c94414b1325a6a",
+      "evidence_found": {
+        "quality_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_BODY_CONTENT",
+          "TITLE_SAPO_ONLY"
+        ],
+        "title": "Infographic thông tin về ứng dụng Tuyên giáo và Dân vận - Tuổi Trẻ Online",
+        "body_char_len": 264,
+        "html_long_p_count": 37
+      },
+      "conclusion": "REMAIN_PENDING_INSUFFICIENT_TEXT",
+      "current_status": "PENDING",
+      "proposed_action": "Giu PENDING (khong du van ban de danh gia; khong tu dong loai va khong dung co full_body_reviewed de vuot guard).",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_f3634362456f4a15a3d24642869e8563"
+      ],
+      "parent_raw_blob_sha256": "3c487096d39d28459aa4f328a112614f989e692db1925bec9f7396fc31051af3",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_8da49bb26e0fb184537422885cad6daa",
+      "group": "body_quality",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_5c4e829341fd028603879a93756ba2be",
+      "cause": "UNVERIFIED_ARTICLE_REGION_HOLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_8da49bb26e0fb184537422885cad6daa (gzip)",
+      "raw_sha256": "2048587ca3283136007968de081ca14c4716b0bc35017294df81189ce5d80f22",
+      "body_text_sha256": "a6c010d5301162eefc709b08bee0d99196ae8e14b5d95b444b15394da18ab2ec",
+      "evidence_found": {
+        "quality_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "UNVERIFIED_ARTICLE_REGION_HOLD"
+        ],
+        "title": "Thành công với A.I mà không cần tạo ra ‘cú đấm bùng nổ’ - Tuổi Trẻ Online",
+        "body_char_len": 7989,
+        "html_long_p_count": 67
+      },
+      "conclusion": "RESOLVABLE_WITH_REGION_VERIFICATION_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "Giu HOLD/PENDING; de xuat kiem chung vung bai longform/magazine rieng (khong bo qua HOLD).",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_8cf5a3a1be1481fbb3616face3b0feb5"
+      ],
+      "parent_raw_blob_sha256": "2048587ca3283136007968de081ca14c4716b0bc35017294df81189ce5d80f22",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_99239d0a9557942e8aaece16f8fc6771",
+      "group": "body_quality",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_634f169ba2f3d9c94aa2c327ed578a1a",
+      "cause": "TITLE_SAPO_ONLY",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_99239d0a9557942e8aaece16f8fc6771 (gzip)",
+      "raw_sha256": "e621a29ac21e86ccf966ee886bc387bbc112403971317c2953c18a989c2671c5",
+      "body_text_sha256": "26f9bc762a5a4e087f055952dc706276f5b58c0f216c55a6213b231f94e61f69",
+      "evidence_found": {
+        "quality_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_BODY_CONTENT",
+          "TITLE_SAPO_ONLY"
+        ],
+        "title": "Từ hôm nay 1-11: Đi chứng thực không phải trình giấy tờ đã được tích hợp trên VNeID - Tuổi Trẻ Online",
+        "body_char_len": 231,
+        "html_long_p_count": 37
+      },
+      "conclusion": "REMAIN_PENDING_INSUFFICIENT_TEXT",
+      "current_status": "PENDING",
+      "proposed_action": "Giu PENDING (khong du van ban de danh gia; khong tu dong loai va khong dung co full_body_reviewed de vuot guard).",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_994f11e344d8355306352390d9474fd9"
+      ],
+      "parent_raw_blob_sha256": "e621a29ac21e86ccf966ee886bc387bbc112403971317c2953c18a989c2671c5",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_9e9712902a6c5f218bfcc3d6fb9208e8",
+      "group": "body_quality",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_3273a2e7a817ca1421e2343e4c138837",
+      "cause": "TITLE_SAPO_ONLY",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_9e9712902a6c5f218bfcc3d6fb9208e8 (gzip)",
+      "raw_sha256": "5d4872691d54902051f0a3185797fbb3c7bf816e3bfbc93a0517f34e4289c886",
+      "body_text_sha256": "f1b11686fb649ecdafeb98accf058dc0fba4674dc29ac16e4a263217a2a94065",
+      "evidence_found": {
+        "quality_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_BODY_CONTENT",
+          "TITLE_SAPO_ONLY"
+        ],
+        "title": "Hướng dẫn xác thực thuê bao di động chính chủ trên VNeID từ 15-4-2026 - Tuổi Trẻ Online",
+        "body_char_len": 260,
+        "html_long_p_count": 37
+      },
+      "conclusion": "REMAIN_PENDING_INSUFFICIENT_TEXT",
+      "current_status": "PENDING",
+      "proposed_action": "Giu PENDING (khong du van ban de danh gia; khong tu dong loai va khong dung co full_body_reviewed de vuot guard).",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_eb0a2127a96dc888f1046e290113846f"
+      ],
+      "parent_raw_blob_sha256": "5d4872691d54902051f0a3185797fbb3c7bf816e3bfbc93a0517f34e4289c886",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_a1497e158316a5510f9769becfdeeff8",
+      "group": "body_quality",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_01f02a0e5e3f2f9d3bc0ede961ce4a01",
+      "cause": "UNVERIFIED_ARTICLE_REGION_HOLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_a1497e158316a5510f9769becfdeeff8 (gzip)",
+      "raw_sha256": "8295e706b1a5d3ad9d36ed40fef8475068f7a19b6db5b2f8136dc43572a3b0a4",
+      "body_text_sha256": "eec8a85b1909aa5fc4ddd75ac61c6a2b72119562dbc5ad59a908a28a087fab7a",
+      "evidence_found": {
+        "quality_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "UNVERIFIED_ARTICLE_REGION_HOLD"
+        ],
+        "title": "Việt Nam đứng đâu trên bản đồ AI thế giới? - Tuổi Trẻ Online",
+        "body_char_len": 6862,
+        "html_long_p_count": 62
+      },
+      "conclusion": "RESOLVABLE_WITH_REGION_VERIFICATION_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "Giu HOLD/PENDING; de xuat kiem chung vung bai longform/magazine rieng (khong bo qua HOLD).",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_7e7ef608a7d27e6cac964df04191664f"
+      ],
+      "parent_raw_blob_sha256": "8295e706b1a5d3ad9d36ed40fef8475068f7a19b6db5b2f8136dc43572a3b0a4",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_e7b301be2749b69ea0df9fdb205b4299",
+      "group": "body_quality",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_cd51ad24848157e527a2ca8a4c14a8ad",
+      "cause": "UNVERIFIED_ARTICLE_REGION_HOLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_e7b301be2749b69ea0df9fdb205b4299 (gzip)",
+      "raw_sha256": "6f129a7a6b994543933a9ca30779378f18df1992ce0913c9b9d0359ff517c9ae",
+      "body_text_sha256": "7430ce0cccd6e4d8c2dd1ef3df4719af4bd28c2fcd436b8f605fd50ae9a918cf",
+      "evidence_found": {
+        "quality_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "UNVERIFIED_ARTICLE_REGION_HOLD"
+        ],
+        "title": "Định vị Việt Nam trong kỷ nguyên AI - Việt Nam Digital - Tuổi Trẻ Online",
+        "body_char_len": 6209,
+        "html_long_p_count": 65
+      },
+      "conclusion": "RESOLVABLE_WITH_REGION_VERIFICATION_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "Giu HOLD/PENDING; de xuat kiem chung vung bai longform/magazine rieng (khong bo qua HOLD).",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_eab0997a2b3afec0ab2c15e7265fe06c"
+      ],
+      "parent_raw_blob_sha256": "6f129a7a6b994543933a9ca30779378f18df1992ce0913c9b9d0359ff517c9ae",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    },
+    {
+      "membership_id": "membership_fb7ec77981994b87efbb84f031a19123",
+      "group": "body_quality",
+      "source_id": "tuoitre_congnghe",
+      "body_variant_id": "bodyvariant_1669e67bb8db14e3a858aa59361d5e72",
+      "cause": "UNVERIFIED_ARTICLE_REGION_HOLD",
+      "raw_locator": "inputs_s46/document_bundle.json#membership_id=membership_fb7ec77981994b87efbb84f031a19123 (gzip)",
+      "raw_sha256": "94fb783e86c3d25a4606c22b7831523497db98c14f40e6443763fb3cef8d7357",
+      "body_text_sha256": "170b5536be0fdf290be0fb7d98c6732e225f710ad3cc634a845478431adcf9e5",
+      "evidence_found": {
+        "quality_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "UNVERIFIED_ARTICLE_REGION_HOLD"
+        ],
+        "title": "Zalo và hành trình làm chủ LLM Tiếng Việt - Tuổi Trẻ Online",
+        "body_char_len": 7260,
+        "html_long_p_count": 52
+      },
+      "conclusion": "RESOLVABLE_WITH_REGION_VERIFICATION_PROPOSAL",
+      "current_status": "PENDING",
+      "proposed_action": "Giu HOLD/PENDING; de xuat kiem chung vung bai longform/magazine rieng (khong bo qua HOLD).",
+      "source_ids": [
+        "tuoitre_congnghe"
+      ],
+      "retrieval_ids": [
+        "retrieval_e49b1a7385e6929e7575e05c7c3b9cef"
+      ],
+      "parent_raw_blob_sha256": "94fb783e86c3d25a4606c22b7831523497db98c14f40e6443763fb3cef8d7357",
+      "raw_sha_matches_parent": true,
+      "provenance_tables": [
+        "runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+        "runs/m1_gate_a_run_01/tables/retrievals.parquet"
+      ]
+    }
+  ]
+}

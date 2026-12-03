@@ -1,0 +1,43 @@
+{
+  "batch_id": "stage46_calibration_batch_60_v2",
+  "prior_batch_path": "docs/audit/M1-S46-REVIEW-READINESS-03/calibration_batch_60.jsonl",
+  "purpose": "Stage 4.6 review rubric & tooling calibration only (NOT Stage 4.7 pilot; NOT corpus-wide proportion estimate)",
+  "algorithm": "stratified_source_keyword_staggered_18_months_sha256_v2",
+  "seed": "20261203-v2",
+  "source_queue_path": "docs/audit/M1-S46-REVIEW-READINESS-03/review_eligible_queue.jsonl",
+  "source_queue_sha256": "22e44391061ba46ad3f184cb4ac1405fbd7ca0c66c75a7ab80692c3b711ed160",
+  "batch_path": "docs/audit/M1-S46-CALIBRATION-PREP-04/calibration_batch_60_v2.jsonl",
+  "batch_sha256": "6f1e8f63c7b725bafed99840de879c46d3373fe38b54b675ecd33f818877e3fe",
+  "total_bodies": 60,
+  "months_covered_count": 18,
+  "missing_months": [],
+  "stratum_counts": {
+    "vnexpress_sohoa|kw=True": 15,
+    "vnexpress_sohoa|kw=False": 15,
+    "tuoitre_congnghe|kw=True": 15,
+    "tuoitre_congnghe|kw=False": 15
+  },
+  "month_counts": {
+    "2025-03": 4,
+    "2025-04": 4,
+    "2025-05": 3,
+    "2025-06": 3,
+    "2025-07": 3,
+    "2025-08": 4,
+    "2025-09": 4,
+    "2025-10": 3,
+    "2025-11": 3,
+    "2025-12": 3,
+    "2026-01": 4,
+    "2026-02": 3,
+    "2026-03": 3,
+    "2026-04": 3,
+    "2026-05": 4,
+    "2026-06": 3,
+    "2026-07": 3,
+    "2026-08": 3
+  },
+  "human_review_status": "NOT_STARTED_AWAITING_HUMAN_REVIEWERS",
+  "independent_review_status": "NOT_STARTED",
+  "ai_prelabeling_performed": false
+}
