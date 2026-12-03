@@ -43,6 +43,10 @@ from .storage import (
     write_parquet_immutable,
     write_text_cas,
 )
+from .tuoitre_parser_v3 import (
+    PARSER_VERSION as TUOITRE_PARSER_V3_VERSION,
+    extract_tuoitre_components_v3,
+)
 from .tuoitre_parser_v2 import PARSER_VERSION as TUOITRE_PARSER_VERSION, extract_tuoitre_components
 
 RAW_SCOPE_RELATIVE = Path("data/raw/stage_4_4")
@@ -685,8 +689,21 @@ def extract_body(path: Path, content_type: str) -> dict[str, Any]:
         }
 
 
-def _extract_tuoitre_for_inventory(document: str, decoder: str, flags: list[str]) -> dict[str, Any]:
-    parts = extract_tuoitre_components(document)
+def _extract_tuoitre_for_inventory(
+    document: str,
+    decoder: str,
+    flags: list[str],
+    *,
+    parser_version: str = TUOITRE_PARSER_VERSION,
+) -> dict[str, Any]:
+    if parser_version == TUOITRE_PARSER_V3_VERSION:
+        parts = extract_tuoitre_components_v3(document)
+        active_version = TUOITRE_PARSER_V3_VERSION
+    elif parser_version == TUOITRE_PARSER_VERSION:
+        parts = extract_tuoitre_components(document)
+        active_version = TUOITRE_PARSER_VERSION
+    else:
+        raise ValueError(f"Unsupported Tuoi Tre parser version: {parser_version}")
     local_flags = list(flags)
     date_status = parts["date_published_status"]
     if date_status == "MISSING":
@@ -710,25 +727,33 @@ def _extract_tuoitre_for_inventory(document: str, decoder: str, flags: list[str]
         }
 
     if not parts["text"]:
-        return _finalize_extracted_body("", decoder, TUOITRE_PARSER_VERSION, local_flags)
+        return _finalize_extracted_body("", decoder, active_version, local_flags)
 
     component_issue_reason: str | None = None
-    selector = TUOITRE_PARSER_VERSION
+    selector = active_version
     if not parts["has_title"]:
         local_flags.append("MISSING_TITLE")
         if not parts["has_sapo"]:
             local_flags.append("MISSING_SAPO")
-        local_flags.append("UNVERIFIED_ARTICLE_REGION_HOLD")
-        selector = f"{TUOITRE_PARSER_VERSION}:content_only"
-        component_issue_reason = (
-            "Tuoi Tre article missing h1.detail-title/sapo; kept div[data-role='content'] text "
-            "and held from automatic relation extraction pending region verification."
-        )
+        if (
+            active_version == TUOITRE_PARSER_V3_VERSION
+            and parts.get("layout_kind") == "emagazine_sp_detail_content"
+            and parts.get("article_region_verified") is True
+        ):
+            local_flags.append("VERIFIED_EMAGAZINE_REGION")
+            selector = f"{TUOITRE_PARSER_V3_VERSION}:emagazine_sp_detail_content"
+        else:
+            local_flags.append("UNVERIFIED_ARTICLE_REGION_HOLD")
+            selector = f"{active_version}:content_only"
+            component_issue_reason = (
+                "Tuoi Tre article missing h1.detail-title/sapo; kept div[data-role='content'] text "
+                "and held from automatic relation extraction pending region verification."
+            )
     elif not parts["has_body"]:
         local_flags.extend(["MISSING_BODY_CONTENT", "TITLE_SAPO_ONLY"])
         if not parts["has_sapo"]:
             local_flags.append("MISSING_SAPO")
-        selector = f"{TUOITRE_PARSER_VERSION}:title_sapo_only"
+        selector = f"{active_version}:title_sapo_only"
         component_issue_reason = (
             "Tuoi Tre article has title+sapo only with empty div[data-role='content'] paragraphs "
             "after noise removal; do not treat as complete article body."

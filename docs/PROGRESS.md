@@ -1,5 +1,12 @@
 # Tiến độ pipeline
 
+## M1-S46-PARSER-V3-INTEGRATION-01 — Tích hợp `tuoitre_parser_v3` vào `inventory.py` và kiểm thử xuyên pipeline — 2026-12-03
+
+- **Trạng thái:** **`IMPLEMENTED / TESTED` (`5 passed in 2.45s`, `ruff check` PASS; chưa chạy lại Stage 4.4/4.5 hay Stage 4.6 production; `network_requests: 0`).** [Báo cáo tích hợp](audit/M1-S46-PARSER-V3-INTEGRATION-01/REPORT.md), [Báo cáo EXEC-01](audit/M1-S46-CALIBRATION-EXEC-01/REPORT.md), [Đề xuất phạm vi văn bản](audit/M1-S46-CALIBRATION-EXEC-01/text_primary_scope_proposal.md).
+- **Tích hợp & kiểm thử xuyên pipeline:** `src/kg_pipeline/inventory.py` hỗ trợ `tuoitre_parser_v3` (giữ mặc định `tuoitre_parser_v2` lịch sử), chỉ giải phóng `UNVERIFIED_ARTICLE_REGION_HOLD` khi khớp `div.detail-content.contentOuter.sp-detail-content` và `article_region_verified=True` (vẫn giữ `MISSING_TITLE`/`MISSING_SAPO`). Test xuyên pipeline xác nhận longform `v3` chuyển sang chờ review nội dung (`filter_decision=None`, không tự `INCLUDE`), vùng rỗng/không xác định vẫn bị chặn.
+- **Đính chính tác động:** Văn bản và `body_text_sha256` không đổi trên phép đối chiếu 1.529 membership Tuổi Trẻ (`4` ca khớp `sp-detail-content`); ảnh hưởng tới `body_variant_id`, cụm, near-duplicate và lineage chưa được nghiệm thu qua pipeline Stage 4.4/4.5 tích hợp.
+- **Phụ thuộc ngoài mã đang chờ:** (1) Người review thứ nhất/thứ hai cho 60 bài v2; (2) Đường dẫn ổ đĩa/kho sao lưu độc lập; (3) Phê duyệt chính thức `text_primary_scope_v1`.
+
 ## M1-S46-CALIBRATION-PREP-04 — Lô hiệu chuẩn v2 đủ 18 tháng, đường xử lý 8 ca body và commit hồ sơ — 2026-12-03
 
 - **Trạng thái:** **`PREPARED_AWAITING_HUMAN_REVIEW_AND_BACKUP` (`network_requests: 0`, chưa chạy Stage 4.4/4.5/4.6 production, chưa tăng thu thập dữ liệu).** [Báo cáo](audit/M1-S46-CALIBRATION-PREP-04/REPORT.md), [Lô v2 đủ 18 tháng](audit/M1-S46-CALIBRATION-PREP-04/calibration_batch_60_v2_manifest.json), [Rubric v1](audit/M1-S46-CALIBRATION-PREP-04/calibration_review_rubric_v1.md), [Phương án 8 ca body](audit/M1-S46-CALIBRATION-PREP-04/eight_body_cases_plan.md).

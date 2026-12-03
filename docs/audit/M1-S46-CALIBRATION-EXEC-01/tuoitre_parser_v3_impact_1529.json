@@ -1,0 +1,58 @@
+{
+  "tuoitre_memberships_checked": 1529,
+  "emagazine_layout_matched_count": 4,
+  "text_hash_changed_count": 0,
+  "emagazine_cases": [
+    {
+      "membership_id": "membership_8da49bb26e0fb184537422885cad6daa",
+      "body_variant_id": "bodyvariant_5c4e829341fd028603879a93756ba2be",
+      "article_region_verified": true,
+      "missing_components": [
+        "MISSING_TITLE",
+        "MISSING_SAPO"
+      ],
+      "text_unchanged": true,
+      "v2_len": 7989,
+      "v3_len": 7989
+    },
+    {
+      "membership_id": "membership_a1497e158316a5510f9769becfdeeff8",
+      "body_variant_id": "bodyvariant_01f02a0e5e3f2f9d3bc0ede961ce4a01",
+      "article_region_verified": true,
+      "missing_components": [
+        "MISSING_TITLE",
+        "MISSING_SAPO"
+      ],
+      "text_unchanged": true,
+      "v2_len": 6862,
+      "v3_len": 6862
+    },
+    {
+      "membership_id": "membership_e7b301be2749b69ea0df9fdb205b4299",
+      "body_variant_id": "bodyvariant_cd51ad24848157e527a2ca8a4c14a8ad",
+      "article_region_verified": true,
+      "missing_components": [
+        "MISSING_TITLE",
+        "MISSING_SAPO"
+      ],
+      "text_unchanged": true,
+      "v2_len": 6209,
+      "v3_len": 6209
+    },
+    {
+      "membership_id": "membership_fb7ec77981994b87efbb84f031a19123",
+      "body_variant_id": "bodyvariant_1669e67bb8db14e3a858aa59361d5e72",
+      "article_region_verified": true,
+      "missing_components": [
+        "MISSING_TITLE",
+        "MISSING_SAPO"
+      ],
+      "text_unchanged": true,
+      "v2_len": 7260,
+      "v3_len": 7260
+    }
+  ],
+  "text_changed_cases": [],
+  "upstream_rerun_performed": false,
+  "network_requests": 0
+}
