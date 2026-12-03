@@ -18,10 +18,35 @@ from kg_pipeline.stage_4_6 import default_policy, evaluate_stage_4_6_readiness  
 from kg_pipeline.storage import write_json_immutable  # noqa: E402
 
 
-def prepare(root: Path, workspace: Path, audit: Path, run_id: str, reuse_baseline: bool) -> dict:
+def load_and_verify_policy(policy_path: Path) -> tuple[dict, str]:
+    loaded = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
+    runtime = default_policy()
+    if loaded != runtime:
+        raise ValueError(
+            f"Policy file {policy_path} ({loaded.get('rule_version') if isinstance(loaded, dict) else None}) "
+            f"does not match runtime default_policy() ({runtime.get('rule_version')})"
+        )
+    return loaded, sha256_file(policy_path)
+
+
+def prepare(
+    root: Path,
+    workspace: Path,
+    audit: Path,
+    run_id: str,
+    reuse_baseline: bool,
+    policy_relpath: str = "config/filter_policy_v3.yaml",
+) -> dict:
     audit.mkdir(parents=True, exist_ok=True)
     if (workspace / "runs" / run_id).exists():
         raise ValueError("Prepared run already exists; inspect it instead of overwriting")
+    policy, policy_sha = load_and_verify_policy(root / policy_relpath)
+    ws_policy_path = workspace / policy_relpath
+    if ws_policy_path.exists():
+        _, ws_policy_sha = load_and_verify_policy(ws_policy_path)
+        if ws_policy_sha != policy_sha:
+            raise ValueError("Root/workspace policy file hash mismatch")
+    major = str(policy["filter_version"]).split(".")[0]
     candidate = config_fingerprints(workspace)
     if not reuse_baseline:
         old_path = root / "data/manifests/config_baseline.json"
@@ -38,16 +63,17 @@ def prepare(root: Path, workspace: Path, audit: Path, run_id: str, reuse_baselin
         for record in config_fingerprints(root):
             if record["path"] in files and files[record["path"]] != record["sha256"]:
                 raise ValueError("Root/workspace config mismatch")
-        semantic = {"baseline_id": "config_baseline_s46_preexec_v3",
+        semantic = {"baseline_id": f"config_baseline_s46_preexec_v{major}",
                     "baseline_scope": "inventory", "allowed_modes": ["inventory"],
                     "files": files, "unconfigured_optional_files": old["unconfigured_optional_files"],
                     "excluded_downstream_unapproved_files": old["excluded_downstream_unapproved_files"]}
-        baseline = {**semantic, "status": "APPROVED", "decision_id": "approve_config_baseline_s46_preexec_v3"}
+        baseline = {**semantic, "status": "APPROVED", "decision_id": f"approve_config_baseline_s46_preexec_v{major}"}
         now = datetime.now(timezone.utc).isoformat()
         records = [
-            {"decision_id": "stage46_publication_content_policy_v2_20261203",
+            {"decision_id": f"stage46_publication_content_policy_v{major}_20261203",
              "action": "approve_operational_filter_policy", "approved_by": "project owner, explicit replies in this session",
-             "date_real": now, "policy_sha256": sha256_file(root / "config/filter_policy_v2.yaml"),
+             "date_real": now, "policy_path": policy_relpath, "policy_sha256": policy_sha,
+             "rule_version": policy["rule_version"],
              "scope": "NEW_RUN_ONLY; preparation, no Stage 4.6 execution approval",
              "change": "Publication dates from owned source declarations; missing/conflicting dates pending. Keywords diagnostic only; domain/relation decisions require reviewed exact content evidence. Unclear content pending.",
              "engineering_contract": "Membership ledger; accepted-only cluster projection; no date fallback; immutable bundle bytes; missing reviews/audit prevent scientific PASS.",
@@ -80,7 +106,7 @@ def prepare(root: Path, workspace: Path, audit: Path, run_id: str, reuse_baselin
     package = workspace / ("inputs_" + run_id)
     package.mkdir(exist_ok=False)
     payloads = {
-        "filter_policy": default_policy(),
+        "filter_policy": policy,
         "corpus_scope": yaml.safe_load((workspace / "config/corpus_scope.yaml").read_text()),
         "ontology": yaml.safe_load((workspace / "config/ontology.yaml").read_text()),
         "content_reviews": {"reviews": []},

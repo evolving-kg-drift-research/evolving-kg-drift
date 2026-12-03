@@ -7,7 +7,7 @@ import base64
 from pathlib import Path
 
 import pyarrow.parquet as pq
-from datetime import date, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import gzip
 import hashlib
 import json
@@ -21,14 +21,14 @@ from .contracts import CONTRACT_VERSION, ContractError
 from .hashing import sha256_json
 from .inventory import _extract_wayback_replay, _normalize_wayback_original_url
 
-RULE_VERSION = "publication_content_review_v2"
+RULE_VERSION = "publication_content_review_v3"
 AUDIT_VERSION = "stage46_membership_audit_v1"
 _VN = timezone(timedelta(hours=7))
 
 
 def default_policy() -> dict[str, Any]:
     return {
-        "filter_version": "2.0.0",
+        "filter_version": "3.0.0",
         "rule_version": RULE_VERSION,
         "time_window": {"start": "2025-03-01", "end": "2026-08-31"},
         "publication_timezone": "+07:00",
@@ -75,6 +75,18 @@ def _document_raw(doc: dict[str, Any]) -> bytes:
     return gzip.decompress(doc["raw_bytes"]) if doc.get("transport_encoding") == "gzip" else doc["raw_bytes"]
 
 
+def _parse_epoch_utc(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text or not text.isdigit():
+        return None
+    try:
+        return datetime.fromtimestamp(int(text), tz=timezone.utc)
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
 def publication_evidence(raw: bytes, urls: list[str]) -> dict[str, Any]:
     """Only owned publication declarations; never dates of related articles."""
     if raw.startswith(b"\x1f\x8b"):
@@ -83,15 +95,26 @@ def publication_evidence(raw: bytes, urls: list[str]) -> dict[str, Any]:
     expected = {_url(u) for u in urls if _url(u)}
     canonicals = {_url(x.get("href")) for x in soup.select('link[rel="canonical"]')}
     canonical_matches = bool(canonicals) and canonicals <= expected
-    unknown = {"rule_version": RULE_VERSION, "declarations": [], "datetime_utc": None, "day": None}
+    unknown: dict[str, Any] = {
+        "rule_version": RULE_VERSION,
+        "declarations": [],
+        "datetime_utc": None,
+        "day": None,
+        "jsonld_invalid": False,
+    }
     if canonicals and not canonical_matches:
         return {**unknown, "status": "PUBLICATION_IDENTITY_CONFLICT"}
     articles = []
+    jsonld_invalid = False
     for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
         try:
             articles.extend(_articles(json.loads(script.get_text(), object_pairs_hook=_unique_json_pairs)))
+        except json.JSONDecodeError as exc:
+            if "Invalid control character" not in exc.msg:
+                return {**unknown, "jsonld_invalid": True, "status": "PUBLICATION_INVALID_JSONLD"}
+            jsonld_invalid = True
         except (ValueError, TypeError):
-            return {**unknown, "status": "PUBLICATION_INVALID_JSONLD"}
+            return {**unknown, "jsonld_invalid": True, "status": "PUBLICATION_INVALID_JSONLD"}
     declarations = []
     owned = False
     for article in articles:
@@ -119,26 +142,47 @@ def publication_evidence(raw: bytes, urls: list[str]) -> dict[str, Any]:
                     }
                 )
     if canonical_matches or owned:
+        pubdate_decls = []
+        its_pub_decls = []
         for meta in soup.find_all("meta"):
-            if meta.get("property", meta.get("name")) == "article:published_time":
+            prop = meta.get("property")
+            name = meta.get("name")
+            itemprop = meta.get("itemprop")
+            if prop == "article:published_time" or name == "article:published_time":
                 declarations.append(
                     {"field": "article:published_time", "value": meta.get("content")}
                 )
+            elif itemprop == "datePublished" or name == "pubdate":
+                pubdate_decls.append(
+                    {"field": "meta.pubdate", "value": meta.get("content")}
+                )
+            elif name == "its_publication":
+                its_pub_decls.append(
+                    {"field": "meta.its_publication", "value": meta.get("content")}
+                )
+        if pubdate_decls and its_pub_decls:
+            declarations.extend(pubdate_decls)
+            declarations.extend(its_pub_decls)
     proof: dict[str, Any] = {
         "rule_version": RULE_VERSION,
         "declarations": declarations,
         "datetime_utc": None,
         "day": None,
+        "jsonld_invalid": jsonld_invalid,
     }
     if not declarations:
-        return {**proof, "status": "PUBLICATION_MISSING_OR_UNOWNED"}
-    parsed = [parse_aware(d["value"]) for d in declarations]
+        status = "PUBLICATION_INVALID_JSONLD" if jsonld_invalid else "PUBLICATION_MISSING_OR_UNOWNED"
+        return {**proof, "status": status}
+    parsed = [
+        _parse_epoch_utc(d["value"]) if d["field"] == "meta.its_publication" else parse_aware(d["value"])
+        for d in declarations
+    ]
     if any(x is None for x in parsed):
         return {**proof, "status": "PUBLICATION_INVALID"}
-    if len(set(parsed)) != 1:
+    utc_instants = {x.astimezone(timezone.utc) for x in parsed if x is not None}
+    if len(utc_instants) != 1:
         return {**proof, "status": "PUBLICATION_CONFLICT"}
-    stamp = parsed[0]
-    assert stamp is not None
+    stamp = next(iter(utc_instants))
     return {
         **proof,
         "status": "PASS",
