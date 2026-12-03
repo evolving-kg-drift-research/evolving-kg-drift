@@ -1986,7 +1986,7 @@ def run_inventory(
     inventory_by_id = {row["raw_candidate_id"]: row for row in raw_inventory_rows}
     body_variant_rows_by_id: dict[str, dict[str, Any]] = {}
     memberships: list[dict[str, Any]] = []
-    extraction_cache: dict[tuple[str, str], dict[str, Any]] = {}
+    extraction_cache: dict[tuple[str, str, str], dict[str, Any]] = {}
     for info in raw_infos:
         inventory = inventory_by_id[info["raw_candidate_id"]]
         if info["raw_kind"] != "RAW_BLOB" or info["read_status"] != "OK":
@@ -2514,7 +2514,7 @@ def run_inventory(
         "table_semantic_hashes": {name: manifest["semantic_sha256"] for name, manifest in table_manifests.items()},
         "eligibility_rule_version": ELIGIBILITY_RULE,
         "soft404_destination_rule_version": SOFT404_DESTINATION_RULE_VERSION,
-        "body_parser_version": PARSER_VERSION,
+        "body_parser_version": active_parser_version,
         "canonical_review_sha256": sha256_file(repo_root / CANONICAL_REVIEW) if (repo_root / CANONICAL_REVIEW).is_file() else None,
         "raw_summary": {
             "source_registry": len(source_registry_rows),

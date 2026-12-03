@@ -38,6 +38,65 @@ def test_inventory_preserves_two_retrievals_for_one_blob_and_extracts_one_body_v
     assert "retrieval_" in memberships[0]["retrieval_ids_json"]
 
 
+def test_inventory_runner_and_cli_tuoitre_v3_artifacts_and_input_lock_parity(tmp_path, blob_writer):
+    from kg_pipeline.cli import main as cli_main
+
+    emag_html = (
+        '<!doctype html><html><head>'
+        '<link rel="canonical" href="https://tuoitre.vn/longform-emag-1.htm"/>'
+        '<meta property="article:published_time" content="2025-11-24T11:15:00+07:00"/>'
+        '</head><body>'
+        '<div class="detail-content contentOuter sp-detail-content" data-role="content">'
+        '<p>Viettel AI develops Vietnamese LLM for enterprise search across government agencies.</p>'
+        '</div></body></html>'
+    )
+    _, digest = blob_writer(tmp_path, emag_html)
+    (tmp_path / "logs").mkdir(exist_ok=True)
+    log_record = {
+        "event_id": "fetch-tt-emag-1",
+        "status": "SUCCESS",
+        "payload_sha256": digest,
+        "source_id": "tuoitre_congnghe",
+        "final_url": "https://tuoitre.vn/longform-emag-1.htm",
+        "retrieved_at_real": "2026-09-01T10:00:00Z",
+    }
+    (tmp_path / "logs" / "acq.jsonl").write_text(json.dumps(log_record) + "\n", encoding="utf-8")
+
+    # 1. Default v2 path via run_inventory keeps UNVERIFIED_ARTICLE_REGION_HOLD and v2 provenance
+    init_run(tmp_path, "fixture_tt_v2", mode="inventory")
+    run_inventory(tmp_path, "fixture_tt_v2", verify_inputs=False)
+    dir_v2 = get_run_dir(tmp_path, "fixture_tt_v2")
+    bodies_v2 = pq.read_table(dir_v2 / "tables" / "body_variants.parquet").to_pylist()
+    lock_v2 = read_json(dir_v2 / "inputs" / "input_lock.json")
+    flags_v2 = json.loads(bodies_v2[0]["quality_flags_json"])
+    assert "UNVERIFIED_ARTICLE_REGION_HOLD" in flags_v2
+    assert bodies_v2[0]["parser_version"] == lock_v2["body_parser_version"] == "html_body_extract_v2"
+
+    # 2. v3 path via CLI passes --tuoitre-parser-version tuoitre_parser_v3 to run_inventory
+    init_run(tmp_path, "fixture_tt_v3", mode="inventory")
+    rc = cli_main([
+        "--repo-root", str(tmp_path),
+        "inventory",
+        "--run", "fixture_tt_v3",
+        "--tuoitre-parser-version", "tuoitre_parser_v3",
+    ])
+    assert rc == 0
+    dir_v3 = get_run_dir(tmp_path, "fixture_tt_v3")
+    bodies_v3 = pq.read_table(dir_v3 / "tables" / "body_variants.parquet").to_pylist()
+    memberships_v3 = pq.read_table(dir_v3 / "tables" / "document_memberships.parquet").to_pylist()
+    lock_v3 = read_json(dir_v3 / "inputs" / "input_lock.json")
+    flags_v3 = json.loads(bodies_v3[0]["quality_flags_json"])
+
+    assert "UNVERIFIED_ARTICLE_REGION_HOLD" not in flags_v3
+    assert "VERIFIED_EMAGAZINE_REGION" in flags_v3
+    assert "MISSING_TITLE" in flags_v3
+    assert "MISSING_SAPO" in flags_v3
+    assert bodies_v3[0]["parser_version"] == lock_v3["body_parser_version"] == "html_body_extract_v2+tuoitre_parser_v3"
+    assert bodies_v3[0]["body_text_sha256"] == bodies_v2[0]["body_text_sha256"]
+    assert bodies_v3[0]["body_variant_id"] != bodies_v2[0]["body_variant_id"]
+    assert memberships_v3[0]["body_variant_id"] == bodies_v3[0]["body_variant_id"]
+
+
 def test_genuine_repeated_fetch_same_bytes_different_publishers(tmp_path, blob_writer):
     _, digest = blob_writer(tmp_path, "A duplicated news piece")
     (tmp_path / "logs").mkdir()
