@@ -549,12 +549,116 @@ lineage_edges:
 # =========================================================
 # 4. CORPUS FILTER
 # =========================================================
-corpus_filtered:
+filter_decisions:
   fields:
+    - membership_id
     - document_cluster_id
+    - body_variant_id
+    - raw_blob_sha256
+    - body_text_sha256
+    - source_ids_json
+    - publication_datetime_utc
+    - publication_day
+    - review_status
     - filter_decision
     - reason_code
     - filter_version
+    - policy_sha256
+    - ontology_sha256
+    - basis_json
+  columns:
+    membership_id:
+      arrow_type: string
+      nullable: true
+    document_cluster_id:
+      arrow_type: string
+      nullable: true
+    body_variant_id:
+      arrow_type: string
+      nullable: true
+    raw_blob_sha256:
+      arrow_type: string
+      nullable: true
+    body_text_sha256:
+      arrow_type: string
+      nullable: true
+    source_ids_json:
+      arrow_type: string
+      nullable: true
+    publication_datetime_utc:
+      arrow_type: string
+      nullable: true
+    publication_day:
+      arrow_type: string
+      nullable: true
+    review_status:
+      arrow_type: string
+      nullable: true
+    filter_decision:
+      arrow_type: string
+      nullable: true
+    reason_code:
+      arrow_type: string
+      nullable: true
+    filter_version:
+      arrow_type: string
+      nullable: true
+    policy_sha256:
+      arrow_type: string
+      nullable: true
+    ontology_sha256:
+      arrow_type: string
+      nullable: true
+    basis_json:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - membership_id
+  foreign_keys:
+    membership_id: [document_memberships, membership_id]
+    document_cluster_id: [document_clusters, cluster_id]
+    body_variant_id: [body_variants, body_variant_id]
+
+corpus_filtered:
+  fields:
+    - document_cluster_id
+    - body_variant_id
+    - eligible_membership_ids_json
+    - filter_decision
+    - reason_code
+    - filter_version
+    - policy_sha256
+    - ontology_sha256
+  columns:
+    document_cluster_id:
+      arrow_type: string
+      nullable: true
+    body_variant_id:
+      arrow_type: string
+      nullable: true
+    eligible_membership_ids_json:
+      arrow_type: string
+      nullable: true
+    filter_decision:
+      arrow_type: string
+      nullable: true
+    reason_code:
+      arrow_type: string
+      nullable: true
+    filter_version:
+      arrow_type: string
+      nullable: true
+    policy_sha256:
+      arrow_type: string
+      nullable: true
+    ontology_sha256:
+      arrow_type: string
+      nullable: true
+  primary_key:
+    - document_cluster_id
+  foreign_keys:
+    document_cluster_id: [document_clusters, cluster_id]
+    body_variant_id: [body_variants, body_variant_id]
 
 # =========================================================
 # 5. ENTITY MENTION + VERSIONED ENTITY MAPPING

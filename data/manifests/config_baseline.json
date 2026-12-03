@@ -1,29 +1,13 @@
 {
-  "status": "APPROVED",
-  "baseline_id": "config_baseline_inventory_v2",
+  "baseline_id": "config_baseline_s46_preexec_v3",
   "baseline_scope": "inventory",
   "allowed_modes": [
     "inventory"
   ],
-  "decision_id": "approve_config_baseline_inventory_v2",
-  "unconfigured_optional_files": [
-    "config/llm_adapter.yaml"
-  ],
-  "excluded_downstream_unapproved_files": [
-    "config/snapshot_cutoffs.yaml",
-    "config/entity_catalog.yaml",
-    "configs/kge.yaml",
-    "configs/statistics.yaml"
-  ],
-  "prior_baseline": {
-    "baseline_id": "config_baseline_ticket_a_v1",
-    "archived_copy": "docs/audit/M1-A007-BASELINE-01/config_baseline_ticket_a_v1.json",
-    "file_sha256": "03a5af08fcca9a215408ff0e47a6b26032f792e1acafee6695f85ba0040347ec"
-  },
   "files": {
     "config/protocol.yaml": "e2b8b1d1675fcbf8df394b4673d3b971a448cc5d14999d1c1e2dd810ae99e559",
     "config/ontology.yaml": "51bb40fbaa29cc8ab76acd4e52787914bccf7c1eea703a9bce0ec171c5f1e9dd",
-    "config/schema.yaml": "42148ec276d86d16298263687af141db894b01018449c027215161049b9520bc",
+    "config/schema.yaml": "e599b4f6af5ac15053355a09da4bd1e31f4ec8055763365f2013c813b11f1fe4",
     "config/sources.yaml": "6629085974cf2d4ab66c9dbd50ffb040d66ce3ee21aaa8c645fb13acb7527abb",
     "config/corpus_scope.yaml": "332fb63f9e8f5e70ebce08d22f03353ecfe6553def742611ff7d803da0ab9232",
     "config/filter_policy_v1.yaml": "4a11ec62d9957ae2a8590862fc39c19cae961b2891acc7b3461191d7a06bbdf8",
@@ -34,5 +18,16 @@
     "configs/protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
     "configs/data.yaml": "9f85c14535c2f5a54487167d719a62c274edeb60efbcd0e3e395578d1d4a610d",
     "data/manifests/sources.lock.json": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e"
-  }
+  },
+  "unconfigured_optional_files": [
+    "config/llm_adapter.yaml"
+  ],
+  "excluded_downstream_unapproved_files": [
+    "config/snapshot_cutoffs.yaml",
+    "config/entity_catalog.yaml",
+    "configs/kge.yaml",
+    "configs/statistics.yaml"
+  ],
+  "status": "APPROVED",
+  "decision_id": "approve_config_baseline_s46_preexec_v3"
 }

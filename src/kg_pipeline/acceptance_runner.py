@@ -26,7 +26,7 @@ STAGES = {
     "4.3": StageSpec(None, ("locked_discovery", "coverage_reconciliation"), ("reconciliation_report",)),
     "4.4": StageSpec("4.3", ("raw_inventory", "retrieval_evidence", "body_parser"), ("raw_source_versions", "body_variants")),
     "4.5": StageSpec("4.4", ("dedup_policy", "copy_origin_evidence"), ("document_clusters", "lineage_edges")),
-    "4.6": StageSpec("4.5", ("filter_policy", "corpus_scope"), ("corpus_filtered", "filter_decisions")),
+    "4.6": StageSpec("4.5", ("filter_policy", "corpus_scope", "ontology", "content_reviews", "acceptance_audit", "document_bundle"), ("corpus_filtered", "filter_decisions")),
     "4.7": StageSpec("4.6", ("sampling_plan", "annotation_guideline", "pilot_gold", "ontology"), ("pilot_report", "ontology_freeze")),
     "4.8": StageSpec("4.7", ("mention_occurrences", "identity_policy", "mapping_reviews"), ("entity_mentions", "entity_mapping_versions")),
     "4.9": StageSpec("4.8", ("article_inventory", "extractor_config", "hosted_registration"), ("claims", "claim_evidence", "extractor_manifest")),
@@ -70,7 +70,7 @@ def readiness(root: Path) -> dict[str, Any]:
                                "outputs": list(spec.outputs)} for stage, spec in STAGES.items()}}
 
 
-def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: dict[str, Any]) -> tuple[dict, dict]:
+def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: dict[str, Any], *, require_approval: bool = True) -> tuple[dict, dict]:
     if stage not in STAGES or phase not in {"pilot", "main"}:
         raise RebuildBlocked("An explicit single stage and phase are required")
     if stage == "4.3":
@@ -91,7 +91,7 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     if (inputs.get("run_id") != run_id or inputs.get("stage") != stage or inputs.get("phase") != phase
             or inputs.get("run_manifest_sha256") != manifest["semantic_sha256"]):
         raise RebuildBlocked("Stage input identity/run binding differs")
-    if stage == "4.5":
+    if stage in {"4.5", "4.6"}:
         parent_run_id = manifest.get("parent_run_id")
         if not isinstance(parent_run_id, str) or not parent_run_id.strip() or inputs.get("parent_run_id") != parent_run_id:
             raise RebuildBlocked("Stage 4.5 requires an explicit child run bound to parent_run_id")
@@ -104,15 +104,16 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     if not isinstance(refs, dict) or set(refs) != set(STAGES[stage].requirements):
         raise RebuildBlocked("Stage prerequisite references must match exactly")
     verified = {name: read_verified(root, ref) for name, ref in refs.items()}
-    require_decision(root, inputs.get("execution_decision_id"), action="approve_stage_execution", bindings={
-        "stage": stage, "phase": phase, "input_manifest_sha256": inputs_ref["sha256"],
-        "run_manifest_sha256": manifest["semantic_sha256"],
-    })
+    if require_approval:
+        require_decision(root, inputs.get("execution_decision_id"), action="approve_stage_execution", bindings={
+            "stage": stage, "phase": phase, "input_manifest_sha256": inputs_ref["sha256"],
+            "run_manifest_sha256": manifest["semantic_sha256"],
+        })
     previous_ref = inputs.get("previous_stage_report_ref")
     if STAGES[stage].previous is not None:
         previous = read_verified(root, previous_ref or {})
         semantic = {k: v for k, v in previous.items() if k not in {"evaluated_at_real", "semantic_sha256"}}
-        expected_prev_run_id = manifest.get("parent_run_id") if stage == "4.5" else run_id
+        expected_prev_run_id = manifest.get("parent_run_id") if stage in {"4.5", "4.6"} else run_id
         if expected_prev_run_id not in ancestry:
             raise RebuildBlocked("Previous stage producer run is outside run ancestry")
         prev_run_manifest = load_run_manifest(root, str(expected_prev_run_id), check_workspace=False)
@@ -128,10 +129,22 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
             raise RebuildBlocked("Previous stage has no verified producer outputs")
         for ref in output_refs:
             read_verified(root, ref)
+        if stage == "4.6":
+            from .run import verify_stage_manifest
+            producer = verify_stage_manifest(root, str(expected_prev_run_id), "stage_4_5", check_workspace=False)
+            expected_outputs = {(f"runs/{expected_prev_run_id}/" + r["path"], r["physical_sha256"])
+                                for r in producer["output_artifacts"]}
+            actual_outputs = {(r["path"], r["sha256"]) for r in output_refs}
+            if (previous.get("run_id") != expected_prev_run_id or actual_outputs != expected_outputs
+                    or len(output_refs) != len(expected_outputs)):
+                raise RebuildBlocked("Stage 4.6 predecessor does not bind the actual parent producer")
     return manifest, verified
 
 
 def _contract_tables_for_stage(stage: str) -> list[str] | None:
+    if stage == "4.6":
+        from .stage_4_6 import STAGE_4_6_REQUIRED_SCHEMA_TABLES
+        return list(STAGE_4_6_REQUIRED_SCHEMA_TABLES)
     if stage == "4.5":
         from .stage_4_5 import STAGE_4_5_REQUIRED_SCHEMA_TABLES
         return list(STAGE_4_5_REQUIRED_SCHEMA_TABLES)
@@ -156,6 +169,9 @@ def run_one_stage(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
                 inputs=inputs,
                 inputs_ref=inputs_ref,
             )
+        if stage == "4.6":
+            from .stage_4_6 import run_stage_4_6
+            return run_stage_4_6(root, run_id, phase=phase, manifest=manifest, inputs=inputs, inputs_ref=inputs_ref)
         if stage == "4.13":
             from .acceptance_gates import evaluate_quality_artifacts
             result = evaluate_quality_artifacts(root, inputs["quality_inputs"], phase=phase, run_manifest=manifest)

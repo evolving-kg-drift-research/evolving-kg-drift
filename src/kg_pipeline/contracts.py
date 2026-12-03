@@ -29,6 +29,33 @@ def _schema(*fields: tuple[str, pa.DataType]) -> pa.Schema:
 
 
 TABLE_SCHEMAS: dict[str, pa.Schema] = {
+    "filter_decisions": _schema(
+        ("membership_id", S),
+        ("document_cluster_id", S),
+        ("body_variant_id", S),
+        ("raw_blob_sha256", S),
+        ("body_text_sha256", S),
+        ("source_ids_json", S),
+        ("publication_datetime_utc", S),
+        ("publication_day", S),
+        ("review_status", S),
+        ("filter_decision", S),
+        ("reason_code", S),
+        ("filter_version", S),
+        ("policy_sha256", S),
+        ("ontology_sha256", S),
+        ("basis_json", S),
+    ),
+    "corpus_filtered": _schema(
+        ("document_cluster_id", S),
+        ("body_variant_id", S),
+        ("eligible_membership_ids_json", S),
+        ("filter_decision", S),
+        ("reason_code", S),
+        ("filter_version", S),
+        ("policy_sha256", S),
+        ("ontology_sha256", S),
+    ),
     "source_registry": pa.schema([
         pa.field("schema_version", S, nullable=False),
         pa.field("source_id", S, nullable=False),
@@ -399,6 +426,8 @@ TABLE_SCHEMAS: dict[str, pa.Schema] = {
 }
 
 PRIMARY_KEYS: dict[str, list[str]] = {
+    "filter_decisions": ["membership_id"],
+    "corpus_filtered": ["document_cluster_id"],
     "source_registry": ["source_id"],
     "raw_inventory": ["inventory_row_id"],
     "raw_hash_audit": ["hash_audit_id"],
@@ -427,6 +456,8 @@ PRIMARY_KEYS: dict[str, list[str]] = {
 }
 
 FOREIGN_KEYS: dict[str, dict[str, tuple[str, str]]] = {
+    "filter_decisions": {"membership_id": ("document_memberships", "membership_id"), "document_cluster_id": ("document_clusters", "cluster_id"), "body_variant_id": ("body_variants", "body_variant_id")},
+    "corpus_filtered": {"document_cluster_id": ("document_clusters", "cluster_id"), "body_variant_id": ("body_variants", "body_variant_id")},
     "source_registry": {},
     "raw_hash_audit": {"raw_candidate_id": ("raw_inventory", "raw_candidate_id")},
     "retrievals": {"raw_blob_sha256": ("raw_inventory", "raw_blob_sha256")},
@@ -583,6 +614,8 @@ def validate_rows(table_name: str, rows: Iterable[dict[str, Any]]) -> list[dict[
         validate_claims_temporal_rows(normalized)
     if table_name == "evidence_time_provenance":
         validate_evidence_time_provenance_rows(normalized)
+    if table_name in {"filter_decisions", "corpus_filtered"}:
+        validate_stage46_rows(table_name, normalized)
     return normalized
 
 
@@ -1332,6 +1365,32 @@ def validate_document_membership_provenance(table_rows: dict[str, list[dict[str,
                     if canon_id is not None and canon_id not in cluster_mids:
                         errors.append(f"document_clusters ({cid}): CANONICAL_MEMBER_NOT_IN_CLUSTER:{canon_id}")
     return errors
+
+
+def validate_stage46_rows(table_name: str, rows: list[dict[str, Any]]) -> None:
+    for row in rows:
+        for field in ("document_cluster_id", "body_variant_id", "reason_code", "filter_version",
+                      "policy_sha256", "ontology_sha256"):
+            if not _is_non_blank_str(row.get(field)):
+                raise ContractError(f"Stage 4.6 missing {field}")
+        if table_name == "filter_decisions":
+            status, decision = row["review_status"], row["filter_decision"]
+            if not ((status == "PENDING_REVIEW" and decision is None)
+                    or (status == "RESOLVED" and decision in {"INCLUDE", "EXCLUDE"})):
+                raise ContractError("Stage 4.6 review status/decision mismatch")
+            if decision == "INCLUDE" and (not row["publication_datetime_utc"] or not row["publication_day"]):
+                raise ContractError("Stage 4.6 inclusion lacks publication proof")
+            for field in ("raw_blob_sha256", "body_text_sha256", "basis_json", "source_ids_json"):
+                if not _is_non_blank_str(row.get(field)):
+                    raise ContractError(f"Stage 4.6 missing {field}")
+            if not isinstance(json.loads(row["basis_json"]), dict):
+                raise ContractError("Stage 4.6 invalid basis")
+        else:
+            ids = json.loads(row["eligible_membership_ids_json"])
+            if row["filter_decision"] != "INCLUDE" or not isinstance(ids, list) or not ids:
+                raise ContractError("Filtered corpus must contain accepted memberships")
+            if any(not _is_non_blank_str(mid) for mid in ids) or len(ids) != len(set(ids)):
+                raise ContractError("Filtered corpus has invalid or duplicated membership")
 
 
 def table_from_rows(table_name: str, rows: Iterable[dict[str, Any]]) -> pa.Table:
