@@ -830,8 +830,11 @@ def extract_body_for_source(
     *,
     source_id: str | None = None,
     conflicting_sources: Sequence[str] = (),
+    tuoitre_parser_version: str = TUOITRE_PARSER_VERSION,
 ) -> dict[str, Any]:
-    """Versioned v2 source-aware body extraction used by new inventory runs."""
+    """Versioned source-aware body extraction used by new inventory runs."""
+    if tuoitre_parser_version not in {TUOITRE_PARSER_VERSION, TUOITRE_PARSER_V3_VERSION}:
+        raise ValueError(f"Unsupported Tuoi Tre parser version: {tuoitre_parser_version}")
 
     if len(conflicting_sources) > 1:
         conflict_list = sorted({str(s).strip() for s in conflicting_sources if str(s).strip()})
@@ -888,7 +891,9 @@ def extract_body_for_source(
                 source_issue_reason=source_issue_reason,
             )
         if normalized_source == "tuoitre_congnghe":
-            return _extract_tuoitre_for_inventory(document, decoder, decode_flags)
+            return _extract_tuoitre_for_inventory(
+                document, decoder, decode_flags, parser_version=tuoitre_parser_version
+            )
         if normalized_source == "vnexpress_sohoa":
             return _extract_vnexpress_for_inventory(document, decoder, decode_flags)
         return _extract_generic_html(
@@ -1740,7 +1745,20 @@ def _stage_4_3_summary(run_dir: Path) -> dict[str, Any]:
     return read_json(report_path)
 
 
-def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[str, Any]:
+def run_inventory(
+    repo_root: Path,
+    run_id: str,
+    *,
+    verify_inputs: bool,
+    tuoitre_parser_version: str = TUOITRE_PARSER_VERSION,
+) -> dict[str, Any]:
+    if tuoitre_parser_version not in {TUOITRE_PARSER_VERSION, TUOITRE_PARSER_V3_VERSION}:
+        raise ValueError(f"Unsupported Tuoi Tre parser version: {tuoitre_parser_version}")
+    active_parser_version = (
+        PARSER_VERSION
+        if tuoitre_parser_version == TUOITRE_PARSER_VERSION
+        else f"{PARSER_VERSION}+{tuoitre_parser_version}"
+    )
     """Create a fresh immutable Ticket A inventory without changing raw or upstream artifacts."""
 
     load_run_manifest(repo_root, run_id)
@@ -1996,13 +2014,14 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
             resolved_source_id = None
             conflicting_sources = ()
             source_cache_key = "__UNKNOWN__"
-        cache_key = (raw_hash, source_cache_key)
+        cache_key = (raw_hash, source_cache_key, tuoitre_parser_version)
         if cache_key not in extraction_cache:
             extraction_cache[cache_key] = extract_body_for_source(
                 info["path"],
                 info["content_type_detected"],
                 source_id=resolved_source_id,
                 conflicting_sources=conflicting_sources,
+                tuoitre_parser_version=tuoitre_parser_version,
             )
         extraction = extraction_cache[cache_key]
         body_variant_id = None
@@ -2033,7 +2052,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                 "bodyvariant",
                 {
                     "body_text_sha256": body_sha256,
-                    "parser_version": PARSER_VERSION,
+                    "parser_version": active_parser_version,
                     "parser_fingerprint": _package_parser_fingerprint(),
                     "normalization_version": IDENTITY_NORMALIZATION_VERSION,
                 },
@@ -2046,7 +2065,7 @@ def run_inventory(repo_root: Path, run_id: str, *, verify_inputs: bool) -> dict[
                     body_variant_id=body_variant_id,
                     body_text_sha256=body_sha256,
                     body_blob_relative_path=body_blob_path.relative_to(run_dir).as_posix(),
-                    parser_version=PARSER_VERSION,
+                    parser_version=active_parser_version,
                     parser_fingerprint_sha256=_package_parser_fingerprint(),
                     decoder=extraction["decoder"],
                     selector=extraction["selector"],

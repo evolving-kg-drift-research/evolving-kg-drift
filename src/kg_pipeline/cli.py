@@ -43,6 +43,11 @@ def _parser() -> argparse.ArgumentParser:
     inventory = commands.add_parser("inventory", help="Read raw input and write Ticket A artifacts")
     inventory.add_argument("--run", required=True)
     inventory.add_argument("--verify-inputs", action="store_true", help="Reconcile the upstream Stage 4.3 evidence before inventory")
+    inventory.add_argument(
+        "--tuoitre-parser-version",
+        default="tuoitre_parser_v2",
+        help="Versioned Tuoi Tre HTML parser (tuoitre_parser_v2 or tuoitre_parser_v3)",
+    )
     verify = commands.add_parser("verify", help="Evaluate the persisted Ticket A readiness gate")
     verify.add_argument("--run", required=True)
     verify.add_argument("--gate", required=True, choices=("A",))
@@ -110,7 +115,12 @@ def main(argv: list[str] | None = None) -> int:
             )
             exit_code = 0
         elif args.command == "inventory":
-            payload = run_inventory(repo_root, args.run, verify_inputs=args.verify_inputs)
+            payload = run_inventory(
+                repo_root,
+                args.run,
+                verify_inputs=args.verify_inputs,
+                tuoitre_parser_version=args.tuoitre_parser_version,
+            )
             exit_code = 0
         elif args.command == "verify":
             payload = evaluate_gate_a(repo_root, args.run)

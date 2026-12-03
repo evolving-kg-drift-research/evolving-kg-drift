@@ -123,3 +123,39 @@ def test_integration_inventory_v3_still_holds_unverified_or_empty_region():
     empty_emag = '<html><body><div class="detail-content contentOuter sp-detail-content"></div></body></html>'
     inv_empty = _extract_tuoitre_for_inventory(empty_emag, "utf-8", [], parser_version="tuoitre_parser_v3")
     assert inv_empty["extraction_status"] != "EXTRACTED" or "UNVERIFIED_ARTICLE_REGION_HOLD" in inv_empty["quality_flags"]
+
+
+def test_public_extract_body_for_source_and_run_inventory_entry_point(tmp_path):
+    import pytest
+    from kg_pipeline.inventory import extract_body_for_source, run_inventory
+
+    html_file = tmp_path / "longform.html"
+    emag_html = (
+        '<html><head>'
+        '<link rel="canonical" href="https://tuoitre.vn/longform-1.htm"/>'
+        '<meta property="article:published_time" content="2025-11-24T11:15:00+07:00"/>'
+        '</head><body>'
+        '<div class="detail-content contentOuter sp-detail-content" data-role="content">'
+        '<p>Viettel AI develops Vietnamese LLM for enterprise search.</p>'
+        '</div></body></html>'
+    )
+    html_file.write_text(emag_html, encoding="utf-8")
+
+    # 1. Public extract_body_for_source default (v2) keeps HOLD
+    res_v2 = extract_body_for_source(html_file, "text/html", source_id="tuoitre_congnghe")
+    assert "UNVERIFIED_ARTICLE_REGION_HOLD" in res_v2["quality_flags"]
+
+    # 2. Public extract_body_for_source with explicit v3 releases HOLD for verified sp-detail-content
+    res_v3 = extract_body_for_source(
+        html_file, "text/html", source_id="tuoitre_congnghe", tuoitre_parser_version="tuoitre_parser_v3"
+    )
+    assert "UNVERIFIED_ARTICLE_REGION_HOLD" not in res_v3["quality_flags"]
+    assert "VERIFIED_EMAGAZINE_REGION" in res_v3["quality_flags"]
+
+    # 3. Unsupported version is rejected fail-closed at BOTH extract_body_for_source and run_inventory
+    with pytest.raises(ValueError, match="Unsupported Tuoi Tre parser version"):
+        extract_body_for_source(
+            html_file, "text/html", source_id="tuoitre_congnghe", tuoitre_parser_version="tuoitre_parser_v999"
+        )
+    with pytest.raises(ValueError, match="Unsupported Tuoi Tre parser version"):
+        run_inventory(tmp_path, "run_bad", verify_inputs=False, tuoitre_parser_version="tuoitre_parser_v999")
