@@ -1,0 +1,128 @@
+# Approved Ontology 1.1 -> 2.0 Relation Mapping Table (v1)
+# Constructed strictly from config/ontology_v1_1.yaml and config/ontology.yaml.
+# ZERO gold labels, gold distributions, or Muse outputs were inspected.
+mapping_version: "ontology_v1_1_to_v2_0_mapping_v1"
+status: APPROVED_LOCKED
+approved_by: "project owner, explicit approval in conversation (2026-12-04)"
+basis: ontology_definitions_only_no_gold_inspection
+
+source_ontology:
+  version: "1.1"
+  path: config/ontology_v1_1.yaml
+  sha256: 1ec42b00688541b8dbb3a4a1609f109f18760f2ce990421ef2e74784e1c92a61
+
+target_ontology:
+  version: "2.0"
+  path: config/ontology.yaml
+  sha256: 51bb40fbaa29cc8ab76acd4e52787914bccf7c1eea703a9bce0ec171c5f1e9dd
+
+entity_types_mapping:
+  status: EXACT_1_TO_1
+  types:
+    - Organization
+    - AI_Model
+    - Product
+    - Software
+    - Platform
+    - Person
+
+relations_mapping:
+  is_CEO_of:
+    v1_1_relation: is_CEO_of
+    v2_0_relation: is_CEO_of
+    mapping_status: MANUAL_RELABEL
+    reason: >-
+      HARDENED_IN_V2_0: adds required attributes role_qualifier (REGULAR/CO_CEO/INTERIM)
+      and tenure_cycle_id, changes logical_key from [relation, object] to
+      [subject, relation, object, tenure_cycle_id], and adds active-holder cardinality
+      invariant and three-query policy. Requires human relabeling from source evidence.
+
+  released_by:
+    v1_1_relation: released_by
+    v2_0_relation: released_by
+    mapping_status: MANUAL_RELABEL
+    reason: >-
+      REFINED_IN_V2_0: adds required attributes event_stage (ANNOUNCED/COMPLETED),
+      org_role (ANNOUNCER/PUBLISHER), and release_edition_key, changes logical_key,
+      and separates development semantics into newly added developed_by.
+      Requires human relabeling from source evidence.
+
+  integrated_into:
+    v1_1_relation: integrated_into
+    v2_0_relation: integrated_into
+    mapping_status: MANUAL_RELABEL
+    reason: >-
+      HARDENED_IN_V2_0: narrows scope to EFFECTIVE and ASSERTED integrations between
+      named endpoints only, preserves exact model/version granularity, and excludes
+      ONGOING/planned/marketing claims. Requires human verification against source text.
+
+  acquired_by:
+    v1_1_relation: acquired_by
+    v2_0_relation: acquired_by
+    mapping_status: EXACT_1_TO_1
+    reason: >-
+      RETAINED_V1_1_BASELINE: identical temporal_semantics (event), logical_key
+      [subject, relation, object], subject types [Organization, Product], and object
+      type [Organization].
+
+  version_of:
+    v1_1_relation: version_of
+    v2_0_relation: version_of
+    mapping_status: EXACT_1_TO_1
+    reason: >-
+      RETAINED_V1_1_BASELINE: identical subject types [AI_Model, Product, Software]
+      and object types [AI_Model, Product, Software].
+
+  succeeded_by:
+    v1_1_relation: succeeded_by
+    v2_0_relation: succeeded_by
+    mapping_status: EXACT_1_TO_1
+    reason: >-
+      RETAINED_V1_1_BASELINE: identical subject types [AI_Model, Product, Software]
+      and object types [AI_Model, Product, Software].
+
+  partners_with:
+    v1_1_relation: partners_with
+    v2_0_relation: partners_with
+    mapping_status: EXACT_1_TO_1
+    reason: >-
+      RETAINED_V1_1_BASELINE: identical symmetric: true, subject [Organization],
+      and object [Organization].
+
+  invested_in:
+    v1_1_relation: invested_in
+    v2_0_relation: invested_in
+    mapping_status: EXACT_1_TO_1
+    reason: >-
+      RETAINED_V1_1_BASELINE: identical subject [Organization, Person] and object
+      [Organization].
+
+  based_on:
+    v1_1_relation: based_on
+    v2_0_relation: based_on
+    mapping_status: EXACT_1_TO_1
+    reason: >-
+      RETAINED_V1_1_BASELINE: identical subject [AI_Model, Product, Software] and
+      object [AI_Model, Software].
+
+  works_at:
+    v1_1_relation: works_at
+    v2_0_relation: works_at
+    mapping_status: EXACT_1_TO_1
+    reason: >-
+      RETAINED_V1_1_BASELINE: identical subject [Person] and object [Organization].
+
+new_in_v2_0:
+  developed_by:
+    v1_1_relation: null
+    v2_0_relation: developed_by
+    mapping_status: MANUAL_RELABEL
+    full_text_reread_required: true
+    note: >-
+      developed_by MUST be annotated by re-reading the full text of all 50 gold
+      articles, NOT merely inferred from old Ontology 1.1 released_by labels.
+    reason: >-
+      ADDED_IN_V2_0: new event relation (AI_Model/Product/Software -> Organization)
+      with allowed_event_stages [ONGOING, COMPLETED]. Not present in Ontology 1.1;
+      requires human pass over the full text of all 50 gold articles to add
+      developed_by facts and disambiguate from released_by.
