@@ -1,4 +1,4 @@
-scope_version: "1.0.0"
+scope_version: "1.1.0"
 
 domain:
   name: "AI & Technology"
@@ -36,6 +36,16 @@ historical_window:
 languages:
   - vi
   - en
+
+modality_scope:
+  primary_modality: "text"
+  exclude_non_text_primary_media: true
+  rule_version: "text_primary_scope_v1"
+  notes: >
+    Primary KG corpus is restricted to text-primary articles with sufficient
+    article text for relation extraction and verification. Non-text-primary
+    media (infographic/video requiring visual reading) is excluded only with
+    verified HTML/DOM/raw-hash evidence and retained in the ledger.
 
 scope_notes: >
   Chỉ giữ nội dung thuộc miền AI & công nghệ.

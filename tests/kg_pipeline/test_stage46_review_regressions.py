@@ -180,5 +180,5 @@ def test_prepare_stage46_package_policy_sync():
     assert policy["rule_version"] == "publication_content_review_v3"
     assert len(digest) == 64
 
-    with pytest.raises(ValueError, match="does not match runtime default_policy"):
+    with pytest.raises(ValueError, match="does not match any supported runtime Stage 4.6 policy"):
         mod.load_and_verify_policy(repo / "config/filter_policy_v2.yaml")

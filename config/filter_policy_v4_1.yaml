@@ -1,0 +1,12 @@
+filter_version: 4.1.0
+rule_version: publication_content_review_v4_1
+modality_rule_version: text_primary_scope_v1
+modality_twin_similarity_threshold: 0.9
+time_window:
+  start: '2025-03-01'
+  end: '2026-08-31'
+publication_timezone: '+07:00'
+keyword_role: DIAGNOSTIC_ONLY
+unknown_action: PENDING_REVIEW
+audit_per_stratum: 20
+audit_version: stage46_membership_audit_v1

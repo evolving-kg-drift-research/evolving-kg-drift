@@ -22,6 +22,9 @@ from .hashing import sha256_json
 from .inventory import _extract_wayback_replay, _normalize_wayback_original_url
 
 RULE_VERSION = "publication_content_review_v3"
+RULE_VERSION_V4 = "publication_content_review_v4"
+RULE_VERSION_V4_1 = "publication_content_review_v4_1"
+MODALITY_RULE_VERSION = "text_primary_scope_v1"
 AUDIT_VERSION = "stage46_membership_audit_v1"
 _VN = timezone(timedelta(hours=7))
 
@@ -37,6 +40,28 @@ def default_policy() -> dict[str, Any]:
         "audit_per_stratum": 20,
         "audit_version": AUDIT_VERSION,
     }
+
+
+def policy_v4() -> dict[str, Any]:
+    return {
+        **default_policy(),
+        "filter_version": "4.0.0",
+        "rule_version": RULE_VERSION_V4,
+        "modality_rule_version": MODALITY_RULE_VERSION,
+    }
+
+
+def policy_v4_1() -> dict[str, Any]:
+    return {
+        **policy_v4(),
+        "filter_version": "4.1.0",
+        "rule_version": RULE_VERSION_V4_1,
+        "modality_twin_similarity_threshold": 0.9,
+    }
+
+
+def supported_policies() -> tuple[dict[str, Any], ...]:
+    return (default_policy(), policy_v4(), policy_v4_1())
 
 
 def _url(value: Any) -> str:
@@ -232,15 +257,138 @@ def _validate_review(
             raise ContractError("Content span hash mismatch")
 
 
+def modality_evidence(raw: bytes, urls: list[str]) -> dict[str, Any]:
+    """Verify whether a page is non-text-primary media from raw HTML DOM + canonical ownership."""
+    if raw.startswith(b"\x1f\x8b"):
+        raw = gzip.decompress(raw)
+    raw_sha = hashlib.sha256(raw).hexdigest()
+    soup = BeautifulSoup(raw, "html.parser")
+    expected = {_url(u) for u in urls if _url(u)}
+    canonicals = {_url(x.get("href")) for x in soup.select('link[rel="canonical"]')}
+    canonical_matches = bool(canonicals) and canonicals <= expected
+    base: dict[str, Any] = {
+        "rule_version": MODALITY_RULE_VERSION,
+        "raw_blob_sha256": raw_sha,
+        "canonical_matches": canonical_matches,
+        "content_selector": None,
+        "content_text_len": 0,
+        "substantive_p_count": 0,
+        "media_count": 0,
+    }
+    if not canonical_matches:
+        return {**base, "status": "MODALITY_UNVERIFIED"}
+
+    content = None
+    matched_selector = None
+    for sel in (
+        "div.detail-content.contentOuter.sp-detail-content",
+        "div.detail-content",
+        "div.afcbc-body",
+        "div.detail-cmain",
+        "article.fck_detail",
+        "div.fck_detail",
+    ):
+        node = soup.select_one(sel)
+        if node is not None:
+            content = node
+            matched_selector = sel
+            break
+    if content is None:
+        return {**base, "status": "MODALITY_UNVERIFIED"}
+
+    media_count = len(content.find_all(["img", "video", "iframe"]))
+    paragraphs = [p.get_text(" ", strip=True) for p in content.find_all("p") if p.get_text(" ", strip=True)]
+    substantive_p_count = sum(1 for p in paragraphs if len(p) >= 40)
+    content_text_len = len(content.get_text(" ", strip=True))
+    result = {
+        **base,
+        "content_selector": matched_selector,
+        "content_text_len": content_text_len,
+        "substantive_p_count": substantive_p_count,
+        "media_count": media_count,
+    }
+    if substantive_p_count == 0 and content_text_len < 250 and media_count >= 1:
+        return {**result, "status": "MODALITY_CANDIDATE"}
+    return {**result, "status": "TEXT_PRIMARY"}
+
+
+def _validate_modality_review(review: dict[str, Any], doc: dict[str, Any]) -> None:
+    if review.get("raw_blob_sha256") != doc["raw_blob_sha256"]:
+        raise ContractError("Modality review raw_blob_sha256 mismatch")
+    if not isinstance(review.get("reviewer_id"), str) or not review["reviewer_id"].strip():
+        raise ContractError("Modality review needs reviewer_id")
+    if not isinstance(review.get("dom_locator"), str) or not review["dom_locator"].strip():
+        raise ContractError("Modality review needs dom_locator")
+    if type(review.get("is_non_text_primary_media")) is not bool:
+        raise ContractError("Modality review is_non_text_primary_media must be bool")
+    if not isinstance(review.get("reason"), str) or not review["reason"].strip():
+        raise ContractError("Modality review needs non-empty reason")
+    saw_ai = review.get("saw_ai_proposals_before_review")
+    if type(saw_ai) is not bool:
+        raise ContractError("Modality review requires boolean saw_ai_proposals_before_review")
+    if saw_ai:
+        exp = review.get("ai_exposure_scope")
+        if not isinstance(exp, str) or not exp.strip():
+            raise ContractError("Modality review with AI exposure requires ai_exposure_scope")
+
+
+def _validate_modality_twin_consistency(
+    root: Path,
+    run_id: str,
+    by_modality: dict[str, dict[str, Any]],
+    *,
+    threshold: float = 0.9,
+) -> None:
+    if not by_modality:
+        return
+    from .run import resolve_run_table_path
+
+    if (root / "runs" / run_id / "run_manifest.yaml").is_file():
+        try:
+            nd_path = resolve_run_table_path(root, run_id, "near_duplicate_candidates")
+        except Exception as exc:
+            raise ContractError(
+                f"Missing near_duplicate_candidates.parquet for modality twin consistency check: {exc}"
+            ) from exc
+    else:
+        nd_path = root / "runs" / run_id / "tables" / "near_duplicate_candidates.parquet"
+
+    if not nd_path.is_file():
+        raise ContractError(
+            f"Missing near_duplicate_candidates.parquet for modality twin consistency check: {nd_path}"
+        )
+    for row in pq.read_table(nd_path).to_pylist():
+        if float(row.get("similarity_score") or 0.0) < threshold:
+            continue
+        left = row.get("left_body_variant_id")
+        right = row.get("right_body_variant_id")
+        left_in = left in by_modality
+        right_in = right in by_modality
+        if left_in and right_in:
+            if by_modality[left]["is_non_text_primary_media"] != by_modality[right]["is_non_text_primary_media"]:
+                raise ContractError(
+                    f"Conflicting modality reviews on near-duplicate twin variants: {left} vs {right}"
+                )
+        elif left_in and by_modality[left]["is_non_text_primary_media"]:
+            raise ContractError(
+                f"Incomplete modality review on near-duplicate twin variant: {left} marked media but twin {right} unreviewed"
+            )
+        elif right_in and by_modality[right]["is_non_text_primary_media"]:
+            raise ContractError(
+                f"Incomplete modality review on near-duplicate twin variant: {right} marked media but twin {left} unreviewed"
+            )
+
+
 def build_filter_decisions(
     documents: list[dict[str, Any]],
     reviews: list[dict[str, Any]],
     policy: dict[str, Any],
     ontology: dict[str, Any],
     allowed_sources: set[str],
+    modality_reviews: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     """Pure preview/producer engine. Missing evidence yields a pending ledger row."""
-    if policy != default_policy():
+    if policy not in supported_policies():
         raise ContractError("Unsupported or changed Stage 4.6 policy")
     relations = set(ontology.get("relations", {}))
     if not relations or not allowed_sources:
@@ -268,10 +416,24 @@ def build_filter_decisions(
             raise ContractError("Unknown or duplicated content review")
         _validate_review(review, by_body[bvid], relations)
         by_review[bvid] = review
+    by_modality: dict[str, dict[str, Any]] = {}
+    for mrev in modality_reviews or []:
+        bvid = mrev.get("body_variant_id")
+        if bvid not in by_body or bvid in by_modality:
+            raise ContractError("Unknown or duplicated modality review")
+        _validate_modality_review(mrev, by_body[bvid])
+        by_modality[bvid] = mrev
     policy_sha, ontology_sha = sha256_json(policy), sha256_json(ontology)
     rows = []
     for doc in sorted(documents, key=lambda d: d["membership_id"]):
-        pub = publication_evidence(_document_raw(doc), doc["urls"])
+        raw_bytes = _document_raw(doc)
+        pub = publication_evidence(raw_bytes, doc["urls"])
+        modality_diag = (
+            modality_evidence(raw_bytes, doc["urls"])
+            if policy.get("modality_rule_version") == MODALITY_RULE_VERSION
+            else None
+        )
+        mrev = by_modality.get(doc["body_variant_id"])
         review = by_review.get(doc["body_variant_id"])
         decision = None
         reason = pub["status"]
@@ -285,10 +447,26 @@ def build_filter_decisions(
                 decision, reason = "EXCLUDE", "OUTSIDE_TIME_WINDOW"
             elif not doc["source_ids"] or not set(doc["source_ids"]) <= allowed_sources:
                 decision, reason = "EXCLUDE", "SOURCE_NOT_ALLOWED"
+            elif (
+                policy.get("modality_rule_version") == MODALITY_RULE_VERSION
+                and mrev is not None
+                and mrev["is_non_text_primary_media"]
+            ):
+                if review is not None and review["domain_relevant"] and review["ontology_relation_possible"]:
+                    reason = "MODALITY_CONTENT_CONFLICT"
+                else:
+                    decision, reason = "EXCLUDE", "EXCLUDED_NON_TEXT_PRIMARY_MEDIA"
             elif {"UNVERIFIED_ARTICLE_REGION_HOLD", "TITLE_SAPO_ONLY"} & set(
                 doc["quality_flags"]
             ):
                 reason = "BODY_REVIEW_BLOCKED"
+            elif (
+                modality_diag is not None
+                and modality_diag["status"] == "MODALITY_CANDIDATE"
+                and mrev is None
+                and review is None
+            ):
+                reason = "MODALITY_REVIEW_REQUIRED"
             elif review is None:
                 reason = "CONTENT_REVIEW_REQUIRED"
             elif not review["domain_relevant"]:
@@ -317,6 +495,8 @@ def build_filter_decisions(
                 "basis_json": json.dumps(
                     {
                         "publication": pub,
+                        "modality_diagnostic": modality_diag,
+                        "modality_review": mrev,
                         "content_review": review,
                         "raw_blob_path": doc.get("raw_blob_path"),
                     },
@@ -473,11 +653,16 @@ def load_stage46_documents(
 def _materials(
     root: Path, run_id: str, inputs: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], set[str]]:
-    if inputs["filter_policy"] != default_policy():
+    if inputs["filter_policy"] not in supported_policies():
         raise ContractError("Unsupported Stage 4.6 policy")
     window = inputs["corpus_scope"].get("historical_window", {})
     if {key: window.get(key) for key in ("start", "end")} != inputs["filter_policy"]["time_window"]:
         raise ContractError("Corpus historical window conflicts with policy")
+    pol_mod = inputs["filter_policy"].get("modality_rule_version")
+    if pol_mod is not None:
+        scope_mod = (inputs["corpus_scope"].get("modality_scope") or {}).get("rule_version")
+        if scope_mod != pol_mod:
+            raise ContractError("Corpus modality_scope conflicts with policy")
     documents, allowed = load_stage46_documents(root, run_id, inputs["document_bundle"])
     by_body = {d["body_variant_id"]: d for d in documents}
     seen = set()
@@ -490,6 +675,19 @@ def _materials(
             raise ContractError("Unknown or duplicate review")
         seen.add(bvid)
         _validate_review(review, by_body[bvid], relations)
+    if pol_mod is not None:
+        m_payload = inputs.get("modality_reviews")
+        if not isinstance(m_payload, dict) or not isinstance(m_payload.get("modality_reviews"), list):
+            raise ContractError("Policy v4 requires modality_reviews reference")
+        by_modality: dict[str, dict[str, Any]] = {}
+        for mrev in m_payload["modality_reviews"]:
+            bvid = mrev.get("body_variant_id")
+            if bvid not in by_body or bvid in by_modality:
+                raise ContractError("Unknown or duplicate modality review")
+            _validate_modality_review(mrev, by_body[bvid])
+            by_modality[bvid] = mrev
+        twin_threshold = float(inputs["filter_policy"].get("modality_twin_similarity_threshold", 0.9))
+        _validate_modality_twin_consistency(root, run_id, by_modality, threshold=twin_threshold)
     return documents, allowed
 
 
@@ -540,12 +738,14 @@ def run_stage_4_6(
     from .hashing import sha256_file
 
     documents, allowed = _materials(root, run_id, inputs)
+    m_reviews = (inputs.get("modality_reviews") or {}).get("modality_reviews", [])
     rows, corpus, audit = build_filter_decisions(
         documents,
         inputs["content_reviews"]["reviews"],
         inputs["filter_policy"],
         inputs["ontology"],
         allowed,
+        modality_reviews=m_reviews,
     )
     run_dir = get_run_dir(root, run_id)
     refs = []
