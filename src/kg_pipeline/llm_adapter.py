@@ -110,3 +110,22 @@ class LocalOpenAIAdapter(LLMAdapter):
         response = self.client.chat.completions.create(**parameters)
         content = response.choices[0].message.content
         return json.loads(content)
+
+
+from .meta_responses_adapter import (  # noqa: E402
+    BudgetExceededError,
+    MetaAPIError,
+    MetaPricing,
+    MetaResponsesAdapter,
+)
+
+__all__ = [
+    "BudgetExceededError",
+    "LLMAdapter",
+    "LocalOpenAIAdapter",
+    "MetaAPIError",
+    "MetaPricing",
+    "MetaResponsesAdapter",
+    "OfflineMockAdapter",
+    "generate_extraction_prompt",
+]
