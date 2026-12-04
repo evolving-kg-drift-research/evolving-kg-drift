@@ -1,0 +1,19 @@
+{
+    "prefix_bytes":  125711,
+    "prefix_sha256":  "21d2d38f71a7501f6c2278a3e395816b820fc0c0c1400f3cd457a320ad1c48c9",
+    "prefix_preserved":  true,
+    "appended_records":  4,
+    "appended_bytes":  6154,
+    "appended_sha256":  "0980432351445722f979ef6c343f0f1fed8004b1d922dd714c12efcac6b75a5d",
+    "result_bytes":  131865,
+    "result_sha256":  "5821bcf0f9c381ca7d1e7e4dc6ca51201ac47a088bf93666ebd401cc84fe54fb",
+    "decision_ids":  [
+                         "stage46_review_evidence_contract_v1_20261204",
+                         "approve_text_primary_corpus_scope_v1",
+                         "stage46_publication_content_policy_v3_20261204",
+                         "stage46_ai_advisory_registration_v1_20261204"
+                     ],
+    "report_sha256":  "7ac4c3563083e7845981bd515625f8c3c74cd54a4e5adf0e6bd7427d814ceebf",
+    "execution_approved":  false,
+    "network_requests":  0
+}

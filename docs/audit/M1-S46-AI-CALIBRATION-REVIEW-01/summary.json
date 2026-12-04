@@ -1,0 +1,50 @@
+{
+  "reviewed_bodies_by_ai": 60,
+  "unique_body_ids": 60,
+  "body_hash_matches": 60,
+  "evidence_spans": 124,
+  "decision_proposals": {
+    "PENDING_REVIEW": 13,
+    "INCLUDE_CANDIDATE": 24,
+    "EXCLUDE_NO_RELATION": 1,
+    "EXCLUDE_OUTSIDE_DOMAIN": 22
+  },
+  "by_stratum": {
+    "vnexpress_sohoa|kw=True": {
+      "PENDING_REVIEW": 3,
+      "INCLUDE_CANDIDATE": 11,
+      "EXCLUDE_NO_RELATION": 1
+    },
+    "vnexpress_sohoa|kw=False": {
+      "EXCLUDE_OUTSIDE_DOMAIN": 13,
+      "PENDING_REVIEW": 1,
+      "INCLUDE_CANDIDATE": 1
+    },
+    "tuoitre_congnghe|kw=True": {
+      "INCLUDE_CANDIDATE": 12,
+      "PENDING_REVIEW": 3
+    },
+    "tuoitre_congnghe|kw=False": {
+      "EXCLUDE_OUTSIDE_DOMAIN": 9,
+      "PENDING_REVIEW": 6
+    }
+  },
+  "pending_article_numbers": [
+    1,
+    10,
+    15,
+    18,
+    34,
+    36,
+    43,
+    47,
+    48,
+    49,
+    54,
+    55,
+    56
+  ],
+  "network_requests": 0,
+  "human_labels_created": 0,
+  "production_stage_executed": false
+}

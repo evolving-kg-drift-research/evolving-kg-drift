@@ -1,0 +1,12 @@
+{
+    "scope":  "AI_ADVISORY_CONTENT_REVIEW_ONLY",
+    "batch":  "docs/audit/M1-S46-HANDOFF-V3-02/calibration_batch_60_v3_02.jsonl",
+    "batch_sha256":  "c3149e43c9a760371a6dc690abb5bef61129679b631a206fc9766d6ad7afd472",
+    "body_count":  60,
+    "hash_mismatches":  0,
+    "production_eligible":  false,
+    "human_adjudication_required":  true,
+    "independent_human_review_status":  "NOT_STARTED",
+    "network_requests":  0,
+    "review_date":  "2026-12-04"
+}

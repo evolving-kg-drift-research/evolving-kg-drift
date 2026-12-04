@@ -1,0 +1,61 @@
+{
+  "artifact_id": "M1-S46-AI-CALIBRATION-REVIEW-01",
+  "review_date": "2026-12-04",
+  "scope": "AI advisory review; physical checks only; no scientific gate certification",
+  "git_head": "8a1fa89de387287e75137896fba3b6f36ed08a0f",
+  "dirty_state": true,
+  "python_version": "3.11.18",
+  "network_requests": 0,
+  "resampled": false,
+  "source_batch_labels_unchanged": true,
+  "human_labels_created": 0,
+  "production_stage_executed": false,
+  "checks": {
+    "row_count": 60,
+    "unique_bodies": 60,
+    "body_hash_matches": 60,
+    "span_exact_matches": 124,
+    "span_unique_occurrences": 124,
+    "span_sha256_matches": 124,
+    "relation_ids_allowed": true,
+    "blank_human_forms": 60,
+    "markdown_article_sections": 60,
+    "markdown_body_links_resolve": 60,
+    "utf8_presentation_checked": true,
+    "months": 18,
+    "strata": 4,
+    "each_stratum": 15
+  },
+  "decision_proposals": {
+    "PENDING_REVIEW": 13,
+    "INCLUDE_CANDIDATE": 24,
+    "EXCLUDE_NO_RELATION": 1,
+    "EXCLUDE_OUTSIDE_DOMAIN": 22
+  },
+  "input_file_sha256": {
+    "docs/audit/M1-S46-HANDOFF-V3-02/calibration_batch_60_v3_02.jsonl": "c3149e43c9a760371a6dc690abb5bef61129679b631a206fc9766d6ad7afd472",
+    "docs/audit/M1-S46-HANDOFF-V3-02/review_queue_v3_02_eligible.jsonl": "96e0a2dbe8633910772901a483f93ddd41e17946df77a54af6dc393fbf8fef5d",
+    "docs/audit/M1-S46-HANDOFF-V3-02/review_queue_v3_02_out_of_window.jsonl": "942db1b19f898398c4720e0a2367cb201a3961eeeef22238fd189606e3154ed9",
+    "docs/audit/M1-S46-HANDOFF-V3-02/review_queue_v3_02_blocked.jsonl": "2de57128ad6526403f433848e9622dd93a71e9b1062b54de47b4fae85243062a",
+    "config/ontology.yaml": "51bb40fbaa29cc8ab76acd4e52787914bccf7c1eea703a9bce0ec171c5f1e9dd",
+    "config/corpus_scope.yaml": "332fb63f9e8f5e70ebce08d22f03353ecfe6553def742611ff7d803da0ab9232",
+    "config/filter_policy_v3.yaml": "e343a7c60531a33f5c2d369646b9ff89fdf0d2437c55f254c5fd77ef76597ee2",
+    "docs/audit/M1-S46-CALIBRATION-PREP-04/calibration_review_rubric_v1.md": "74fd0d852092c6412fc2110f074033bc460ac2bcbb0f587378eeba52407c685b",
+    "docs/audit/M1-S46-HANDOFF-V3-02/handoff_manifest.json": "cbb0eb5dd2392d0dc15ccd42bd9d98062a96643f292e0d8d32448ce189d1512a"
+  },
+  "output_file_sha256": {
+    "REPORT.md": "104451a724c0ca25bf97d456361c6b5983223abe2e56a939311b7e63f1abf8a6",
+    "REVIEW_BY_ARTICLE.md": "602a9065262cdea88a034437265f7916044580b9cba500c24480697c468aaa45",
+    "ai_review_draft.jsonl": "967811c9a85c25e666576c6602e2fd23c9087d90cbc2b676370050187e6b9e0c",
+    "human_review_blank.jsonl": "413628b61ccb80bacc5e7f044f2349ce2acddd998e6f73e0a303b072031bf765",
+    "input_receipt.json": "7522ae7174fe90f4aa2981ea1ec5200beabdc1a26bd52de5924564956546195e",
+    "summary.json": "17455b94684b7535d8020273a516ea601cc016947493af954f424a7c2b9ff10c",
+    "working_notes.jsonl": "fbc5f0cd199cfeffe451e20b5010b6e8a15cc79783cb65aec76965144d70830e"
+  },
+  "limitations": [
+    "No human or independent semantic labels; no agreement metric.",
+    "No external verification of news facts.",
+    "No production execution or upstream replay.",
+    "No pytest/ruff: source code and configs were not changed."
+  ]
+}

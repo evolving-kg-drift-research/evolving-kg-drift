@@ -1,0 +1,118 @@
+[
+    {
+        "decision_id":  "stage46_review_evidence_contract_v1_20261204",
+        "action":  "approve_review_evidence_contract",
+        "date":  "2026-12-04",
+        "recorded_at_real":  "2026-12-03T18:38:48.8361231Z",
+        "recorded_time_basis":  "Actual UTC runtime clock; not an inferred user utterance timestamp",
+        "decided_by":  "Codex under user-delegated decision authority",
+        "authority_basis":  {
+                                "independent_pi_signature_present":  false,
+                                "prior_user_delegation":  "Tôi cho bạn toàn quyền đưa ra quyết định tiếp theo.",
+                                "current_user_request":  "Hãy chốt lại các vấn đề tôi nêu trên."
+                            },
+        "status":  "DECIDED_REGISTERED_NOT_IMPLEMENTED",
+        "scope":  "NEW_RUN_ONLY; remediation and preflight preparation; no Stage 4.6 production execution approval",
+        "change":  "Resolved content reviews, including exclusions, require full-body human review, rationale and valid representative spans. Spans do not prove absence of relations. Pending remains in a separate keyed ledger and is not exported as false.",
+        "scientific_scope_changed":  false,
+        "protocol_file_modified":  false,
+        "execution_approved":  false,
+        "runtime_implemented_by_this_record":  false,
+        "handoff_ref":  {
+                            "sha256":  "7ac4c3563083e7845981bd515625f8c3c74cd54a4e5adf0e6bd7427d814ceebf",
+                            "path":  "docs/audit/M1-S46-DECISIONS-01/DECISIONS_AND_HANDOFF.md"
+                        },
+        "bindings":  {
+
+                     }
+    },
+    {
+        "decision_id":  "approve_text_primary_corpus_scope_v1",
+        "action":  "approve_scientific_scope_amendment",
+        "date":  "2026-12-04",
+        "recorded_at_real":  "2026-12-03T18:38:48.8361231Z",
+        "recorded_time_basis":  "Actual UTC runtime clock; not an inferred user utterance timestamp",
+        "decided_by":  "Codex under user-delegated decision authority",
+        "authority_basis":  {
+                                "independent_pi_signature_present":  false,
+                                "prior_user_delegation":  "Tôi cho bạn toàn quyền đưa ra quyết định tiếp theo.",
+                                "current_user_request":  "Hãy chốt lại các vấn đề tôi nêu trên."
+                            },
+        "status":  "DECIDED_REGISTERED_NOT_IMPLEMENTED",
+        "scope":  "NEW_RUN_ONLY; remediation and preflight preparation; no Stage 4.6 production execution approval",
+        "change":  "Approve text_primary_scope_v1 for NEW_RUN_ONLY: require evidence-backed modality assessment, retain every membership in the ledger, exclude non-text-primary media only with owned raw/DOM evidence. No length-only, missing-title-only or four-ID exception. Runtime implementation in a new policy v4 and versioned scope is still required.",
+        "scientific_scope_changed":  true,
+        "protocol_file_modified":  false,
+        "execution_approved":  false,
+        "runtime_implemented_by_this_record":  false,
+        "handoff_ref":  {
+                            "sha256":  "7ac4c3563083e7845981bd515625f8c3c74cd54a4e5adf0e6bd7427d814ceebf",
+                            "path":  "docs/audit/M1-S46-DECISIONS-01/DECISIONS_AND_HANDOFF.md"
+                        },
+        "bindings":  {
+                         "rule_version":  "text_primary_scope_v1",
+                         "proposal_sha256":  "6af033c5c88f98fc769bd16444770fa2bfaf1949d36fb5c3dd684ca605fd714e",
+                         "proposal_path":  "docs/audit/M1-S46-CALIBRATION-EXEC-01/text_primary_scope_proposal.md"
+                     }
+    },
+    {
+        "decision_id":  "stage46_publication_content_policy_v3_20261204",
+        "action":  "approve_operational_filter_policy",
+        "date":  "2026-12-04",
+        "recorded_at_real":  "2026-12-03T18:38:48.8361231Z",
+        "recorded_time_basis":  "Actual UTC runtime clock; not an inferred user utterance timestamp",
+        "decided_by":  "Codex under user-delegated decision authority",
+        "authority_basis":  {
+                                "independent_pi_signature_present":  false,
+                                "prior_user_delegation":  "Tôi cho bạn toàn quyền đưa ra quyết định tiếp theo.",
+                                "current_user_request":  "Hãy chốt lại các vấn đề tôi nêu trên."
+                            },
+        "status":  "DECIDED_REGISTERED_NOT_IMPLEMENTED",
+        "scope":  "NEW_RUN_ONLY; remediation and preflight preparation; no Stage 4.6 production execution approval",
+        "change":  "Approve the bound publication/content policy v3 for preparation only. Preserve publication window, diagnostic-only keywords, ownership checks and fail-closed uncertainty. This does not approve execution, a new config baseline, or future v4 bytes.",
+        "scientific_scope_changed":  false,
+        "protocol_file_modified":  false,
+        "execution_approved":  false,
+        "runtime_implemented_by_this_record":  false,
+        "handoff_ref":  {
+                            "sha256":  "7ac4c3563083e7845981bd515625f8c3c74cd54a4e5adf0e6bd7427d814ceebf",
+                            "path":  "docs/audit/M1-S46-DECISIONS-01/DECISIONS_AND_HANDOFF.md"
+                        },
+        "bindings":  {
+                         "implementation_path":  "src/kg_pipeline/stage_4_6.py",
+                         "implementation_physical_sha256":  "0c1b7c363fbc6fe2d8e3a73683bc64fe49c1c5a4a0f0d6311822a950cdb27fcb",
+                         "rule_version":  "publication_content_review_v3",
+                         "policy_sha256":  "e343a7c60531a33f5c2d369646b9ff89fdf0d2437c55f254c5fd77ef76597ee2",
+                         "policy_path":  "config/filter_policy_v3.yaml",
+                         "implementation_lf_sha256":  "6c6496bad94a73635bfb6804f3eea66145a5060221d24b7512fbe9e2170bf754"
+                     }
+    },
+    {
+        "decision_id":  "stage46_ai_advisory_registration_v1_20261204",
+        "action":  "register_ai_advisory_role",
+        "date":  "2026-12-04",
+        "recorded_at_real":  "2026-12-03T18:38:48.8361231Z",
+        "recorded_time_basis":  "Actual UTC runtime clock; not an inferred user utterance timestamp",
+        "decided_by":  "Codex under user-delegated decision authority",
+        "authority_basis":  {
+                                "independent_pi_signature_present":  false,
+                                "prior_user_delegation":  "Tôi cho bạn toàn quyền đưa ra quyết định tiếp theo.",
+                                "current_user_request":  "Hãy chốt lại các vấn đề tôi nêu trên."
+                            },
+        "status":  "DECIDED_REGISTERED_NOT_IMPLEMENTED",
+        "scope":  "NEW_RUN_ONLY; remediation and preflight preparation; no Stage 4.6 production execution approval",
+        "change":  "Register the already-created AI advisory artifact from now onward; not preregistered retrospectively. No AI gold labels, human impersonation or autonomous production corpus filtering. Human review records disclose prior exposure; independent agreement requires genuinely unexposed, separately locked reviews. Calibration uses procedural completion criteria, not a newly invented numeric agreement threshold.",
+        "scientific_scope_changed":  false,
+        "protocol_file_modified":  false,
+        "execution_approved":  false,
+        "runtime_implemented_by_this_record":  false,
+        "handoff_ref":  {
+                            "sha256":  "7ac4c3563083e7845981bd515625f8c3c74cd54a4e5adf0e6bd7427d814ceebf",
+                            "path":  "docs/audit/M1-S46-DECISIONS-01/DECISIONS_AND_HANDOFF.md"
+                        },
+        "bindings":  {
+                         "ai_artifact_manifest_path":  "docs/audit/M1-S46-AI-CALIBRATION-REVIEW-01/verification_manifest.json",
+                         "ai_artifact_manifest_sha256":  "3ebc0232eb0afd117177c2722d863d6d2379fabfbe700165033a47cf1063c098"
+                     }
+    }
+]
