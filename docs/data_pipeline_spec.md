@@ -1661,6 +1661,48 @@ KHÔNG tự đưa hosted LLM/API vào pipeline
 vì current processing constraint là no-API
 trừ khi user chính thức thay đổi decision.
 
+Ngoại lệ đã duyệt (2026-12-04, decision
+`approve_hosted_llm_claim_proposer_v1_20261204`, NEW_RUN_ONLY):
+
+Hosted LLM qua API ĐƯỢC PHÉP với đúng một vai trò:
+
+    CLAIM PROPOSER cho Stage 4.9 (claim extraction + evidence span)
+
+Phạm vi:
+
+- chỉ đề xuất candidate claim + evidence span từ body đã khóa hash;
+- KHÔNG dùng cho: acquisition, corpus filter (Stage 4.6),
+  entity resolution, temporal normalization, as-of adjudication,
+  gold annotation, gate/acceptance decision;
+- KHÔNG thay thế acquisition đã khóa (quy tắc mục 2 giữ nguyên).
+
+Không giới hạn nhà cung cấp hay model (decision
+`clarify_hosted_llm_provider_agnostic_v1_20261204`): mọi hosted
+LLM API đều được dùng trong vai trò trên nếu đáp ứng đủ điều kiện
+dưới đây. Duyệt theo vai trò + điều kiện, không theo tên model.
+
+Điều kiện bắt buộc:
+
+- pilot Dev có đăng ký trước khi gọi API: provider + model ID chính xác
+  (ghim snapshot/version nếu provider hỗ trợ), prompt/template
+  version, output schema, decoding config, trần ngân sách;
+- lưu đủ request/response gốc + SHA-256 trong cache bất biến;
+  mọi rebuild phải chạy từ cache, không gọi lại API;
+  thiếu cache = không tái lập được = FAIL;
+- tái lập dựa trên cache, không dựa trên temperature = 0
+  (provider có thể bỏ qua sampling parameter);
+- LLM không tự quyết: claim chỉ vào FactVersion store khi
+  (a) extractor đã đóng băng qua Stage 4.13 trên gold độc lập,
+  hoặc (b) người xác nhận từng claim; mọi claim phải qua
+  kiểm span/hash và adjudication như claim từ extractor khác;
+- chỉ chọn model/prompt trên Dev split; gold chấm đúng một lần
+  cho mỗi arm đã đóng băng; không chọn model theo điểm gold;
+- chỉ gửi nội dung bài báo công khai; không gửi secrets,
+  dữ liệu cá nhân hoặc `data/locked_test/`;
+- API key chỉ nằm trong biến môi trường / `.env` (không commit);
+- model bị provider đổi/ngừng sau freeze: không âm thầm đổi model;
+  chạy từ cache hoặc mở amendment + rerun có version mới.
+
 Nếu dùng local model/tool:
 
 - model version frozen;

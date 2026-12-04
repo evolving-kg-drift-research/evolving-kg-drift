@@ -88,3 +88,12 @@ htmlcov/
 !/data/locked_test/README.md
 !/data/locked_test/.gitkeep
 /.venv-m1/
+
+
+# Môi trường
+.env
+
+# Graphify
+/graphify-out/
+/.graphifyignore
+

@@ -1,5 +1,21 @@
 # Tiến độ pipeline
 
+## M1-S49-HOSTED-PILOT-REG-01 — Đăng ký pilot S49 (Meta Muse Spark 1.3 Contributor) & `MetaResponsesAdapter` — 2026-12-04
+
+- **Trạng thái: REGISTERED / IMPLEMENTED / TESTED (offline); chưa gọi API thật (`network_requests: 0`).**
+- **Đăng ký:** Đã nối thêm `register_s49_hosted_llm_muse_spark_v1_20261204` vào [`decisions/decision_log.jsonl`](../decisions/decision_log.jsonl) (`depends_on`: `approve_hosted_llm_claim_proposer_v1_20261204`, `clarify_hosted_llm_provider_agnostic_v1_20261204`); đổi tên & cập nhật [`configs/s49_dev_hosted_extractor_pilot_v1.yaml`](../configs/s49_dev_hosted_extractor_pilot_v1.yaml) và [`docs/audit/S49-DEV-HOSTED-01/REGISTRATION.md`](audit/S49-DEV-HOSTED-01/REGISTRATION.md).
+- **Ràng buộc khóa cứng:** Chỉ 1 model `muse-spark-1.3-contributor` (`https://api.meta.ai/v1/responses`), chế độ Contributor (chỉ gửi bài công khai/hướng dẫn/ontology/schema; cấm gửi nhãn gold, nhãn review, `data/locked_test/`, secret), trần `30 USD` (cảnh báo `80%`, dừng `100%`), `max_output_tokens: 4096`, `max_retries: 2`, không dựa `temperature`, phương án `NO-GO` theo thứ tự (i) Muse đề xuất + người xác nhận / (ii) amendment + gold mới.
+- **Adapter & test offline:** Triển khai `MetaResponsesAdapter` (`src/kg_pipeline/meta_responses_adapter.py`) đọc `META_LLM_API_KEY` từ biến môi trường (không đọc `.env`), cache bất biến có hash, log `usage` + `usd_cost`, unit test offline (`tests/kg_pipeline/test_meta_responses_adapter.py`, `network_requests: 0`).
+- **Điểm chặn tiếp theo:** Chờ người dùng nạp `META_LLM_API_KEY` vào `.env` để chạy **Q6 Bước 1 (smoke test 1 bài Dev)**; bước chấm gold giữ trạng thái **`GOLD_ONTOLOGY_PENDING`** cho tới khi chuyển nhãn gold X1 sang Ontology 2.0.
+
+## M1-S49-HOSTED-LLM-DECISION-01 — Cho phép hosted LLM qua API với vai trò "đề xuất claim" (Stage 4.9) — 2026-12-04
+
+- **Trạng thái: DECIDED / REGISTERED; chưa triển khai, chưa gọi API, chưa chạy pilot S49.** Quyết định `approve_hosted_llm_claim_proposer_v1_20261204` (append-only; giữ prefix 133.097 byte / SHA-256 `5da5297b…`); sửa [`data_pipeline_spec.md` §23](data_pipeline_spec.md) (SHA-256 LF `c5d7dfc0…`). `network_requests: 0`.
+- **Không giới hạn nhà cung cấp/model:** quyết định làm rõ `clarify_hosted_llm_provider_agnostic_v1_20261204` (prefix 135.185 byte / `23a59023…`; §23 SHA-256 LF `2dc3b272…`) duyệt theo vai trò + điều kiện, không theo tên model; mỗi lần chạy vẫn phải ghi provider + model ID chính xác trước khi gọi.
+- **Phạm vi:** hosted LLM chỉ đề xuất candidate claim + evidence span từ body đã khóa hash. Không dùng cho thu thập, lọc corpus Stage 4.6, phân giải thực thể, chuẩn hóa thời gian, phân xử, gán gold hoặc quyết định gate. Quy tắc no-API cho thu thập (§2) giữ nguyên.
+- **Điều kiện:** đăng ký trước khi gọi (model ID chính xác, prompt, schema, cấu hình giải mã, trần ngân sách); cache request/response bất biến có hash và rebuild chỉ từ cache; không dựa vào `temperature = 0`; claim chỉ vào FactVersion khi extractor đã qua Stage 4.13 trên gold độc lập hoặc có người xác nhận từng claim; chọn model chỉ trên Dev, gold chấm một lần cho mỗi arm đã đóng băng; chỉ gửi nội dung bài công khai; API key chỉ trong `.env`.
+- **Còn mở:** chuyển gold sang Ontology 2.0 (`GOLD_ONTOLOGY_PENDING`); review 60 bài hiệu chuẩn; sao lưu độc lập. (Đăng ký pilot đã cập nhật sang [`configs/s49_dev_hosted_extractor_pilot_v1.yaml`](../configs/s49_dev_hosted_extractor_pilot_v1.yaml) ở mục `M1-S49-HOSTED-PILOT-REG-01`).
+
 ## M1-S46-DECISIONS-01 — Chốt hợp đồng review, text-primary, policy v3 và AI advisory — 2026-12-04
 
 - **Trạng thái: DECIDED / REGISTERED; chưa triển khai các sửa mới, chưa chạy Stage 4.6.** [Quyết định và bàn giao](audit/M1-S46-DECISIONS-01/DECISIONS_AND_HANDOFF.md), [Bốn quyết định](audit/M1-S46-DECISIONS-01/decisions.json), [Biên nhận append](audit/M1-S46-DECISIONS-01/registration_receipt.json).
