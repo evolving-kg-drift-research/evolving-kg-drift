@@ -7,7 +7,11 @@ from pathlib import Path
 import pytest
 
 from kg_pipeline.contracts import ContractError
-from kg_pipeline.review_tools import compute_exact_span, export_stage46_reviews
+from kg_pipeline.review_tools import (
+    build_modality_review_template,
+    compute_exact_span,
+    export_stage46_reviews,
+)
 from kg_pipeline.stage_4_6 import _materials, build_filter_decisions, modality_evidence, policy_v4
 from test_stage46_activation import document, review
 
@@ -191,3 +195,181 @@ def test_modality_twin_conflict_rejected_fail_closed(tmp_path):
     # 3. One-sided media decision on a twin pair MUST fail closed
     with pytest.raises(ContractError, match="Incomplete modality review on near-duplicate twin"):
         _validate_modality_twin_consistency(tmp_path, "r1", {"bv1": {"is_non_text_primary_media": True}}, threshold=0.9)
+
+
+def test_cli_span_and_verify_hash_by_body_variant_id(tmp_path, capsys):
+    script_path = Path(__file__).resolve().parents[2] / "scripts" / "export_stage46_reviews.py"
+    spec = importlib.util.spec_from_file_location("export_stage46_reviews", script_path)
+    assert spec and spec.loader
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+
+    ws = tmp_path / "ws"
+    body_rel = "runs/r1/body_blobs/b1.txt"
+    body_path = ws / body_rel
+    body_path.parent.mkdir(parents=True)
+    body_text = "OpenAI phát hành GPT-5. OpenAI công bố thêm công cụ mới."
+    body_path.write_text(body_text, encoding="utf-8")
+    body_sha = hashlib.sha256(body_text.encode("utf-8")).hexdigest()
+
+    tpl = tmp_path / "template.jsonl"
+    tpl.write_text(
+        json.dumps(
+            {
+                "body_variant_id": "bv_test_1",
+                "body_file": body_rel,
+                "body_text_sha256": body_sha,
+            },
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    # 1. verify-hash PASS
+    rc = cli.main(["verify-hash", "--body-variant-id", "bv_test_1", "--template", str(tpl), "--workspace", str(ws)])
+    assert rc == 0
+    out_vh = json.loads(capsys.readouterr().out)
+    assert out_vh["body_hash_verified"] is True
+    assert out_vh["actual_sha256"] == body_sha
+
+    # 2. span exact match PASS
+    rc = cli.main(
+        [
+            "span",
+            "--body-variant-id",
+            "bv_test_1",
+            "--template",
+            str(tpl),
+            "--workspace",
+            str(ws),
+            "--quote",
+            "OpenAI phát hành GPT-5",
+        ]
+    )
+    assert rc == 0
+    out_sp = json.loads(capsys.readouterr().out)
+    assert body_text[out_sp["start"] : out_sp["end"]] == "OpenAI phát hành GPT-5"
+    assert out_sp["text_sha256"] == hashlib.sha256("OpenAI phát hành GPT-5".encode("utf-8")).hexdigest()
+
+    # 3. span missing or duplicate quote -> SystemExit
+    with pytest.raises(SystemExit, match="not found"):
+        cli.main(["span", "--body-variant-id", "bv_test_1", "--template", str(tpl), "--workspace", str(ws), "--quote", "không có"])
+    with pytest.raises(SystemExit, match="multiple times"):
+        cli.main(["span", "--body-variant-id", "bv_test_1", "--template", str(tpl), "--workspace", str(ws), "--quote", "OpenAI"])
+
+    # 4. verify-hash mismatch -> SystemExit
+    body_path.write_text(body_text + " tampered", encoding="utf-8")
+    with pytest.raises(SystemExit, match="SHA-256 mismatch"):
+        cli.main(["verify-hash", "--body-variant-id", "bv_test_1", "--template", str(tpl), "--workspace", str(ws)])
+
+
+def test_build_modality_review_template_prefills_hashes_and_twins():
+    media_html = (
+        b'<html><head><link rel="canonical" href="https://tuoitre.vn/m1.htm"/></head>'
+        b'<body><div class="detail-content"><p>Infographic</p><img src="a.jpg"/></div></body></html>'
+    )
+    text_html = (
+        b'<html><head><link rel="canonical" href="https://tuoitre.vn/t1.htm"/></head>'
+        b'<body><div class="detail-content"><p>' + (b"Noi dung bai viet dai hon bon muoi ky tu. " * 10) + b'</p></div></body></html>'
+    )
+    docs = [
+        {
+            "body_variant_id": "bv_media",
+            "raw_blob_sha256": hashlib.sha256(media_html).hexdigest(),
+            "raw_bytes": media_html,
+            "body_text_sha256": "a" * 64,
+            "body_file": "runs/r1/m1.txt",
+            "quality_flags": ["BODY_EXTRACTED"],
+            "urls": ["https://tuoitre.vn/m1.htm"],
+        },
+        {
+            "body_variant_id": "bv_twin",
+            "raw_blob_sha256": hashlib.sha256(text_html).hexdigest(),
+            "raw_bytes": text_html,
+            "body_text_sha256": "b" * 64,
+            "body_file": "runs/r1/t1.txt",
+            "quality_flags": ["BODY_EXTRACTED"],
+            "urls": ["https://tuoitre.vn/t1.htm"],
+        },
+    ]
+    near_dups = [
+        {"left_body_variant_id": "bv_media", "right_body_variant_id": "bv_twin", "similarity_score": 0.95}
+    ]
+    rows = build_modality_review_template(
+        documents=docs,
+        near_duplicate_pairs=near_dups,
+        calibration_bvids={"bv_media"},
+        twin_threshold=0.9,
+    )
+    by_id = {r["body_variant_id"]: r for r in rows}
+    assert set(by_id) == {"bv_media", "bv_twin"}
+    assert by_id["bv_media"]["raw_blob_sha256"] == hashlib.sha256(media_html).hexdigest()
+    assert by_id["bv_media"]["twin_body_variant_ids"] == ["bv_twin"]
+    assert by_id["bv_media"]["in_calibration_60"] is True
+    assert by_id["bv_media"]["is_non_text_primary_media"] is None
+    assert by_id["bv_media"]["dom_locator"] is None
+    assert "TWIN_OF_CANDIDATE" in by_id["bv_twin"]["trigger_reasons"]
+    assert by_id["bv_twin"]["twin_body_variant_ids"] == ["bv_media"]
+
+
+def test_cli_check_modality_reports_conflicting_and_one_sided_twins(tmp_path, capsys):
+    script_path = Path(__file__).resolve().parents[2] / "scripts" / "export_stage46_reviews.py"
+    spec = importlib.util.spec_from_file_location("export_stage46_reviews", script_path)
+    assert spec and spec.loader
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+
+    def _row(bvid: str, twin: str, is_media: bool | None) -> dict:
+        return {
+            "body_variant_id": bvid,
+            "raw_blob_sha256": "a" * 64,
+            "twin_body_variant_ids": [twin],
+            "reviewer_id": "R01" if is_media is not None else None,
+            "dom_locator": "div.detail-content" if is_media is not None else None,
+            "is_non_text_primary_media": is_media,
+            "reason": "Checked raw HTML" if is_media is not None else None,
+            "saw_ai_proposals_before_review": False if is_media is not None else None,
+            "ai_exposure_scope": None,
+        }
+
+    tpl = tmp_path / "modality.jsonl"
+
+    # 1. PASS when both sides agree and all required fields filled
+    tpl.write_text(
+        "\n".join(json.dumps(r) for r in [_row("bv1", "bv2", True), _row("bv2", "bv1", True)]) + "\n",
+        encoding="utf-8",
+    )
+    assert cli.main(["check-modality", "--template", str(tpl)]) == 0
+    out_pass = json.loads(capsys.readouterr().out)
+    assert out_pass["status"] == "PASS"
+    assert out_pass["conflicting_twin_count"] == 0
+    assert out_pass["one_sided_twin_count"] == 0
+
+    # 2. FAIL reporting exact conflicting pair
+    tpl.write_text(
+        "\n".join(json.dumps(r) for r in [_row("bv1", "bv2", True), _row("bv2", "bv1", False)]) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as exc1:
+        cli.main(["check-modality", "--template", str(tpl)])
+    assert exc1.value.code == 1
+    out_conflict = json.loads(capsys.readouterr().out)
+    assert out_conflict["status"] == "FAIL"
+    assert out_conflict["conflicting_twin_pairs"] == [
+        {"left_body_variant_id": "bv1", "right_body_variant_id": "bv2", "left_value": True, "right_value": False}
+    ]
+
+    # 3. FAIL reporting exact one-sided pair
+    tpl.write_text(
+        "\n".join(json.dumps(r) for r in [_row("bv1", "bv2", True), _row("bv2", "bv1", None)]) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as exc2:
+        cli.main(["check-modality", "--template", str(tpl)])
+    assert exc2.value.code == 1
+    out_one_sided = json.loads(capsys.readouterr().out)
+    assert out_one_sided["status"] == "FAIL"
+    assert out_one_sided["one_sided_twin_pairs"] == [
+        {"left_body_variant_id": "bv1", "right_body_variant_id": "bv2", "left_value": True, "right_value": None}
+    ]

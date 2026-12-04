@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import hashlib
+import json
+from pathlib import Path
 from typing import Any
 
 from .contracts import ContractError
-from .stage_4_6 import _validate_review
+from .stage_4_6 import _validate_review, modality_evidence
 
 REVIEW_SCHEMA_VERSION = "stage46_content_review_v1"
 PRODUCER_REVIEW_FIELDS = (
@@ -115,3 +117,219 @@ def export_stage46_reviews(
 
     assert len(resolved) + len(pending) == len(source_records)
     return resolved, pending
+
+
+def build_modality_review_template(
+    *,
+    documents: list[dict[str, Any]],
+    near_duplicate_pairs: list[dict[str, Any]],
+    calibration_bvids: set[str] | None = None,
+    twin_threshold: float = 0.9,
+) -> list[dict[str, Any]]:
+    """Build blank human modality review rows for MODALITY_CANDIDATE, TITLE_SAPO_ONLY, and their >=threshold twins."""
+    cal_set = calibration_bvids or set()
+    by_bvid = {d["body_variant_id"]: d for d in documents}
+
+    # Build twin adjacency for similarity_score >= twin_threshold
+    twins: dict[str, list[dict[str, Any]]] = {}
+    for pair in near_duplicate_pairs:
+        score = float(pair.get("similarity_score", 0.0))
+        if score < twin_threshold:
+            continue
+        left = str(pair["left_body_variant_id"])
+        right = str(pair["right_body_variant_id"])
+        twins.setdefault(left, []).append({"twin_body_variant_id": right, "similarity_score": score})
+        twins.setdefault(right, []).append({"twin_body_variant_id": left, "similarity_score": score})
+
+    diagnostics: dict[str, dict[str, Any]] = {}
+    triggers: dict[str, list[str]] = {}
+    for bvid, doc in by_bvid.items():
+        ev = modality_evidence(doc["raw_bytes"], doc.get("urls", []))
+        diagnostics[bvid] = ev
+        reasons: list[str] = []
+        if ev.get("status") == "MODALITY_CANDIDATE":
+            reasons.append("MODALITY_CANDIDATE")
+        if "TITLE_SAPO_ONLY" in (doc.get("quality_flags") or []):
+            reasons.append("TITLE_SAPO_ONLY")
+        if reasons:
+            triggers[bvid] = reasons
+
+    # Pull in >=twin_threshold twins of any triggered body so twin pairs are attested consistently
+    selected_bvids = set(triggers.keys())
+    for bvid in list(selected_bvids):
+        for tp in twins.get(bvid, []):
+            twin_id = tp["twin_body_variant_id"]
+            if twin_id in by_bvid and twin_id not in selected_bvids:
+                selected_bvids.add(twin_id)
+                triggers.setdefault(twin_id, []).append("TWIN_OF_CANDIDATE")
+
+    rows: list[dict[str, Any]] = []
+    for bvid in sorted(selected_bvids):
+        doc = by_bvid[bvid]
+        ev = diagnostics[bvid]
+        twin_pairs_sorted = sorted(
+            twins.get(bvid, []),
+            key=lambda x: (-float(x["similarity_score"]), str(x["twin_body_variant_id"])),
+        )
+        rows.append(
+            {
+                "review_schema_version": "stage46_modality_review_v1",
+                "body_variant_id": bvid,
+                "raw_blob_sha256": doc["raw_blob_sha256"],
+                "body_text_sha256": doc["body_text_sha256"],
+                "body_file": doc.get("body_file"),
+                "urls": sorted(set(doc.get("urls") or [])),
+                "modality_diagnostic_status": ev.get("status"),
+                "trigger_reasons": triggers[bvid],
+                "content_selector": ev.get("content_selector"),
+                "content_text_len": ev.get("content_text_len"),
+                "substantive_p_count": ev.get("substantive_p_count"),
+                "media_count": ev.get("media_count"),
+                "twin_body_variant_ids": sorted({tp["twin_body_variant_id"] for tp in twin_pairs_sorted}),
+                "twin_pairs": twin_pairs_sorted,
+                "in_calibration_60": bvid in cal_set,
+                "reviewer_id": None,
+                "dom_locator": None,
+                "is_non_text_primary_media": None,
+                "reason": None,
+                "saw_ai_proposals_before_review": None,
+                "ai_exposure_scope": None,
+            }
+        )
+    return rows
+
+
+def load_workspace_modality_inputs(
+    *,
+    workspace: Path,
+    s44_run_id: str,
+    s45_run_id: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Load locked Stage 4.4 raw/body records and Stage 4.5 near-duplicate pairs."""
+    import pyarrow.parquet as pq
+
+    s44_dir = workspace / "runs" / s44_run_id
+    s45_dir = workspace / "runs" / s45_run_id
+    mems = pq.read_table(s44_dir / "tables" / "document_memberships.parquet").to_pylist()
+    bvs = {
+        r["body_variant_id"]: r
+        for r in pq.read_table(s44_dir / "tables" / "body_variants.parquet").to_pylist()
+    }
+    raw_inv = {
+        r["raw_blob_sha256"]: r
+        for r in pq.read_table(s44_dir / "tables" / "raw_inventory.parquet").to_pylist()
+    }
+    rets = {
+        r["retrieval_id"]: r
+        for r in pq.read_table(s44_dir / "tables" / "retrievals.parquet").to_pylist()
+    }
+    near_dups = pq.read_table(
+        s45_dir / "tables" / "near_duplicate_candidates.parquet"
+    ).to_pylist()
+
+    grouped: dict[str, dict[str, Any]] = {}
+    for m in sorted(mems, key=lambda x: x["membership_id"]):
+        bvid = m["body_variant_id"]
+        bv = bvs[bvid]
+        ri = raw_inv[m["raw_blob_sha256"]]
+        raw_rel = ri.get("relative_path") or ri.get("raw_relative_path") or ri.get("file_path")
+        raw_bytes = (workspace / raw_rel).read_bytes()
+        urls: list[str] = []
+        for rid in json.loads(m.get("retrieval_ids_json") or "[]"):
+            r = rets.get(rid)
+            if not r:
+                continue
+            for key in ("final_url", "requested_url"):
+                if r.get(key):
+                    urls.append(str(r[key]))
+        if bvid not in grouped:
+            grouped[bvid] = {
+                "body_variant_id": bvid,
+                "raw_blob_sha256": m["raw_blob_sha256"],
+                "raw_bytes": raw_bytes,
+                "body_text_sha256": bv["body_text_sha256"],
+                "body_file": f"runs/{s44_run_id}/{bv['body_blob_relative_path']}",
+                "quality_flags": json.loads(bv.get("quality_flags_json") or "[]"),
+                "urls": list(urls),
+            }
+        else:
+            grouped[bvid]["urls"].extend(urls)
+
+    return list(grouped.values()), near_dups
+
+
+def check_modality_review_template(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Validate modality review completeness and twin consistency; report exact failing pairs."""
+    by_bvid: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        bvid = str(row["body_variant_id"])
+        by_bvid[bvid] = row
+
+    incomplete_rows: list[dict[str, Any]] = []
+    for bvid in sorted(by_bvid):
+        row = by_bvid[bvid]
+        missing: list[str] = []
+        if not isinstance(row.get("reviewer_id"), str) or not row["reviewer_id"].strip():
+            missing.append("reviewer_id")
+        if not isinstance(row.get("dom_locator"), str) or not row["dom_locator"].strip():
+            missing.append("dom_locator")
+        if type(row.get("is_non_text_primary_media")) is not bool:
+            missing.append("is_non_text_primary_media")
+        if not isinstance(row.get("reason"), str) or not row["reason"].strip():
+            missing.append("reason")
+        saw_ai = row.get("saw_ai_proposals_before_review")
+        if type(saw_ai) is not bool:
+            missing.append("saw_ai_proposals_before_review")
+        elif saw_ai and (
+            not isinstance(row.get("ai_exposure_scope"), str) or not row["ai_exposure_scope"].strip()
+        ):
+            missing.append("ai_exposure_scope")
+        if missing:
+            incomplete_rows.append({"body_variant_id": bvid, "missing_or_invalid_fields": missing})
+
+    seen_pairs: set[tuple[str, str]] = set()
+    conflicting_twin_pairs: list[dict[str, Any]] = []
+    one_sided_twin_pairs: list[dict[str, Any]] = []
+    for bvid in sorted(by_bvid):
+        row = by_bvid[bvid]
+        for twin_id in row.get("twin_body_variant_ids") or []:
+            pair = (min(bvid, str(twin_id)), max(bvid, str(twin_id)))
+            if pair in seen_pairs:
+                continue
+            seen_pairs.add(pair)
+            left_row = by_bvid.get(pair[0])
+            right_row = by_bvid.get(pair[1])
+            left_val = left_row.get("is_non_text_primary_media") if left_row else None
+            right_val = right_row.get("is_non_text_primary_media") if right_row else None
+            left_is_bool = type(left_val) is bool
+            right_is_bool = type(right_val) is bool
+            if left_is_bool != right_is_bool:
+                one_sided_twin_pairs.append(
+                    {
+                        "left_body_variant_id": pair[0],
+                        "right_body_variant_id": pair[1],
+                        "left_value": left_val,
+                        "right_value": right_val,
+                    }
+                )
+            elif left_is_bool and right_is_bool and left_val != right_val:
+                conflicting_twin_pairs.append(
+                    {
+                        "left_body_variant_id": pair[0],
+                        "right_body_variant_id": pair[1],
+                        "left_value": left_val,
+                        "right_value": right_val,
+                    }
+                )
+
+    passed = not incomplete_rows and not conflicting_twin_pairs and not one_sided_twin_pairs
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "total_rows": len(rows),
+        "incomplete_count": len(incomplete_rows),
+        "conflicting_twin_count": len(conflicting_twin_pairs),
+        "one_sided_twin_count": len(one_sided_twin_pairs),
+        "conflicting_twin_pairs": conflicting_twin_pairs,
+        "one_sided_twin_pairs": one_sided_twin_pairs,
+        "incomplete_rows": incomplete_rows,
+    }
