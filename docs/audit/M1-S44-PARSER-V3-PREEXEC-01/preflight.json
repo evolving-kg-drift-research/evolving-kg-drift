@@ -1,0 +1,56 @@
+{
+  "wave_id": "M1-S44-PARSER-V3-PREEXEC-01",
+  "git_commit": "8a1fa89",
+  "run_id": "m1_s44_parser_v3_01",
+  "run_manifest_semantic_sha256": "a9e72dd317fb27d1a7e3236d61b215ee3b3abce9fedbb55ebc759ada9ad90af1",
+  "scientific_locked_init": false,
+  "code_fingerprint_lf": "befaae2484c1c59dbfe327e44f3a6b3e89e01a1fdee997a49cdffb3d20a3a2e1",
+  "loaded_fingerprint_matches_ws": true,
+  "all_checked_files_pure_lf": true,
+  "eol_check": {
+    "config/schema.yaml": {
+      "crlf": 0,
+      "lf": 1081
+    },
+    "config/filter_policy_v3.yaml": {
+      "crlf": 0,
+      "lf": 10
+    },
+    "src/kg_pipeline/inventory.py": {
+      "crlf": 0,
+      "lf": 2615
+    },
+    "src/kg_pipeline/cli.py": {
+      "crlf": 0,
+      "lf": 150
+    },
+    "src/kg_pipeline/tuoitre_parser_v2.py": {
+      "crlf": 0,
+      "lf": 124
+    },
+    "src/kg_pipeline/tuoitre_parser_v3.py": {
+      "crlf": 0,
+      "lf": 59
+    },
+    "data/manifests/config_baseline.json": {
+      "crlf": 0,
+      "lf": 33
+    }
+  },
+  "source_lock_status": "PASS",
+  "config_approval_inventory": {
+    "status": "PROPOSED_UNFROZEN",
+    "approval_blockers": [
+      "Approved file hashes differ from current dependencies: config/schema.yaml"
+    ]
+  },
+  "stage_4_3_reconciliation_status": "PASS",
+  "stage_4_3_checks_summary": {
+    "total": 5,
+    "passed": 5
+  },
+  "cli_has_tuoitre_parser_version_flag": true,
+  "stage_4_4_executed": false,
+  "stage_4_4_tables_empty": true,
+  "network_requests": 0
+}

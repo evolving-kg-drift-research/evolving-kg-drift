@@ -1,0 +1,59 @@
+{
+  "algorithm_version": "shingle_5_jaccard_candidate_v1",
+  "edge_region_retention_rules": {
+    "hold_variants_fed_to_stage_4_9_extraction": false,
+    "infer_missing_video_or_body_text": false,
+    "retain_hold_variants": [],
+    "retain_title_sapo_only_variants": [
+      "membership_70f2e6e686126dc56dc822dbd11e487a",
+      "membership_00100d70956eacd9f65c3322178a1705",
+      "membership_832b535e01d1d673528848cd834c1fa7",
+      "membership_c40bc70015a5c0f2c54ff69e84f9a744"
+    ],
+    "verified_emagazine_variants": [
+      "membership_a3b06eede07c41669a5320ba8c49fb22",
+      "membership_fbfaaf8faf868ad4f875ef5d906ec09e",
+      "membership_f713f22835df7d74c95de25c1181a907",
+      "membership_ac8b8cde0c159b9bddead131704c0909"
+    ]
+  },
+  "exact_body_policy": {
+    "algorithm_version": "exact_body_sha256_v1",
+    "canonical_selection_rule": "MIN_LEX_MEMBERSHIP_ID_V1",
+    "canonical_substitutes_member_timestamps_or_evidence": false,
+    "cluster_type": "EXACT_BODY",
+    "dedup_method": "NORMALIZED_BODY_SHA256_V1",
+    "dedup_score": null,
+    "preserves_all_memberships_and_retrievals": true
+  },
+  "near_duplicate_policy": {
+    "algorithm_version": "shingle_5_jaccard_candidate_v1",
+    "auto_merge_allowed": false,
+    "cross_publisher_candidate_threshold": 0.25,
+    "default_merge_decision": "NO_AUTO_MERGE",
+    "expected_same_publisher_ge_0_80_count": 1602,
+    "min_tokens": 5,
+    "normalization": "NFC_LOWER_ALNUM_TOKENS_V1",
+    "requires_basis_ref_for_any_merge": true,
+    "reviewed_cross_publisher_pairs": {
+      "all_decisions": "NO_AUTO_MERGE",
+      "count": 6,
+      "review_artifact": {
+        "path": "docs/audit/M1-S45-PARSER-V3-REPLAY-01/near_dup_review.json",
+        "sha256": "d1a0698c2cc6eddc1bab2aab394028b7d74aabf5c19c7f8bb8ae166dc057a317"
+      }
+    },
+    "same_publisher_candidate_threshold": 0.8,
+    "shingle_k": 5,
+    "similarity_method": "SHINGLE_5_JACCARD_V1",
+    "token_regex": "[^\\W_]+"
+  },
+  "parent_run_id": "m1_s44_parser_v3_02",
+  "policy_id": "stage_4_5_dedup_policy_v4",
+  "policy_status": "STAGE_4_5_LOCKED_POLICY",
+  "run_id": "m1_s45_parser_v3_01",
+  "run_manifest_sha256": "692ba75200d005b6bfdec7483cdcd4ca6ff516593cf4eba49f0dd07356150f14",
+  "supersedes_draft_policy_id": "stage_4_5_dedup_policy_candidate_v1",
+  "supersedes_policy_id": "stage_4_5_dedup_policy_v3",
+  "target_stage": "4.5"
+}

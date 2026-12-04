@@ -1,0 +1,133 @@
+{
+  "approved_merge_count": 0,
+  "cross_publisher_pairs_count": 6,
+  "package_id": "M1-S45-PREEXEC-01",
+  "pairs": [
+    {
+      "basis_ref": null,
+      "inspection_finding": "Insufficient evidence to merge as copies across distinct publishers; keep NO_AUTO_MERGE.",
+      "left_body_variant_id": "bodyvariant_61beed775f143602e61f43c07ebff667",
+      "left_publishers": [
+        "tuoitre_congnghe"
+      ],
+      "left_title_excerpt": "Liên minh Âu Lạc khởi động giải thưởng AI một triệu USD Giải thưởng Âu Lạc Grand Prize trao tặng một triệu USD cho một s",
+      "legacy_draft_score": 0.2585,
+      "merge_decision": "NO_AUTO_MERGE",
+      "normalization": "NFC_LOWER_ALNUM_TOKENS_V1",
+      "pair_index": 1,
+      "right_body_variant_id": "bodyvariant_d15f03fdb7b6a4d05ac34f9c95b9e182",
+      "right_publishers": [
+        "vnexpress_sohoa"
+      ],
+      "right_title_excerpt": "Giải thưởng Âu Lạc trị giá 1 triệu USD vinh danh sản phẩm AI của người Việt",
+      "similarity_method": "SHINGLE_5_JACCARD_V1",
+      "similarity_score": 0.2825
+    },
+    {
+      "basis_ref": null,
+      "inspection_finding": "Insufficient evidence to merge as copies across distinct publishers; keep NO_AUTO_MERGE.",
+      "left_body_variant_id": "bodyvariant_d8f25a2c35a2281849adbc24b9c4db57",
+      "left_publishers": [
+        "vnexpress_sohoa"
+      ],
+      "left_title_excerpt": "Loạt laptop AI dùng AMD Ryzen AI 400 series mới từ Asus Chip AMD Ryzen AI 400 series trên Zenbook 14 và Vivobook S14 hứa",
+      "legacy_draft_score": 0.4051,
+      "merge_decision": "NO_AUTO_MERGE",
+      "normalization": "NFC_LOWER_ALNUM_TOKENS_V1",
+      "pair_index": 2,
+      "right_body_variant_id": "bodyvariant_f9a3cf14782d8b461ba7d0bd829d9a15",
+      "right_publishers": [
+        "tuoitre_congnghe"
+      ],
+      "right_title_excerpt": "Thị trường laptop AI Việt đón dòng chip AMD Ryzen AI 400 Series mới",
+      "similarity_method": "SHINGLE_5_JACCARD_V1",
+      "similarity_score": 0.3742
+    },
+    {
+      "basis_ref": null,
+      "inspection_finding": "Insufficient evidence to merge as copies across distinct publishers; keep NO_AUTO_MERGE.",
+      "left_body_variant_id": "bodyvariant_fc506c36bc97b5e2dcec843a167ec2b9",
+      "left_publishers": [
+        "vnexpress_sohoa"
+      ],
+      "left_title_excerpt": "Thị trường laptop AI Việt đón dòng chip AMD Ryzen AI 400 Series mới",
+      "legacy_draft_score": 0.4086,
+      "merge_decision": "NO_AUTO_MERGE",
+      "normalization": "NFC_LOWER_ALNUM_TOKENS_V1",
+      "pair_index": 3,
+      "right_body_variant_id": "bodyvariant_f9a3cf14782d8b461ba7d0bd829d9a15",
+      "right_publishers": [
+        "tuoitre_congnghe"
+      ],
+      "right_title_excerpt": "Loạt laptop AI dùng AMD Ryzen AI 400 series mới từ Asus",
+      "similarity_method": "SHINGLE_5_JACCARD_V1",
+      "similarity_score": 0.3763
+    },
+    {
+      "basis_ref": null,
+      "inspection_finding": "Insufficient evidence to merge as copies across distinct publishers; keep NO_AUTO_MERGE.",
+      "left_body_variant_id": "bodyvariant_61beed775f143602e61f43c07ebff667",
+      "left_publishers": [
+        "tuoitre_congnghe"
+      ],
+      "left_title_excerpt": "Liên minh Âu Lạc khởi động giải thưởng AI một triệu USD",
+      "legacy_draft_score": 0.2528,
+      "merge_decision": "NO_AUTO_MERGE",
+      "normalization": "NFC_LOWER_ALNUM_TOKENS_V1",
+      "pair_index": 4,
+      "right_body_variant_id": "bodyvariant_b0c17ae1bfd6c6116c3a55731ded5b57",
+      "right_publishers": [
+        "vnexpress_sohoa"
+      ],
+      "right_title_excerpt": "Giải thưởng Âu Lạc trị giá 1 triệu USD vinh danh sản phẩm AI của người Việt",
+      "similarity_method": "SHINGLE_5_JACCARD_V1",
+      "similarity_score": 0.2763
+    },
+    {
+      "basis_ref": null,
+      "inspection_finding": "Insufficient evidence to merge as copies across distinct publishers; keep NO_AUTO_MERGE.",
+      "left_body_variant_id": "bodyvariant_2620128f4544da82163ed769af6f8961",
+      "left_publishers": [
+        "vnexpress_sohoa"
+      ],
+      "left_title_excerpt": "Nền tảng blockchain quốc gia có thể xử lý 1.200 giao dịch mỗi giây",
+      "legacy_draft_score": 0.2799,
+      "merge_decision": "NO_AUTO_MERGE",
+      "normalization": "NFC_LOWER_ALNUM_TOKENS_V1",
+      "pair_index": 5,
+      "right_body_variant_id": "bodyvariant_cf599bca7f8ae070d549f7993e3a3913",
+      "right_publishers": [
+        "tuoitre_congnghe"
+      ],
+      "right_title_excerpt": "Việt Nam đã có nền tảng blockchain quốc gia, ứng dụng đa ngành nghề",
+      "similarity_method": "SHINGLE_5_JACCARD_V1",
+      "similarity_score": 0.2846
+    },
+    {
+      "basis_ref": null,
+      "inspection_finding": "Insufficient evidence to merge as copies across distinct publishers; keep NO_AUTO_MERGE.",
+      "left_body_variant_id": "bodyvariant_cf599bca7f8ae070d549f7993e3a3913",
+      "left_publishers": [
+        "tuoitre_congnghe"
+      ],
+      "left_title_excerpt": "Việt Nam đã có nền tảng blockchain quốc gia, ứng dụng đa ngành nghề",
+      "legacy_draft_score": 0.2799,
+      "merge_decision": "NO_AUTO_MERGE",
+      "normalization": "NFC_LOWER_ALNUM_TOKENS_V1",
+      "pair_index": 6,
+      "right_body_variant_id": "bodyvariant_ba0a5042dfe9e9108ed06bef908f56ce",
+      "right_publishers": [
+        "vnexpress_sohoa"
+      ],
+      "right_title_excerpt": "Nền tảng blockchain quốc gia có thể xử lý 1.200 giao dịch mỗi giây NDAChain, nền tảng blockchain quốc gia, có thể xử lý ",
+      "similarity_method": "SHINGLE_5_JACCARD_V1",
+      "similarity_score": 0.2846
+    }
+  ],
+  "review_note": "Heuristic 5-shingle lexical overlap only; insufficient copy evidence to merge cross-publisher pairs, keep NO_AUTO_MERGE.",
+  "review_rule_version": "cross_publisher_manual_inspection_v1",
+  "run_id": "m1_s45_parser_v3_01",
+  "run_manifest_sha256": "bb5b4b1db3b2462ed6cec63c82cbdec3c9e8cf72171805f590cbf65d05557f9d",
+  "prior_artifact_path": "docs/audit/M1-S45-PREEXEC-01/near_dup_review.json",
+  "prior_artifact_sha256": "7a31968873ced8f82c3c6ff02f30893c0c62070d0f51bcf7b805c104737eeeb1"
+}

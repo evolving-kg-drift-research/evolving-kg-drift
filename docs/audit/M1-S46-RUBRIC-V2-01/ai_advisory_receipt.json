@@ -1,0 +1,12 @@
+{
+  "receipt_id": "M1-S46-AI-ADVISORY-RECEIPT-01",
+  "date": "2026-12-04",
+  "advisory_dir": "docs/audit/M1-S46-AI-CALIBRATION-REVIEW-01",
+  "created_after_handoff": true,
+  "prior_handoff_manifest_untouched": "docs/audit/M1-S46-HANDOFF-V3-02/handoff_manifest.json",
+  "registered_role": "AI_ADVISORY_CONTENT_REVIEW_ONLY",
+  "production_eligible": false,
+  "counts_as_human_reviewer": false,
+  "requires_exposure_disclosure": true,
+  "exposure_field": "saw_ai_proposals_before_review"
+}

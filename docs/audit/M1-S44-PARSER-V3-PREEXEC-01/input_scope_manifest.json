@@ -1,0 +1,68 @@
+{
+  "wave_id": "M1-S44-PARSER-V3-PREEXEC-01",
+  "git_commit": "8a1fa89",
+  "workspace_path": "outputs/m1_s44_parser_v3_preexec_01/workspace",
+  "run_id": "m1_s44_parser_v3_01",
+  "tuoitre_parser_version": "tuoitre_parser_v3",
+  "expected_body_parser_version": "html_body_extract_v2+tuoitre_parser_v3",
+  "producer_code_fingerprint_sha256_lf": "befaae2484c1c59dbfe327e44f3a6b3e89e01a1fdee997a49cdffb3d20a3a2e1",
+  "copied_data_counts": {
+    "raw_files": 5147,
+    "stage_4_3_run_files": 9
+  },
+  "historical_reference_run": "outputs/m1_a005_scope_01/workspace/runs/m1_gate_a_run_01",
+  "historical_reference_tables": {
+    "raw_inventory.parquet": {
+      "path": "outputs/m1_a005_scope_01/workspace/runs/m1_gate_a_run_01/tables/raw_inventory.parquet",
+      "rows": 5147,
+      "sha256": "085ee8884e696394c1a91800569cc76f4d4e5fc1032abde6bb4dd37ef8678e74"
+    },
+    "retrievals.parquet": {
+      "path": "outputs/m1_a005_scope_01/workspace/runs/m1_gate_a_run_01/tables/retrievals.parquet",
+      "rows": 5205,
+      "sha256": "7c6c5493e39eec6dfe56fbc40e9ba320368f95910d8c04cbef25ac8a81eab11e"
+    },
+    "source_versions.parquet": {
+      "path": "outputs/m1_a005_scope_01/workspace/runs/m1_gate_a_run_01/tables/source_versions.parquet",
+      "rows": 5205,
+      "sha256": "dcc1e4710be1e4608a8fd35ed69e9bc72d6b45e6bcb1b686067fe4c4bf1cf468"
+    },
+    "body_variants.parquet": {
+      "path": "outputs/m1_a005_scope_01/workspace/runs/m1_gate_a_run_01/tables/body_variants.parquet",
+      "rows": 4957,
+      "sha256": "4f2736730a95c3f1f7faf1060a93044b3897cc4ce44f7e494fa482f0a0efed34"
+    },
+    "document_memberships.parquet": {
+      "path": "outputs/m1_a005_scope_01/workspace/runs/m1_gate_a_run_01/tables/document_memberships.parquet",
+      "rows": 5147,
+      "sha256": "6b0b329d603654b78962b64223717e9e6ca7f2c91d211c2dc550490e6db1b105"
+    },
+    "document_clusters.parquet": {
+      "path": "outputs/m1_a005_scope_01/workspace/runs/m1_gate_a_run_01/tables/document_clusters.parquet",
+      "rows": 4957,
+      "sha256": "3785f0e5e75870ff6419cf01c52f3dd5e440219c1497ccffd51795f0765d54be"
+    }
+  },
+  "historical_membership_counts_by_source": {
+    "vnexpress_sohoa": 3618,
+    "tuoitre_congnghe": 1529
+  },
+  "stable_join_key_contract": {
+    "membership_join": [
+      "raw_blob_sha256",
+      "sorted(retrieval_ids)",
+      "source_ids"
+    ],
+    "retrieval_join": [
+      "source_id",
+      "raw_blob_sha256",
+      "evidence_record_sha256",
+      "final_url"
+    ],
+    "never_join_solely_by": [
+      "body_variant_id",
+      "body_text_sha256"
+    ]
+  },
+  "network_requests": 0
+}

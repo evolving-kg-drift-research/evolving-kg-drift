@@ -1,0 +1,33 @@
+{
+  "approval_status": "PREFLIGHT_VERIFIED_AWAITING_EXECUTION_DECISION",
+  "execution_decision_id": "approve_stage_4_5_m1_s45_parser_v3_01_v2",
+  "package_id": "M1-S45-PARSER-V3-REPLAY-01",
+  "parent_run_id": "m1_s44_parser_v3_02",
+  "phase": "main",
+  "previous_stage_report_ref": {
+    "path": "runs/m1_s44_parser_v3_02/reports/stage_4_4_acceptance.json",
+    "sha256": "7404534fe4308ccfa039a348d6303ba2476cd80c4eaeb964c17c48eefb72057b"
+  },
+  "producer_code_fingerprint_sha256": "befaae2484c1c59dbfe327e44f3a6b3e89e01a1fdee997a49cdffb3d20a3a2e1",
+  "producer_git_commit": "8a1fa89",
+  "references": {
+    "copy_origin_evidence": {
+      "path": "docs/audit/M1-S45-PARSER-V3-REPLAY-01/copy_origin_evidence.json",
+      "sha256": "00c5dc723e29d017f7398493e905661b29fd2c20ded6643979ccc992c7349150"
+    },
+    "dedup_policy": {
+      "path": "docs/audit/M1-S45-PARSER-V3-REPLAY-01/dedup_policy.json",
+      "sha256": "cdb70626b96e69a7ca342df9172de2146c6f8787af22d0f6b16b734ae635e726"
+    }
+  },
+  "run_id": "m1_s45_parser_v3_01",
+  "run_manifest_sha256": "692ba75200d005b6bfdec7483cdcd4ca6ff516593cf4eba49f0dd07356150f14",
+  "stage": "4.5",
+  "supersedes_package": "M1-S45-PREEXEC-01",
+  "supporting_artifacts": {
+    "near_dup_review": {
+      "path": "docs/audit/M1-S45-PARSER-V3-REPLAY-01/near_dup_review.json",
+      "sha256": "d1a0698c2cc6eddc1bab2aab394028b7d74aabf5c19c7f8bb8ae166dc057a317"
+    }
+  }
+}

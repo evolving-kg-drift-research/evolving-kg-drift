@@ -1,0 +1,28 @@
+{
+  "decision": {
+    "decision_id": "approve_config_baseline_inventory_lf_v4",
+    "action": "approve_config_baseline",
+    "approved_by": "project owner, explicit approval in M1-S44-PARSER-V3-EXEC-01",
+    "date_real": "2026-12-03T15:04:13.318669+00:00",
+    "baseline_scope": "inventory",
+    "baseline_id": "config_baseline_inventory_lf_v4",
+    "baseline_sha256": "380b0c14a50b788442814d1aec7ba5eb10d06ca44534eb636193d2681a10b25b",
+    "supersedes_baseline_id": "config_baseline_s46_preexec_v3",
+    "prior_baseline_sha256": "d492163eb5e98f74c998b2017d0a4aa93a2bb6dbbfcfbdddb3d7e04cc1954500",
+    "schema_lf_sha256": "0d3c5de977b8833c549b98c6c610dc3a350edffd1e441072351028e7a3492f91",
+    "schema_crlf_verified_sha256": "e599b4f6af5ac15053355a09da4bd1e31f4ec8055763365f2013c813b11f1fe4",
+    "scope": "Inventory LF normalization only (config/schema.yaml CRLF->LF verified identical content); downstream modes and text_primary_scope_v1 remain unapproved"
+  },
+  "log_prefixes": {
+    "repo": {
+      "before_bytes": 123670,
+      "after_bytes": 124565,
+      "before_sha256": "7fa93065f6f6f6820b52008a898be304328be19ef6d64131986ccf3c056e9381"
+    },
+    "ws": {
+      "before_bytes": 123669,
+      "after_bytes": 124564,
+      "before_sha256": "8815c107b929c910a971f5aa979d682b2b7b16234b50fae7d8f0e60f710f9d49"
+    }
+  }
+}

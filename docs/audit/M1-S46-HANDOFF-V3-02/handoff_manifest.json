@@ -1,0 +1,49 @@
+{
+  "handoff_id": "M1-S46-HANDOFF-V3-02",
+  "resolves_finding": "S46-HANDOFF-01",
+  "workspace_root": "outputs/m1_s44_parser_v3_preexec_01/workspace",
+  "producer_run_id": "m1_s44_parser_v3_02",
+  "stage_4_5_run_id": "m1_s45_parser_v3_01",
+  "supersedes_dir": "docs/audit/M1-S45-PARSER-V3-REPLAY-01",
+  "prior_files_untouched": true,
+  "partition_counts": {
+    "eligible": 4952,
+    "out_of_window": 1,
+    "blocked": 4,
+    "total": 4957
+  },
+  "disk_locator_and_sha256_verified": {
+    "all_bodies": 4957,
+    "calibration_batch_60": 60
+  },
+  "files": {
+    "eligible": {
+      "path": "docs/audit/M1-S46-HANDOFF-V3-02/review_queue_v3_02_eligible.jsonl",
+      "sha256": "96e0a2dbe8633910772901a483f93ddd41e17946df77a54af6dc393fbf8fef5d",
+      "prior_sha256": "caf3186ec5c6057ddee92560a5d9980b7962be3cdd720c9bd7bb4f08a1c9ae07",
+      "rows": 4952
+    },
+    "out_of_window": {
+      "path": "docs/audit/M1-S46-HANDOFF-V3-02/review_queue_v3_02_out_of_window.jsonl",
+      "sha256": "942db1b19f898398c4720e0a2367cb201a3961eeeef22238fd189606e3154ed9",
+      "prior_sha256": "67d4cca9ef7a61bf37eee4dc0d0115cf7b1884cdbaf22003b052f539fd8c064b",
+      "rows": 1
+    },
+    "blocked": {
+      "path": "docs/audit/M1-S46-HANDOFF-V3-02/review_queue_v3_02_blocked.jsonl",
+      "sha256": "2de57128ad6526403f433848e9622dd93a71e9b1062b54de47b4fae85243062a",
+      "prior_sha256": "421944988b27aabfd5747fdd2c7dc90e9c811c6bb2c4e80a111fdfb4254ad132",
+      "rows": 4
+    },
+    "calibration_batch_60": {
+      "path": "docs/audit/M1-S46-HANDOFF-V3-02/calibration_batch_60_v3_02.jsonl",
+      "sha256": "c3149e43c9a760371a6dc690abb5bef61129679b631a206fc9766d6ad7afd472",
+      "prior_batch_sha256": "6f1e8f63c7b725bafed99840de879c46d3373fe38b54b675ecd33f818877e3fe",
+      "rows": 60,
+      "resampled": false
+    }
+  },
+  "human_review_status": "NOT_STARTED_AWAITING_HUMAN_REVIEWERS",
+  "ai_prelabeling_performed": false,
+  "network_requests": 0
+}

@@ -1,0 +1,11 @@
+{
+  "run_id": "m1_s44_parser_v3_02",
+  "run_manifest_semantic_sha256": "17c8674fdfee2d71c769af139886fa1a9a31b80007dbcc7dc72733243d35cb3d",
+  "scientific_locked": true,
+  "config_approval_status": "FROZEN",
+  "source_lock_status": "PASS",
+  "stage_4_3_status": "PASS",
+  "code_fingerprint_lf": "befaae2484c1c59dbfe327e44f3a6b3e89e01a1fdee997a49cdffb3d20a3a2e1",
+  "tables_empty_before_exec": true,
+  "tuoitre_parser_version": "tuoitre_parser_v3"
+}

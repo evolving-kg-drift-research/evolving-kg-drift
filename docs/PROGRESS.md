@@ -1,5 +1,36 @@
 # Tiến độ pipeline
 
+## M1-S46-DECISIONS-01 — Chốt hợp đồng review, text-primary, policy v3 và AI advisory — 2026-12-04
+
+- **Trạng thái: DECIDED / REGISTERED; chưa triển khai các sửa mới, chưa chạy Stage 4.6.** [Quyết định và bàn giao](audit/M1-S46-DECISIONS-01/DECISIONS_AND_HANDOFF.md), [Bốn quyết định](audit/M1-S46-DECISIONS-01/decisions.json), [Biên nhận append](audit/M1-S46-DECISIONS-01/registration_receipt.json).
+- **Đã chốt theo ủy quyền người dùng:** resolved content review (kể cả bài loại) cần đọc toàn văn, lý do và span thật; duyệt text_primary_scope_v1 cho run mới với bằng chứng DOM/raw (không tự loại bốn ID); duyệt policy v3 theo hash cho chuẩn bị; AI chỉ tư vấn, không thành gold/reviewer người/nhãn production. Rubric v2 dùng tiêu chí hoàn tất quy trình; không tự thêm ngưỡng kappa/accuracy.
+- **Kiểm chứng:** chạy lại script audit do người dùng cung cấp: 4.957 body khớp hash, 60 bài giữ nguyên, 124 span AI khớp; append 4 dòng quyết định, bảo toàn prefix 125.711 byte / SHA-256 `21d2d38f71a7501f6c2278a3e395816b820fc0c0c1400f3cd457a320ad1c48c9`. `network_requests: 0`.
+- **Agent tiếp theo:** triển khai schema review/export resolved–pending và công cụ span; rubric v2; policy v4 cho modality; sửa prepare bỏ parent/approval hardcode; test và dựng gói mới trên `m1_s45_parser_v3_01`, dừng tại technical preflight. Runtime config/baseline vẫn chưa cập nhật theo quyết định mới; không coi finding đã RESOLVED.
+- **Còn mở:** người review thật và lịch sử tiếp xúc AI; nghiệm thu bốn media theo quy tắc chung; đích sao lưu độc lập; audit accepted/rejected và execution approval. Tệp/locator HANDOFF-V3-02 vẫn VERIFIED trong phạm vi vật lý. 60 bài hiệu chuẩn chưa thay review toàn hàng đợi 4.952 body.
+
+## M1-S46-HANDOFF-V3-02 — Đóng finding `S46-HANDOFF-01` (sửa locator bàn giao hàng đợi review Stage 4.6) — 2026-12-04
+
+- **Trạng thái:** **`VERIFIED` (`4.957/4.957` body và `60/60` bài hiệu chuẩn mở được trực tiếp và khớp SHA-256 trong `outputs/m1_s44_parser_v3_preexec_01/workspace`; `network_requests: 0`; chưa chạy Stage 4.6).** [Báo cáo](audit/M1-S46-HANDOFF-V3-02/REPORT.md), [Manifest bàn giao](audit/M1-S46-HANDOFF-V3-02/handoff_manifest.json), [Lô hiệu chuẩn 60 bài v3_02](audit/M1-S46-HANDOFF-V3-02/calibration_batch_60_v3_02.jsonl).
+- **Khắc phục:** Giữ nguyên 3 tệp cũ ở `M1-S45-PARSER-V3-REPLAY-01`, phát hành phiên bản mới với `body_file = runs/m1_s44_parser_v3_02/<body_blob_relative_path>` từ `body_variants.parquet`; giữ nguyên partition `4.952` eligible + `1` ngoài cửa sổ + `4` blocked = `4.957` body và đúng `60` bài hiệu chuẩn (không chọn lại mẫu, nhãn trống).
+
+## M1-S45-PARSER-V3-REPLAY-01 — Thực thi & Nghiệm thu ngữ nghĩa Stage 4.5 trên `m1_s44_parser_v3_02` — 2026-12-03
+
+- **Trạng thái:** **`EXECUTED / VERIFIED — PASS` (Stage 4.5; `network_requests: 0`; dừng trước Stage 4.6 production).** [Báo cáo](audit/M1-S45-PARSER-V3-REPLAY-01/REPORT.md), [Nghiệm thu ngữ nghĩa](audit/M1-S45-PARSER-V3-REPLAY-01/semantic_verification_summary.json), [Ánh xạ lô 60 bài](audit/M1-S45-PARSER-V3-REPLAY-01/calibration_batch_60_v2_to_v3_mapping.jsonl).
+- **Thực thi & đối chiếu `m1_s45_exec_01`:** Run con `m1_s45_parser_v3_01` (parent `m1_s44_parser_v3_02`, `stage_4_5_dedup_policy_v4`, quyết định `approve_stage_4_5_m1_s45_parser_v3_01_v2`): `evaluate_stage_4_5_readiness = PASS` (`0` blocker), **`4.957` cụm** (`cluster_membership_sets_exact_match = true`), **`1.608` cặp near-dup** (`near_dup_pairs_and_scores_exact_match = true`), **`218` cạnh lineage** (`4` `ATTESTED`, `0` `is_syndicated_copy` khác null), `parent_tables_immutable = true`.
+- **Bàn giao hàng đợi review Stage 4.6 (chưa chạy 4.6):** `4.952` eligible (`4.948` + `4` longform đã xác minh) + `1` ngoài cửa sổ + `4` `TITLE_SAPO_ONLY` blocked = `4.957` body; ánh xạ đủ `60/60` bài của lô hiệu chuẩn v2 sang ID mới (không chọn lại mẫu).
+
+## M1-S44-PARSER-V3-EXEC-01 — Thực thi & Nghiệm thu độc lập Stage 4.4 (`m1_s44_parser_v3_02`) — 2026-12-03
+
+- **Trạng thái:** **`EXECUTED / VERIFIED — PASS` (Stage 4.4 & Gate A; `network_requests: 0`; dừng trước Stage 4.5/4.6).** [Báo cáo](audit/M1-S44-PARSER-V3-EXEC-01/REPORT.md), [Nghiệm thu 9 hạng mục](audit/M1-S44-PARSER-V3-EXEC-01/verification_summary.json), [Gate A](audit/M1-S44-PARSER-V3-EXEC-01/gate_a_report.json), [Ánh xạ 5.147 ID](audit/M1-S44-PARSER-V3-EXEC-01/old_to_new_id_mapping.jsonl).
+- **Baseline LF & run khóa khoa học:** Đăng ký `config_baseline_inventory_lf_v4` (`approve_config_baseline_inventory_lf_v4`, chỉ `config/schema.yaml` CRLF→LF khớp nội dung 100%); khởi tạo `m1_s44_parser_v3_02` (`scientific_locked = true`, `FROZEN`, `17c8674f…`; giữ nguyên `m1_s44_parser_v3_01`).
+- **Kết quả thực thi & đối chiếu `m1_gate_a_run_01`:** `inventory --verify-inputs --tuoitre-parser-version tuoitre_parser_v3` đạt exit 0; Gate A **`PASS`**; `5.147/5.147` membership ánh xạ 1–1 (`join_key` duy nhất); `5.205/5.205` retrieval giữ nguyên (`0` sai khác); `0` thay đổi `body_text_sha256`; khớp phiên bản `html_body_extract_v2+tuoitre_parser_v3` giữa Parquet và `input_lock.json`; duy nhất `4` ca longform chuyển sang `VERIFIED_EMAGAZINE_REGION` (`remaining_hold_count = 0`, giữ `MISSING_TITLE`/`MISSING_SAPO`); `4` ca `TITLE_SAPO_ONLY` giữ nguyên; `0` lỗi FK; `6/6` bảng lịch sử `m1_gate_a_run_01` bất biến.
+
+## M1-S44-PARSER-V3-PREEXEC-01 — Gói chuẩn bị & Preflight Replay Stage 4.4 (`tuoitre_parser_v3`) — 2026-12-03
+
+- **Trạng thái:** **`PREPARED_PREFLIGHT_COMPLETE` (dừng trước Stage 4.4 production; `network_requests: 0`; chưa chạy Stage 4.4/4.5/4.6).** [Báo cáo](audit/M1-S44-PARSER-V3-PREEXEC-01/REPORT.md), [Manifest phạm vi](audit/M1-S44-PARSER-V3-PREEXEC-01/input_scope_manifest.json), [Preflight](audit/M1-S44-PARSER-V3-PREEXEC-01/preflight.json), [Lệnh thực thi](audit/M1-S44-PARSER-V3-PREEXEC-01/execution_command.md), [Kế hoạch nghiệm thu](audit/M1-S44-PARSER-V3-PREEXEC-01/replay_verification_plan.md).
+- **Workspace sạch từ `8a1fa89` (`outputs/m1_s44_parser_v3_preexec_01/workspace/`):** 100% LF (`crlf: 0`), `code_fingerprint_lf = befaae24…`, `source_lock = PASS`, `reconcile_stage_4_3 = PASS (5/5)`, `5.147` tệp raw strict (`3.618` VnExpress + `1.529` Tuổi Trẻ), CLI có cờ `--tuoitre-parser-version`, run `m1_s44_parser_v3_01` đã khởi tạo (`a9e72dd3…`), `tables/` rỗng.
+- **Lưu ý chặn khóa khoa học (`--scientific-locked`):** `config_approval_inventory = PROPOSED_UNFROZEN` trên checkout LF sạch vì `config_baseline.json` trong `8a1fa89` khóa hash CRLF cũ của `config/schema.yaml`; cần phê duyệt baseline LF mới trước khi chạy `--scientific-locked`.
+
 ## M1-S46-PARSER-V3-INTEGRATION-01 — Tích hợp `tuoitre_parser_v3` vào `inventory.py` và kiểm thử xuyên pipeline — 2026-12-03
 
 - **Trạng thái:** **`IMPLEMENTED / TESTED` (`52 passed`: 46 `test_inventory.py` + 6 `test_tuoitre_parser_v3_and_calibration.py`, `ruff check` PASS; chưa chạy lại Stage 4.4/4.5 hay Stage 4.6 production; `network_requests: 0`).** [Báo cáo tích hợp](audit/M1-S46-PARSER-V3-INTEGRATION-01/REPORT.md), [Báo cáo EXEC-01](audit/M1-S46-CALIBRATION-EXEC-01/REPORT.md), [Đề xuất phạm vi văn bản](audit/M1-S46-CALIBRATION-EXEC-01/text_primary_scope_proposal.md).
