@@ -1,5 +1,33 @@
 # Tiến độ pipeline
 
+## M1-STATUS-20261205 — Trạng thái hiện tại (đối chiếu repo ngày 2026-12-05)
+
+Mục này tổng hợp hồ sơ đã có, không chạy stage nào và không đổi quyết định hay gate. Nhánh `codex/x1-data-pilot`, commit `7a7bfcf`.
+
+| Hạng mục | Trạng thái | Còn thiếu |
+|---|---|---|
+| Stage 4.3 | Đã khóa, không chạy lại | — |
+| Stage 4.4 + Gate A (`m1_s44_parser_v3_02`) | `EXECUTED / VERIFIED` PASS | — |
+| Stage 4.5 (`m1_s45_parser_v3_01`) | `EXECUTED / VERIFIED` PASS | — |
+| Stage 4.6 (`m1_s46_ready_08`, policy v4) | `TECHNICAL_PREFLIGHT_PASS`, `scientific_status=BLOCKED`, chưa chạy producer | Review nội dung của người (`content_reviews = 0`), xác nhận modality (~41 bài), `acceptance_audit`, execution approval |
+| Stage 4.9 pilot hosted LLM (S49) | Đã đăng ký, adapter đã viết, chưa gọi API thật | Smoke test 1 bài; chuyển gold sang Ontology 2.0 (`GOLD_ONTOLOGY_PENDING`; bảng ánh xạ 1.1→2.0 đã khóa ở `968e0ac`) |
+| G1, G2, M2/M4 production | `BLOCKED` | Phụ thuộc M1 |
+
+**Việc sau mục S49 ngày 04/12 chưa được ghi ở các mục dưới:**
+
+- [M1-S46-READY-08](audit/M1-S46-READY-08/REPORT.md): đóng `S46-IMPL-06`, đăng ký policy v4, preflight kỹ thuật; `ready_04`–`07` bị thay thế. Báo cáo ghi `39 passed` và Ruff PASS tại thời điểm đó.
+- Rubric v2 và hai mẫu phiếu (content, modality) ở [M1-S46-RUBRIC-V2-01](audit/M1-S46-RUBRIC-V2-01/rubric_v2.md); commit `7a7bfcf` thêm CLI span / verify-hash / check-modality.
+- Hai bản AI advisory cho 60 bài: [CALIBRATION-REVIEW-02](audit/M1-S46-AI-CALIBRATION-REVIEW-02/SUMMARY_V2.md) và [CROSSCHECK-02](audit/M1-S46-AI-CROSSCHECK-02/README.md). Không phải nhãn người, không dùng cho production.
+- Gói review cho R01 đã đóng: `outputs/m1_s46_r01_review_pack/m1_s46_r01_calibration_60.zip` (04/12 23:52). Chưa thấy phiếu nộp lại trong `outputs/` hoặc `data/`.
+
+**Rủi ro cần xử lý:**
+
+1. `CROSSCHECK-02` yêu cầu commit bản AI **trước** khi người review bắt đầu: đã khóa ở commit `2545426` (cùng `CALIBRATION-REVIEW-02`), khi template còn `0/60` phiếu.
+2. Các commit của nhánh (48 trước đợt này) chỉ có ở máy cục bộ; nhánh hiện tại chưa có trên remote. Artifact ngoài Git trong `outputs/` chưa thấy ghi nhận sao lưu độc lập.
+3. 60 bài hiệu chuẩn không thay cho review toàn hàng đợi `4.952` body.
+
+**Kiểm chứng ngày 05/12:** `python -m ruff check --no-cache .` PASS (Python 3.11.9). `pytest` **không chạy được**: Windows Application Control chặn DLL của module `select`.
+
 ## M1-S49-HOSTED-PILOT-REG-01 — Đăng ký pilot S49 (Meta Muse Spark 1.3 Contributor) & `MetaResponsesAdapter` — 2026-12-04
 
 - **Trạng thái: REGISTERED / IMPLEMENTED / TESTED (offline); chưa gọi API thật (`network_requests: 0`).**
