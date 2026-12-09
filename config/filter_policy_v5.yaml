@@ -1,0 +1,19 @@
+filter_version: 5.0.0
+rule_version: publication_content_review_v5
+modality_rule_version: text_primary_scope_v1
+modality_twin_similarity_threshold: 0.9
+tier1_filter_version: tier1_high_recall_lexicon_v1_2
+tier1_lexicon_path: config/tier1_high_recall_lexicon_v1_2.yaml
+tier1_twin_propagation_rule: connected_components
+tier1_twin_similarity_threshold: 0.9
+fnr_sample_min_size: 200
+fnr_strict_ci95_upper_max: 0.020
+fnr_conservative_ci95_upper_max: 0.036
+time_window:
+  start: '2025-03-01'
+  end: '2026-08-31'
+publication_timezone: '+07:00'
+keyword_role: TIER1_HIGH_RECALL_VERIFIED_TRIAGE
+unknown_action: PENDING_REVIEW
+audit_per_stratum: 20
+audit_version: stage46_membership_audit_v2

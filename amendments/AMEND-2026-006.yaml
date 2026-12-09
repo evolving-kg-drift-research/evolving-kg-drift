@@ -1,0 +1,117 @@
+amendment_id: AMEND-2026-006
+status: APPROVED
+date: '2026-12-07'
+author: Antigravity (drafted per project owner specifications)
+approved_by: "project owner, explicit approval in conversation (2026-12-09)"
+approved_at_real: '2026-12-09T16:37:17+07:00'
+recorded_at_real: '2026-12-07T20:15:00+07:00'
+decision_id: approve_amend_2026_006_s46_v5_and_s49_v5_20261209
+reason_type: stage_4_6_operational_scalability_and_rubric_extension
+scope: NEW_RUN_ONLY
+protocol_v1_modified: false
+
+summary: >-
+  Introduce Stage 4.6 filter_policy_v5 (verified two-stage offline triage for the
+  kw=False stratum) and formally register rubric_v2_addendum_01 Q1-Q13 boundary rules
+  for the full Stage 4.6 review queue. Preserves filter_policy v1-v4 immutably.
+
+motivation: >-
+  Manual full-text review of 100% of the kw=False stratum (~2,350 existing bodies plus
+  the kw=False portion of the +2,350 expansion corpus) would require ~66.5+ human hours
+  on articles that are overwhelmingly outside the AI/Technology domain, while direct
+  inspection showed the original 16 v1 keywords still miss clear AI articles (e.g.,
+  ChatGPT / OpenAI / GPT-5.6). A verified high-recall offline Tier-1 filter plus
+  pre-registered n=200 FNR validation resolves both recall and scalability without
+  violating INV-01..INV-06 or fabricating human reviews/spans.
+
+conditions:
+  condition_1_tier1_high_recall_offline:
+    lexicon_path: config/tier1_high_recall_lexicon_v1_2.yaml
+    lexicon_history:
+      - version: "1.0.0"
+        path: config/tier1_high_recall_lexicon_v1.yaml
+        fnr_validation_outcome: "FAIL_STRICT (1/200 INCLUDE: deepfake, CI95 upper 2.754% > 2.0%; conservative PASS)"
+      - version: "1.1.0"
+        path: config/tier1_high_recall_lexicon_v1_1.yaml
+        fnr_validation_outcome: "FAIL_STRICT (1/200 INCLUDE: robot K2 VLA+ / ngon ngu tu nhien, CI95 upper 2.754% > 2.0%; conservative PASS)"
+      - version: "1.2.0"
+        path: config/tier1_high_recall_lexicon_v1_2.yaml
+        fnr_validation_outcome: "PASS (0/200 INCLUDE, 0/200 PENDING, Clopper-Pearson 95% upper 1.8275% <= 2.0%; report sha256=7bd7d74bb0f0e227)"
+        change_note: "Bumped per no_go_fallback (added VLA/VLA+, VLM, ngon ngu tu nhien); verified on disjoint n=200 FNR sample (round 3)."
+    hosted_llm_forbidden: true
+    scan_field: body_text
+    parser_contract_note: >-
+      All source parsers (existing VnExpress/Tuoi Tre and new GenK/VietNamNet) must
+      concatenate title + sapo + body into body_text.
+    unicode_normalization_for_matching_only: NFC
+    twin_propagation:
+      enabled: true
+      source_table: near_duplicate_candidates.parquet
+      similarity_threshold: 0.90
+      rule: connected_components
+      fail_closed_if_missing: true
+
+  condition_2_fnr_validation_pre_registered:
+    sample_size_min: 200
+    stratification: "source_id x 3 six-month windows (2025-03..2026-08)"
+    sampling_timing: "After Luong 1 merges GenK + VietNamNet into the combined Stage 4.5 corpus"
+    deterministic_seed_rule: "sha256('s46_v5_fnr_sample|' + body_variant_id)"
+    ci_method: "Clopper-Pearson 95% two-sided upper bound"
+    reference_bounds_n200:
+      zero_missed: 0.0183
+      one_missed: 0.0275
+      two_missed: 0.0357
+    pass_thresholds_locked_before_sampling:
+      strict_include_only_ci95_upper_max: 0.020   # 0/200 -> 1.83%
+      conservative_include_plus_pending_ci95_upper_max: 0.036  # <= 2/200 -> 3.57%
+    pending_handling: >-
+      PENDING rows in the n=200 FNR sample remain immutable in the FNR validation report,
+      and must be adjudicated to RESOLVED before Stage 4.6 production packaging so
+      audit_is_accepted() (audit['pending'] == 0) passes.
+    no_go_fallback: >-
+      If FNR validation fails, tuning Tier-1 and re-scoring on the same 200 articles is
+      forbidden. Must bump lexicon to v1.1 and draw a completely disjoint new n=200 sample.
+    outcome_blindness_inv06: >-
+      Entity counts, anchor counts, KGE metrics, drift, and QA outcomes must never
+      influence Tier-1 lexicon design or FNR thresholds.
+
+  condition_3_code_contract_changes:
+    stage_4_6_precedence: >-
+      Place OUTSIDE_DOMAIN_TIER1_VERIFIED in src/kg_pipeline/stage_4_6.py:440-478 AFTER
+      BODY_REVIEW_BLOCKED (459-462) and MODALITY_REVIEW_REQUIRED (463-469), immediately
+      BEFORE CONTENT_REVIEW_REQUIRED (470-471), and ONLY when review is None.
+    no_synthetic_reviews_or_spans: true
+    acceptance_runner_whitelist: >-
+      Extend allowed_req_sets in src/kg_pipeline/acceptance_runner.py:104-108 and
+      scripts/prepare_stage46_package.py for policy v5 to accept tier1_filter_spec and
+      fnr_validation_report (preserving v3/v4 unchanged).
+    audit_strata_v2:
+      audit_version: stage46_membership_audit_v2
+      strata:
+        - INCLUDE (min 20)
+        - EXCLUDE_HUMAN (min 20)
+        - OUTSIDE_DOMAIN_TIER1_VERIFIED (min 20)
+    fnr_sample_completeness_guard: >-
+      Every body_variant_id in fnr_validation_report must have a corresponding human
+      content_review (cannot fall through to review is None).
+
+  condition_4_rubric_q1_q13_registration:
+    source_doc: docs/audit/M1-S46-RUBRIC-V2-01/rubric_v2_addendum_01.md
+    rules_scope: "Q1-Q13 extended from 60-article calibration set to full Stage 4.6 queue"
+    post_ai_disclosure: >-
+      Q1-Q13 were finalized on 2026-12-05 after viewing AI advisory summaries on the
+      60-article calibration set (disclosed transparently; not blind pre-registration).
+    application_timing: >-
+      Apply filter_policy_v5 once on the combined corpus (~7,302 bodies) after Luong 1
+      completes Stage 4.5.
+
+affected_paths:
+  - config/tier1_high_recall_lexicon_v1.yaml
+  - config/tier1_high_recall_lexicon_v1_1.yaml
+  - config/tier1_high_recall_lexicon_v1_2.yaml
+  - config/filter_policy_v5.yaml
+  - src/kg_pipeline/stage_4_6.py
+  - src/kg_pipeline/acceptance_runner.py
+  - scripts/prepare_stage46_package.py
+  - decisions/decision_log.jsonl
+  - docs/audit/M1-S46-RUBRIC-V2-01/rubric_v2_addendum_01.md

@@ -1,0 +1,304 @@
+[
+ {
+  "stt": 11,
+  "sha8": "c9adc87c",
+  "domain_relevant": true,
+  "domain_rationale": "Trọng tâm là kính AI và thiết bị đeo tích hợp AI của các hãng lớn.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có CEO và hai quan hệ hợp tác giữa tổ chức có tên.",
+  "relations": [
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Mark Zuckerberg",
+    "object": "Meta",
+    "quote": "CEO Meta Mark Zuckerberg tin kính"
+   },
+   {
+    "relation_id": "partners_with",
+    "subject": "Google",
+    "object": "Warby Parker",
+    "quote": "sau vụ hợp tác trị giá 150 triệu USD với thương hiệu kính mắt Warby Parker"
+   },
+   {
+    "relation_id": "partners_with",
+    "subject": "Meta",
+    "object": "Oakley",
+    "quote": "dòng kính thông minh hợp tác với Oakley"
+   }
+  ],
+  "evidence_quotes": [
+   "một kỷ nguyên mới của phần cứng AI đang bắt đầu"
+  ],
+  "analysis": "Kính của Google, Apple, Samsung, OpenAI đều mới là kế hoạch. 'Meta Rayban' chỉ có trong chú thích ảnh; Vision Pro không có câu nói Apple phát triển.",
+  "counter_argument": "Tên 'Meta Rayban' và 'dự án Vision Pro' của Apple có thể đủ làm căn cứ released_by/developed_by.",
+  "doubt": "Q10: chú thích ảnh và tên dự án có đủ không?"
+ },
+ {
+  "stt": 12,
+  "sha8": "93bd5a01",
+  "domain_relevant": true,
+  "domain_rationale": "Bài về năng lượng tiêu thụ của mô hình AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Sam Altman là CEO OpenAI.",
+  "relations": [
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Sam Altman",
+    "object": "OpenAI",
+    "quote": "CEO OpenAI Sam Altman phản bác ý kiến"
+   }
+  ],
+  "evidence_quotes": [
+   "mức tiêu thụ năng lượng của các trung tâm dữ liệu đang trở thành chủ đề quan trọng"
+  ],
+  "analysis": "Thân bài không có câu nói OpenAI phát triển ChatGPT; cụm 'Ông chủ ChatGPT' nằm ở liên kết bài liên quan, không phải nội dung bài.",
+  "counter_argument": "Người đọc phổ thông biết ChatGPT của OpenAI, nhưng quy tắc cấm dùng hiểu biết ngoài bài.",
+  "doubt": ""
+ },
+ {
+  "stt": 13,
+  "sha8": "9e6b894e",
+  "domain_relevant": false,
+  "domain_rationale": "Danh mục 84 công nghệ cao của nhiều lĩnh vực; AI là một trong nhiều mục, không được bàn riêng.",
+  "ontology_relation_possible": false,
+  "relation_rationale": "Không có cặp thực thể có tên đúng kiểu.",
+  "relations": [],
+  "evidence_quotes": [
+   "Danh mục gồm 11 nhóm công nghệ chiến lược: AI, điện toán đám mây và dữ liệu lớn"
+  ],
+  "analysis": "AI được xếp đầu và có sản phẩm chiến lược (mô hình ngôn ngữ lớn tiếng Việt, trợ lý ảo, chip AI) nhưng chỉ là liệt kê. Chú thích 'Robot VinMotion do doanh nghiệp trong nước phát triển' không nêu tên doanh nghiệp.",
+  "counter_argument": "Cả bản AI 01 và 02 coi là thuộc miền: AI nằm trong tiêu điểm của lead và là chính sách công nghệ có liên quan AI.",
+  "doubt": "Ý kiến của tôi khác hai bản trước. Cần chốt: chính sách công nghệ chung có nêu AI nổi bật thì tính là ai_regulation không?"
+ },
+ {
+  "stt": 14,
+  "sha8": "fdc08e4d",
+  "domain_relevant": true,
+  "domain_rationale": "AI là trục chiến lược TV của Samsung, có mục riêng và nhiều tính năng AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có lãnh đạo khu vực, tính năng do Samsung phát triển và nền tảng AI được tích hợp.",
+  "relations": [
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "CU Kim",
+    "object": "Samsung Electronics SEAO",
+    "quote": "ông CU Kim, Chủ tịch kiêm CEO Samsung Electronics khu vực Đông Nam Á và châu Đại Dương (SEAO)"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "AI Upscaling",
+    "object": "Samsung",
+    "quote": "Samsung phát triển nhiều tính năng như AI Upscaling"
+   },
+   {
+    "relation_id": "integrated_into",
+    "subject": "Vision AI Companion",
+    "object": "TV Samsung 2026 (Micro RGB, Neo QLED, OLED, Mini LED, Crystal UHD)",
+    "quote": "toàn bộ sản phẩm này đều được tích hợp Vision AI Companion"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "AI Soccer Mode",
+    "object": "Samsung",
+    "quote": "Chế độ Bóng đá AI (AI Soccer Mode) tối ưu hiển thị"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "AI Sound Controller",
+    "object": "Samsung",
+    "quote": "Chế độ tách âm thanh theo yêu cầu bằng AI (AI Sound Controller)"
+   }
+  ],
+  "evidence_quotes": [
+   "hãng coi AI là trung tâm trong giai đoạn phát triển tiếp theo"
+  ],
+  "analysis": "Câu đầu về VAC dùng 'sẽ tích hợp', nhưng câu gần cuối khẳng định các dòng sản phẩm 2026 nêu tên 'đều được tích hợp'. Vì vậy integrated_into không chỉ là dự định. CEO ở đây là CEO đơn vị khu vực.",
+  "counter_argument": "Các dòng này 'sẽ có mặt tại Việt Nam từ quý II' nên có thể vẫn là thông báo trước.",
+  "doubt": "Đính chính phiếu đối chiếu trước: bài 14 có câu khẳng định 'đều được tích hợp'. Cần chốt Q5 và việc CEO khu vực có tính is_CEO_of."
+ },
+ {
+  "stt": 15,
+  "sha8": "b58801e2",
+  "domain_relevant": false,
+  "domain_rationale": "Chuyện du thuyền và phản ứng dư luận; AI chỉ được nhắc một lần khi nói về điều chuyển nhân sự.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Zuckerberg được gọi là CEO Meta.",
+  "relations": [
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Mark Zuckerberg",
+    "object": "Meta",
+    "quote": "Launchpad của Zuckerberg bị người qua đường la ó và chế giễu. Tuy nhiên, CEO Meta"
+   }
+  ],
+  "evidence_quotes": [
+   "7.000 nhân viên khác được điều chuyển sang các vị trí liên quan đến AI"
+  ],
+  "analysis": "Lewis Kamb là 'phóng viên cộng tác' cho ba tòa soạn nên tôi không ghi works_at (bản 02 ghi works_at NBC News).",
+  "counter_argument": "Cộng tác viên vẫn có thể được coi là làm việc cho tổ chức.",
+  "doubt": "Cộng tác viên có tính works_at không?"
+ },
+ {
+  "stt": 16,
+  "sha8": "97d3e0b7",
+  "domain_relevant": false,
+  "domain_rationale": "Đập thủy điện, không liên quan AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Chuyên gia và người phát ngôn gắn với tổ chức.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Mark Giordano",
+    "object": "Đại học Georgetown",
+    "quote": "Mark Giordano, giáo sư địa lý tại Đại học Georgetown"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Ruth Gamble",
+    "object": "Đại học La Trobe",
+    "quote": "Ruth Gamble, nhà sử học môi trường tại Đại học La Trobe"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Quách Gia Côn",
+    "object": "Bộ Ngoại giao Trung Quốc",
+    "quote": "Người phát ngôn Bộ Ngoại giao Trung Quốc Quách Gia Côn"
+   }
+  ],
+  "evidence_quotes": [
+   "Trung Quốc tháng trước khởi công xây dựng dự án thủy điện khổng lồ"
+  ],
+  "analysis": "Không có AI.",
+  "counter_argument": "Không có lý lẽ đáng kể.",
+  "doubt": ""
+ },
+ {
+  "stt": 17,
+  "sha8": "24be28cb",
+  "domain_relevant": false,
+  "domain_rationale": "Xếp hạng giá điện thoại, không nói về AI; thuộc công nghệ tiêu dùng không liên quan.",
+  "ontology_relation_possible": false,
+  "relation_rationale": "Không có câu nói Apple phát triển hay phát hành iPhone 17; cửa hàng trực tuyến không thuộc kiểu chủ thể của released_by.",
+  "relations": [],
+  "evidence_quotes": [
+   "giá iPhone 17 trong nước không chênh lệch nhiều so với thế giới"
+  ],
+  "analysis": "Câu 'Apple ra mắt cửa hàng trực tuyến' khẳng định Apple mở cửa hàng, nhưng cửa hàng là kênh bán hàng, không phải AI_Model/Product/Software.",
+  "counter_argument": "'Giá iPhone 17 ... trên website của Apple' cho thấy rõ iPhone là sản phẩm Apple.",
+  "doubt": "Q10 và Q8: nếu chấp nhận suy ra từ ngữ cảnh thì câu 2 thành có."
+ },
+ {
+  "stt": 18,
+  "sha8": "c87286ab",
+  "domain_relevant": false,
+  "domain_rationale": "Bài nói về độ bền và phần cứng robot; không câu nào nhắc AI hay học máy.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Robot có tên gắn rõ với hãng giới thiệu và thiết kế.",
+  "relations": [
+   {
+    "relation_id": "released_by",
+    "subject": "DR02",
+    "object": "Deep Robotics",
+    "quote": "giới thiệu robot hình người DR02"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "DR02",
+    "object": "Deep Robotics",
+    "quote": "DEEP Robotics hướng tới giải quyết thách thức lớn này khi thiết kế DR02"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "Jueying",
+    "object": "Deep Robotics",
+    "quote": "Deep Robotics đạt bước tiến lớn với robot 4 chân Jueying"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Li Chang-bo",
+    "object": "Deep Robotics",
+    "quote": "Theo Li Chang-bo, giám đốc bán hàng tại thị trường Hàn Quốc, sản phẩm của Deep Robotics"
+   }
+  ],
+  "evidence_quotes": [
+   "cho phép robot phát hiện chướng ngại vật, tạo ra bản đồ chi tiết và chủ động điều chỉnh cử động theo thời gian thực"
+  ],
+  "analysis": "Khả năng nhận thức và 275 TOPS gợi ý có AI nhưng bài không nói.",
+  "counter_argument": "Robot hình người tự nhận thức là sản phẩm AI theo nghĩa thông thường.",
+  "doubt": "Robotics không nêu AI có thuộc miền không? Hai bản trước đều để chưa rõ."
+ },
+ {
+  "stt": 19,
+  "sha8": "878f773b",
+  "domain_relevant": false,
+  "domain_rationale": "Sự cố bệ phóng vũ trụ, không liên quan AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Ba phi hành gia gắn với cơ quan.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Sergei Mikaev",
+    "object": "Roscosmos",
+    "quote": "Sergey Kud-Sverchkov, Sergei Mikaev (Roscosmos) và Chris Williams (NASA)"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Chris Williams",
+    "object": "NASA",
+    "quote": "Sergey Kud-Sverchkov, Sergei Mikaev (Roscosmos) và Chris Williams (NASA)"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Sergey Kud-Sverchkov",
+    "object": "Roscosmos",
+    "quote": "Sergey Kud-Sverchkov, Sergei Mikaev (Roscosmos)"
+   }
+  ],
+  "evidence_quotes": [
+   "vụ phóng tàu chở người lên Trạm Vũ trụ Quốc tế (ISS) hôm 27/11 thành công nhưng khiến bệ phóng hư hại"
+  ],
+  "analysis": "Không có AI.",
+  "counter_argument": "Không có lý lẽ đáng kể.",
+  "doubt": ""
+ },
+ {
+  "stt": 20,
+  "sha8": "3231bcac",
+  "domain_relevant": false,
+  "domain_rationale": "Triển khai mạng 5G, không nói về AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Nhiều lãnh đạo gắn với doanh nghiệp, cơ quan.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Nguyễn Quốc Khánh",
+    "object": "VNPT",
+    "quote": "Đại diện VNPT, ông Nguyễn Quốc Khánh"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Nguyễn Tuấn Huy",
+    "object": "MobiFone",
+    "quote": "ông Nguyễn Tuấn Huy, Phó ban Công nghệ MobiFone"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Nguyễn Hà Thành",
+    "object": "Viettel Telecom",
+    "quote": "bà Nguyễn Hà Thành, Phó tổng giám đốc Viettel Telecom"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Nguyễn Anh Cương",
+    "object": "Cục Viễn thông",
+    "quote": "Phó cục trưởng Viễn thông Nguyễn Anh Cương"
+   }
+  ],
+  "evidence_quotes": [
+   "Việt Nam cơ bản hình thành hạ tầng mạng lưới, giúp tốc độ Internet di động tăng vọt"
+  ],
+  "analysis": "TS Mai Liêm Trực là nguyên Tổng cục trưởng (quan hệ quá khứ).",
+  "counter_argument": "5G là hạ tầng nhưng không phải hạ tầng AI.",
+  "doubt": ""
+ }
+]

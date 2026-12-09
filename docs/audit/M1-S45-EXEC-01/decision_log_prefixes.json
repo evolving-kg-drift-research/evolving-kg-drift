@@ -1,0 +1,10 @@
+{
+  "decisions/decision_log.jsonl": {
+    "bytes": 121744,
+    "sha256": "c4771860070883fe0464b61dabf283c31f83c067ae60d8eff3c09f3da284ebc2"
+  },
+  "outputs/m1_a005_scope_01/workspace/decisions/decision_log.jsonl": {
+    "bytes": 121744,
+    "sha256": "c4771860070883fe0464b61dabf283c31f83c067ae60d8eff3c09f3da284ebc2"
+  }
+}

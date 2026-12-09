@@ -1,0 +1,255 @@
+[
+ {
+  "stt": 21,
+  "sha8": "5ade72b2",
+  "domain_relevant": false,
+  "domain_rationale": "Họp chuẩn bị hội nghị quan chức số ASEAN; không nhắc AI.",
+  "ontology_relation_possible": false,
+  "relation_rationale": "Không có người được nêu tên hay cặp tổ chức có quan hệ hợp tác cụ thể.",
+  "relations": [],
+  "evidence_quotes": [
+   "phiên họp nhóm công tác chuẩn bị cho Hội nghị Quan chức Cấp cao Số ASEAN (ADGSOM) lần thứ 6 diễn ra tại Hà Nội"
+  ],
+  "analysis": "Chỉ có tổ chức khu vực và đại diện chung chung.",
+  "counter_argument": "Không có lý lẽ đáng kể.",
+  "doubt": ""
+ },
+ {
+  "stt": 22,
+  "sha8": "96325ee5",
+  "domain_relevant": false,
+  "domain_rationale": "Địa lý, môi trường nước; không liên quan AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Hai nhà khoa học gắn với viện.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Rob Davies-Colley",
+    "object": "NIWA",
+    "quote": "tiến sĩ Rob Davies-Colley tại NIWA"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Phil Novis",
+    "object": "Landcare Research",
+    "quote": "Phil Novis, nhà khoa học cấp cao chuyên nghiên cứu tảo tại viện môi trường Landcare Research"
+   }
+  ],
+  "evidence_quotes": [
+   "Hồ Rotomairewhenua thường được coi là vùng nước ngọt trong xanh nhất"
+  ],
+  "analysis": "Không có AI.",
+  "counter_argument": "Không có lý lẽ đáng kể.",
+  "doubt": ""
+ },
+ {
+  "stt": 23,
+  "sha8": "19ee2f07",
+  "domain_relevant": false,
+  "domain_rationale": "Vật liệu sợi carbon, không liên quan AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có người làm việc tại công ty và tên lửa được công ty phát triển.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Chen Qiufei",
+    "object": "Công ty Sợi Carbon Zhongfu Shenying",
+    "quote": "Chen Qiufei, trưởng bộ phận nghiên cứu và phát triển sợi carbon T1200 tại Công ty Sợi Carbon Zhongfu Shenying"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "Weiguang-1",
+    "object": "Welight Technology",
+    "quote": "Welight Technology đã phát triển tên lửa nhiên liệu lỏng Weiguang-1"
+   }
+  ],
+  "evidence_quotes": [
+   "CNBM giữa tuần này giới thiệu sợi carbon T1200 siêu bền chắc"
+  ],
+  "analysis": "T1200 và T1100 là cấp vật liệu; tôi không coi vật liệu là Product của ontology công nghệ số, nên không ghi developed_by/succeeded_by cho T1200.",
+  "counter_argument": "T1200 là sản phẩm thương mại sản xuất hàng loạt, có tên, bài nói rõ T1100 là thế hệ trước: có thể ghi developed_by CNBM và succeeded_by.",
+  "doubt": "Q8: vật liệu có phải Product không?"
+ },
+ {
+  "stt": 24,
+  "sha8": "8ee72304",
+  "domain_relevant": false,
+  "domain_rationale": "Hội thảo quang tử học, không nhắc AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "ICISE phối hợp với hai tổ chức để tổ chức hội thảo.",
+  "relations": [
+   {
+    "relation_id": "partners_with",
+    "subject": "ICISE",
+    "object": "École Centrale de Lyon",
+    "quote": "phối hợp với École Centrale de Lyon (ECL)"
+   },
+   {
+    "relation_id": "partners_with",
+    "subject": "ICISE",
+    "object": "Trường EEE (NTU)",
+    "quote": "Pháp và Trường Kỹ thuật Điện và Điện tử (EEE)"
+   }
+  ],
+  "evidence_quotes": [
+   "tổ chức Hội thảo quang tử ASEAN mở rộng tại phường Quy Nhơn Nam. Hội thảo quang tử"
+  ],
+  "analysis": "Hợp tác đồng tổ chức một sự kiện; Trường EEE (NTU) cũng cùng tổ chức.",
+  "counter_argument": "Đồng tổ chức một hội thảo không phải quan hệ hợp tác bền giữa hai tổ chức.",
+  "doubt": "Đồng tổ chức sự kiện có tính partners_with không?"
+ },
+ {
+  "stt": 25,
+  "sha8": "3dd1b3fd",
+  "domain_relevant": false,
+  "domain_rationale": "Chính sách thương mại hóa nghiên cứu, không nhắc AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Hai lãnh đạo gắn với viện.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Trần Hồng Thái",
+    "object": "Viện Hàn lâm Khoa học và Công nghệ Việt Nam",
+    "quote": "GS. TS Trần Hồng Thái, Chủ tịch Viện Hàn lâm Khoa học và Công nghệ Việt Nam cho biết"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Nguyễn Hữu Cẩn",
+    "object": "Viện Sở hữu trí tuệ quốc gia",
+    "quote": "TS Nguyễn Hữu Cẩn, quyền Viện trưởng Viện Sở hữu trí tuệ quốc gia"
+   }
+  ],
+  "evidence_quotes": [
+   "cần tạo cơ chế để tài sản trí tuệ thực sự tham gia vào các dòng chảy kinh tế"
+  ],
+  "analysis": "Không có AI.",
+  "counter_argument": "Không có lý lẽ đáng kể.",
+  "doubt": ""
+ },
+ {
+  "stt": 26,
+  "sha8": "fc42b1cf",
+  "domain_relevant": false,
+  "domain_rationale": "Nhiễu sóng vô tuyến làm tê liệt smartkey; không liên quan AI.",
+  "ontology_relation_possible": false,
+  "relation_rationale": "Không có người hay sản phẩm có tên đúng kiểu.",
+  "relations": [],
+  "evidence_quotes": [
+   "nguồn phát nhiễu từ một thiết bị điều khiển từ xa dùng cho quạt trần"
+  ],
+  "analysis": "Chỉ có cơ quan nhà nước và thiết bị không tên.",
+  "counter_argument": "Không có lý lẽ đáng kể.",
+  "doubt": ""
+ },
+ {
+  "stt": 27,
+  "sha8": "ce3bd8e1",
+  "domain_relevant": false,
+  "domain_rationale": "Mạng lưới tư vấn chính sách tài chính, kinh tế số; không nhắc AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Ba tổ chức đồng sáng lập VIPL; một lãnh đạo thành phố được nêu.",
+  "relations": [
+   {
+    "relation_id": "partners_with",
+    "subject": "AVSE Global",
+    "object": "GOE Alliance",
+    "quote": "tuyên bố đồng sáng lập tại Diễn đàn Đổi mới sáng tạo Việt Nam"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Nguyễn Mạnh Cường",
+    "object": "UBND TP HCM",
+    "quote": "Phó chủ tịch UBND TP HCM Nguyễn Mạnh Cường cùng đại diện"
+   },
+   {
+    "relation_id": "partners_with",
+    "subject": "AVSE Global",
+    "object": "Viện Tony Blair (TBI)",
+    "quote": "được AVSE Global, Liên minh Kinh tế On-Chain Toàn cầu (GOE Alliance) và Viện Tony Blair vì Sự thay đổi toàn cầu (TBI)"
+   },
+   {
+    "relation_id": "partners_with",
+    "subject": "GOE Alliance",
+    "object": "Viện Tony Blair (TBI)",
+    "quote": "được AVSE Global, Liên minh Kinh tế On-Chain Toàn cầu (GOE Alliance) và Viện Tony Blair vì Sự thay đổi toàn cầu (TBI)"
+   }
+  ],
+  "evidence_quotes": [
+   "được AVSE Global, Liên minh Kinh tế On-Chain Toàn cầu (GOE Alliance) và Viện Tony Blair vì Sự thay đổi toàn cầu (TBI)"
+  ],
+  "analysis": "Cùng lúc có AVSE-TBI và GOE-TBI. Tony Blair 'sáng lập' TBI không phải works_at hiện tại.",
+  "counter_argument": "Không có lý lẽ đáng kể chống lại việc đồng sáng lập là hợp tác.",
+  "doubt": ""
+ },
+ {
+  "stt": 28,
+  "sha8": "7def314f",
+  "domain_relevant": false,
+  "domain_rationale": "Khoa học vật liệu và lịch sử, không liên quan AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Hai nhà khoa học gắn với đại học.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Luca Bindi",
+    "object": "Đại học Florence",
+    "quote": "Luca Bindi, nhà địa chất tại Đại học Florence"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Angelo Onate Soto",
+    "object": "Đại học Concepcion",
+    "quote": "Angelo Onate Soto, nhà khoa học vật liệu tại Đại học Concepcion"
+   }
+  ],
+  "evidence_quotes": [
+   "vụ nổ bom nguyên tử Hiroshima năm 1945 tạo ra hợp kim phức tạp mới"
+  ],
+  "analysis": "Không có AI.",
+  "counter_argument": "Không có lý lẽ đáng kể.",
+  "doubt": ""
+ },
+ {
+  "stt": 29,
+  "sha8": "5dc29c72",
+  "domain_relevant": false,
+  "domain_rationale": "Bằng sáng chế đồng hồ màn hình gập; công nghệ tiêu dùng không liên quan AI.",
+  "ontology_relation_possible": null,
+  "relation_rationale": "Đối tượng đang phát triển là một mẫu trong đơn sáng chế, chưa có tên riêng.",
+  "relations": [],
+  "evidence_quotes": [
+   "Apple nộp đơn xin cấp bằng sáng chế cho mẫu đồng hồ có màn hình gập"
+  ],
+  "analysis": "Có cụm 'Apple Watch ... của Apple', nhưng bài nói về một ý tưởng trong bằng sáng chế, chưa phải sản phẩm được phát triển hay phát hành.",
+  "counter_argument": "Apple Watch là sản phẩm có tên và được gắn với Apple trong bài; developed_by cho phép trạng thái đang phát triển.",
+  "doubt": "Có tính developed_by(Apple Watch, Apple) từ ngữ cảnh bằng sáng chế không (Q10, Q5)?"
+ },
+ {
+  "stt": 30,
+  "sha8": "00f2b257",
+  "domain_relevant": false,
+  "domain_rationale": "Tính năng chỉ đường trên CarPlay; có nhắc lệnh thoại Siri nhưng không bàn về AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Apple Maps được hỗ trợ trên CarPlay và là phần mềm của Apple.",
+  "relations": [
+   {
+    "relation_id": "integrated_into",
+    "subject": "Apple Maps",
+    "object": "CarPlay",
+    "quote": "Apple Maps bắt đầu hỗ trợ tính năng chỉ đường thời gian thực khi kết nối iPhone với ôtô có CarPlay"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "Apple Maps",
+    "object": "Apple",
+    "quote": "xây dựng lại hệ thống dữ liệu chi tiết cho Apple Maps từ năm 2018 của hãng"
+   }
+  ],
+  "evidence_quotes": [
+   "Phần mềm của Apple cũng hỗ trợ ra lệnh bằng giọng nói để tìm kiếm địa điểm"
+  ],
+  "analysis": "Siri là trợ lý giọng nói nhưng bài không gọi là AI; trọng tâm là bản đồ.",
+  "counter_argument": "Trợ lý giọng nói là sản phẩm AI theo nghĩa thông thường (bản 01 coi là thuộc miền).",
+  "doubt": "Q4: tính năng giọng nói không gọi là AI."
+ }
+]

@@ -11,7 +11,9 @@ from datetime import date, datetime, timedelta, timezone
 import gzip
 import hashlib
 import json
+import re
 from typing import Any
+import unicodedata
 from urllib.parse import urldefrag
 
 from bs4 import BeautifulSoup
@@ -24,8 +26,10 @@ from .inventory import _extract_wayback_replay, _normalize_wayback_original_url
 RULE_VERSION = "publication_content_review_v3"
 RULE_VERSION_V4 = "publication_content_review_v4"
 RULE_VERSION_V4_1 = "publication_content_review_v4_1"
+RULE_VERSION_V5 = "publication_content_review_v5"
 MODALITY_RULE_VERSION = "text_primary_scope_v1"
 AUDIT_VERSION = "stage46_membership_audit_v1"
+AUDIT_VERSION_V2 = "stage46_membership_audit_v2"
 _VN = timezone(timedelta(hours=7))
 
 
@@ -60,8 +64,68 @@ def policy_v4_1() -> dict[str, Any]:
     }
 
 
+def policy_v5() -> dict[str, Any]:
+    return {
+        **policy_v4_1(),
+        "filter_version": "5.0.0",
+        "rule_version": RULE_VERSION_V5,
+        "tier1_filter_version": "tier1_high_recall_lexicon_v1",
+        "tier1_lexicon_path": "config/tier1_high_recall_lexicon_v1.yaml",
+        "tier1_twin_propagation_rule": "connected_components",
+        "tier1_twin_similarity_threshold": 0.9,
+        "fnr_sample_min_size": 200,
+        "fnr_strict_ci95_upper_max": 0.020,
+        "fnr_conservative_ci95_upper_max": 0.036,
+        "keyword_role": "TIER1_HIGH_RECALL_VERIFIED_TRIAGE",
+        "audit_version": AUDIT_VERSION_V2,
+    }
+
+
 def supported_policies() -> tuple[dict[str, Any], ...]:
-    return (default_policy(), policy_v4(), policy_v4_1())
+    return (default_policy(), policy_v4(), policy_v4_1(), policy_v5())
+
+
+def _tier1_matched_body_ids(
+    by_body: dict[str, dict[str, Any]],
+    tier1_filter_spec: dict[str, Any],
+    twin_pairs: list[tuple[str, str, float]],
+    similarity_threshold: float = 0.9,
+) -> set[str]:
+    """Deterministic Tier-1 offline lexicon match with connected-components twin propagation (INV-04)."""
+    cls_a = [re.compile(p) for p in tier1_filter_spec.get("class_a_exact_case_boundary", [])]
+    cls_b = [re.compile(p, re.IGNORECASE) for p in tier1_filter_spec.get("class_b_case_insensitive_boundary", [])]
+    cls_c = [
+        unicodedata.normalize("NFC", p).lower()
+        for p in tier1_filter_spec.get("class_c_vietnamese_nfc_case_insensitive", [])
+    ]
+    if not (cls_a or cls_b or cls_c):
+        raise ContractError("tier1_filter_spec must define at least one pattern class")
+
+    matched: set[str] = set()
+    for bvid, doc in by_body.items():
+        text = doc["body_text"]
+        hit = any(p.search(text) for p in cls_a) or any(p.search(text) for p in cls_b)
+        if not hit and cls_c:
+            nfc_lower = unicodedata.normalize("NFC", text).lower()
+            hit = any(phrase in nfc_lower for phrase in cls_c)
+        if hit:
+            matched.add(bvid)
+
+    # Connected-components propagation on twin pairs >= similarity_threshold (order-independent)
+    adj: dict[str, set[str]] = {}
+    for left, right, score in twin_pairs:
+        if score >= similarity_threshold and left in by_body and right in by_body:
+            adj.setdefault(left, set()).add(right)
+            adj.setdefault(right, set()).add(left)
+
+    stack = list(matched)
+    while stack:
+        cur = stack.pop()
+        for nxt in adj.get(cur, ()):
+            if nxt not in matched:
+                matched.add(nxt)
+                stack.append(nxt)
+    return matched
 
 
 def _url(value: Any) -> str:
@@ -386,6 +450,10 @@ def build_filter_decisions(
     ontology: dict[str, Any],
     allowed_sources: set[str],
     modality_reviews: list[dict[str, Any]] | None = None,
+    *,
+    tier1_filter_spec: dict[str, Any] | None = None,
+    fnr_validation_report: dict[str, Any] | None = None,
+    twin_pairs: list[tuple[str, str, float]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     """Pure preview/producer engine. Missing evidence yields a pending ledger row."""
     if policy not in supported_policies():
@@ -423,6 +491,36 @@ def build_filter_decisions(
             raise ContractError("Unknown or duplicated modality review")
         _validate_modality_review(mrev, by_body[bvid])
         by_modality[bvid] = mrev
+    is_v5 = policy.get("rule_version") == RULE_VERSION_V5
+    tier1_matched_ids: set[str] = set()
+    tier1_sha: str | None = None
+    fnr_sha: str | None = None
+    if is_v5:
+        if tier1_filter_spec is None or fnr_validation_report is None or twin_pairs is None:
+            raise ContractError(
+                "filter_policy_v5 requires tier1_filter_spec, fnr_validation_report, and twin_pairs"
+            )
+        if fnr_validation_report.get("status") != "PASS":
+            raise ContractError("filter_policy_v5 requires fnr_validation_report status == PASS")
+        min_n = int(policy.get("fnr_sample_min_size", 200))
+        if int(fnr_validation_report.get("sample_size", 0)) < min_n:
+            raise ContractError(f"filter_policy_v5 requires fnr_validation_report sample_size >= {min_n}")
+        fnr_sample_ids = fnr_validation_report.get("sample_body_variant_ids") or []
+        if not isinstance(fnr_sample_ids, list) or len(fnr_sample_ids) < min_n:
+            raise ContractError("fnr_validation_report missing sample_body_variant_ids")
+        missing_fnr_reviews = [bvid for bvid in fnr_sample_ids if bvid in by_body and bvid not in by_review]
+        if missing_fnr_reviews:
+            raise ContractError(
+                f"Every FNR sample body_variant_id must have a human content_review (missing {len(missing_fnr_reviews)})"
+            )
+        tier1_matched_ids = _tier1_matched_body_ids(
+            by_body,
+            tier1_filter_spec,
+            twin_pairs,
+            similarity_threshold=float(policy.get("tier1_twin_similarity_threshold", 0.9)),
+        )
+        tier1_sha = sha256_json(tier1_filter_spec)
+        fnr_sha = sha256_json(fnr_validation_report)
     policy_sha, ontology_sha = sha256_json(policy), sha256_json(ontology)
     rows = []
     for doc in sorted(documents, key=lambda d: d["membership_id"]):
@@ -467,6 +565,8 @@ def build_filter_decisions(
                 and review is None
             ):
                 reason = "MODALITY_REVIEW_REQUIRED"
+            elif is_v5 and review is None and doc["body_variant_id"] not in tier1_matched_ids:
+                decision, reason = "EXCLUDE", "OUTSIDE_DOMAIN_TIER1_VERIFIED"
             elif review is None:
                 reason = "CONTENT_REVIEW_REQUIRED"
             elif not review["domain_relevant"]:
@@ -498,6 +598,15 @@ def build_filter_decisions(
                         "modality_diagnostic": modality_diag,
                         "modality_review": mrev,
                         "content_review": review,
+                        **(
+                            {
+                                "tier1_filter_sha256": tier1_sha,
+                                "fnr_validation_report_sha256": fnr_sha,
+                                "tier1_matched": doc["body_variant_id"] in tier1_matched_ids,
+                            }
+                            if is_v5
+                            else {}
+                        ),
                         "raw_blob_path": doc.get("raw_blob_path"),
                     },
                     sort_keys=True,
@@ -525,15 +634,30 @@ def build_filter_decisions(
         }
         for cid, group in sorted(included.items())
     ]
+    audit_version = str(policy.get("audit_version") or AUDIT_VERSION)
     audit_ids = []
-    for decision in ("INCLUDE", "EXCLUDE"):
-        ids = [r["membership_id"] for r in rows if r["filter_decision"] == decision]
-        ids.sort(
-            key=lambda mid: hashlib.sha256(
-                (AUDIT_VERSION + ":" + mid).encode()
-            ).hexdigest()
-        )
-        audit_ids.extend(ids[: policy["audit_per_stratum"]])
+    if audit_version == AUDIT_VERSION_V2:
+        strata_groups = [
+            [r["membership_id"] for r in rows if r["filter_decision"] == "INCLUDE"],
+            [
+                r["membership_id"]
+                for r in rows
+                if r["filter_decision"] == "EXCLUDE" and r["reason_code"] != "OUTSIDE_DOMAIN_TIER1_VERIFIED"
+            ],
+            [r["membership_id"] for r in rows if r["reason_code"] == "OUTSIDE_DOMAIN_TIER1_VERIFIED"],
+        ]
+        for ids in strata_groups:
+            ids.sort(key=lambda mid: hashlib.sha256((audit_version + ":" + mid).encode()).hexdigest())
+            audit_ids.extend(ids[: policy["audit_per_stratum"]])
+    else:
+        for decision in ("INCLUDE", "EXCLUDE"):
+            ids = [r["membership_id"] for r in rows if r["filter_decision"] == decision]
+            ids.sort(
+                key=lambda mid: hashlib.sha256(
+                    (AUDIT_VERSION + ":" + mid).encode()
+                ).hexdigest()
+            )
+            audit_ids.extend(ids[: policy["audit_per_stratum"]])
     counts = Counter(r["filter_decision"] for r in rows)
     audit = {
         "membership_count": len(rows),
@@ -544,7 +668,7 @@ def build_filter_decisions(
         "reason_counts": dict(sorted(Counter(r["reason_code"] for r in rows).items())),
         "decision_sha256": sha256_json(rows),
         "audit_membership_ids": sorted(audit_ids),
-        "audit_version": AUDIT_VERSION,
+        "audit_version": audit_version,
         "network_requests": 0,
     }
     return rows, corpus, audit

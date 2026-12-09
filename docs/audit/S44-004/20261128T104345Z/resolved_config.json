@@ -1,0 +1,14 @@
+{
+  "amendment_sha256": "94aecfbc325048ee1ce1020d72d45328dbdfaf72ee09908458a742e5db47b9c1",
+  "archive_sha256": "9d72dfce30a63a1048e4e20cc08784a900e3de5d22401f6fe51af96cbedb5184",
+  "decision_record_hashes": [
+    "f8b22c5c83e6a9ba444c8809824d58536db9358e4524119b45eb1e3bea0fdc3e",
+    "7bfdab4fbd3b59a142217bad77b81884f4c17ae2a4c28b94482b6d2814474a37"
+  ],
+  "eligibility_rule": "acquisition_success_v2",
+  "new_run_requirement": "attempt_id WAL",
+  "production_gates": "BLOCKED",
+  "reference_sha256": "764ad2b0f4f66f40910bd4c8bbe778d4bddef56aa0081363954e035582842da3",
+  "retrievals_sha256": "23d67689080d7c10dfd4db32d409698459c048baa1ed6d281fc74b8cab29e5da",
+  "rule": "historical_target_level_v1"
+}

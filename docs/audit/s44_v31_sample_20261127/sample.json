@@ -1,0 +1,640 @@
+{
+  "inputs": {
+    "release_manifest.json": {
+      "bytes": 1254037,
+      "sha256": "3106f3f13982d55d0ab035466f5e326ebf5df7bf743931e04287e74da70426d5"
+    },
+    "inputs/raw_blob_reference_manifest.json": {
+      "bytes": 1664350,
+      "sha256": "7de93047a1417cbd69e12e5800edfb3c8e8a020a4132d0b9720c16c964f942d5"
+    },
+    "tables/raw_inventory.parquet.manifest.json": {
+      "bytes": 391,
+      "sha256": "66820ade2045af1b393f44cab5447c0b44ac5c5823f1f27c3e3b88721b83fdb6"
+    },
+    "tables/raw_inventory.parquet": {
+      "bytes": 765050,
+      "sha256": "2f1bec90c38e22348d7db6238d2914f6b0e6c011185fdf1c3cd8c7fc3095d611"
+    },
+    "tables/raw_hash_audit.parquet.manifest.json": {
+      "bytes": 392,
+      "sha256": "02bc57c31798bafd5100b432a7182104146e0e4c828536741bebecca569e4487"
+    },
+    "tables/raw_hash_audit.parquet": {
+      "bytes": 763242,
+      "sha256": "37600a4b849321f4dff70622da977bd2d67a2cfdd5d4860e8a7f0f1d03cc741c"
+    },
+    "tables/retrievals.parquet.manifest.json": {
+      "bytes": 389,
+      "sha256": "47642181aa5672142ce923d46ced1613eb6425a1db312794d877138ff3d9e029"
+    },
+    "tables/retrievals.parquet": {
+      "bytes": 1636065,
+      "sha256": "23d67689080d7c10dfd4db32d409698459c048baa1ed6d281fc74b8cab29e5da"
+    }
+  },
+  "rule": "Minimum hash per strict source and minimum no-strict hash. Repeated (source_id,final_url): distinct retrieval times; minimum (row count, locator), include every hash. Shared hash: minimum (strict row count, hash) across distinct locators. Include every matching inventory, audit, reference and retrieval row. No filesystem filter.",
+  "inventory_hashes": 5168,
+  "no_strict_candidates": 0,
+  "repeat_locator": [
+    "vnexpress_sohoa",
+    "https://web.archive.org/web/20250328133048id_/https://vnexpress.net/robot-hinh-nguoi-chuan-bi-bua-sang-4865101.html"
+  ],
+  "shared_hash_candidates": 2,
+  "items": [
+    {
+      "reasons": [
+        "tuoitre_congnghe"
+      ],
+      "inventory": {
+        "schema_version": "ticket_a_v1",
+        "inventory_row_id": "inventory_4837a702887a5abb5a1ee425e43fd20f",
+        "raw_candidate_id": "raw_88bcb160579aee432b55db5196ab654e",
+        "raw_kind": "RAW_BLOB",
+        "relative_path": "data/raw/stage_4_4/blobs/sha256/00/000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97.bin",
+        "raw_blob_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+        "filename_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+        "filename_hash_status": "MATCH",
+        "bytes": 464496,
+        "content_type_detected": "text/html",
+        "content_type_basis": "magic_html_prefix",
+        "read_status": "OK",
+        "read_error": null,
+        "hash_computed_now": true,
+        "historical_hash_evidence_status": "VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+        "historical_hash_evidence_count": 5,
+        "source_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "strict_input_eligible": true,
+        "unknown_reason": null
+      },
+      "audit": [
+        {
+          "schema_version": "ticket_a_v1",
+          "hash_audit_id": "hashaudit_2e270e8b9b859b1ee32017854800b5b7",
+          "raw_candidate_id": "raw_88bcb160579aee432b55db5196ab654e",
+          "relative_path": "data/raw/stage_4_4/blobs/sha256/00/000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97.bin",
+          "bytes": 464496,
+          "computed_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+          "hash_computed_now": true,
+          "filename_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+          "filename_hash_status": "MATCH",
+          "historical_hash_evidence_status": "VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+          "historical_hash_evidence_count": 5,
+          "read_status": "OK",
+          "read_error": null
+        }
+      ],
+      "reference": [
+        {
+          "relative_path": "data/raw/stage_4_4/blobs/sha256/00/000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97.bin",
+          "sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+          "bytes": 464496,
+          "verified_in_workspace": true,
+          "embedded_in_release": false
+        }
+      ],
+      "retrievals": [
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_039d1cc6f23085eb5da1d83a440720ed",
+          "raw_blob_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+          "source_id": null,
+          "requested_url": null,
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v2/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[2407]",
+          "evidence_file_sha256": "c371c624781ba0950c75ee87e3d7824255e6e070766f4b744698efcce73be4e7",
+          "evidence_record_sha256": "c7a261da899279363f457973513b4c4dd9ac7d417a1278fcee3542b2cf9b11a2"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_3128891e8195cf81bc741203a35acf45",
+          "raw_blob_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+          "source_id": null,
+          "requested_url": null,
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+          "strict_source_input_eligible": false,
+          "evidence_path": "reports/migration_transfer_report.json",
+          "evidence_locator": "$.files_sample[3]",
+          "evidence_file_sha256": "1e18ff4523c530373236121d39dc2f0a0fa6aa9f46cb13fc95dcf3ce784e0e2a",
+          "evidence_record_sha256": "4a32d3d77a741591b8f7837b710a6a737cf7b21edb5523f548bb7f33d7e0bc43"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_50c3d708ba928a1c8624e52e66136e7e",
+          "raw_blob_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+          "source_id": null,
+          "requested_url": null,
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v1/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[2415]",
+          "evidence_file_sha256": "ab17799eff8ce6929b2c8e5271e05c956ea4970d2f2414821f3561d0954fb8df",
+          "evidence_record_sha256": "c7a261da899279363f457973513b4c4dd9ac7d417a1278fcee3542b2cf9b11a2"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_723b179fc2c85f04919908975e3eef77",
+          "raw_blob_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+          "source_id": "tuoitre_congnghe",
+          "requested_url": "https://tuoitre.vn/ai-tao-ra-vi-rut-diet-khuan-hy-vong-chua-benh-hay-hiem-hoa-tiem-an-20250922091636969.htm",
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[126]",
+          "evidence_file_sha256": "51bba26af7ca0e98a450b041f96bd27cfcb982012a766d3446f9cefa71447297",
+          "evidence_record_sha256": "ce8c8011a40807dd8d1607081c0fae9bf82a7ae7224307488fac4f8c79a95c1b"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_fcf0f468ad6422dc083aee951c42bdf3",
+          "raw_blob_sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+          "source_id": "tuoitre_congnghe",
+          "requested_url": "https://tuoitre.vn/ai-tao-ra-vi-rut-diet-khuan-hy-vong-chua-benh-hay-hiem-hoa-tiem-an-20250922091636969.htm",
+          "final_url": "https://tuoitre.vn/ai-tao-ra-vi-rut-diet-khuan-hy-vong-chua-benh-hay-hiem-hoa-tiem-an-20250922091636969.htm",
+          "retrieved_at_real": "2026-09-06T17:31:56+00:00",
+          "archive_datetime": null,
+          "recorded_event_at": "2026-09-06T17:31:56+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:85",
+          "evidence_file_sha256": "8f3cad2728247961a69edb4383547231c9b38b045bcf8fbab67a34f65e1c1941",
+          "evidence_record_sha256": "36756671cf7637514d0a136b4f1c8a3f8d64fa4df6926e5cfaf1ccb120ef5f62"
+        }
+      ]
+    },
+    {
+      "reasons": [
+        "vnexpress_sohoa"
+      ],
+      "inventory": {
+        "schema_version": "ticket_a_v1",
+        "inventory_row_id": "inventory_a80295a83e77647e62fa634d7c096a29",
+        "raw_candidate_id": "raw_38e375d7060b39abc8c9dc9f33259243",
+        "raw_kind": "RAW_BLOB",
+        "relative_path": "data/raw/stage_4_4/blobs/sha256/00/00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1.bin",
+        "raw_blob_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+        "filename_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+        "filename_hash_status": "MATCH",
+        "bytes": 260954,
+        "content_type_detected": "text/html",
+        "content_type_basis": "magic_html_prefix",
+        "read_status": "OK",
+        "read_error": null,
+        "hash_computed_now": true,
+        "historical_hash_evidence_status": "VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+        "historical_hash_evidence_count": 5,
+        "source_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "strict_input_eligible": true,
+        "unknown_reason": null
+      },
+      "audit": [
+        {
+          "schema_version": "ticket_a_v1",
+          "hash_audit_id": "hashaudit_60a717347337bd7d3fef05041d8b540b",
+          "raw_candidate_id": "raw_38e375d7060b39abc8c9dc9f33259243",
+          "relative_path": "data/raw/stage_4_4/blobs/sha256/00/00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1.bin",
+          "bytes": 260954,
+          "computed_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+          "hash_computed_now": true,
+          "filename_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+          "filename_hash_status": "MATCH",
+          "historical_hash_evidence_status": "VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+          "historical_hash_evidence_count": 5,
+          "read_status": "OK",
+          "read_error": null
+        }
+      ],
+      "reference": [
+        {
+          "relative_path": "data/raw/stage_4_4/blobs/sha256/00/00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1.bin",
+          "sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+          "bytes": 260954,
+          "verified_in_workspace": true,
+          "embedded_in_release": false
+        }
+      ],
+      "retrievals": [
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_003ba377d65cd74ce3796aa99879e3d9",
+          "raw_blob_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://vnexpress.net/nha-may-thep-trung-quoc-gan-nhu-khong-thai-carbon-cong-suat-trieu-tan-4998719.html",
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[42]",
+          "evidence_file_sha256": "68dda33813c2412cd0565b0c263549b4dad0040a02986c21f5ec7a610b596f98",
+          "evidence_record_sha256": "9f7061cc09cfa67b84322151f55526328c1612af2f66ee0e45258d2421715404"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_4be6b175028559b44a98a2d6c61b60a4",
+          "raw_blob_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+          "source_id": null,
+          "requested_url": null,
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v2/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[1048]",
+          "evidence_file_sha256": "c371c624781ba0950c75ee87e3d7824255e6e070766f4b744698efcce73be4e7",
+          "evidence_record_sha256": "0f66692a021be945562ff7a5b5b11424350864d41547a39d26cf962bb6cf1266"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_a27d396f2a2c9133fb4f014d2b15f420",
+          "raw_blob_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+          "source_id": null,
+          "requested_url": null,
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+          "strict_source_input_eligible": false,
+          "evidence_path": "reports/migration_transfer_report.json",
+          "evidence_locator": "$.files_sample[5]",
+          "evidence_file_sha256": "1e18ff4523c530373236121d39dc2f0a0fa6aa9f46cb13fc95dcf3ce784e0e2a",
+          "evidence_record_sha256": "717450fa09f9efc3f2385f424b64c2b2d29f0482e8ce1ba151bf27f8a29f5d0c"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_b3326f495e88db1823a188b1eac18b70",
+          "raw_blob_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+          "source_id": null,
+          "requested_url": null,
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v1/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[1052]",
+          "evidence_file_sha256": "ab17799eff8ce6929b2c8e5271e05c956ea4970d2f2414821f3561d0954fb8df",
+          "evidence_record_sha256": "0f66692a021be945562ff7a5b5b11424350864d41547a39d26cf962bb6cf1266"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_de426612384776028535cc17939100c4",
+          "raw_blob_sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20251231124637id_/https://vnexpress.net/nha-may-thep-trung-quoc-gan-nhu-khong-thai-carbon-cong-suat-trieu-tan-4998719.html",
+          "final_url": "https://web.archive.org/web/20251230052127id_/https://vnexpress.net/nha-may-thep-trung-quoc-gan-nhu-khong-thai-carbon-cong-suat-trieu-tan-4998719.html",
+          "retrieved_at_real": "2026-09-07T04:02:50+00:00",
+          "archive_datetime": "2025-12-30T05:21:27+00:00",
+          "recorded_event_at": "2026-09-07T04:02:50+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:12",
+          "evidence_file_sha256": "d2fec11a600c3b494c1d1ee609310b35ab751d7afb2b58ccc774d2777d41f8fc",
+          "evidence_record_sha256": "6835da65644762a28dc20c9f14c6fab7e3eeb944ecd0e76bd4f79e2422a0c6f6"
+        }
+      ]
+    },
+    {
+      "reasons": [
+        "repeated_locator"
+      ],
+      "inventory": {
+        "schema_version": "ticket_a_v1",
+        "inventory_row_id": "inventory_c5dc64bd811845ab1b1f8a42673768ac",
+        "raw_candidate_id": "raw_d262f92cfbb7788a7a3a3eafc01e0a90",
+        "raw_kind": "RAW_BLOB",
+        "relative_path": "data/raw/stage_4_4/blobs/sha256/42/4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8.bin",
+        "raw_blob_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+        "filename_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+        "filename_hash_status": "MATCH",
+        "bytes": 236439,
+        "content_type_detected": "text/html",
+        "content_type_basis": "magic_html_prefix",
+        "read_status": "OK",
+        "read_error": null,
+        "hash_computed_now": true,
+        "historical_hash_evidence_status": "VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+        "historical_hash_evidence_count": 5,
+        "source_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "strict_input_eligible": true,
+        "unknown_reason": null
+      },
+      "audit": [
+        {
+          "schema_version": "ticket_a_v1",
+          "hash_audit_id": "hashaudit_32b3c628420f5a76f060ef3f7b71c5e3",
+          "raw_candidate_id": "raw_d262f92cfbb7788a7a3a3eafc01e0a90",
+          "relative_path": "data/raw/stage_4_4/blobs/sha256/42/4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8.bin",
+          "bytes": 236439,
+          "computed_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+          "hash_computed_now": true,
+          "filename_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+          "filename_hash_status": "MATCH",
+          "historical_hash_evidence_status": "VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+          "historical_hash_evidence_count": 5,
+          "read_status": "OK",
+          "read_error": null
+        }
+      ],
+      "reference": [
+        {
+          "relative_path": "data/raw/stage_4_4/blobs/sha256/42/4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8.bin",
+          "sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+          "bytes": 236439,
+          "verified_in_workspace": true,
+          "embedded_in_release": false
+        }
+      ],
+      "retrievals": [
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_141b22a7b9fa771288a052089be3cb5b",
+          "raw_blob_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20250330090132id_/https://vnexpress.net/robot-hinh-nguoi-chuan-bi-bua-sang-4865101.html",
+          "final_url": "https://web.archive.org/web/20250328133048id_/https://vnexpress.net/robot-hinh-nguoi-chuan-bi-bua-sang-4865101.html",
+          "retrieved_at_real": "2026-09-07T03:20:36+00:00",
+          "archive_datetime": "2025-03-28T13:30:48+00:00",
+          "recorded_event_at": "2026-09-07T03:20:36+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:75",
+          "evidence_file_sha256": "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622",
+          "evidence_record_sha256": "56efeaf14af4212a245a1bb840b5d60466ad0df9672dddfb9f301069a925a685"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_4d8fe38bfe882410ec31582f6b5cc31e",
+          "raw_blob_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20250325045736id_/https://vnexpress.net/robot-hinh-nguoi-chuan-bi-bua-sang-4865101.html",
+          "final_url": "https://web.archive.org/web/20250328133048id_/https://vnexpress.net/robot-hinh-nguoi-chuan-bi-bua-sang-4865101.html",
+          "retrieved_at_real": "2026-09-07T03:19:41+00:00",
+          "archive_datetime": "2025-03-28T13:30:48+00:00",
+          "recorded_event_at": "2026-09-07T03:19:41+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:35",
+          "evidence_file_sha256": "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622",
+          "evidence_record_sha256": "3d4c5275f8a52acbe5dc60d7fa465dddbfeedeee44db130a786efbf6284e5c28"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_7b9593b84a5feff163faba0e610f26f6",
+          "raw_blob_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+          "source_id": null,
+          "requested_url": null,
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v1/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[4418]",
+          "evidence_file_sha256": "ab17799eff8ce6929b2c8e5271e05c956ea4970d2f2414821f3561d0954fb8df",
+          "evidence_record_sha256": "9c6521b156216bde3ff020c28eaac320282759f0860492864d24c939a4072a11"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_7f93c2bca14099c5ef39ef7e6e14b52a",
+          "raw_blob_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://vnexpress.net/robot-hinh-nguoi-chuan-bi-bua-sang-4865101.html",
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[214]",
+          "evidence_file_sha256": "dca8a7dc763dc01ae28880a7eddc2082779029203fe319e99a7dc100c01715a0",
+          "evidence_record_sha256": "9fe962c011c63891f9a43c9d7fdaa462a4747299adaa565a26026905a96e5eaf"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_ffd23204d3b7ef50c51abec3ebb4d67c",
+          "raw_blob_sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+          "source_id": null,
+          "requested_url": null,
+          "final_url": null,
+          "retrieved_at_real": null,
+          "archive_datetime": null,
+          "recorded_event_at": null,
+          "recorded_event_time_field": null,
+          "provenance_status": "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL",
+          "strict_source_input_eligible": false,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_final_canonical_v2/raw_hash_manifest.json",
+          "evidence_locator": "$.entries[4409]",
+          "evidence_file_sha256": "c371c624781ba0950c75ee87e3d7824255e6e070766f4b744698efcce73be4e7",
+          "evidence_record_sha256": "9c6521b156216bde3ff020c28eaac320282759f0860492864d24c939a4072a11"
+        }
+      ]
+    },
+    {
+      "reasons": [
+        "shared_hash"
+      ],
+      "inventory": {
+        "schema_version": "ticket_a_v1",
+        "inventory_row_id": "inventory_8d34592d1c50c06e71547947b94fbff0",
+        "raw_candidate_id": "raw_d9b50db5f683fdabd58e6b725b4a6b1e",
+        "raw_kind": "RAW_BLOB",
+        "relative_path": "data/raw/stage_4_4/blobs/sha256/c9/c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606.bin",
+        "raw_blob_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+        "filename_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+        "filename_hash_status": "MATCH",
+        "bytes": 160,
+        "content_type_detected": "text/html",
+        "content_type_basis": "magic_html_prefix",
+        "read_status": "OK",
+        "read_error": null,
+        "hash_computed_now": true,
+        "historical_hash_evidence_status": "VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+        "historical_hash_evidence_count": 6,
+        "source_provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+        "strict_input_eligible": true,
+        "unknown_reason": null
+      },
+      "audit": [
+        {
+          "schema_version": "ticket_a_v1",
+          "hash_audit_id": "hashaudit_9943a1747937e3d0757c3bbb10198f1d",
+          "raw_candidate_id": "raw_d9b50db5f683fdabd58e6b725b4a6b1e",
+          "relative_path": "data/raw/stage_4_4/blobs/sha256/c9/c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606.bin",
+          "bytes": 160,
+          "computed_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "hash_computed_now": true,
+          "filename_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "filename_hash_status": "MATCH",
+          "historical_hash_evidence_status": "VERIFIED_AGAINST_ACQUISITION_EVIDENCE",
+          "historical_hash_evidence_count": 6,
+          "read_status": "OK",
+          "read_error": null
+        }
+      ],
+      "reference": [
+        {
+          "relative_path": "data/raw/stage_4_4/blobs/sha256/c9/c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606.bin",
+          "sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "bytes": 160,
+          "verified_in_workspace": true,
+          "embedded_in_release": false
+        }
+      ],
+      "retrievals": [
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_24d764a41e404d94682a7a4a1c19c749",
+          "raw_blob_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20250601075416id_/https://vnexpress.net/nhung-cong-trinh-tuong-niem-vinh-danh-nha-khoa-hoc-tren-the-gioi-4891318.html",
+          "final_url": "https://web.archive.org/web/20250601154635id_/https://vnexpress.net/nhung-cong-trinh-tuong-niem-vinh-danh-nha-khoa-hoc-tren-the-gioi-4891318.html",
+          "retrieved_at_real": "2026-09-07T03:45:56+00:00",
+          "archive_datetime": "2025-06-01T15:46:35+00:00",
+          "recorded_event_at": "2026-09-07T03:45:56+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:98",
+          "evidence_file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+          "evidence_record_sha256": "bbcfede6eb738293f596eaa1738bc22cd702fe67dae0f71c925bc370ba2f8fe2"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_2dd38f0e6671fd49d71dbc247673b8f1",
+          "raw_blob_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20250601075416id_/https://vnexpress.net/trung-quoc-phong-tau-mang-mau-vat-tieu-hanh-tinh-ve-trai-dat-4891770.html",
+          "final_url": "https://web.archive.org/web/20250601075445id_/https://vnexpress.net/trung-quoc-phong-tau-mang-mau-vat-tieu-hanh-tinh-ve-trai-dat-4891770.html",
+          "retrieved_at_real": "2026-09-07T03:46:19+00:00",
+          "archive_datetime": "2025-06-01T07:54:45+00:00",
+          "recorded_event_at": "2026-09-07T03:46:19+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:109",
+          "evidence_file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+          "evidence_record_sha256": "fe132fd4b7439769dc4b4d3c4a3939b92034e39a398363a452d2045100c2871d"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_52acc2134d55179f0e2f5ef564181bdd",
+          "raw_blob_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20260518064414id_/https://vnexpress.net/50-nguoi-lai-xe-may-o-viet-nam-thuong-xuyen-dung-ung-dung-chi-duong-5072524.html",
+          "final_url": "https://web.archive.org/web/20260516031040id_/https://vnexpress.net/50-nguoi-lai-xe-may-o-viet-nam-thuong-xuyen-dung-ung-dung-chi-duong-5072524.html",
+          "retrieved_at_real": "2026-09-06T15:35:35+00:00",
+          "archive_datetime": "2026-05-16T03:10:40+00:00",
+          "recorded_event_at": "2026-09-06T15:35:35+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_raw_retry_2026_05_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:2",
+          "evidence_file_sha256": "d0fdb3fa305442a8b1bdf87592fb01f147ecb0596a544b0feb675b7d0523cb69",
+          "evidence_record_sha256": "b7d474c2ece9fdaaf5e3a21feafecb3e6de86e589d57b2d2a2dd708f49713283"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_5bdfe0d28b5c05a8d970ddd77b4ddffa",
+          "raw_blob_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20260518064414id_/https://vnexpress.net/50-nguoi-lai-xe-may-o-viet-nam-thuong-xuyen-dung-ung-dung-chi-duong-5072524.html",
+          "final_url": "https://web.archive.org/web/20260516031040id_/https://vnexpress.net/50-nguoi-lai-xe-may-o-viet-nam-thuong-xuyen-dung-ung-dung-chi-duong-5072524.html",
+          "retrieved_at_real": "2026-09-06T15:20:14+00:00",
+          "archive_datetime": "2026-05-16T03:10:40+00:00",
+          "recorded_event_at": "2026-09-06T15:20:14+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:29",
+          "evidence_file_sha256": "90f943fcd75b385dfc29e9e803b54173665bc5f163e00f0cec0cbc73f8c67a91",
+          "evidence_record_sha256": "6d4eb67663ef1b94303367237b1fa3e3363841c78a3c052022c91d44935207ff"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_b20c38fb48e9b785840d1f638fd15d97",
+          "raw_blob_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20250601075416id_/https://vnexpress.net/chuyen-gia-super-vietnam-ban-ve-cong-nghe-loi-trong-chuyen-doi-so-4892384.html",
+          "final_url": "https://web.archive.org/web/20250601153347id_/https://vnexpress.net/chuyen-gia-super-vietnam-ban-ve-cong-nghe-loi-trong-chuyen-doi-so-4892384.html",
+          "retrieved_at_real": "2026-09-07T03:45:26+00:00",
+          "archive_datetime": "2025-06-01T15:33:47+00:00",
+          "recorded_event_at": "2026-09-07T03:45:26+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:83",
+          "evidence_file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+          "evidence_record_sha256": "eb36abe286739bc2bbf76691c42424021b07f28c805a9a7862ef92354c8366c6"
+        },
+        {
+          "schema_version": "ticket_a_v1",
+          "retrieval_id": "retrieval_db50083e9202ef24b3de3b90a7429713",
+          "raw_blob_sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+          "source_id": "vnexpress_sohoa",
+          "requested_url": "https://web.archive.org/web/20250601075416id_/https://vnexpress.net/phat-minh-may-sap-chu-that-bai-khien-nha-dau-tu-pha-san-4890182.html",
+          "final_url": "https://web.archive.org/web/20250601075445id_/https://vnexpress.net/phat-minh-may-sap-chu-that-bai-khien-nha-dau-tu-pha-san-4890182.html",
+          "retrieved_at_real": "2026-09-07T03:46:02+00:00",
+          "archive_datetime": "2025-06-01T07:54:45+00:00",
+          "recorded_event_at": "2026-09-07T03:46:02+00:00",
+          "recorded_event_time_field": "retrieved_at_real",
+          "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+          "strict_source_input_eligible": true,
+          "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+          "evidence_locator": "line:100",
+          "evidence_file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+          "evidence_record_sha256": "8fc55a077cee206cc03a4c831e8b67472b2f69e9d0d8c72cb9e266269fbe8084"
+        }
+      ]
+    }
+  ]
+}

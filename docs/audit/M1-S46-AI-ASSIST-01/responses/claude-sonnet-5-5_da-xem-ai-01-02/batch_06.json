@@ -1,0 +1,45 @@
+[
+{"stt":51,"sha8":"fa2821bd","domain_relevant":false,"domain_rationale":"Chính sách thuế với đồ điện tử; không nhắc AI.","ontology_relation_possible":true,"relation_rationale":"Nhiều người được nêu kèm tổ chức.","relations":[
+{"relation_id":"works_at","subject":"Stephen Miller","object":"Nhà Trắng","quote":"ông Stephen Miller - phó chánh văn phòng Nhà Trắng"},
+{"relation_id":"works_at","subject":"Karoline Leavitt","object":"Nhà Trắng","quote":"Thư ký báo chí Nhà Trắng Karoline Leavitt"},
+{"relation_id":"works_at","subject":"Dan Ives","object":"Wedbush Securities","quote":"ông Dan Ives, giám đốc nghiên cứu công nghệ toàn cầu tại Công ty dịch vụ tài chính Wedbush Securities"},
+{"relation_id":"works_at","subject":"Paul Ashworth","object":"Capital Economics","quote":"ông Paul Ashworth, nhà kinh tế trưởng của Capital Economics"}],
+"evidence_quotes":["miễn áp thuế đối ứng với một số thiết bị điện tử nhập khẩu vào Mỹ"],
+"analysis":"Bài không nêu chức vụ của Tim Cook. Không câu nào nói Apple phát triển iPhone.","counter_argument":"Có NVIDIA, TSMC, chip bán dẫn là hạ tầng AI, nhưng bài không nối với AI.","doubt":"Q10: iPhone - Apple."},
+{"stt":52,"sha8":"2daf69ba","domain_relevant":false,"domain_rationale":"Xếp hạng hệ sinh thái đổi mới sáng tạo; không nhắc AI.","ontology_relation_possible":true,"relation_rationale":"Giám đốc sở được nêu tên.","relations":[
+{"relation_id":"works_at","subject":"Lâm Đình Thắng","object":"Sở Khoa học và Công nghệ TP.HCM","quote":"Ông Lâm Đình Thắng, giám đốc Sở Khoa học và Công nghệ TP.HCM"}],
+"evidence_quotes":["TP.HCM lần đầu tiên lọt vào top 5 hệ sinh thái đổi mới sáng tạo hàng đầu Đông Nam Á"],
+"analysis":"Không có AI.","counter_argument":"Không có lý lẽ đáng kể.","doubt":""},
+{"stt":53,"sha8":"cf38a620","domain_relevant":false,"domain_rationale":"Xây dựng luật khoa học công nghệ; không nhắc AI.","ontology_relation_possible":true,"relation_rationale":"Thứ trưởng được nêu kèm bộ.","relations":[
+{"relation_id":"works_at","subject":"Bùi Hoàng Phương","object":"Bộ Khoa học và Công nghệ","quote":"Thứ trưởng Bộ Khoa học và Công nghệ Bùi Hoàng Phương"}],
+"evidence_quotes":["thông qua tại kỳ họp 5 dự án luật quan trọng thuộc lĩnh vực quản lý của bộ"],
+"analysis":"Phối hợp với Văn phòng Chính phủ mới là kế hoạch ('sẽ').","counter_argument":"Không có lý lẽ đáng kể.","doubt":""},
+{"stt":54,"sha8":"3cad8bf4","domain_relevant":false,"domain_rationale":"Số phận TikTok tại Mỹ; không nhắc AI.","ontology_relation_possible":true,"relation_rationale":"Hai bộ trưởng được nêu kèm bộ.","relations":[
+{"relation_id":"works_at","subject":"Howard Lutnick","object":"Bộ Thương mại Mỹ","quote":"Bộ trưởng Thương mại Mỹ Howard Lutnick"},
+{"relation_id":"works_at","subject":"Pam Bondi","object":"Bộ Tư pháp Mỹ","quote":"Bộ trưởng Tư pháp Pam Bondi"}],
+"evidence_quotes":["TikTok sẽ phải ngừng hoạt động tại Mỹ nếu Công ty ByteDance (Trung Quốc) không phê duyệt thỏa thuận"],
+"analysis":"ByteDance là 'chủ sở hữu' TikTok: ontology không có quan hệ sở hữu.","counter_argument":"Thuật toán TikTok có thể được coi là AI, nhưng bài không gọi vậy.","doubt":"Q3."},
+{"stt":55,"sha8":"f7219b85","domain_relevant":false,"domain_rationale":"Quy định đăng ký SIM; công nghệ phát hiện người thật không được gọi là AI.","ontology_relation_possible":true,"relation_rationale":"Hai quan chức được nêu kèm cơ quan.","relations":[
+{"relation_id":"works_at","subject":"Anukool Pruksanusak","object":"Chính phủ Thái Lan","quote":"phó phát ngôn viên Chính phủ Thái Lan, ông Anukool Pruksanusak"},
+{"relation_id":"works_at","subject":"Natthorn Phaosunthon","object":"NBTC","quote":"ủy viên NBTC Natthorn Phaosunthon"}],
+"evidence_quotes":["áp dụng công nghệ liveness detection (phát hiện người thật) trên toàn quốc"],
+"analysis":"Aadhaar do UIDAI cấp là số định danh, không phải phần mềm.","counter_argument":"Liveness detection và nhận diện khuôn mặt là ứng dụng thị giác máy theo nghĩa thông thường.","doubt":"Q3: sinh trắc học không gọi là AI."},
+{"stt":56,"sha8":"4e05a3bf","domain_relevant":false,"domain_rationale":"Xử phạt nội dung mạng xã hội; thuật toán gợi ý không được gọi là AI.","ontology_relation_possible":false,"relation_rationale":"Không có người được nêu tên hay đơn vị phát triển nền tảng.","relations":[],
+"evidence_quotes":["ra lệnh 'cảnh cáo và trừng phạt nghiêm khắc' đối với ban lãnh đạo"],
+"analysis":"Chỉ có cơ quan quản lý và các nền tảng.","counter_argument":"Thuật toán gợi ý là học máy theo nghĩa thông thường.","doubt":"Q3."},
+{"stt":57,"sha8":"3317ed92","domain_relevant":false,"domain_rationale":"Mật mã Zero-Knowledge Proof và quyền riêng tư; không nhắc AI.","ontology_relation_possible":null,"relation_rationale":"Câu về zk-SNARKs/zk-STARKs không nói giao thức nào dùng trên nền tảng nào, và giao thức mật mã chưa rõ có thuộc kiểu Software.","relations":[],
+"evidence_quotes":["ZKP là kỹ thuật mật mã cho phép một bên chứng minh"],
+"analysis":"Ghép từng cặp (ví dụ zk-SNARKs - Zcash) là dùng hiểu biết ngoài bài.","counter_argument":"Câu khẳng định hai giao thức 'đang được ứng dụng' trong ba nền tảng có tên, có thể đủ cho ít nhất một integrated_into.","doubt":"Q8: giao thức có phải Software không, và có được ghi quan hệ khi không rõ cặp?"},
+{"stt":58,"sha8":"378f9ae3","domain_relevant":false,"domain_rationale":"Bản đồ du lịch xanh; công nghệ AR, không nhắc AI.","ontology_relation_possible":true,"relation_rationale":"Một người được nêu là Chủ tịch công ty.","relations":[
+{"relation_id":"works_at","subject":"Hà Văn An","object":"Công ty Cổ phần A&B Eco Green","quote":"ông Hà Văn An, người sáng lập - Chủ tịch Công ty Cổ phần A&B Eco Green"}],
+"evidence_quotes":["GreenMap được giới chuyên gia đánh giá như một hệ sinh thái toàn diện"],
+"analysis":"Không câu nào nói công ty phát triển GreenMap; Eco Pass tích hợp vào GreenMap chỉ là ngụ ý.","counter_argument":"Eco Pass được kể như chức năng của GreenMap.","doubt":"Q10."},
+{"stt":59,"sha8":"dac1b9c3","domain_relevant":false,"domain_rationale":"Điều khoản dữ liệu của Zalo; không nhắc AI.","ontology_relation_possible":true,"relation_rationale":"Hai luật sư được nêu kèm tổ chức.","relations":[
+{"relation_id":"works_at","subject":"Trương Thanh Đức","object":"VIAC","quote":"luật sư Trương Thanh Đức - trọng tài viên VIAC"},
+{"relation_id":"works_at","subject":"Nguyễn Hùng Quân","object":"Đoàn luật sư TP.HCM","quote":"Luật sư Nguyễn Hùng Quân - Đoàn luật sư TP.HCM"}],
+"evidence_quotes":["Zalo phát đi thông báo cập nhật điều khoản sử dụng"],
+"analysis":"VNG 'quản lý vận hành' Zalo, không phải câu phát triển. VNG Limited nắm 47,9% vốn VNG.","counter_argument":"VNG Limited - VNG có thể là invested_in; VNG - Zalo có thể là developed_by.","doubt":"Q7 (cổ phần), Q10 (vận hành có phải phát triển)."},
+{"stt":60,"sha8":"e451d8bb","domain_relevant":false,"domain_rationale":"Quy định hàng không về sạc dự phòng; không liên quan AI.","ontology_relation_possible":false,"relation_rationale":"Chỉ có hãng hàng không; quan hệ thuộc tập đoàn không có trong ontology.","relations":[],
+"evidence_quotes":["cấm sử dụng pin sạc dự phòng trên máy bay kể từ ngày 26-1"],
+"analysis":"Người phát ngôn không nêu tên.","counter_argument":"Không có lý lẽ đáng kể.","doubt":""}
+]

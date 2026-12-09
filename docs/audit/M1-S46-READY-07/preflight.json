@@ -1,0 +1,7 @@
+{
+  "network_requests": 0,
+  "producer_executed": false,
+  "reason": "Previous stage was not independently validated PASS",
+  "scientific_status": "BLOCKED",
+  "technical_status": "BLOCKED"
+}

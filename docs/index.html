@@ -1,17 +1,758 @@
-<!doctype html>
-<html lang="vi">
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=reports/report.html">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Báo cáo M2 — Huấn luyện và Representation Drift</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 40px; color: #1b3044; }
-    a { color: #176b88; font-weight: bold; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-  </style>
-</head>
-<body>
-  <p>Đang chuyển hướng tới <a href="reports/report.html">Báo cáo M2 — Huấn luyện và representation drift</a>...</p>
-</body>
-</html>
+<!doctype html><html lang="vi"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kiểm chứng huấn luyện và độ trôi KG</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of numbered evidence steps; each step = claim, chart, how to read it */
+:root {
+  --bg: #f7f8f6; --surface: #fcfcfb; --fg: #0b0b0b; --fg-2: #52514e; --muted: #6f6d67;
+  --line: #e1e0d9; --axis: #c3c2b7; --accent: #2a78d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --neutral: #a3a29b;
+  --good: #006300; --warn-bg: #fff4dc; --warn-fg: #6b4a00; --bad: #b42323;
+  --font: "Be Vietnam Pro", system-ui, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121211; --surface: #1a1a19; --fg: #f0efec; --fg-2: #c3c2b7; --muted: #9a988f;
+  --line: #2c2c2a; --axis: #383835; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --neutral: #6c6b65;
+  --good: #0ca30c; --warn-bg: #3a2e12; --warn-fg: #f2d18a; --bad: #e66767; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121211; --surface: #1a1a19; --fg: #f0efec; --fg-2: #c3c2b7; --muted: #9a988f;
+  --line: #2c2c2a; --axis: #383835; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --neutral: #6c6b65;
+  --good: #0ca30c; --warn-bg: #3a2e12; --warn-fg: #f2d18a; --bad: #e66767; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--font); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.25; margin: 0 0 8px; text-wrap: balance; font-weight: 700; }
+h2 { font-size: 21px; margin: 0; text-wrap: balance; font-weight: 600; }
+h3 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--fg-2); font-size: 16px; }
+.meta { font: 12px var(--mono); color: var(--muted); margin-top: 10px; }
+.verdict { margin-top: 20px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.v { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.v b { display: block; font: 600 22px var(--mono); font-variant-numeric: tabular-nums; }
+.v span { color: var(--fg-2); font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 600 11px var(--font); letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; }
+.chip.ok { color: var(--good); } .chip.no { color: var(--bad); } .chip.mid { color: var(--warn-fg); } .chip.na { color: var(--muted); }
+section { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.step { font: 500 12px var(--mono); color: var(--accent); letter-spacing: .06em; }
+.grid2 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; display: grid; gap: 8px; }
+figcaption { font-size: 13px; color: var(--fg-2); }
+figcaption strong { color: var(--fg); }
+.chart { position: relative; height: 260px; }
+.note { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 10px 14px; font-size: 14px; max-width: 76ch; }
+ul.checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+ul.checks li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--fg-2); font-size: 12px; letter-spacing: .03em; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.q { font-style: italic; }
+.hidden-word { background: var(--line); border-radius: 4px; padding: 0 6px; font-family: var(--mono); font-size: 12px; }
+code { font: 12.5px var(--mono); }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+nav.toc { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13.5px; }
+nav.toc a { text-decoration: none; color: var(--fg-2); border-bottom: 1px solid var(--line); }
+nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+details.data { font-size: 12.5px; color: var(--fg-2); }
+details.data summary { cursor: pointer; color: var(--muted); width: fit-content; }
+details.data .tbl { margin-top: 6px; max-height: 260px; overflow: auto; }
+details.data table { font-size: 12px; }
+details.data td, details.data th { padding: 4px 10px; }
+.facts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.facts .v b { font-size: 18px; }
+#ket-luan .v b, #trang-thai .v b { font-family: var(--font); font-size: 17px; }
+.explain { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px 14px; }
+.explain > summary { cursor: pointer; font-weight: 600; padding: 10px 0 6px; list-style-position: outside; }
+.explain > summary span { font-weight: 400; color: var(--muted); font-size: 13px; }
+.explain h4 { font-size: 14.5px; margin: 18px 0 6px; }
+.explain p, .explain li { font-size: 14.5px; max-width: 74ch; }
+.explain p + p { margin-top: 8px; }
+.explain ul, .explain ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.explain .tbl { margin-top: 8px; }
+pre.formula { margin: 8px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font: 13px/1.6 var(--mono); overflow-x: auto; white-space: pre; }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-top: 18px; }
+.flow .st { flex: 1 1 180px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; display: grid; gap: 4px; }
+.flow .st b { font-size: 14px; }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 18px; }
+@media (max-width: 640px) { .flow .arrow { display: none; } }
+ol.next { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 76ch; }
+section { scroll-margin-top: 12px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Mô hình đã học tốt chưa, và phép đo độ trôi có nhìn thấy gì không?</h1>
+    <p class="lede">Đề tài dựng một đồ thị tri thức từ tin công nghệ trên VnExpress và Tuổi Trẻ: mỗi thực thể (công ty, người, sản phẩm) là một nút. Từ mỗi bài báo, máy trích ra các <b>mệnh đề</b> dạng (chủ thể, loại quan hệ, khách thể), ví dụ (Tim Cook, là CEO của, Apple). Mỗi mệnh đề còn hiệu lực ở một thời điểm thành một <b>cạnh</b> của đồ thị; mô hình học trên các cạnh này, mỗi cạnh còn gọi là một <b>bộ ba</b>. Trong trang, “quan hệ của một thực thể” là các cạnh nối vào nó, còn “loại quan hệ” là kiểu như “là CEO của”. Đồ thị được chụp lại ở 10 thời điểm, gọi là <b>lát cắt</b> (T01–T10); hai lát cắt liền nhau là một <b>chuyển tiếp</b>. Ở mỗi lát cắt, mô hình TransE-L2 (đo khoảng cách bằng độ dài Euclid, gọi là L2) học cho mỗi thực thể một vector. <b>Độ trôi</b> là mức vector của một thực thể dịch chuyển qua một chuyển tiếp; <b>nhiễu</b> là mức dịch chuyển khi chỉ học lại trên cùng dữ liệu với hạt giống ngẫu nhiên khác (13, 37, 101). <b>Bậc</b> của thực thể là số cạnh nối vào nó.</p>
+    <p class="lede"><b>Câu hỏi chính (giả thuyết H<sub>1</sub>):</b> khi vector của các thực thể nằm trên đường suy luận của một câu hỏi nhiều bước (chuỗi thực thể nối nhau bằng cạnh) trôi nhiều hơn mức nhiễu, mô hình có trả lời câu hỏi nhiều bước kém đi không? Hai câu hỏi phụ, chưa chạy: <b>H<sub>2</sub></b>, điểm thay đổi ra sao khi tính cả thực thể mới xuất hiện; <b>H<sub>3a</sub></b>, thêm thông tin đường đi có giúp trả lời tốt hơn không.</p>
+    <p class="lede"><b>Ký hiệu khác:</b> E là số vòng huấn luyện (300, 400 hoặc 500); v3.1 là bản dữ liệu cũ, v3.3 là bản đã sửa ngày, v4 là thiết kế dữ liệu mới.</p>
+    <p class="note"><b>Đây là kết quả thử trên dữ liệu phát triển, chưa phải kết quả chính thức.</b> Dữ liệu chính thức hiện còn bị chặn (Phần 7). Các nhãn “Đạt” bên dưới chỉ có nghĩa là đạt trong phạm vi lần chạy thử này.</p>
+    <div class="verdict">
+      <div class="v"><span class="chip ok">Đạt</span><b>10/10</b><span>lát cắt có mô hình đoán tốt hơn hẳn cách đoán theo tần suất</span></div>
+      <div class="v"><span class="chip ok">Đạt</span><b>31–35%</b><span>loss cuối so với loss vòng đầu, ở cả 30 lần huấn luyện. Tiêu chí dừng đặt trước ban đầu không đạt, nên số vòng được cố định là 400</span></div>
+      <div class="v"><span class="chip no">Không phân biệt được</span><b id="vRP"></b><span>thực thể bị coi là trôi khi đo độ trôi thật, so với khi đo “độ trôi giả” (hai lần học lại cùng dữ liệu, lẽ ra không có gì thay đổi). Nhóm bậc ≥ 3, E = 400; trên toàn bộ thực thể là 1,1% và 1,1%</span></div>
+      <div class="v"><span class="chip mid">Không kiểm định được</span><b>H<sub>1</sub></b><span>“độ trôi làm trả lời kém đi”: hệ số hồi quy đo ảnh hưởng này đổi dấu theo số vòng học, và không mức nào đủ chắc chắn</span></div>
+    </div>
+    <p class="meta">Nguồn: các tệp kết quả của lần chạy ngày 17/11/2026. Biểu đồ ở Phần 1–4 vẽ từ dữ liệu trích từ các tệp này, dưới mỗi biểu đồ có bảng số liệu. Chữ và bảng bổ sung, nhất là ở Phần 5–8, được chép tay từ tệp kết quả, báo cáo đầy đủ (PDF) và nhật ký tiến độ; không phải số nào cũng đã đối chiếu với tệp gốc.</p>
+    <p class="note">Cập nhật 25/11/2026: Phần 1–5 là kết quả lần chạy v3.3. Dự án đã chuyển sang thiết kế dữ liệu v4; các thí nghiệm sau đó ở <a href="#sau-v33">Phần 6</a>, trạng thái mới nhất và lộ trình ở <a href="#trang-thai">Phần 7</a>, toàn bộ lịch sử ở <a href="#nhat-ky">Phần 8</a>.</p>
+    <p class="meta" data-repo-only>Trong kho mã: <a href="../reports/report_latex_final/main.pdf">báo cáo LaTeX (PDF)</a> · <a href="reports/report.html">dashboard M2 lịch sử</a> · <a href="PROGRESS.md">docs/PROGRESS.md</a></p>
+    <nav class="toc" aria-label="Mục lục">
+      <a href="#du-lieu">1. Dữ liệu và trục thời gian</a><a href="#huan-luyen">2. Huấn luyện</a><a href="#do-troi">3. Đo độ trôi</a>
+      <a href="#cau-hoi">4. Câu hỏi đa bước và H<sub>1</sub></a><a href="#ket-luan">5. Kết luận và bước tiếp</a><a href="#sau-v33">6. Thí nghiệm sau v3.3</a><a href="#trang-thai">7. Trạng thái và lộ trình</a><a href="#nhat-ky">8. Nhật ký toàn dự án</a>
+    </nav>
+<!--EXPLAIN:flow--><div class="flow" aria-label="Mạch lập luận">
+  <div class="st"><b>1. Dữ liệu đúng ngày chưa?</b><span class="chip ok">Đạt</span></div><div class="arrow">→</div>
+  <div class="st"><b>2. Mô hình học tốt chưa?</b><span class="chip ok">Đạt</span></div><div class="arrow">→</div>
+  <div class="st"><b>3. Phép đo tách được độ trôi khỏi nhiễu?</b><span class="chip no">Phần lớn không</span></div><div class="arrow">→</div>
+  <div class="st"><b>4. Độ trôi làm suy luận kém đi?</b><span class="chip mid">Không kiểm định được</span></div>
+</div>
+<p class="lede" style="margin-top:10px">Bốn câu hỏi nối tiếp nhau: câu sau chỉ trả lời được khi câu trước đạt. Câu 3 trượt, nên câu 4 là “không kiểm định được”, chứ không phải “sai”.</p><!--/EXPLAIN-->
+  </header>
+
+  <section id="du-lieu">
+    <div class="step">PHẦN 1 · DỮ LIỆU VÀ TRỤC THỜI GIAN</div>
+    <h2>Sau khi sửa ngày, 10 lát cắt trải đều 16 tháng thay vì dồn 3 lát cắt cuối vào chưa tới một ngày</h2>
+    <div class="grid2">
+      <figure>
+        <div class="chart"><canvas id="cDur" aria-label="Độ dài lát cắt trước và sau khi sửa"></canvas></div>
+        <figcaption><strong>Độ dài mỗi lát cắt (ngày).</strong> Bản v3.1 lấy ngày máy tải trang làm ngày “biết được tin” cho 952/1.803 mệnh đề, nên T08–T10 chỉ dài 0,33; 0,01 và 0,01 ngày. Bản v3.3 dùng ngày lưu trữ Wayback, nếu không có thì ngày đăng do tòa soạn công bố. Mỗi lát cắt giờ dài 37–86 ngày.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart"><canvas id="cGrow" aria-label="Kích thước đồ thị theo lát cắt"></canvas></div>
+        <figcaption><strong>Đồ thị lớn dần theo thời gian.</strong> Từ 151 thực thể và 113 cạnh (T01) lên 1.286 thực thể và 1.098 cạnh (T10). Số cạnh luôn ít hơn số thực thể, nghĩa là đồ thị rất thưa: ở T10 mỗi thực thể trung bình chỉ có khoảng 1,7 cạnh. Đây là gốc rễ của vấn đề nhiễu ở Phần 3.</figcaption>
+      </figure>
+    </div>
+    <div class="facts" id="dataFacts"></div>
+  
+  
+<!--EXPLAIN:du-lieu--><details class="explain" open><summary>Giải thích chi tiết <span>vì sao ngày tháng quan trọng, sửa thế nào, kiểm tra ra sao</span></summary>
+<h4>Vì sao ngày tháng quan trọng</h4>
+<p>Đề tài đo xem đồ thị “biết” gì tại mỗi thời điểm: lát cắt T05 chỉ được chứa tin đã công bố <em>trước</em> mốc chốt của T05. Gán sai ngày thì tin tháng 3/2025 có thể rơi vào T10. Khi đó T10 đột nhiên có thêm nhiều tin cũ, và phép đo thấy “độ trôi” lớn dù thực tế không có gì xảy ra. Đó là chuyện đã xảy ra ở bản v3.1.</p>
+<h4>Ba loại thời gian, bắt buộc tách riêng</h4>
+<div class="tbl"><table><thead><tr><th>Loại</th><th>Ví dụ</th><th>Dùng để</th></tr></thead><tbody>
+<tr><td>Thời gian sự kiện xảy ra thật</td><td>“Apple hợp tác Google từ 01/2025”</td><td>mô tả thế giới</td></tr>
+<tr><td><b>Thời gian bằng chứng được công bố</b></td><td>bài báo đăng 15/01/2025</td><td><b>dựng lát cắt</b></td></tr>
+<tr><td>Thời gian máy tải trang</td><td>máy thu thập chạy 07/09/2026</td><td>chỉ để quản lý kỹ thuật</td></tr>
+</tbody></table></div>
+<p style="margin-top:8px">Bản v3.1 nhầm loại thứ ba thành loại thứ hai cho 952/1.803 mệnh đề. Mọi bài tải ngày 06–07/09/2026 bị coi là “biết tin” vào ngày đó, nên 3 lát cắt cuối chỉ dài vài giờ.</p>
+<h4>Cách sửa: hai nguồn ngày, ưu tiên nguồn chắc hơn</h4>
+<ol>
+<li><b>Wayback (880 mệnh đề):</b> Internet Archive lưu bản chụp trang tại một thời điểm. Có bản chụp ngày X thì chắc chắn bài đã công khai muộn nhất vào ngày X. Đây là bằng chứng độc lập với tòa soạn.</li>
+<li><b>Ngày đăng do tòa soạn ghi trong trang (871 mệnh đề):</b> thẻ ngày đăng ghi trong mã trang. Kém chắc hơn một chút vì tòa soạn có thể sửa, nhưng vẫn là ngày công bố.</li>
+<li><b>Không có cả hai:</b> đưa vào cách ly (2,9%), không đoán ngày.</li>
+</ol>
+<h4>Kiểm tra độc lập “8,0 ngày”</h4>
+<p>VnExpress đánh mã số bài tăng dần theo thời gian. Lấy 480 bài làm mẫu để học cách đổi mã số thành ngày, rồi với 466 bài khác dùng mã số để <em>đoán</em> ngày và so với ngày đã gán. Kết quả lệch trung vị 8,0 ngày, dưới ngưỡng 15 ngày đặt trước. Hai cách xác định ngày hoàn toàn khác nhau cho kết quả gần nhau, nên ngày gán là đáng tin.</p>
+</details><!--/EXPLAIN-->
+  </section>
+
+  <section id="huan-luyen">
+    <div class="step">PHẦN 2 · HUẤN LUYỆN</div>
+    <h2>Loss giảm rồi gần phẳng; chất lượng trên dữ liệu giữ lại bão hòa từ khoảng 200 vòng</h2>
+    <div class="grid2">
+      <figure>
+        <div class="chart"><canvas id="cLoss" aria-label="Đường loss theo vòng huấn luyện"></canvas></div>
+        <figcaption><strong>Loss theo vòng (trung bình 3 hạt giống).</strong> Hàm mất mát xếp hạng có biên γ = 2. Lúc đầu vector ngẫu nhiên nên bộ ba đúng và sai cách đều nhau, loss ≈ 2. Sau 400 vòng loss còn ≈ 0,62–0,69 và gần như nằm ngang. Rê chuột để xem khoảng chênh giữa 3 hạt giống.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart"><canvas id="cVal" aria-label="MRR trên dữ liệu giữ lại theo vòng"></canvas></div>
+        <figcaption><strong>MRR trên bộ ba giữ lại (không dùng để học).</strong> Mô hình được chấm điểm trên các quan hệ đã giấu đi. Điểm tăng nhanh đến khoảng 150 vòng và gần như đứng yên từ khoảng 200 vòng (T05: 0,384 → 0,394 → 0,387 ở 200, 300, 400 vòng). 400 vòng nằm trong vùng bão hòa, nên học thêm không giúp và cũng không làm điểm tụt (chưa thấy học thuộc lòng).</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <div class="chart" style="height:280px"><canvas id="cQual" aria-label="MRR mô hình so với mốc theo lát cắt"></canvas></div>
+      <figcaption><strong>Chất lượng ở từng lát cắt (400 vòng).</strong> Cột là MRR của mô hình trên bộ ba giữ lại. Hai đường là mốc so sánh: đoán theo tần suất và đoán ngẫu nhiên. Ở cả 10 lát cắt, cận dưới khoảng tin cậy 95% của mô hình vẫn cao hơn mốc tần suất.</figcaption>
+    </figure>
+    <div class="grid2">
+      <figure>
+        <div class="chart" style="height:320px"><canvas id="cGrid" aria-label="So sánh 12 cấu hình"></canvas></div>
+        <figcaption><strong>Chọn cấu hình bằng cách thử 12 tổ hợp</strong> (số chiều d, tốc độ học lr, biên γ) trên hai lát cắt T05 và T10, với hai hạt giống 13 và 37. Hạt giống 101 được giữ riêng, không dùng khi chọn. Điểm là MRR tốt nhất trên bộ ba giữ lại. Biên γ = 2,0 tốt rõ rệt; d = 64, lr = 0,01 đứng đầu (thanh tô màu). Quy tắc chọn được <b>đặt trước</b>, tức viết ra trước khi xem kết quả để không chọn theo kết quả; trang dùng một cách gọi này cho mọi quy tắc như vậy.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart" style="height:320px"><canvas id="cFinal" aria-label="Loss cuối của 30 lần huấn luyện"></canvas></div>
+        <figcaption><strong>Loss cuối của đủ 30 lần huấn luyện</strong> (10 lát cắt × 3 hạt giống, 400 vòng). Ba hạt giống cho loss gần như trùng nhau ở mọi lát cắt (chênh nhau ≤ 0,04). Loss tăng nhẹ theo lát cắt vì đồ thị lớn hơn, khó khớp hơn. Dấu × là lần chưa đạt tiêu chí “phẳng” chặt (6/30).</figcaption>
+      </figure>
+    </div>
+    <h3>Con đường tới mức cố định 400 vòng</h3>
+<p>Quy tắc chọn số vòng đặt trước ban đầu không đạt. Mức 400 vòng là phương án người phụ trách duyệt sau khi các cách khác đều thất bại.</p>
+<div class="tbl"><table><thead><tr><th>Bước</th><th>Đã thử</th><th>Kết cục</th></tr></thead><tbody>
+<tr><td>1</td><td>Dò cấu hình</td><td>Chọn d = 64, lr = 0,01, γ = 2,0; MRR lọc 0,3495.</td></tr>
+<tr><td>2</td><td>Tiêu chí hội tụ đặt trước lần đầu</td><td>Không đạt. Tiêu chí có hai lỗi thiết kế: đòi loss giảm 75%, trong khi với γ = 2,0 loss chỉ giảm được khoảng 65–69%; và dung sai “phẳng” 0,002 nhỏ hơn dao động tự nhiên của SGD.</td></tr>
+<tr><td>3</td><td>Tiêu chí sửa lại (có ghi rõ là sửa sau khi đã xem kết quả)</td><td>Vẫn không đạt: ở 400 vòng, 8/9 lần học dùng để thử tiêu chí đạt.</td></tr>
+<tr><td>4</td><td>Ba phương án dự phòng, đặt trước khi chạy</td><td>Cả ba không chọn được số vòng. Phương án dùng Adam theo lô nhỏ còn kém SGD: MRR 0,330 so với 0,3495. Theo quy tắc đặt trước, dừng tìm số vòng ở đây.</td></tr>
+<tr><td>5</td><td>Phương án người phụ trách duyệt: cố định E = 400, kiểm lại kết quả ở E = 300 và 500</td><td>Huấn luyện đạt 3 điều kiện bắt buộc: chất lượng 10/10, ổn định, tái lập.</td></tr>
+</tbody></table></div>
+    <h3>Năm kiểm tra để chắc rằng mô hình đã học tốt</h3>
+    <ul class="checks">
+      <li><span class="chip ok">Đạt</span><span><b>Loss giảm và dừng lại:</b> loss cuối bằng 31–35% loss vòng đầu ở cả 30/30 lần huấn luyện (10 lát cắt × 3 hạt giống). Theo tiêu chí “phẳng” chặt, 24/30 lần đạt; 6 lần còn dao động nhẹ vì SGD cập nhật sau từng bộ ba. Tiêu chí này được đặt trước là chỉ để tham khảo, không dùng làm điều kiện bắt buộc.</span></li>
+      <li><span class="chip ok">Đạt</span><span><b>Học được điều tổng quát, không học thuộc:</b> MRR trên bộ ba giữ lại tăng rồi đứng yên, không tụt ở 300–400 vòng.</span></li>
+      <li><span class="chip ok">Đạt</span><span><b>Hơn cách đoán đơn giản:</b> 10/10 lát cắt vượt mốc tần suất (biểu đồ trên).</span></li>
+      <li><span class="chip ok">Đạt</span><span><b>Chạy lại ra đúng kết quả:</b> hai lần huấn luyện cùng đầu vào cho mã băm SHA-256 giống hệt.</span></li>
+      <li><span class="chip ok">Đạt</span><span><b>Ổn định giữa các hạt giống:</b> độ lệch giữa 3 lần học thấp hơn hẳn mốc ngẫu nhiên ở mọi nhóm bậc có đủ thực thể.</span></li>
+    </ul>
+    <p class="note">Đường loss đầy đủ được lưu ở lần dò cấu hình (cùng cấu hình d = 64, lr = 0,01, γ = 2,0, cùng hạt giống). Lần huấn luyện chính thức chỉ lưu loss vòng đầu, loss cuối và trung bình đoạn cuối. Loss vòng đầu của hai lần trùng nhau đến từng chữ số, nên đường cong là cùng một quá trình. Lần sau nên lưu nguyên đường loss cho cả 30 lần huấn luyện.</p>
+  
+  
+<!--EXPLAIN:huan-luyen--><details class="explain" open><summary>Giải thích chi tiết <span>TransE học gì, loss và MRR tính thế nào, vì sao tin được</span></summary>
+<h4>TransE học cái gì</h4>
+<p>Mỗi thực thể là một điểm trong không gian 64 chiều; mỗi loại quan hệ là một mũi tên. Mô hình muốn <b>vị trí(chủ thể) + mũi tên(quan hệ) ≈ vị trí(khách thể)</b>. Ví dụ với quan hệ (Tim Cook, is_CEO_of, Apple): điểm “Tim Cook” cộng mũi tên “is_CEO_of” phải rơi gần điểm “Apple”.</p>
+<h4>Loss: vì sao bắt đầu ở 2 và dừng ở khoảng 0,6</h4>
+<p>Mỗi lần học, mô hình lấy một bộ ba <b>đúng</b>, ví dụ (Tim Cook, is_CEO_of, Apple), và một bộ ba <b>sai</b> tạo bằng cách thay ngẫu nhiên một đầu, ví dụ (Tim Cook, is_CEO_of, Samsung):</p>
+<pre class="formula">loss = max(0,  γ + khoảng_cách(đúng) − khoảng_cách(sai))      với γ = 2</pre>
+<ul>
+<li><b>Lúc đầu</b> vector ngẫu nhiên nên khoảng_cách(đúng) ≈ khoảng_cách(sai), loss ≈ γ = <b>2</b>. Ba đường loss đều xuất phát ở 1,993–2,006; đây cũng là một kiểm tra rằng mã chạy đúng.</li>
+<li><b>Cuối cùng</b> loss còn 0,62–0,69 chứ không về 0. Luôn có những bộ ba sai “khó” (thực thể thay thế rất giống thực thể đúng), và với đồ thị thưa, mô hình không thể đẩy mọi bộ ba sai ra xa đủ γ. Điều này bình thường.</li>
+<li><b>“Phẳng”</b> nghĩa là loss trung bình đoạn cuối gần như không đổi: học thêm không giảm nữa.</li>
+</ul>
+<p style="margin-top:8px">Loss chỉ cho biết mô hình khớp dữ liệu học đến đâu; mô hình học thuộc lòng (overfitting) cũng có loss thấp. Vì vậy cần thêm thước đo trên dữ liệu <b>không được học</b>: MRR.</p>
+<h4>MRR tính thế nào</h4>
+<ol>
+<li>Giấu đi một quan hệ có thật, ví dụ (Tim Cook, is_CEO_of, <b>?</b>).</li>
+<li>Tính vị trí “Tim Cook + is_CEO_of”, rồi xếp hạng <b>mọi</b> thực thể (từ 151 đến 1.286 tùy lát cắt) theo khoảng cách tới vị trí đó.</li>
+<li>Apple đứng hạng 3 thì RR = 1/3 ≈ 0,33. Hạng 1 cho RR = 1, hạng 10 cho RR = 0,1.</li>
+<li>MRR là trung bình RR trên mọi quan hệ bị giấu. “Lọc” nghĩa là thực thể khác cũng đúng thật thì không bị tính là đứng trên đáp án.</li>
+</ol>
+<div class="tbl"><table><thead><tr><th></th><th>MRR ở 10 lát cắt</th></tr></thead><tbody>
+<tr><td>Đoán ngẫu nhiên</td><td class="num">0,006–0,037</td></tr>
+<tr><td>Đoán theo tần suất (luôn chọn thực thể phổ biến nhất)</td><td class="num">0,09–0,13</td></tr>
+<tr><td><b>Mô hình</b></td><td class="num"><b>0,31–0,44</b></td></tr>
+</tbody></table></div>
+<p style="margin-top:8px">MRR càng cao càng tốt, nhưng từ MRR không suy ra được đáp án thường đứng hạng mấy: vài câu đúng ở hạng 1 đã đủ kéo trung bình lên.</p>
+<h4>Chọn cấu hình: ba chi tiết chống “chọn cho đẹp”</h4>
+<ul>
+<li><b>Hạt giống 101 không dùng để chọn:</b> nó là bài kiểm tra độc lập rằng cấu hình đã chọn vẫn tốt với hạt giống chưa dùng.</li>
+<li><b>Quy tắc hòa đặt trước:</b> chênh dưới 0,005 thì chọn d nhỏ hơn, rồi lr nhỏ hơn. d = 64, lr = 0,05 được 0,348, chỉ kém 0,002 nên hòa; hai cấu hình cùng d, áp quy tắc thì chọn lr = 0,01.</li>
+<li><b>Không dùng bất kỳ kết quả độ trôi hay câu hỏi nào khi chọn</b> (kết quả phía sau không được ảnh hưởng quyết định phía trước).</li>
+</ul>
+<h4>“Chạy lại cho mã băm giống hệt”</h4>
+<p>Huấn luyện hai lần cùng đầu vào và cùng hạt giống, rồi tính SHA-256 (dấu vân tay số) của tệp kết quả. Hai dấu vân tay trùng nhau (<code>e2e630ce…</code>), tức kết quả giống nhau <b>từng bit</b>: ai chạy lại cũng ra đúng con số trong báo cáo.</p>
+</details><!--/EXPLAIN-->
+  </section>
+
+  <section id="do-troi">
+    <div class="step">PHẦN 3 · ĐO ĐỘ TRÔI</div>
+    <h2>Với hầu hết thực thể, nhiễu do học lại lớn ngang hoặc lớn hơn độ trôi</h2>
+    <p>Cách đo: học lại mỗi lát cắt 3 lần (3 hạt giống). Trước khi so, xoay các không gian vector về cùng hệ trục bằng phép Procrustes (tìm phép xoay khớp nhất trên một nhóm thực thể dùng làm điểm neo), dùng cách làm chéo 5 phần (mỗi thực thể được đo bằng phép xoay tìm từ các thực thể khác). Nhiễu là độ lệch giữa các lần học lại trên <em>cùng</em> dữ liệu. Độ trôi là độ lệch giữa hai lát cắt liên tiếp. Phần vượt nhiễu <b>r</b> = độ trôi − trung vị nhiễu của nhóm cùng bậc. <b>SED<sup>+</sup></b> (điểm vượt nhiễu) = phần dương của r, chia cho độ phân tán của nhiễu; SED<sup>+</sup> ≥ 2 được coi là “phát hiện” (đôi chỗ gọi là “bị gắn cờ”). Mỗi <b>lượt đo</b> là một thực thể tại một chuyển tiếp.</p>
+    <div class="grid2">
+      <figure>
+        <div class="chart"><canvas id="cStab" aria-label="Nhiễu theo lát cắt"></canvas></div>
+        <figcaption><strong>Nhiễu do học lại theo lát cắt (trung vị khoảng cách sau căn chỉnh).</strong> Mốc 1,0 là khoảng cách của hai vector hoàn toàn ngẫu nhiên. Thực thể bậc 1–2 có nhiễu tăng lên khoảng 0,5, tức nửa đường tới ngẫu nhiên. Nhóm bậc 3–5 ổn định hơn (0,17–0,33). Nhóm bậc ≥ 6 chỉ đủ 10 thực thể để đo ở 2 lát cắt.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart"><canvas id="cByT" aria-label="Tỷ lệ phát hiện theo chuyển tiếp"></canvas></div>
+        <figcaption><strong>Tỷ lệ thực thể có SED<sup>+</sup> ≥ 2 ở từng chuyển tiếp (E = 400).</strong> Hai chuyển tiếp đầu (đồ thị còn nhỏ) có 6–8%. Từ T03 trở đi tỷ lệ chỉ quanh 0–1%. Ở mọi chuyển tiếp, tỷ lệ độ trôi vượt nhiễu (r &gt; 0) đều quanh 50% (rê chuột vào cột để xem).</figcaption>
+      </figure>
+    </div>
+    <div class="facts" id="alignFacts"></div>
+    <div class="grid2">
+      <figure>
+        <div class="chart"><canvas id="cDeg" aria-label="Độ trôi và nhiễu theo bậc"></canvas></div>
+        <figcaption><strong>Độ trôi giữa hai lát cắt so với mức nhiễu (trung vị, E = 400).</strong> Nhiễu là độ lệch giữa các lần học lại trên cùng dữ liệu. Thực thể bậc 1–2 (ít quan hệ) dịch chuyển nhiều nhất, nhưng nhiễu của chúng cũng lớn như vậy, nên không tách được phần thay đổi thật. Nhóm bậc ≥ 6 quá ít thực thể nên dùng chung mức nhiễu tham chiếu với nhóm 3–5 (0,227); biểu đồ nhiễu theo lát cắt ở trên tính riêng nên ra 0,12–0,15.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart"><canvas id="cHist" aria-label="Phân bố phần vượt nhiễu r"></canvas></div>
+        <figcaption><strong>Phần vượt nhiễu r = độ trôi − trung vị nhiễu của nhóm, cho 6.040 lượt đo.</strong> Số lượt vượt nhiễu và không vượt gần bằng nhau: <span id="posShare"></span> lượt đo có r &gt; 0, gần như tung đồng xu. Nhưng hình dạng <em>không</em> đối xứng: có 965 lượt r &lt; −0,35 và chỉ 396 lượt r &gt; 0,35, còn ở gần 0 phía dương nhiều lượt hơn.</figcaption>
+      </figure>
+    </div>
+    <div class="grid2">
+      <figure>
+        <div class="chart"><canvas id="cRP" aria-label="Độ trôi thật và giả"></canvas></div>
+        <figcaption><strong>Phép thử đối chứng âm (nhóm bậc ≥ 3).</strong> “Độ trôi giả” được tạo ra khi không có gì thay đổi. Tỷ lệ thực thể bị gắn cờ SED<sup>+</sup> ≥ 2 với độ trôi thật gần bằng với độ trôi giả, ở cả ba mức vòng học. Phần lớn những gì bị gắn cờ có thể chỉ là nhiễu.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart"><canvas id="cPC" aria-label="Đối chứng dương"></canvas></div>
+        <figcaption><strong>Phép thử đối chứng dương (nhóm bậc ≥ 3).</strong> Cố ý viết lại 25%, 50% hoặc 100% quan hệ của một số thực thể, rồi xem phép đo nhận ra bao nhiêu (đường liền), và báo động nhầm bao nhiêu trên thực thể không bị đụng tới (đường đứt). Chỉ thay đổi rất lớn mới được nhận ra chắc chắn, và báo động nhầm tăng lên khi học lâu hơn.</figcaption>
+      </figure>
+    </div>
+    <h3>Đối chứng trên toàn bộ thực thể: cơ sở đầu tiên để xếp H<sub>1</sub> là không kiểm định được</h3>
+<p>Hai biểu đồ đối chứng ở trên chỉ tính nhóm bậc ≥ 3, khoảng 10% thực thể. Phép thử đăng ký đầu tiên chạy trên <b>toàn bộ</b> thực thể, và ở đó phép đo không đạt.</p>
+<h4>Đối chứng âm (6.040 lượt đo; 5.889 ở E = 500)</h4>
+<div class="tbl"><table><thead><tr><th>E</th><th>Độ trôi thật: r &gt; 0</th><th>Độ trôi thật: SED<sup>+</sup> ≥ 2</th><th>Đối chứng âm: r &gt; 0</th><th>Đối chứng âm: SED<sup>+</sup> ≥ 2</th></tr></thead><tbody>
+<tr><td>300</td><td>50,3%</td><td>0,8%</td><td>51,7%</td><td>1,0%</td></tr>
+<tr><td>400</td><td>50,9%</td><td>1,1%</td><td>51,8%</td><td>1,1%</td></tr>
+<tr><td>500</td><td>50,9%</td><td>1,5%</td><td>51,7%</td><td>1,4%</td></tr>
+</tbody></table></div>
+<h4>Đối chứng dương ở E = 400: cố ý thay quan hệ rồi xem phép đo có nhận ra không</h4>
+<p class="note">Bảng này và biểu đồ đối chứng dương phía trên là <b>hai phép thử khác nhau</b>, không so trực tiếp được. Bảng: thay quan hệ của 10% thực thể trên toàn đồ thị, ở 2 chuyển tiếp. Biểu đồ: thay 25% thực thể trong riêng nhóm bậc ≥ 3, ở 7 chuyển tiếp, mức nhiễu tính riêng cho nhóm. Vì vậy cột “bậc ≥ 3” của bảng khác con số trên biểu đồ.</p>
+<div class="tbl"><table><thead><tr><th>Chuyển tiếp, mức thay</th><th>Số thực thể bị thay</th><th>Độ nhạy chung</th><th>Báo nhầm</th><th>Độ nhạy bậc &lt; 3</th><th>Độ nhạy bậc ≥ 3</th></tr></thead><tbody>
+<tr><td>T05→T06, 50%</td><td>70</td><td>8,6%</td><td>0,2%</td><td>1,6%</td><td>71,4%</td></tr>
+<tr><td>T05→T06, 100%</td><td>70</td><td><b>10,0%</b></td><td>0,4%</td><td>0,0%</td><td>100,0%</td></tr>
+<tr><td>T09→T10, 50%</td><td>117</td><td>8,5%</td><td>1,3%</td><td>4,9%</td><td>35,7%</td></tr>
+<tr><td>T09→T10, 100%</td><td>117</td><td><b>12,8%</b></td><td>0,6%</td><td>1,9%</td><td>92,9%</td></tr>
+</tbody></table></div>
+<p class="note">Tiêu chí đặt trước cho toàn bộ thực thể là nhận ra ít nhất 50% khi thay toàn bộ quan hệ. Kết quả chỉ 10,0–12,8%, và quy tắc phát hiện trượt ở cả E = 300, 400, 500. Theo quy tắc đặt trước, H<sub>1</sub> trên toàn bộ thực thể là <b>không kiểm định được</b>. Phân tích riêng nhóm bậc ≥ 3 được duyệt và đặt quy tắc <em>sau</em> khi đã thấy kết quả này. Số liệu lấy từ tệp kết quả đo độ trôi và bảng của báo cáo đầy đủ (PDF).</p>
+<!--EXPLAIN:do-troi--><details class="explain" open><summary>Giải thích chi tiết <span>Procrustes, cách tính SED⁺ với ví dụ thật, hai phép đối chứng</span></summary>
+<h4>Vì sao không so vector trực tiếp được</h4>
+<p>TransE chỉ quan tâm khoảng cách <em>tương đối</em> giữa các điểm. Xoay cả không gian 30° thì mọi khoảng cách giữ nguyên, mô hình tốt y như cũ. Vì vậy mỗi lần học, cả không gian có thể bị “xoay” theo một hướng ngẫu nhiên khác, và so thẳng “Apple ở T05” với “Apple ở T06” sẽ thấy khác rất nhiều dù Apple không đổi gì.</p>
+<h4>Procrustes: xoay về cùng hệ trục</h4>
+<p>Ví dụ trực quan: hai tấm bản đồ cùng một thành phố, một tấm bị xoay nghiêng. Chọn vài địa danh có trên cả hai tấm, gọi là <b>điểm neo</b>, rồi xoay tấm thứ hai cho các điểm neo khớp nhất. Procrustes làm đúng việc này bằng toán: tìm phép xoay Q làm tổng sai lệch của các điểm neo nhỏ nhất.</p>
+<p><b>Vì sao “chéo 5 phần”:</b> nếu dùng chính thực thể X để tìm phép xoay rồi đo X, thì X tất nhiên khớp tốt và độ trôi bị đánh giá thấp. Cách làm đúng là chia thực thể thành 5 nhóm và đo mỗi nhóm bằng phép xoay tìm từ 4 nhóm còn lại, để mỗi thực thể được đo bằng phép xoay <b>không có nó</b>.</p>
+<ul>
+<li><b>Tỷ lệ hạng ≥ 0,90:</b> có đủ điểm neo trải đều mọi hướng; nếu chúng nằm gần trên một mặt phẳng, phép xoay quanh trục còn lại không xác định được.</li>
+<li><b>Sai số trực giao ≤ 10⁻⁶:</b> phép biến đổi đúng là phép xoay thuần, không co giãn méo hình.</li>
+<li><b>Chênh lệch giữ lại − khớp ≤ 0,65:</b> thực thể không dùng để xoay không lệch nhiều hơn hẳn thực thể dùng để xoay (thực tế chỉ 0,085).</li>
+</ul>
+<h4>Khoảng cách và nhiễu đo thế nào</h4>
+<p>Khoảng cách là <b>1 − cosine</b> của góc giữa hai vector sau khi dịch tâm. <b>0</b> nghĩa là cùng hướng, không đổi; <b>1</b> nghĩa là vuông góc. Hai vector ngẫu nhiên trong 64 chiều gần như luôn vuông góc, nên 1,0 là mốc “hoàn toàn ngẫu nhiên”.</p>
+<p><b>Nhiễu:</b> lấy <b>cùng một lát cắt</b>, so 3 lần học với 3 hạt giống theo từng cặp (13–37, 13–101, 37–101). Dữ liệu không đổi, nên mọi khoảng cách ở đây <b>chỉ là nhiễu</b>. Làm cho cả hai lát cắt của một chuyển tiếp thì được 6 giá trị. Nhiễu được tính theo nhóm bậc, và bỏ chính thực thể đang xét ra khi tính mức tham chiếu.</p>
+<h4>Công thức SED⁺</h4>
+<pre class="formula">r     = độ_trôi − trung_vị(nhiễu của nhóm)               (phần vượt nhiễu)
+SED⁺  = max(0, r) / (1,4826 × MAD(nhiễu) + 0,0001)</pre>
+<p style="margin-top:8px"><b>MAD</b> là độ lệch tuyệt đối trung vị, cho biết nhiễu “dao động bao nhiêu”. <b>1,4826 × MAD</b> xấp xỉ độ lệch chuẩn nhưng không bị vài giá trị cực đoan kéo lệch. <b>SED⁺ = 2</b> đọc là “vượt nhiễu khoảng 2 lần độ dao động bình thường của nhiễu”.</p>
+<div class="grid2" style="margin-top:8px">
+<div class="tbl"><table><thead><tr><th colspan="2">Ví dụ 1: Microsoft Copilot, T08→T09 (4 quan hệ)</th></tr></thead><tbody>
+<tr><td>Độ trôi</td><td class="num">0,685</td></tr><tr><td>Trung vị nhiễu của nhóm</td><td class="num">0,243</td></tr>
+<tr><td>r = 0,685 − 0,243</td><td class="num"><b>0,442</b></td></tr><tr><td>1,4826 × 0,129 + 0,0001</td><td class="num">0,192</td></tr>
+<tr><td>SED⁺ = 0,442 / 0,192</td><td class="num"><b>2,31 → gắn cờ</b></td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th colspan="2">Ví dụ 2: MedCapNet, T01→T02 (1 quan hệ)</th></tr></thead><tbody>
+<tr><td>Độ trôi</td><td class="num">0,090</td></tr><tr><td>Trung vị nhiễu của nhóm</td><td class="num">0,200</td></tr>
+<tr><td>r = 0,090 − 0,200</td><td class="num"><b>−0,110</b></td></tr><tr><td>Dịch chuyển ít hơn mức nhiễu bình thường</td><td class="num"></td></tr>
+<tr><td>SED⁺ = max(0, −0,110) / …</td><td class="num"><b>0 → không gắn cờ</b></td></tr></tbody></table></div>
+</div>
+<h4>Vì sao thực thể ít quan hệ lại nhiễu đến vậy</h4>
+<p>Hình dung mỗi quan hệ là <b>một sợi dây</b> buộc vị trí thực thể vào thực thể khác. Có 1 sợi dây thì thực thể chỉ bị giữ khoảng cách tới một điểm và tự do xoay quanh điểm đó theo vô số hướng; mỗi lần học lại nó dừng ở một hướng khác, nên nhiễu lớn (≈ 0,5). Có nhiều sợi dây kéo từ nhiều phía thì vị trí bị “khóa” chặt, nhiễu nhỏ (≈ 0,2). Vì 90% thực thể chỉ có 1–2 sợi dây, phần lớn vị trí là ngẫu nhiên; muốn thấy thay đổi thật thì thay đổi đó phải lớn hơn mức ngẫu nhiên này.</p>
+<h4>Đối chứng âm: kiểm tra “báo động giả”</h4>
+<p>Thay độ trôi giữa hai lát cắt bằng độ lệch giữa hai lần học lại cùng lát cắt. Đây là độ trôi giả, vì chắc chắn không có gì thay đổi; sau đó chạy y hệt công thức SED⁺. Kết quả (6,2% thật so với 5,8% giả ở E = 400) giống một máy dò kim loại kêu 6,2% số lần khi có người mang kim loại qua và 5,8% khi không ai đi qua: gần như mọi tiếng kêu là kêu nhầm.</p>
+<h4>Đối chứng dương: kiểm tra “độ nhạy”</h4>
+<p>Cố ý viết lại 25%, 50% hoặc 100% quan hệ của một số thực thể, học lại, rồi đếm <b>độ nhạy</b> (thực thể bị viết lại có bị gắn cờ không) và <b>tỷ lệ báo nhầm</b> (thực thể không bị đụng tới có bị gắn cờ không). Đọc theo mức viết lại: thay đổi càng lớn càng dễ nhận ra, nhưng chỉ thay <em>toàn bộ</em> mới chắc chắn. Đọc theo số vòng học: học lâu hơn thì nhạy hơn nhưng báo nhầm cũng tăng. Với nhóm bậc ≥ 3, quy tắc riêng là “nhạy ≥ 80% và báo nhầm ≤ 10%”, đặt trước khi chạy nhóm này nhưng sau khi đã thấy kết quả trên toàn bộ thực thể; quy tắc yêu cầu đạt ở cả 3 mức vòng học. Tính ở mức viết lại 100%, E = 300 và 400 đạt, còn E = 500 trượt vì báo nhầm 17%, nên cả quy tắc không đạt. Trong thực tế, một thực thể hiếm khi bị thay toàn bộ quan hệ giữa hai lát cắt; thường chỉ thêm 1–2 quan hệ, đúng vùng mà phép đo gần như không nhìn thấy.</p>
+<p style="margin-top:8px"><b>Gộp hai phép thử:</b> phép đo có thể nhận ra thay đổi rất lớn, nhưng độ trôi đo trên dữ liệu thật không khác độ trôi giả. Nếu có thay đổi thật thì nó nhỏ hơn ngưỡng phép đo nhìn thấy. Các tỷ lệ 6,2% và 5,8% là của nhóm bậc ≥ 3; trên toàn bộ thực thể cả hai đều là 1,1% vì khác tập thực thể và mức tham chiếu nhiễu.</p>
+</details><!--/EXPLAIN-->
+  </section>
+
+  <section id="cau-hoi">
+    <div class="step">PHẦN 4 · CÂU HỎI ĐA BƯỚC VÀ GIẢ THUYẾT H<sub>1</sub></div>
+    <h2>Bộ câu hỏi ẩn mắt xích: mô hình hiếm khi đưa đúng đáp án lên đầu</h2>
+    <p><b>Giả thuyết H<sub>1</sub>:</b> ở chuyển tiếp nào các thực thể trên đường đi của một câu hỏi trôi nhiều hơn mức nhiễu, thì điểm RR của câu đó thấp hơn. Để kiểm tra, cần một bộ câu hỏi lặp lại qua nhiều lát cắt. Mỗi <b>dòng</b> là một câu hỏi tại một chuyển tiếp. Trong 590 dòng, 404 dòng (127 câu hỏi) được dùng cho H<sub>1</sub>: mỗi thực thể xuất phát lấy tối đa 3 câu cho mỗi số bước, và câu hỏi phải xuất hiện ở ít nhất hai chuyển tiếp.</p>
+    <p class="note"><b>H<sub>1</sub> ở đây chỉ được kiểm trên phần dày của đồ thị.</b> Một câu hỏi được dùng khi thực thể xuất phát, mọi mắt xích và đáp án đều có <b>bậc ≥ 3</b>. SED<sup>+</sup> trong phần này cũng chỉ lấy mức nhiễu từ các thực thể bậc ≥ 3. Kết quả không nói gì về khoảng 90% thực thể có 1–2 quan hệ. Hướng phân tích này được chọn <em>sau</em> khi phép đo trên toàn bộ thực thể không đạt (xem Phần 3).</p>
+    <p>Mỗi câu hỏi nêu thực thể xuất phát và chuỗi quan hệ, còn thực thể trung gian (mắt xích) bị giấu. Mô hình phải tự đi qua 2 hoặc 3 bước bằng phép cộng vector của TransE: vector thực thể xuất phát + vector quan hệ thứ nhất + vector quan hệ thứ hai (+ thứ ba), rồi xếp hạng mọi thực thể theo khoảng cách. Điểm RR = 1/hạng của đáp án đúng.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Số bước</th><th>Câu hỏi (mắt xích bị giấu)</th><th>Mắt xích</th><th>Đáp án</th></tr></thead>
+        <tbody id="exRows"></tbody>
+      </table>
+    </div>
+    <div class="grid2">
+      <figure>
+        <div class="chart"><canvas id="cRank" aria-label="Phân bố hạng của đáp án"></canvas></div>
+        <figcaption><strong>Đáp án đúng đứng hạng mấy? (590 dòng câu hỏi × chuyển tiếp, E = 400).</strong> Đáp án đứng đầu chỉ ở 2,1% dòng câu 2 bước và 0,8% dòng câu 3 bước. Phần lớn nằm ngoài 10 hạng đầu, và câu 3 bước khó hơn câu 2 bước. RR trung bình chỉ <span id="rrMean"></span>.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart"><canvas id="cTrans" aria-label="Số dòng theo chuyển tiếp"></canvas></div>
+        <figcaption><strong>Số dòng câu hỏi ở mỗi chuyển tiếp.</strong> Đồ thị lớn dần theo thời gian, nên câu hỏi dồn vào các chuyển tiếp cuối. Hai chuyển tiếp đầu không có câu hỏi nào dùng được. Rê chuột để xem RR trung bình từng chuyển tiếp.</figcaption>
+      </figure>
+    </div>
+    <p class="note"><b>Hạn chế lớn của phép hồi quy chính:</b> biến SED<sup>+</sup> của mỗi câu hỏi (trung vị SED<sup>+</sup> của các thực thể trên đường đi) bằng 0 ở <b>90,6%</b> trong 404 dòng (E = 400), nên biến này gần như không đổi giữa các dòng (khoảng tứ phân vị IQR bằng 0). Hệ số hồi quy β (xem biểu đồ TWFE bên dưới) vì thế chỉ dựa vào số ít dòng khác 0. Biểu đồ “RR theo SED⁺” bên dưới dùng biến khác, là SED<sup>+</sup> <em>lớn nhất</em> trên đường đi; biến này bằng 0 ở 237/404 dòng.</p>
+    <div class="grid2">
+      <figure>
+        <div class="chart"><canvas id="cRRSed" aria-label="RR theo SED⁺"></canvas></div>
+        <figcaption><strong>RR trung bình theo SED⁺ lớn nhất trên đường đi (404 dòng dùng cho H<sub>1</sub>).</strong> Nhìn thô thì trôi nhiều đi kèm RR thấp hơn. Nhưng các dòng trôi nhiều tập trung ở chuyển tiếp muộn, vốn có RR thấp vì đồ thị lớn hơn. Nhóm 1–2 chỉ có 15 dòng, và không dòng nào có SED⁺ ≥ 2. Đây là số mô tả, chưa kiểm soát gì.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart"><canvas id="cH1" aria-label="Hệ số beta của H1"></canvas></div>
+        <figcaption><strong>Hồi quy hiệu ứng cố định hai chiều (TWFE): so cùng một câu hỏi qua các chuyển tiếp.</strong> Chấm là hệ số β, thanh là khoảng ±1,96 sai số chuẩn. Mọi thanh ở đây đều cắt qua 0, β đổi dấu giữa E = 300 và E = 400/500, và ở E = 300 phép kiểm bằng độ trôi giả cho β lớn (+0,49) dù chắc chắn không có thay đổi. H<sub>1</sub> được xếp là không kiểm định được.</figcaption>
+      </figure>
+    </div>
+  
+  
+
+    <figure>
+      <div class="chart" style="height:340px"><canvas id="cRob" aria-label="Kiểm tra độ vững của H1"></canvas></div>
+      <figcaption><strong>Độ vững của kết quả H<sub>1</sub> (E = 400): cùng câu hỏi, đổi cách đo hoặc đổi mẫu.</strong> Phần lớn các phương án cho β âm nhưng khoảng sai số cắt qua 0. Ngoại lệ là “chỉ câu 2 bước”: khoảng từ −0,60 đến −0,02, không chứa 0, nhưng p theo bootstrap là 0,079 nên vẫn chưa đủ chắc chắn. Riêng phương án “dùng r thay SED⁺” (r là phần vượt nhiễu, giữ cả giá trị âm) cho β âm ở cả ba mức: p = 0,049 (E = 300), 0,050 (E = 400) và 0,016 (E = 500). Đây là phân tích phụ, chưa có phép kiểm bằng độ trôi giả riêng, nên không được coi là phát hiện. Bỏ lần lượt từng chuyển tiếp: β nằm trong <span id="lotoRange"></span>. Thanh mờ phía sau mỗi dòng là <strong>MDE<sub>80</sub></strong>: cỡ tác động nhỏ nhất mà dữ liệu này có 80% cơ hội phát hiện. Với phép hồi quy chính, MDE<sub>80</sub> = 0,36 RR trên mỗi đơn vị SED<sup>+</sup>, lớn gấp khoảng 3,4 lần RR trung bình của chính 404 dòng này (0,107). Dữ liệu chỉ “thấy” được tác động cực lớn.</figcaption>
+    </figure>
+  
+<!--EXPLAIN:cau-hoi--><details class="explain" open><summary>Giải thích chi tiết <span>câu hỏi ẩn mắt xích, TWFE, bootstrap, MDE<sub>80</sub>, vì sao p ≈ 0,05 chưa đủ</span></summary>
+<h4>Câu hỏi “ẩn mắt xích” được tạo thế nào</h4>
+<pre class="formula">Tim Cook ──is_CEO_of──▶ Apple ──partners_with──▶ Google ──invested_in──▶ Anthropic
+câu hỏi chỉ cho:  Tim Cook  +  [is_CEO_of → partners_with → invested_in]   (giấu Apple, Google)
+mô hình tính:     vị trí = Tim Cook + is_CEO_of + partners_with + invested_in  → xếp hạng mọi thực thể</pre>
+<p style="margin-top:8px">Anthropic đứng hạng 5 thì RR = 0,2. Giấu mắt xích để mô hình phải <em>suy luận</em>: nếu câu hỏi nhắc “Apple” thì chỉ cần tra một cạnh, không cần đi nhiều bước. Bộ câu hỏi dùng trước v3.3 mắc đúng lỗi này.</p>
+<p><b>Vì sao đáp án hiếm khi đứng đầu:</b> mỗi bước cộng vector mang theo một ít sai số; sau 2–3 bước sai số cộng dồn. RR trung bình trên cả 590 dòng chỉ 0,088, nên “khoảng trống” để độ trôi làm RR thấp thêm cũng nhỏ.</p>
+<h4>Một câu hỏi được theo dõi qua các chuyển tiếp (ví dụ thật, câu 2 bước)</h4>
+<div class="tbl"><table><thead><tr><th>Chuyển tiếp</th><th>RR (hạng)</th><th>SED⁺ trên đường đi</th></tr></thead><tbody>
+<tr><td>T04→T05</td><td class="num"><b>1,00</b> (hạng 1)</td><td class="num">0</td></tr>
+<tr><td>T05→T06</td><td class="num">0,06 (hạng 17)</td><td class="num">0,16</td></tr>
+<tr><td>T06→T07</td><td class="num">0,05 (hạng 20)</td><td class="num">0</td></tr>
+<tr><td>T07→T08</td><td class="num">0,10 (hạng 10)</td><td class="num">0</td></tr>
+<tr><td>T08→T09</td><td class="num">0,20 (hạng 5)</td><td class="num">0</td></tr>
+<tr><td>T09→T10</td><td class="num">0,25 (hạng 4)</td><td class="num">0</td></tr>
+</tbody></table></div>
+<p style="margin-top:8px">RR rơi từ hạng 1 xuống hạng 17 khi SED⁺ chỉ 0,16, lại ở hạng 20 khi SED⁺ bằng 0, rồi tự leo lên hạng 4 vẫn với SED⁺ bằng 0. RR dao động mạnh <b>không theo</b> SED⁺: phần lớn biến động đến từ chính nhiễu do học lại.</p>
+<h4>TWFE: so sánh công bằng</h4>
+<p>Biểu đồ “RR theo SED⁺” bị lẫn hai yếu tố: <b>câu dễ hay khó</b>, và <b>đồ thị lớn dần</b> (T09→T10 có 1.157 ứng viên để xếp hạng, T04→T05 chỉ 557, nên RR tự giảm). TWFE làm hai phép trừ: trừ trung bình của chính câu hỏi (chỉ còn “câu này hôm nay hơn hay kém bình thường của nó”), rồi trừ trung bình của chuyển tiếp (chỉ còn “hơn hay kém so với các câu khác cùng lúc”). Sau đó mới hỏi: khi SED⁺ cao hơn bình thường, RR có thấp hơn bình thường không? Hệ số β trả lời câu đó.</p>
+<p><b>Đọc β = −0,242 (E = 400):</b> SED⁺ tăng 1 đơn vị thì RR giảm 0,242. Con số này rất lớn so với RR trung bình 0,107 của 404 dòng này, nhưng khoảng sai số ±0,25 cho phép giá trị thật nằm từ −0,49 đến +0,01, kể cả bằng 0.</p>
+<h4>Bootstrap theo cụm và giá trị p</h4>
+<p>Các câu hỏi cùng một chuyển tiếp dùng chung một mô hình: mô hình ở chuyển tiếp đó “xui” thì mọi câu đều kém cùng lúc. Vì vậy mỗi chuyển tiếp là một đơn vị, và chỉ có <b>7 đơn vị</b>, không phải 404 quan sát độc lập. Bootstrap giả định “không có tác động”, xáo trộn dữ liệu 9.999 lần theo cụm, và đếm tỷ lệ lần xáo trộn cho β lớn bằng β thật; tỷ lệ đó là p. <b>p = 0,132</b> nghĩa là khoảng 13% số lần xáo trộn ngẫu nhiên cũng cho β lớn như vậy, chưa đủ hiếm (ngưỡng thường dùng là 5%). Trọng số Webb (một cách lấy mẫu lại dành cho trường hợp ít cụm) giúp p đáng tin hơn, nhưng không tạo ra thông tin mà 7 cụm không có.</p>
+<h4>Kiểm chứng bằng độ trôi giả</h4>
+<div class="tbl"><table><thead><tr><th></th><th>β thật</th><th>β tính bằng độ trôi giả (lẽ ra ≈ 0)</th></tr></thead><tbody>
+<tr><td>E = 300</td><td class="num">+0,025</td><td class="num"><b>+0,489</b></td></tr>
+<tr><td>E = 400</td><td class="num">−0,242</td><td class="num"><b>+0,196</b></td></tr>
+<tr><td>E = 500</td><td class="num">−0,329</td><td class="num">−0,089</td></tr>
+</tbody></table></div>
+<p style="margin-top:8px">So độ lớn (bỏ dấu): ở E = 300, β giả 0,489 lớn hơn nhiều β thật 0,025; nhưng ở E = 400 (0,196 so với 0,242) và E = 500 (0,089 so với 0,329) β giả <em>nhỏ hơn</em> β thật. Phép thử này cho thấy riêng nhiễu đã có lần tạo ra hệ số lớn tới 0,49. Nó không chứng minh rằng β thật ở E = 400 và 500 chỉ là nhiễu.</p>
+<h4>MDE<sub>80</sub>: dữ liệu “nhìn được” tới đâu</h4>
+<pre class="formula">MDE<sub>80</sub> = 2,8 × sai_số_chuẩn        (1,96 để đạt p &lt; 0,05  +  0,84 để có 80% cơ hội)
+      = 2,8 × 0,129 = 0,362</pre>
+<p style="margin-top:8px">Chỉ khi tác động thật ≥ 0,36 RR cho mỗi đơn vị SED⁺ thì dữ liệu này mới có 80% cơ hội phát hiện. RR trung bình của 404 dòng này chỉ 0,107, nên ngưỡng phát hiện lớn gấp khoảng 3,4 lần toàn bộ điểm trung bình. Một tác động hợp lý ngoài đời (RR giảm 10–20%) nằm sâu trong vùng xám. Vì vậy kết luận là “không kiểm định được”: nói “không có tác động” khi máy đo không đủ nhạy cũng giống nói “phòng này không có vi khuẩn” sau khi soi bằng kính lúp.</p>
+<h4>Vì sao phương án dùng r (p ≈ 0,05 và 0,016) không phải là phát hiện</h4>
+<p>Tổng cộng đã chạy <b>24 mô hình hồi quy</b> (8 cách phân tích × 3 mức E). Chỉ một phép hồi quy chính được đặt trước; còn lại là phân tích thêm. Nếu không có tác động và coi các mô hình độc lập, khả năng có ít nhất một mô hình cho p &lt; 0,05 chỉ do ngẫu nhiên là 1 − 0,95<sup>24</sup> ≈ 71%. Các mô hình thật ra tương quan mạnh, nên con số này chỉ để minh họa quy mô rủi ro.</p>
+<p>Kết quả phụ này âm nhất quán ở cả ba mức E, đáng ghi nhận như một gợi ý cho nghiên cứu sau. Nó chưa có phép kiểm bằng độ trôi giả riêng, và có thể chỉ phản ánh rằng thực thể kém ổn định vừa lệch nhiều vừa hay bị trả lời sai. Tương tự, “bỏ lần lượt từng chuyển tiếp thì β luôn âm” chưa phải bằng chứng vì phần lớn khoảng sai số cắt qua 0 và p theo bootstrap đều trên 0,05.</p>
+</details><!--/EXPLAIN-->
+  </section>
+
+  <section id="ket-luan">
+    <div class="step">PHẦN 5 · KẾT LUẬN CỦA V3.3</div>
+    <h2>Các bước đã chạy được, nhưng phép đo chưa đủ nhạy để trả lời câu hỏi chính; đồ thị thưa là một nguyên nhân khả dĩ</h2>
+    <div class="facts">
+      <div class="v"><span class="chip ok">Làm được</span><b>Dữ liệu và mô hình</b><span>Trục thời gian đúng, 11/11 kiểm tra dữ liệu đạt; mô hình học tốt, chạy lại ra đúng từng bit.</span></div>
+      <div class="v"><span class="chip ok">Làm được</span><b>Bộ kiểm chứng</b><span>Đối chứng âm và dương cho biết khi nào phép đo đáng tin, khi nào chỉ đang đo nhiễu.</span></div>
+      <div class="v"><span class="chip no">Chưa làm được</span><b>Tách độ trôi khỏi nhiễu</b><span>90% thực thể chỉ có 1–2 quan hệ; độ trôi thật và giả bị gắn cờ với tỷ lệ gần như nhau.</span></div>
+      <div class="v"><span class="chip mid">Không kết luận</span><b>H<sub>1</sub></b><span>Câu hỏi “độ trôi có làm trả lời kém đi không” chưa đo được. Đây không phải là “không có tác động”: dữ liệu chỉ phát hiện được tác động rất lớn.</span></div>
+    </div>
+
+    <h3>Những gì đã thử, kể cả cách không dùng</h3>
+    <div class="tbl"><table><thead><tr><th>Đã thử</th><th>Kết cục</th></tr></thead><tbody>
+      <tr><td>Hai tiêu chí “học xong” đặt trước</td><td>Đều không đạt vì tiêu chí có lỗi thiết kế.</td></tr>
+      <tr><td>Ba phương án dự phòng đặt trước</td><td>Không chọn được số vòng; Adam còn kém SGD.</td></tr>
+      <tr><td>Học cố định 400 vòng</td><td>Được dùng; kiểm lại ở 300 và 500 vòng.</td></tr>
+      <tr><td>Tính mức nhiễu của nhóm bậc ≥ 3 từ ít nhất 30 thực thể khác</td><td>Chọn <em>sau</em> khi đã biết số thực thể ở mỗi chuyển tiếp.</td></tr>
+      <tr><td>24 mô hình hồi quy</td><td>Chỉ 1 mô hình chính được đặt trước; còn lại là phân tích thêm.</td></tr>
+    </tbody></table></div>
+    <p class="note"><b>Chưa làm trong v3.3:</b> H<sub>2</sub> (điểm thay đổi ra sao khi tính cả thực thể mới xuất hiện) và H<sub>3a</sub> (thêm thông tin đường đi có giúp trả lời tốt hơn không). Mọi kết quả v3.3 là thử trên dữ liệu phát triển, tức dữ liệu dùng để thử và chỉnh phương pháp, chưa phải kết quả chính thức.</p>
+
+    <h3>Cần gì để trả lời được câu hỏi này</h3>
+    <ol class="next">
+      <li><b>Đồ thị dày hơn:</b> mỗi thực thể cần nhiều quan hệ hơn. Ở nhóm bậc ≥ 3, phép đo đã nhạy hơn rõ rệt.</li>
+      <li><b>Nhiều chuyển tiếp hơn:</b> hiện chỉ có 7. Cần thêm để khoảng sai số đáng tin và hẹp hơn, nhưng chưa tính được cần bao nhiêu. Lộ trình ở Phần 7 dự kiến 8–12 lát cắt, tức nhiều nhất 11 chuyển tiếp, nên có thể vẫn chưa đủ.</li>
+      <li><b>Nhiều câu hỏi lặp lại hơn:</b> hiện có 127 câu. Thêm câu hỏi trong cùng 7 chuyển tiếp chưa chắc làm MDE<sub>80</sub> giảm nhiều, vì các câu cùng chuyển tiếp không độc lập với nhau.</li>
+      <li><b>Lưu đủ đường loss</b> của cả 30 lần huấn luyện.</li>
+      <li><b>Duyệt tay 35 câu hỏi mẫu</b> trước khi dùng bộ câu hỏi tiếp.</li>
+    </ol>
+    <p class="note">Mọi bước làm sau khi đã thấy kết quả phải ghi rõ là làm sau, và không được chọn ngưỡng hay mẫu dựa trên độ trôi, RR hay H<sub>1</sub>. Các con số ở trên là ước lượng thô.</p>
+  </section>
+
+  <section id="sau-v33">
+    <div class="step">PHẦN 6 · SAU V3.3 · 22–25/11/2026</div>
+    <h2>Làm lại dữ liệu từ gốc: bộ quan hệ mới đạt kiểm định ở lần thứ hai</h2>
+    <p>Có hai việc chính: thử để Gemini (mô hình ngôn ngữ lớn của Google) trích xuất lại thông tin từ bài báo, và thiết kế lại bộ quan hệ (Ontology) để đồ thị có nhiều cạnh có ích hơn. Tất cả vẫn trên dữ liệu phát triển; chưa tính lại độ trôi hay H<sub>1</sub>.</p>
+
+    <h3>A. Thử trích xuất bằng Gemini</h3>
+    <ul class="checks">
+      <li><span class="chip ok">Đã chốt</span><span><b>Tập chuẩn 50 bài</b> (do người gán nhãn, dùng để chấm máy): hai người gán nhãn độc lập, độ khớp giữa hai người F1 = 0,74 (ngưỡng 0,70); người thứ ba phân xử chỗ bất đồng, còn 159 mệnh đề.</span></li>
+      <li><span class="chip ok">Đạt</span><span><b>Câu lệnh cho mô hình:</b> thử 3 phiên bản trên 10 bài. Bản thứ ba có 10/10 kết quả đúng định dạng, 31/31 đoạn trích khớp văn bản và không còn tên gọi chung chung như “doanh nghiệp trong nước”. Chi phí khoảng 0,04 USD.</span></li>
+      <li><span class="chip na">Chưa chạy</span><span><b>Chạy trên 50 bài chuẩn:</b> chưa làm, nên chưa biết máy trích xuất đúng đến đâu.</span></li>
+    </ul>
+
+    <h3>B. Sửa lỗi khi dựng lát cắt</h3>
+    <p>Sửa hai lỗi khiến một quan hệ đã kết thúc có thể “sống lại” ở lát cắt sau. Kiểm thử đạt 56/56; chưa chạy trên dữ liệu chính thức.</p>
+
+    <h3>C. Gom bài theo câu chuyện</h3>
+    <p>Các bài cùng đưa tin một sự việc được gom thành một nhóm, để không lấy trùng một tin hai lần. Từ 1.529 bài Tuổi Trẻ và 3.639 bài VnExpress được 1.790 nhóm; chạy lại cho kết quả giống hệt. Sàng sơ bộ cho thấy chuỗi “bắt đầu – kết thúc”, như một nhiệm kỳ CEO, thường thiếu mốc kết thúc: 15/21 cặp (chủ thể, phạm vi) có tín hiệu bắt đầu mà không có tín hiệu kết thúc.</p>
+
+    <h3>D. Kiểm định bộ quan hệ mới (Ontology 2.0)</h3>
+    <p>Hai người đọc bài độc lập và ghi lại các mệnh đề. Sau đó đo xem bộ quan hệ biểu diễn được bao nhiêu phần trăm số mệnh đề đó.</p>
+    <div class="tbl"><table><thead><tr><th>Lượt</th><th>Kết quả</th><th></th></tr></thead><tbody>
+      <tr><td>Khám phá, 24 bài</td><td>Bộ quan hệ cũ chỉ phủ 59,2%. Trong sáu nhóm câu hỏi mà đồ thị cần trả lời được, có một nhóm phủ 0/7 mệnh đề.</td><td><span class="chip mid">Tìm chỗ thiếu</span></td></tr>
+      <tr><td>Kiểm định lần 1, 60 bài</td><td>Hai người chỉ đồng thuận 56,25% (cần 70%), chủ yếu do hướng dẫn chưa rõ và một bên bỏ sót. Đã sửa hướng dẫn.</td><td><span class="chip no">Dừng</span></td></tr>
+      <tr><td>Kiểm định lần 2, 60 bài mới</td><td>Đồng thuận 81,7%. Bộ mới phủ <b>88,0%</b> (khoảng tin cậy 95%: 80,7–94,3%), bộ cũ trên cùng mẫu 62,0%; nhóm câu hỏi từng phủ 0/7 lên 81,1%. Đạt cả 4 tiêu chí đặt trước: đồng thuận ≥ 70%, phủ ≥ 80%, cận dưới khoảng tin cậy ≥ 70%, nhóm câu hỏi đó ≥ 80%. Chốt Ontology 2.0 gồm 11 loại quan hệ.</td><td><span class="chip ok">Đạt 4/4</span></td></tr>
+      <tr><td>Ba loại quan hệ hiếm, 30 bài</td><td>Số bài đạt trên 10 bài thử mỗi loại: bổ nhiệm lãnh đạo 0/10; các giai đoạn mua bán, sáp nhập 3/10; dùng sản phẩm 0/10 (cần 8/10). Hoãn cả ba.</td><td><span class="chip no">Trượt</span></td></tr>
+    </tbody></table></div>
+    <p class="note">88% là tỷ lệ mệnh đề do người ghi mà bộ quan hệ biểu diễn được, chưa phải độ đúng của máy trích xuất.</p>
+
+    <h3>E. Dựng thử đồ thị với bộ quan hệ mới</h3>
+    <p>Từ 97 mệnh đề do người ghi, dựng đồ thị ở 3 mốc (31/08/2025, 28/02/2026, 31/08/2026) được 20, 46 và 66 cạnh. Không cạnh nào dùng thông tin có sau mốc, và chạy lại cho kết quả giống hệt.</p>
+    <p class="note">Không cạnh “là CEO của” nào lên được đồ thị: cả 15/15 mệnh đề thiếu ngày bắt đầu nhiệm kỳ, vì báo chí thường không ghi ngày này. Đây là lý do cần thêm nguồn có ngày rõ ràng.</p>
+  </section>
+
+  <section id="trang-thai">
+    <div class="step">PHẦN 7 · TRẠNG THÁI VÀ LỘ TRÌNH · 25/11/2026</div>
+    <h2>Bộ quan hệ mới đã chốt; dữ liệu chính thức còn bị chặn</h2>
+    <p>“Dữ liệu chính thức” là bộ dữ liệu đã qua đủ các bước kiểm tra để dùng cho kết luận, khác với dữ liệu phát triển chỉ dùng để thử.</p>
+    <div class="facts">
+      <div class="v"><span class="chip ok">Đạt</span><b>Ontology 2.0</b><span>phủ 88% mệnh đề trên 60 bài độc lập.</span></div>
+      <div class="v"><span class="chip ok">Đạt</span><b>Dựng đồ thị thử</b><span>không dùng thông tin tương lai, chạy lại giống hệt.</span></div>
+      <div class="v"><span class="chip no">Bị chặn</span><b>Dữ liệu chính thức</b><span>cấu trúc 9/17 bảng dữ liệu chưa khớp tài liệu quy định, nên chưa chạy được các bước kiểm tra chính thức.</span></div>
+      <div class="v"><span class="chip mid">Cần quyết định</span><b>Dọn kho mã</b><span>5 việc phải xong trước khi đi tiếp.</span></div>
+    </div>
+
+    <h3>Việc phải xong trước khi đi tiếp</h3>
+    <p>Còn 5 việc kỹ thuật trong kho mã, 3 việc ở mức cao. Chủ yếu là lưu đủ tài liệu và tệp vào kho để người khác chạy lại được đúng kết quả.</p>
+    <details class="explain"><summary>Xem 5 việc <span>chi tiết kỹ thuật</span></summary>
+    <ul class="checks">
+      <li><span class="chip no">Cao</span><span>Mã dựng lát cắt đã đổi cách xử lý quan hệ hết hạn, nhưng tài liệu mô tả và phần kiểm thử đi kèm chưa được lưu, cũng chưa ghi lại quyết định.</span></li>
+      <li><span class="chip no">Cao</span><span>Văn bản ghi lý do đổi sang phiên bản Gemini mới chưa được lưu. Phải lưu trước khi chạy 50 bài chuẩn.</span></li>
+      <li><span class="chip no">Cao</span><span>Hai tài liệu gốc của đề tài trong bản lưu hiện tại không còn trùng từng byte với bản gốc đã ghi nhận (do khác ký tự xuống dòng). Bản trên máy thì trùng, cần lưu bản này.</span></li>
+      <li><span class="chip mid">Vừa</span><span>Có 1 kiểm thử lỗi vì thiếu một tệp kết quả cũ (855/866 đạt, 10 bỏ qua).</span></li>
+      <li><span class="chip na">Thấp</span><span>Một thư mục cài đặt của phần mềm hỗ trợ chưa được loại khỏi kho mã.</span></li>
+    </ul>
+    </details>
+
+    <h3>Lộ trình 6 bước (hiện ở bước 0)</h3>
+    <div class="tbl"><table><thead><tr><th>Bước</th><th>Việc</th><th>Điều kiện đi tiếp</th></tr></thead><tbody>
+      <tr><td class="num">0</td><td>Dọn kho mã (5 việc trên).</td><td>Kiểm thử sạch.</td></tr>
+      <tr><td class="num">1</td><td>Chạy Gemini trên 50 bài chuẩn; mô phỏng trước, chưa tốn chi phí, xem với lượng dữ liệu dự kiến có đủ để kiểm định H<sub>1</sub> không; tìm nguồn công khai có ngày bắt đầu, kết thúc rõ.</td><td>Người phụ trách duyệt nguồn dữ liệu.</td></tr>
+      <tr><td class="num">2</td><td>Sửa cấu trúc bảng cho khớp tài liệu quy định; gộp các tên gọi khác nhau của cùng thực thể (như “G1” và “Unitree G1”).</td><td>Kiểm tra cấu trúc đạt.</td></tr>
+      <tr><td class="num">3</td><td>Lập tập chuẩn mới 120–150 nhóm bài; trích xuất toàn bộ; dựng 8–12 lát cắt.</td><td>Dữ liệu qua các bước kiểm tra; đồ thị đủ dày.</td></tr>
+      <tr><td class="num">4</td><td>Hiệu chỉnh phép đo độ trôi và bộ câu hỏi.</td><td>Đối chứng âm và dương đạt; MDE<sub>80</sub> đủ nhỏ.</td></tr>
+      <tr><td class="num">5</td><td>Đóng băng thiết kế, rồi chạy một lần trên phần dữ liệu đã cất riêng từ đầu, để kết quả không bị chỉnh theo.</td><td>Kết quả chính thức cho H<sub>1</sub>, H<sub>2</sub>, H<sub>3a</sub>.</td></tr>
+    </tbody></table></div>
+
+    <h3>Bốn quyết định cần chốt</h3>
+    <div class="tbl"><table><thead><tr><th>Quyết định</th><th>Đề xuất</th></tr></thead><tbody>
+      <tr><td>Chạy 50 bài chuẩn và lập tập chuẩn mới cho Ontology 2.0</td><td><span class="chip ok">Đồng ý</span> Ghi cách rút mẫu trước khi rút.</td></tr>
+      <tr><td>Thêm trang thông báo vòng đời sản phẩm của các hãng để có ngày bắt đầu, kết thúc</td><td><span class="chip mid">Khảo sát trước</span> Chỉ dùng trang công khai, RSS hoặc Wayback; quy định của đề tài không cho lấy dữ liệu qua giao diện lập trình (API). Nguồn tiếng Anh có thể làm đổi phạm vi nghiên cứu (hiện là tin công nghệ tiếng Việt).</td></tr>
+      <tr><td>Chuẩn hóa cấu trúc bảng dữ liệu</td><td><span class="chip ok">Đồng ý</span> Sửa cùng lúc phần đọc dữ liệu của mô hình.</td></tr>
+      <tr><td>Chuẩn bị một bộ dữ liệu công khai có sẵn, dày hơn, để đối chứng</td><td><span class="chip ok">Đồng ý chuẩn bị</span> Đặt trước ngưỡng nào thì dùng, trước khi chạy mô phỏng.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section id="nhat-ky">
+    <div class="step">PHẦN 8 · NHẬT KÝ · 09–11/2026</div>
+    <h2>Các mốc chính, kể cả kết quả đã rút lại</h2>
+    <p>Số liệu ghi tại thời điểm đó, không chạy lại. Kết quả “Đã rút” không dùng làm kết luận.</p>
+    <details class="explain"><summary>Mở nhật ký <span>tháng 9 đến 25/11/2026</span></summary>
+    <div class="tbl"><table><thead><tr><th>Thời gian</th><th>Việc</th><th>Kết quả</th><th></th></tr></thead><tbody>
+      <tr><td>09/2026</td><td>Thu thập bài Tuổi Trẻ</td><td>Hoàn tất và khóa; không chạy lại.</td><td><span class="chip ok">Đã chốt</span></td></tr>
+      <tr><td>09/2026</td><td>Xây các bước kiểm tra nguồn gốc, thời gian, định danh</td><td>Mã và kiểm thử xong; dữ liệu chính thức vẫn bị chặn.</td><td><span class="chip mid">Mới thử trên mẫu</span></td></tr>
+      <tr><td>13–14/10</td><td>Thử TransE trên lát cắt đầu</td><td>MRR 0,08–0,10, chỉ hơn đoán theo tần suất (0,06) một chút; mô hình hay xếp chính thực thể trong câu hỏi lên đầu.</td><td><span class="chip na">Thử nghiệm</span></td></tr>
+      <tr><td>14/10</td><td>Rà soát bộ dữ liệu cũ (v3)</td><td>1.788/1.803 đoạn trích bằng chứng không khớp vị trí; 952 mệnh đề có ngày ngoài cửa sổ thu thập. Không nghiệm thu.</td><td><span class="chip no">Phát hiện lỗi</span></td></tr>
+      <tr><td>14/10</td><td>Đo độ trôi lần đầu (học 50 vòng)</td><td>Chạy đủ căn chỉnh, đo nhiễu, đo độ trôi.</td><td><span class="chip no">Đã thay thế</span></td></tr>
+      <tr><td>21/10</td><td>Chuẩn bị đo lại theo đề cương</td><td>Phát hiện cách tính nhiễu lệch đề cương; viết lại phần tính.</td><td><span class="chip mid">Mới thử trên mẫu</span></td></tr>
+      <tr><td>28/10</td><td>Đo độ trôi và H<sub>1</sub> lần hai</td><td>β ≈ 0, p = 0,57. Đã rút vì mô hình 50 vòng chưa học xong (MRR 0,18, gần mức đoán 0,16).</td><td><span class="chip no">Đã rút</span></td></tr>
+      <tr><td>17–18/11</td><td>Làm lại toàn bộ thành v3.3</td><td>Sửa ngày bằng chứng, gộp tên thực thể, học 400 vòng, đo lại (Phần 1–5). H<sub>1</sub> không kiểm định được.</td><td><span class="chip mid">Thử nghiệm</span></td></tr>
+      <tr><td>18/11</td><td>Viết lại báo cáo đầy đủ (PDF) bằng tiếng Việt</td><td>Bảng và hình sinh tự động từ kết quả.</td><td><span class="chip ok">Xong</span></td></tr>
+      <tr><td>22–25/11</td><td>Thử Gemini và thiết kế dữ liệu v4</td><td>Xem Phần 6–7.</td><td><span class="chip mid">Đang làm</span></td></tr>
+    </tbody></table></div>
+    </details>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const D = {"loss": {"epochs": [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330, 335, 340, 345, 350, 355, 360, 365, 370, 375, 380, 385, 390, 395, 400], "series": {"T01": {"mean": [1.9995, 1.9624, 1.9032, 1.8256, 1.7546, 1.7138, 1.6356, 1.5636, 1.503, 1.4602, 1.3764, 1.3291, 1.2866, 1.2533, 1.1881, 1.127, 1.0844, 1.0483, 1.0063, 0.975, 0.9376, 0.8968, 0.8839, 0.8447, 0.8182, 0.8017, 0.7812, 0.7903, 0.7515, 0.7668, 0.7245, 0.7144, 0.7065, 0.6975, 0.6844, 0.6836, 0.6788, 0.6765, 0.6859, 0.6645, 0.6779, 0.6609, 0.6638, 0.6535, 0.6619, 0.6502, 0.656, 0.6568, 0.6649, 0.6517, 0.6552, 0.6372, 0.6427, 0.6544, 0.6412, 0.6533, 0.6357, 0.6348, 0.6414, 0.654, 0.6462, 0.6333, 0.6219, 0.6118, 0.6303, 0.6344, 0.6378, 0.6422, 0.6374, 0.6395, 0.6291, 0.6465, 0.6427, 0.6245, 0.6444, 0.627, 0.6211, 0.65, 0.6371, 0.6367, 0.6223], "lo": [1.9929, 1.9334, 1.8895, 1.8143, 1.7306, 1.7092, 1.612, 1.5577, 1.4806, 1.4327, 1.3448, 1.3071, 1.2538, 1.2436, 1.1686, 1.1224, 1.062, 1.037, 0.9893, 0.9692, 0.9225, 0.888, 0.8717, 0.8373, 0.7987, 0.7872, 0.7729, 0.7831, 0.7304, 0.741, 0.7065, 0.7072, 0.685, 0.6801, 0.6802, 0.6741, 0.6652, 0.667, 0.6477, 0.6557, 0.6734, 0.6503, 0.6611, 0.6296, 0.6378, 0.6305, 0.6321, 0.6412, 0.6548, 0.6492, 0.6509, 0.625, 0.6288, 0.6301, 0.6305, 0.6451, 0.6344, 0.629, 0.6297, 0.643, 0.6435, 0.6113, 0.6052, 0.5956, 0.6165, 0.6286, 0.6291, 0.6182, 0.6266, 0.6268, 0.6218, 0.6378, 0.6207, 0.6164, 0.6329, 0.6195, 0.6069, 0.6348, 0.6123, 0.6026, 0.6192], "hi": [2.0064, 1.9828, 1.9192, 1.832, 1.7677, 1.7165, 1.6593, 1.572, 1.5155, 1.4971, 1.4033, 1.3445, 1.3134, 1.2599, 1.203, 1.1356, 1.0962, 1.0551, 1.0196, 0.9825, 0.9546, 0.9042, 0.8929, 0.8586, 0.8536, 0.8153, 0.796, 0.8024, 0.7767, 0.7804, 0.7449, 0.7212, 0.7205, 0.7198, 0.6875, 0.6949, 0.6858, 0.6832, 0.7218, 0.6737, 0.686, 0.6665, 0.6669, 0.6731, 0.6864, 0.666, 0.6966, 0.6737, 0.67, 0.6536, 0.6577, 0.6485, 0.669, 0.6675, 0.6548, 0.6601, 0.6372, 0.6392, 0.6542, 0.6754, 0.6493, 0.6555, 0.6388, 0.6208, 0.6403, 0.6437, 0.6498, 0.6621, 0.6469, 0.6517, 0.6361, 0.6514, 0.6689, 0.6337, 0.6658, 0.6353, 0.6322, 0.6708, 0.6661, 0.6555, 0.626]}, "T05": {"mean": [2.0024, 1.9429, 1.8809, 1.8145, 1.7606, 1.6918, 1.648, 1.5903, 1.5298, 1.4872, 1.4367, 1.3908, 1.3383, 1.2936, 1.2595, 1.2096, 1.1779, 1.1197, 1.0799, 1.0456, 1.0127, 0.9885, 0.9495, 0.9265, 0.914, 0.8814, 0.8566, 0.8474, 0.8304, 0.8059, 0.7977, 0.789, 0.7779, 0.7587, 0.7562, 0.7441, 0.7356, 0.7319, 0.7234, 0.7151, 0.7095, 0.7117, 0.707, 0.702, 0.6943, 0.6937, 0.6899, 0.6849, 0.6807, 0.6821, 0.6814, 0.6751, 0.677, 0.6817, 0.6763, 0.6729, 0.6725, 0.6708, 0.67, 0.6685, 0.6668, 0.6656, 0.6604, 0.6689, 0.6653, 0.6622, 0.6618, 0.6675, 0.6634, 0.6664, 0.6505, 0.661, 0.656, 0.6577, 0.6535, 0.6562, 0.6571, 0.652, 0.6572, 0.6536, 0.652], "lo": [1.9982, 1.937, 1.8763, 1.8127, 1.7544, 1.6871, 1.6369, 1.5794, 1.517, 1.4756, 1.4231, 1.3866, 1.3267, 1.2817, 1.2473, 1.2069, 1.1679, 1.114, 1.0701, 1.0427, 1.0055, 0.9791, 0.9464, 0.9191, 0.9054, 0.8705, 0.8432, 0.8388, 0.8197, 0.8017, 0.7898, 0.78, 0.7726, 0.7513, 0.7549, 0.7417, 0.7324, 0.7253, 0.7199, 0.7048, 0.7072, 0.7075, 0.7061, 0.6967, 0.691, 0.6917, 0.6852, 0.6779, 0.6774, 0.6743, 0.6749, 0.668, 0.6685, 0.6781, 0.6714, 0.6715, 0.6653, 0.6662, 0.6625, 0.6659, 0.6554, 0.6645, 0.6581, 0.6672, 0.6615, 0.6599, 0.6586, 0.6661, 0.6611, 0.6658, 0.6439, 0.6576, 0.6515, 0.6492, 0.6529, 0.6542, 0.6544, 0.6441, 0.6542, 0.6477, 0.6469], "hi": [2.006, 1.9474, 1.8858, 1.8178, 1.7665, 1.6947, 1.6604, 1.6078, 1.5391, 1.4964, 1.445, 1.3938, 1.35, 1.2995, 1.2663, 1.2136, 1.191, 1.128, 1.0861, 1.0471, 1.0228, 0.9976, 0.953, 0.9355, 0.9204, 0.8905, 0.8642, 0.8562, 0.8374, 0.8119, 0.8033, 0.8002, 0.7814, 0.7718, 0.7584, 0.7459, 0.7409, 0.7398, 0.7285, 0.7224, 0.7118, 0.7142, 0.7078, 0.7064, 0.6983, 0.6975, 0.6938, 0.6892, 0.683, 0.691, 0.6916, 0.6809, 0.6835, 0.6849, 0.6842, 0.6745, 0.6783, 0.6749, 0.6764, 0.6721, 0.6808, 0.6676, 0.6645, 0.671, 0.6675, 0.6659, 0.6639, 0.6702, 0.6668, 0.6671, 0.6581, 0.6656, 0.6593, 0.662, 0.654, 0.6581, 0.6592, 0.6564, 0.661, 0.6645, 0.66]}, "T10": {"mean": [1.9982, 1.9363, 1.8495, 1.7905, 1.7236, 1.6782, 1.6246, 1.5748, 1.5425, 1.4975, 1.4533, 1.4158, 1.3831, 1.3305, 1.3079, 1.2617, 1.2341, 1.1919, 1.1818, 1.1448, 1.103, 1.0862, 1.0569, 1.0303, 1.0078, 0.9789, 0.9576, 0.9503, 0.9203, 0.9074, 0.8863, 0.8725, 0.8662, 0.8499, 0.835, 0.8209, 0.8134, 0.8093, 0.7983, 0.7766, 0.7822, 0.7683, 0.7631, 0.751, 0.7493, 0.7452, 0.7387, 0.7354, 0.7239, 0.7269, 0.723, 0.718, 0.7205, 0.7132, 0.7099, 0.7038, 0.7045, 0.7044, 0.7083, 0.7032, 0.698, 0.7012, 0.7028, 0.6943, 0.6996, 0.6966, 0.6932, 0.6939, 0.6934, 0.6906, 0.6915, 0.6921, 0.6923, 0.6889, 0.687, 0.6818, 0.688, 0.6849, 0.6866, 0.6812, 0.6819], "lo": [1.9936, 1.9331, 1.8436, 1.7846, 1.7205, 1.6656, 1.6238, 1.5704, 1.5314, 1.4893, 1.4474, 1.4037, 1.375, 1.3275, 1.2868, 1.2549, 1.2287, 1.1853, 1.1733, 1.1278, 1.1002, 1.0704, 1.051, 1.0214, 0.9951, 0.9658, 0.9531, 0.946, 0.9141, 0.9041, 0.878, 0.8657, 0.8651, 0.8446, 0.8323, 0.8155, 0.8074, 0.8007, 0.7874, 0.7663, 0.7801, 0.7594, 0.7602, 0.7482, 0.7491, 0.7362, 0.7331, 0.7262, 0.7192, 0.7185, 0.7166, 0.71, 0.7093, 0.7116, 0.703, 0.7022, 0.6977, 0.7025, 0.7019, 0.6978, 0.6935, 0.6942, 0.6931, 0.6862, 0.6883, 0.69, 0.6906, 0.6889, 0.6911, 0.6892, 0.691, 0.6833, 0.6831, 0.6878, 0.6797, 0.6743, 0.6813, 0.6814, 0.6812, 0.6781, 0.6752], "hi": [2.0015, 1.9415, 1.8546, 1.7981, 1.7265, 1.6922, 1.6251, 1.5778, 1.5528, 1.5054, 1.4581, 1.4262, 1.3911, 1.3326, 1.3257, 1.2669, 1.2398, 1.1994, 1.1889, 1.1588, 1.1053, 1.0959, 1.0636, 1.039, 1.0171, 1.0002, 0.9606, 0.956, 0.9252, 0.9093, 0.8927, 0.8764, 0.8683, 0.8555, 0.8378, 0.8254, 0.8199, 0.818, 0.8057, 0.7848, 0.7859, 0.7814, 0.769, 0.7547, 0.7496, 0.7498, 0.7426, 0.7517, 0.7292, 0.7367, 0.7289, 0.7321, 0.7327, 0.7152, 0.7205, 0.7047, 0.7088, 0.7054, 0.7118, 0.7085, 0.7053, 0.7057, 0.7109, 0.7027, 0.7122, 0.7067, 0.6948, 0.6973, 0.6969, 0.693, 0.692, 0.7006, 0.7044, 0.6899, 0.6928, 0.6899, 0.6973, 0.69, 0.6917, 0.6857, 0.6856]}}}, "val_mrr": {"epochs": [25, 50, 100, 150, 200, 300, 400], "T05": [0.0916, 0.1696, 0.3245, 0.3681, 0.3836, 0.394, 0.3869], "T10": [0.0832, 0.1438, 0.2785, 0.2972, 0.2983, 0.305, 0.3064]}, "runs": {"n": 30, "learned": 30, "plateau": 24, "ratio_min": 0.31, "ratio_max": 0.345, "determinism": "PASS"}, "quality": {"snaps": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10"], "model": [0.309, 0.44, 0.398, 0.402, 0.392, 0.323, 0.334, 0.33, 0.318, 0.306], "lo": [0.174, 0.344, 0.307, 0.326, 0.326, 0.26, 0.281, 0.284, 0.272, 0.267], "hi": [0.448, 0.542, 0.491, 0.48, 0.458, 0.385, 0.39, 0.382, 0.361, 0.348], "freq": [0.091, 0.13, 0.113, 0.118, 0.114, 0.108, 0.104, 0.106, 0.091, 0.095], "rand": [0.037, 0.022, 0.016, 0.012, 0.01, 0.009, 0.008, 0.007, 0.007, 0.006], "pass": 10}, "degree": [{"bucket": "Bậc 1–2", "n": 5414, "drift": 0.492, "noise": 0.512, "share_ge2": 0.6}, {"bucket": "Bậc 3–5", "n": 477, "drift": 0.27, "noise": 0.227, "share_ge2": 6.7}, {"bucket": "Bậc ≥ 6", "n": 149, "drift": 0.116, "noise": 0.227, "share_ge2": 0.0}], "excess_hist": {"centers": [-0.575, -0.525, -0.475, -0.425, -0.375, -0.325, -0.275, -0.225, -0.175, -0.125, -0.075, -0.025, 0.025, 0.075, 0.125, 0.175, 0.225, 0.275, 0.325, 0.375, 0.425, 0.475, 0.525, 0.575], "counts": [0, 12, 313, 341, 299, 236, 239, 255, 311, 334, 317, 311, 362, 390, 447, 461, 414, 353, 249, 139, 92, 52, 55, 58], "n": 6040, "share_pos": 50.9}, "real_vs_pseudo": {"E300": {"real": 2.7, "pseudo": 2.7}, "E400": {"real": 6.2, "pseudo": 5.8}, "E500": {"real": 11.0, "pseudo": 10.3}}, "positive_control": {"E300": {"0.25": {"sens": 14.8, "fpr": 2.3}, "0.5": {"sens": 35.6, "fpr": 3.6}, "1.0": {"sens": 80.5, "fpr": 4.3}}, "E400": {"0.25": {"sens": 24.8, "fpr": 8.1}, "0.5": {"sens": 51.7, "fpr": 9.0}, "1.0": {"sens": 98.7, "fpr": 9.0}}, "E500": {"0.25": {"sens": 36.9, "fpr": 12.5}, "0.5": {"sens": 57.0, "fpr": 13.6}, "1.0": {"sens": 99.3, "fpr": 17.0}}}, "rank_dist": {"bins": ["Hạng 1", "Hạng 2–3", "Hạng 4–10", "Hạng > 10", "Không có trong danh sách"], "hop2": [2.1, 4.6, 22.5, 70.8, 0.0], "n2": 329, "hop3": [0.8, 3.1, 14.6, 81.6, 0.0], "n3": 261}, "rr_mean": 0.088, "rr_by_sed": {"bins": ["0", "0–1", "1–2", "≥ 2"], "mean": [0.123, 0.088, 0.058, NaN], "n": [237, 152, 15, 0]}, "per_transition": {"t": ["T03→T04", "T04→T05", "T05→T06", "T06→T07", "T07→T08", "T08→T09", "T09→T10"], "n": [1, 9, 28, 60, 82, 151, 259], "rr": [0.5, 0.347, 0.192, 0.073, 0.081, 0.086, 0.074]}, "panel": {"rows": 590, "queries": 259, "inf_rows": 404, "inf_queries": 127}, "h1": [{"E": "E300", "spec": "Chính", "beta": 0.025, "se": 0.167, "p": 0.858}, {"E": "E300", "spec": "Độ trôi giả", "beta": 0.489, "se": 0.47, "p": 0.0672}, {"E": "E400", "spec": "Chính", "beta": -0.242, "se": 0.129, "p": 0.1316}, {"E": "E400", "spec": "Độ trôi giả", "beta": 0.196, "se": 0.19, "p": 0.3723}, {"E": "E500", "spec": "Chính", "beta": -0.329, "se": 0.205, "p": 0.0619}, {"E": "E500", "spec": "Độ trôi giả", "beta": -0.089, "se": 0.116, "p": 0.4834}], "examples": [{"hop": 2, "question_vi": "Đối tác chiến lược của đơn vị/tổ chức đang hợp tác cùng \"Trung tâm Đổi mới sáng tạo Quốc gia NIC\" là tổ chức nào?", "bridges": "Intel", "gold": "Apple", "relations": "partners_with > partners_with"}, {"hop": 2, "question_vi": "Đơn vị nghiên cứu và phát hành sản phẩm/công nghệ \"GPT-5.2\" đã thiết lập quan hệ hợp tác chiến lược với tổ chức nào?", "bridges": "OpenAI", "gold": "Apple", "relations": "released_by > partners_with"}, {"hop": 3, "question_vi": "Bắt đầu từ \"Tim Cook\", thực thể đích liên kết qua chuỗi quan hệ [is_CEO_of -> partners_with -> invested_in] là gì?", "bridges": "Apple > Google", "gold": "Anthropic", "relations": "is_CEO_of > partners_with > invested_in"}, {"hop": 3, "question_vi": "Bắt đầu từ \"Google Photos\", thực thể đích liên kết qua chuỗi quan hệ [released_by -> partners_with -> partners_with] là gì?", "bridges": "Google > Meta", "gold": "AMD", "relations": "released_by > partners_with > partners_with"}], "data": {"snaps": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10"], "cutoff": ["2025-04-27", "2025-06-11", "2025-08-12", "2025-11-07", "2025-12-17", "2026-01-30", "2026-03-13", "2026-05-15", "2026-06-29", "2026-08-15"], "dur_new": [41.0, 44.3, 62.5, 86.2, 40.4, 43.7, 41.4, 63.0, 45.4, 36.7], "dur_old": [74.99, 107.79, 92.47, 70.9, 87.89, 77.05, 26.57, 0.33, 0.01, 0.01], "entities": [151, 276, 424, 557, 691, 813, 931, 1040, 1157, 1286], "triples": [113, 221, 329, 440, 549, 659, 769, 878, 988, 1098], "basis": {"publisher_declared_published_at": 871, "wayback_archive_datetime": 880}, "counts": {"documents": 994, "events": 1205, "events_included": 1098, "fact_versions": 1803, "fact_versions_included": 1751}, "quarantine": {"events": 0.0705, "fact_versions": 0.0288}, "crosscheck": {"calibration_docs": 480, "max_abs_diff_days": 34.72, "median_abs_diff_days": 7.96, "p90_abs_diff_days": 24.34, "status": "PASS", "test_docs": 466, "threshold_median_days": 15.0}, "checks_pass": 11, "checks_n": 11}, "grid": [{"label": "d=64, lr=0,01, γ=2,0", "score": 0.35, "epoch": 300, "selected": true}, {"label": "d=64, lr=0,05, γ=2,0", "score": 0.348, "epoch": 100, "selected": false}, {"label": "d=32, lr=0,05, γ=2,0", "score": 0.343, "epoch": 100, "selected": false}, {"label": "d=32, lr=0,01, γ=2,0", "score": 0.338, "epoch": 400, "selected": false}, {"label": "d=32, lr=0,05, γ=1,0", "score": 0.328, "epoch": 150, "selected": false}, {"label": "d=64, lr=0,05, γ=1,0", "score": 0.322, "epoch": 100, "selected": false}, {"label": "d=32, lr=0,01, γ=1,0", "score": 0.309, "epoch": 400, "selected": false}, {"label": "d=64, lr=0,01, γ=1,0", "score": 0.297, "epoch": 400, "selected": false}, {"label": "d=32, lr=0,05, γ=0,5", "score": 0.218, "epoch": 400, "selected": false}, {"label": "d=64, lr=0,05, γ=0,5", "score": 0.215, "epoch": 400, "selected": false}, {"label": "d=64, lr=0,01, γ=0,5", "score": 0.157, "epoch": 400, "selected": false}, {"label": "d=32, lr=0,01, γ=0,5", "score": 0.146, "epoch": 400, "selected": false}], "final_loss": {"T01": [0.619, 0.626, 0.622], "T02": [0.667, 0.669, 0.633], "T03": [0.65, 0.634, 0.648], "T04": [0.634, 0.652, 0.663], "T05": [0.649, 0.647, 0.66], "T06": [0.66, 0.673, 0.666], "T07": [0.665, 0.664, 0.666], "T08": [0.672, 0.677, 0.672], "T09": [0.686, 0.675, 0.688], "T10": [0.675, 0.685, 0.686]}, "final_loss_plateau": {"T01": [true, true, true], "T02": [true, false, false], "T03": [true, true, true], "T04": [true, false, true], "T05": [true, false, true], "T06": [true, true, true], "T07": [true, true, false], "T08": [false, true, true], "T09": [true, true, true], "T10": [true, true, true]}, "stability": {"snaps": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10"], "ref": [1.0, 1.005, 0.99, 1.004, 0.992, 0.996, 1.002, 0.996, 0.984, 0.994], "buckets": {"Bậc 1–2": [0.208, 0.336, 0.425, 0.481, 0.529, 0.528, 0.548, 0.527, 0.521, 0.506], "Bậc 3–5": [null, 0.182, 0.241, 0.196, 0.168, 0.322, 0.268, 0.271, 0.309, 0.334], "Bậc ≥ 6": [null, null, null, null, null, null, 0.154, null, 0.121, null]}}, "alignment": {"checks": 243, "invalid": 4, "gap": 0.085, "invalid_labels": ["time T01->T02 seed101 E500", "null T01 pair13-37 E500", "null T01 pair13-101 E500", "null T01 pair37-101 E500"], "rank_min": [0.891, 0.859, 0.875, 0.875]}, "by_transition": {"t": ["T01→T02", "T02→T03", "T03→T04", "T04→T05", "T05→T06", "T06→T07", "T07→T08", "T08→T09", "T09→T10"], "ge2": [6.0, 7.6, 0.5, 0.0, 1.0, 0.1, 0.9, 0.7, 0.8], "pos": [51.7, 52.9, 51.4, 51.5, 52.8, 49.2, 52.4, 49.4, 49.8], "n": [151, 276, 424, 557, 691, 813, 931, 1040, 1157]}, "robust": [{"spec": "Mô hình chính", "beta": -0.242, "se": 0.129, "p": 0.1316, "mde": 0.362, "n": 404}, {"spec": "Độ trôi giả (kiểm chứng)", "beta": 0.196, "se": 0.19, "p": 0.3723, "mde": 0.532, "n": 404}, {"spec": "Thêm biến kiểm soát bậc", "beta": -0.21, "se": 0.118, "p": 0.1429, "mde": 0.331, "n": 404}, {"spec": "Dùng r thay SED⁺", "beta": -0.397, "se": 0.232, "p": 0.0498, "mde": 0.649, "n": 404}, {"spec": "Dùng SED⁺ lớn nhất", "beta": -0.053, "se": 0.03, "p": 0.1595, "mde": 0.084, "n": 404}, {"spec": "Không giới hạn câu/thực thể", "beta": -0.237, "se": 0.135, "p": 0.1381, "mde": 0.379, "n": 482}, {"spec": "Chỉ câu 2 bước", "beta": -0.311, "se": 0.148, "p": 0.079, "mde": 0.415, "n": 264}, {"spec": "Chỉ câu 3 bước", "beta": -0.088, "se": 0.091, "p": 0.3734, "mde": 0.256, "n": 140}], "loto": {"min": -0.377, "max": -0.124, "n": 7}};
+const openTarget = () => { const el = document.getElementById(location.hash.slice(1)); if (el && el.tagName === 'DETAILS') el.open = true; };
+addEventListener('hashchange', openTarget); openTarget();
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const viN = x => (x == null || Number.isNaN(x)) ? '—' : Number(x).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
+const vi = (x, d = 2) => (x == null || Number.isNaN(x)) ? '—' : Number(x).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+document.getElementById('vRP').textContent = vi(D.real_vs_pseudo.E400.real, 1) + '% so với ' + vi(D.real_vs_pseudo.E400.pseudo, 1) + '%';
+document.getElementById('posShare').textContent = vi(D.excess_hist.share_pos, 1) + '%';
+document.getElementById('rrMean').textContent = vi(D.rr_mean, 3);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.getElementById('exRows').innerHTML = D.examples.map(e =>
+  `<tr><td class="num">${e.hop}</td><td class="q">${esc(e.question_vi)}<br><code>${esc(e.relations)}</code></td><td><span class="hidden-word">${esc(e.bridges)}</span></td><td><b>${esc(e.gold)}</b></td></tr>`).join('');
+
+document.getElementById('lotoRange').textContent = `${vi(D.loto.min, 2)} đến ${vi(D.loto.max, 2)} (cả ${D.loto.n} lần đều âm)`;
+const fact = (chip, cls, big, txt) => `<div class="v"><span class="chip ${cls}">${chip}</span><b>${big}</b><span>${txt}</span></div>`;
+const DD = D.data;
+document.getElementById('dataFacts').innerHTML = [
+  fact('Đạt', 'ok', `${DD.checks_pass}/${DD.checks_n}`, 'kiểm tra tự động của dữ liệu (không bằng chứng tương lai, mốc chốt tăng dần, lát cắt ≥ 14 ngày, …)'),
+  fact('Nguồn ngày', 'ok', `${DD.basis.wayback_archive_datetime.toLocaleString('vi-VN')} / ${DD.basis.publisher_declared_published_at.toLocaleString('vi-VN')}`, 'mệnh đề lấy ngày từ Wayback / từ ngày đăng của tòa soạn; không mệnh đề nào dùng ngày máy tải'),
+  fact('Đối chiếu', 'ok', vi(DD.crosscheck.median_abs_diff_days, 1) + ' ngày', `chênh lệch trung vị khi đối chiếu với mã số bài báo (ngưỡng ${vi(DD.crosscheck.threshold_median_days, 0)} ngày, ${DD.crosscheck.test_docs} bài kiểm tra)`),
+  fact('Cách ly', 'ok', vi(DD.quarantine.fact_versions * 100, 1) + '%', `mệnh đề bị tách riêng vì không xác định được ngày (${vi(DD.quarantine.events * 100, 1)}% cạnh, gồm cả cạnh có thực thể gọi chung chung như “doanh nghiệp trong nước”)`)
+].join('');
+const AL = D.alignment;
+document.getElementById('alignFacts').innerHTML = [
+  fact('Đạt', 'ok', `${AL.checks - AL.invalid}/${AL.checks}`, 'lần căn chỉnh Procrustes (81 phép so × 3 mức E) qua cả 3 kiểm tra (hạng ma trận, tính trực giao, chênh lệch giữ lại − khớp)'),
+  fact('Đạt', 'ok', vi(AL.gap, 3), 'chênh lệch trung vị giữa thực thể giữ lại và thực thể dùng để khớp (ngưỡng ≤ 0,65)'),
+  fact('Loại ra', 'mid', `${AL.invalid} lần`, `đều ở T01 với E = 500, quá ít thực thể neo (tỷ lệ hạng ${AL.rank_min.map(x => vi(x, 2)).join(', ')} < 0,90); thực thể ở đó được ghi là không đo được`)
+].join('');
+
+const FONT_SANS = '"Be Vietnam Pro", system-ui, "Segoe UI", sans-serif';
+const FONT_MONO = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
+Chart.defaults.font.family = FONT_SANS;
+const charts = [];
+function addTable(canvasId, chart) {
+  const fig = document.getElementById(canvasId).closest('figure');
+  fig.querySelector('details.data')?.remove();
+  const ds = chart.data.datasets.filter(d => !d.noTable);
+  const lab = chart.data.labels && chart.data.labels.length ? chart.data.labels : (ds[0].data || []).map(p => p.x);
+  const fmt = v => v == null || (typeof v === 'number' && Number.isNaN(v)) ? '—' : Array.isArray(v) ? `${viN(v[0])} … ${viN(v[1])}` : typeof v === 'object' ? viN(v.y) : viN(v);
+  const rows = lab.map((l, i) => `<tr><td>${esc(l)}</td>${ds.map(d => `<td class="num">${fmt(d.data[i])}</td>`).join('')}</tr>`).join('');
+  const det = document.createElement('details'); det.className = 'data';
+  det.innerHTML = `<summary>Xem bảng số liệu</summary><div class="tbl"><table><thead><tr><th></th>${ds.map(d => `<th>${esc(d.label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  fig.appendChild(det);
+}
+function theme() {
+  return { fg: css('--fg'), fg2: css('--fg-2'), muted: css('--muted'), line: css('--line'), axis: css('--axis'),
+    s1: css('--s1'), s2: css('--s2'), s3: css('--s3'), neutral: css('--neutral'), surface: css('--surface') };
+}
+function base(t, extra = {}) {
+  return {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'bottom', labels: { color: t.fg2, boxWidth: 12, boxHeight: 12, font: { family: FONT_SANS, size: 12 } } },
+      tooltip: { backgroundColor: t.surface, titleColor: t.fg, bodyColor: t.fg2, borderColor: t.axis, borderWidth: 1, padding: 10,
+        titleFont: { family: FONT_SANS, weight: '600' }, bodyFont: { family: FONT_MONO, size: 12 } }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { color: t.axis }, ticks: { color: t.muted, font: { family: FONT_SANS, size: 11 } }, title: { display: false, color: t.fg2 } },
+      y: { grid: { color: t.line }, border: { display: false }, ticks: { color: t.muted, font: { family: FONT_MONO, size: 11 }, callback: v => vi(v, Number.isInteger(v) ? 0 : 2) }, title: { display: true, color: t.fg2, font: { family: FONT_SANS, size: 12 } } }
+    }, ...extra
+  };
+}
+const bar = { borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'bottom', borderWidth: 0, maxBarThickness: 34 };
+const ln = c => ({ borderColor: c, backgroundColor: c, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: 0.2 });
+
+function build() {
+  charts.forEach(c => c.destroy()); charts.length = 0;
+  const t = theme(), S = [t.s1, t.s2, t.s3];
+  const mk = (id, cfg) => { const c = new Chart(document.getElementById(id), cfg); charts.push(c); addTable(id, c); };
+  const DD = D.data;
+
+  // 0a durations old vs new
+  let o0 = base(t); o0.scales.y.title.text = 'Ngày'; o0.scales.y.min = 0;
+  o0.plugins.tooltip.callbacks = { label: c => `${c.dataset.label}: ${vi(c.parsed.y, c.parsed.y < 1 ? 2 : 1)} ngày` };
+  mk('cDur', { type: 'bar', data: { labels: DD.snaps, datasets: [
+    { label: 'v3.1 (ngày máy tải trang)', data: DD.dur_old, backgroundColor: t.neutral, ...bar },
+    { label: 'v3.3 (ngày lưu trữ / ngày đăng)', data: DD.dur_new, backgroundColor: t.s1, ...bar } ] }, options: o0 });
+
+  // 0b growth
+  o0 = base(t); o0.scales.y.title.text = 'Số lượng'; o0.scales.y.min = 0;
+  o0.plugins.tooltip.callbacks = { afterTitle: i => 'Mốc chốt ' + DD.cutoff[i[0].dataIndex], label: c => `${c.dataset.label}: ${c.parsed.y.toLocaleString('vi-VN')}` };
+  mk('cGrow', { type: 'line', data: { labels: DD.snaps, datasets: [
+    { label: 'Thực thể', data: DD.entities, ...ln(t.s1), pointRadius: 4 },
+    { label: 'Cạnh (bộ ba)', data: DD.triples, ...ln(t.s2), pointRadius: 4 } ] }, options: o0 });
+
+  // 1 loss
+  const L = D.loss, snaps = ['T01', 'T05', 'T10'];
+  let o = base(t); o.scales.y.title.text = 'Loss'; o.scales.x.type = 'linear'; o.scales.x.min = 1; o.scales.x.max = 400;
+  o.scales.x.title = { display: true, text: 'Vòng huấn luyện', color: t.fg2 }; o.scales.y.min = 0;
+  o.plugins.tooltip.callbacks = { title: i => 'Vòng ' + i[0].parsed.x, label: c => { const s = L.series[snaps[c.datasetIndex]]; const k = c.dataIndex; return `${snaps[c.datasetIndex]}: ${vi(s.mean[k], 3)} (3 hạt giống: ${vi(s.lo[k], 3)}–${vi(s.hi[k], 3)})`; } };
+  mk('cLoss', { type: 'line', data: { datasets: snaps.map((s, i) => ({ label: 'Lát cắt ' + s, data: L.epochs.map((e, k) => ({ x: e, y: L.series[s].mean[k] })), ...ln(S[i]) })) }, options: o });
+
+  // 2 val MRR
+  o = base(t); o.scales.y.title.text = 'MRR trên bộ ba giữ lại'; o.scales.y.min = 0;
+  o.scales.x.type = 'linear'; o.scales.x.min = 0; o.scales.x.max = 400; o.scales.x.title = { display: true, text: 'Vòng huấn luyện', color: t.fg2 };
+  o.plugins.tooltip.callbacks = { title: i => 'Vòng ' + i[0].parsed.x, label: c => `${c.dataset.label}: ${vi(c.parsed.y, 3)}` };
+  mk('cVal', { type: 'line', data: { datasets: [['T05', 0], ['T10', 2]].map(([s, i]) => ({ label: 'Lát cắt ' + s, data: D.val_mrr.epochs.map((e, k) => ({ x: e, y: D.val_mrr[s][k] })), ...ln(S[i]), pointRadius: 4 })) }, options: o });
+
+  // 3 quality
+  const Q = D.quality; o = base(t); o.scales.y.title.text = 'MRR'; o.scales.y.min = 0;
+  o.plugins.tooltip.callbacks = { label: c => c.datasetIndex === 0 ? `Mô hình: ${vi(Q.model[c.dataIndex], 3)} (KTC 95%: ${vi(Q.lo[c.dataIndex], 3)}–${vi(Q.hi[c.dataIndex], 3)})` : `${c.dataset.label}: ${vi(c.parsed.y, 3)}` };
+  mk('cQual', { data: { labels: Q.snaps, datasets: [
+    { type: 'bar', label: 'Mô hình TransE-L2', data: Q.model, backgroundColor: t.s1, ...bar, order: 2 },
+    { type: 'line', label: 'Mốc: đoán theo tần suất', data: Q.freq, ...ln(t.s2), pointRadius: 4, borderDash: [6, 4], order: 1 },
+    { type: 'line', label: 'Mốc: đoán ngẫu nhiên', data: Q.rand, ...ln(t.neutral), pointRadius: 3, order: 1 } ] }, options: o });
+
+  // 3b config grid (horizontal)
+  const GR = D.grid; o = base(t, { indexAxis: 'y', interaction: { mode: 'nearest', axis: 'y', intersect: false } });
+  o.scales = { x: { min: 0, grid: { color: t.line }, border: { display: false }, ticks: { color: t.muted, font: { family: FONT_MONO, size: 11 }, callback: v => vi(v, 2) }, title: { display: true, text: 'MRR tốt nhất trên bộ ba giữ lại', color: t.fg2 } },
+    y: { grid: { display: false }, border: { color: t.axis }, ticks: { color: t.fg2, font: { family: FONT_MONO, size: 11 } } } };
+  o.plugins.legend.display = false;
+  o.plugins.tooltip.callbacks = { label: c => `MRR ${vi(GR[c.dataIndex].score, 3)} (tốt nhất ở vòng ${GR[c.dataIndex].epoch})${GR[c.dataIndex].selected ? ' · ĐÃ CHỌN' : ''}` };
+  mk('cGrid', { type: 'bar', data: { labels: GR.map(g => g.label), datasets: [{ label: 'MRR tốt nhất', data: GR.map(g => g.score), backgroundColor: GR.map(g => g.selected ? t.s1 : t.neutral), borderRadius: 4, borderSkipped: 'left', maxBarThickness: 18 }] }, options: o });
+
+  // 3c final loss of 30 runs
+  const FL = D.final_loss, FP = D.final_loss_plateau, seeds = [13, 37, 101];
+  o = base(t, { interaction: { mode: 'nearest', intersect: true } }); o.scales.y.title.text = 'Loss cuối (vòng 400)';
+  o.scales.y.ticks.callback = v => vi(v, 2);
+  o.plugins.tooltip.callbacks = { label: c => `${c.label} · hạt giống ${seeds[c.datasetIndex]}: ${vi(c.parsed.y, 3)}${FP[c.label][c.datasetIndex] ? '' : ' (chưa “phẳng” chặt)'}` };
+  mk('cFinal', { type: 'line', data: { labels: Object.keys(FL), datasets: seeds.map((s, i) => ({
+    label: 'Hạt giống ' + s, data: Object.keys(FL).map(k => FL[k][i]), showLine: false, borderColor: S[i], backgroundColor: S[i],
+    pointRadius: 6, pointHoverRadius: 8, pointBorderWidth: 2,
+    pointStyle: Object.keys(FL).map(k => FP[k][i] ? 'circle' : 'crossRot') })) }, options: o });
+
+  // 4a noise per snapshot
+  const ST = D.stability; o = base(t); o.scales.y.title.text = 'Khoảng cách (trung vị)'; o.scales.y.min = 0; o.scales.y.max = 1.1;
+  o.plugins.tooltip.callbacks = { label: c => `${c.dataset.label}: ${c.parsed.y == null ? 'không đủ 10 thực thể' : vi(c.parsed.y, 3)}` };
+  mk('cStab', { type: 'line', data: { labels: ST.snaps, datasets: [
+    ...Object.keys(ST.buckets).map((b, i) => ({ label: b, data: ST.buckets[b], ...ln(S[i]), pointRadius: 4, spanGaps: false })),
+    { label: 'Mốc ngẫu nhiên', data: ST.ref, ...ln(t.neutral), borderDash: [6, 4] } ] }, options: o });
+
+  // 4b detection per transition
+  const BT = D.by_transition; o = base(t); o.scales.y.title.text = '% thực thể SED⁺ ≥ 2'; o.scales.y.min = 0; o.plugins.legend.display = false;
+  o.plugins.tooltip.callbacks = { label: c => `SED⁺ ≥ 2: ${vi(BT.ge2[c.dataIndex], 1)}% · r > 0: ${vi(BT.pos[c.dataIndex], 1)}% · ${BT.n[c.dataIndex]} thực thể` };
+  mk('cByT', { type: 'bar', data: { labels: BT.t, datasets: [{ label: '% SED⁺ ≥ 2', data: BT.ge2, backgroundColor: t.s1, ...bar }] }, options: o });
+
+  // 4 drift vs noise by degree
+  const G = D.degree; o = base(t); o.scales.y.title.text = 'Khoảng cách (trung vị)'; o.scales.y.min = 0;
+  o.plugins.tooltip.callbacks = { afterTitle: i => `${G[i[0].dataIndex].n} lượt đo`, label: c => `${c.dataset.label}: ${vi(c.parsed.y, 3)}` };
+  mk('cDeg', { type: 'bar', data: { labels: G.map(g => g.bucket), datasets: [
+    { label: 'Độ trôi giữa hai lát cắt', data: G.map(g => g.drift), backgroundColor: t.s1, ...bar },
+    { label: 'Nhiễu do học lại', data: G.map(g => g.noise), backgroundColor: t.neutral, ...bar } ] }, options: o });
+
+  // 5 histogram
+  const H = D.excess_hist; o = base(t, { interaction: { mode: 'nearest', intersect: false } }); o.scales.y.title.text = 'Số lượt đo';
+  o.scales.x.ticks.autoSkip = false; o.scales.x.ticks.maxRotation = 0; o.scales.x.ticks.callback = v => (v % 4 === 0) ? vi(H.centers[v] - 0.025, 1) : '';
+  o.scales.x.title = { display: true, text: 'r = độ trôi − nhiễu', color: t.fg2 }; o.plugins.legend.display = true;
+  o.plugins.tooltip.callbacks = { title: i => 'r ≈ ' + vi(H.centers[i[0].dataIndex], 3), label: c => `${c.parsed.y} lượt đo` };
+  mk('cHist', { type: 'bar', data: { labels: H.centers.map(c => vi(c, 3)), datasets: [
+    { label: 'r ≤ 0 (không vượt nhiễu)', data: H.counts.map((n, k) => H.centers[k] <= 0 ? n : null), backgroundColor: t.neutral, ...bar, borderRadius: 2, maxBarThickness: 40, grouped: false, categoryPercentage: 1, barPercentage: 0.92 },
+    { label: 'r > 0 (vượt nhiễu)', data: H.counts.map((n, k) => H.centers[k] > 0 ? n : null), backgroundColor: t.s1, ...bar, borderRadius: 2, maxBarThickness: 40, grouped: false, categoryPercentage: 1, barPercentage: 0.92 } ] }, options: o });
+
+  // 6 real vs pseudo
+  const RP = D.real_vs_pseudo, Es = ['E300', 'E400', 'E500']; o = base(t); o.scales.y.title.text = '% thực thể SED⁺ ≥ 2'; o.scales.y.min = 0;
+  o.plugins.tooltip.callbacks = { label: c => `${c.dataset.label}: ${vi(c.parsed.y, 1)}%` };
+  mk('cRP', { type: 'bar', data: { labels: Es.map(e => e.replace('E', 'E = ') + ' vòng'), datasets: [
+    { label: 'Độ trôi thật', data: Es.map(e => RP[e].real), backgroundColor: t.s1, ...bar },
+    { label: 'Độ trôi giả (không có gì thay đổi)', data: Es.map(e => RP[e].pseudo), backgroundColor: t.neutral, ...bar } ] }, options: o });
+
+  // 7 positive control
+  const PC = D.positive_control, strengths = ['0.25', '0.5', '1.0']; o = base(t); o.scales.y.title.text = '%'; o.scales.y.min = 0; o.scales.y.max = 100;
+  o.plugins.tooltip.callbacks = { label: c => `${c.dataset.label}: ${vi(c.parsed.y, 1)}%` };
+  const pcs = [];
+  Es.forEach((e, i) => {
+    pcs.push({ label: `${e} · nhận ra (đường liền)`, data: strengths.map(s => PC[e][s].sens), ...ln(S[i]), pointRadius: 4 });
+    pcs.push({ label: `${e} · báo nhầm (đường đứt)`, data: strengths.map(s => PC[e][s].fpr), ...ln(S[i]), pointRadius: 3, borderDash: [5, 4] });
+  });
+  mk('cPC', { type: 'line', data: { labels: ['Viết lại 25%', '50%', '100%'], datasets: pcs }, options: o });
+
+  // 8 rank distribution
+  const RD = D.rank_dist, rb = RD.bins.slice(0, 4); o = base(t); o.scales.y.title.text = '% số dòng'; o.scales.y.min = 0;
+  o.plugins.tooltip.callbacks = { label: c => `${c.dataset.label}: ${vi(c.parsed.y, 1)}%` };
+  mk('cRank', { type: 'bar', data: { labels: rb, datasets: [
+    { label: `Câu 2 bước (${RD.n2} dòng)`, data: RD.hop2.slice(0, 4), backgroundColor: t.s1, ...bar },
+    { label: `Câu 3 bước (${RD.n3} dòng)`, data: RD.hop3.slice(0, 4), backgroundColor: t.s2, ...bar } ] }, options: o });
+
+  // 9 rows per transition
+  const PT = D.per_transition; o = base(t); o.scales.y.title.text = 'Số dòng'; o.plugins.legend.display = false;
+  o.plugins.tooltip.callbacks = { label: c => `${PT.n[c.dataIndex]} dòng · RR trung bình ${vi(PT.rr[c.dataIndex], 3)}` };
+  mk('cTrans', { type: 'bar', data: { labels: PT.t, datasets: [{ label: 'Số dòng', data: PT.n, backgroundColor: t.s1, ...bar }] }, options: o });
+
+  // 10 RR by drift
+  const RS = D.rr_by_sed, keepI = RS.n.map((n, i) => n > 0 ? i : -1).filter(i => i >= 0);
+  o = base(t); o.scales.y.title.text = 'RR trung bình'; o.scales.y.min = 0; o.plugins.legend.display = false;
+  o.scales.x.title = { display: true, text: 'SED⁺ lớn nhất trên đường đi', color: t.fg2 };
+  o.plugins.tooltip.callbacks = { label: c => `RR ${vi(c.parsed.y, 3)} · ${RS.n[keepI[c.dataIndex]]} dòng` };
+  mk('cRRSed', { type: 'bar', data: { labels: keepI.map(i => RS.bins[i] + ` (${RS.n[i]} dòng)`), datasets: [{ label: 'RR trung bình', data: keepI.map(i => RS.mean[i]), backgroundColor: t.s1, ...bar }] }, options: o });
+
+  // 11 H1 forest (horizontal floating bars + points)
+  const H1 = D.h1, labs = H1.map(h => `${h.E.replace('E', 'E = ')} · ${h.spec}`);
+  o = base(t, { indexAxis: 'y', interaction: { mode: 'nearest', axis: 'y', intersect: false } });
+  o.scales = {
+    x: { grid: { color: c => c.tick.value === 0 ? t.fg2 : t.line, lineWidth: c => c.tick.value === 0 ? 1.5 : 1 }, border: { display: false }, ticks: { color: t.muted, font: { family: FONT_MONO, size: 11 }, callback: v => vi(v, 1) }, title: { display: true, text: 'Hệ số β (RR trên mỗi đơn vị SED⁺)', color: t.fg2 } },
+    y: { grid: { display: false }, border: { color: t.axis }, ticks: { color: t.fg2, font: { family: FONT_SANS, size: 11 } } } };
+  o.plugins.legend.display = true;
+  o.plugins.tooltip.callbacks = { label: c => { const h = H1[c.dataIndex]; return `β = ${vi(h.beta, 3)} ± ${vi(1.96 * h.se, 3)} · p = ${vi(h.p, 3)}`; } };
+  const col = H1.map(h => h.spec === 'Chính' ? t.s1 : t.s2);
+  mk('cH1', { data: { labels: labs, datasets: [
+    { type: 'bar', label: 'Khoảng ±1,96 sai số chuẩn', data: H1.map(h => [h.beta - 1.96 * h.se, h.beta + 1.96 * h.se]), backgroundColor: col.map(c => c + '55'), borderColor: col, borderWidth: 1, borderSkipped: false, barThickness: 8, borderRadius: 4 },
+    { type: 'line', label: 'Hệ số β', data: H1.map(h => h.beta), showLine: false, pointRadius: 6, pointHoverRadius: 8, pointBackgroundColor: col, pointBorderColor: t.surface, pointBorderWidth: 2, borderColor: t.fg2 } ] }, options: o });
+
+  // 12 robustness at E400 with MDE80 band
+  const RB = D.robust; o = base(t, { indexAxis: 'y', interaction: { mode: 'nearest', axis: 'y', intersect: false } });
+  o.scales = {};
+  o.scales.x = { min: -1, max: 1, grid: { color: c => c.tick.value === 0 ? t.fg2 : t.line, lineWidth: c => c.tick.value === 0 ? 1.5 : 1 }, border: { display: false }, ticks: { color: t.muted, font: { family: FONT_MONO, size: 11 }, callback: v => vi(v, 1) }, title: { display: true, text: 'Hệ số β (RR trên mỗi đơn vị SED⁺)', color: t.fg2 } };
+  o.scales.y = { grid: { display: false }, border: { color: t.axis }, ticks: { color: t.fg2, font: { family: FONT_SANS, size: 11 } } };
+  o.plugins.tooltip.callbacks = { label: c => { const r = RB[c.dataIndex]; return c.datasetIndex === 0 ? `MDE80 = ±${vi(r.mde, 3)}` : `β = ${vi(r.beta, 3)} ± ${vi(1.96 * r.se, 3)} · p = ${vi(r.p, 3)} · ${r.n} dòng`; } };
+  o.plugins.tooltip.filter = c => c.datasetIndex !== 2;
+  mk('cRob', { data: { labels: RB.map(r => r.spec), datasets: [
+    { type: 'bar', label: 'Vùng không phát hiện được (±MDE80)', data: RB.map(r => [-r.mde, r.mde]), backgroundColor: t.line, borderWidth: 0, borderSkipped: false, barThickness: 22, borderRadius: 4, grouped: false, order: 3 },
+    { type: 'bar', label: 'Khoảng ±1,96 sai số chuẩn', data: RB.map(r => [r.beta - 1.96 * r.se, r.beta + 1.96 * r.se]), backgroundColor: t.s1 + '55', borderColor: t.s1, borderWidth: 1, borderSkipped: false, barThickness: 8, borderRadius: 4, grouped: false, order: 2 },
+    { type: 'line', label: 'Hệ số β', data: RB.map(r => r.beta), showLine: false, pointRadius: 6, pointHoverRadius: 8, pointBackgroundColor: t.s1, pointBorderColor: t.surface, pointBorderWidth: 2, borderColor: t.s1, order: 1 } ] }, options: o });
+}
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(build, build);
+const mq = matchMedia('(prefers-color-scheme: dark)');
+mq.addEventListener?.('change', build);
+new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+
+</body></html>

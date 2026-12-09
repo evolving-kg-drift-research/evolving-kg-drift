@@ -1,0 +1,34 @@
+{
+  "stage": "4.5",
+  "phase": "main",
+  "run_id": "m1_s45_exec_01",
+  "parent_run_id": "m1_gate_a_run_01",
+  "status": "PASS",
+  "scope": "artifact_backed_stage",
+  "counts": {
+    "strict_memberships": 5147,
+    "document_clusters": 4957,
+    "near_duplicate_candidates": 1608,
+    "lineage_edges": 218,
+    "attested_lineage_edges": 4
+  },
+  "output_refs": [
+    {
+      "path": "runs/m1_s45_exec_01/tables/document_clusters.parquet",
+      "sha256": "9c4feeb9cdb845cf1dd14f9072c2aeea2cfb7562fc83378edf75b9f961bfae1b"
+    },
+    {
+      "path": "runs/m1_s45_exec_01/tables/near_duplicate_candidates.parquet",
+      "sha256": "6d74df96b877a293b3c22ddb81f1cf5f5c56a7c3e6e1c806708ed2722ba58783"
+    },
+    {
+      "path": "runs/m1_s45_exec_01/tables/lineage_edges.parquet",
+      "sha256": "7b8b0b625fa6e3bec97933241cad26ce7734f630c94d6df465f6b9aedb71594a"
+    }
+  ],
+  "execution_record": {
+    "path": "runs/m1_s45_exec_01/reports/stage_4_5_execution.json",
+    "sha256": "22cc29a0111e9232f4a9f5dbf2723f7a89a5570333dcc19c35d182167e902975"
+  },
+  "next_stage_executed": false
+}

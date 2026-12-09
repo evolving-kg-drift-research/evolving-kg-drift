@@ -1,4 +1,4 @@
-source_registry_version: "1.0.0"
+source_registry_version: "1.1.0"
 
 sources:
   vnexpress_sohoa:
@@ -30,3 +30,35 @@ sources:
 
     archive_availability: "unknown"
     robots_legal_notes: "check_before_crawl"
+
+  genk_ai_tech:
+    source_id: "genk_ai_tech"
+    name: "GenK - AI & Công Nghệ"
+    domain: "genk.vn"
+    source_type: "news"
+    sitemap: "https://genk.vn/sitemap.xml"
+    enabled: true
+    parser_version: "genk_parser_v1"
+
+    trust_notes: >
+      Nguồn báo công nghệ tiếng Việt có chuyên mục AI riêng (genk.vn/ai.chn)
+      và sitemap 5 ngày phủ đủ cửa sổ 2025-03-01..2026-08-31.
+
+    archive_availability: "sitemap_static"
+    robots_legal_notes: "verified_20261207_robots_200_zero_disallow"
+
+  vietnamnet_congnghe:
+    source_id: "vietnamnet_congnghe"
+    name: "VietNamNet - Công Nghệ & AI"
+    domain: "vietnamnet.vn"
+    source_type: "news"
+    sitemap: "https://vietnamnet.vn/sitemap.xml"
+    enabled: true
+    parser_version: "vietnamnet_parser_v1"
+
+    trust_notes: >
+      Nguồn báo công nghệ có chuyên mục hẹp vietnamnet.vn/cong-nghe/ai và
+      chuyen-doi-so; loại trừ URL Premium (-pre\\d+\\.html).
+
+    archive_availability: "sitemap_static"
+    robots_legal_notes: "verified_20261207_robots_200_public_html_allowed"

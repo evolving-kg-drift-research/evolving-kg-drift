@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "9d72dfce30a63a1048e4e20cc08784a900e3de5d22401f6fe51af96cbedb5184",
+  "check_id": "S44-004",
+  "final_target_outcomes": {
+    "FAILURE": 60,
+    "SUCCESS": 5210
+  },
+  "input_members_verified": 59,
+  "limitations": [
+    "No per-try outcomes for 14 retry events",
+    "Cannot exclude unlogged abandoned runs",
+    "Seven HTTP-200 failures lack error detail"
+  ],
+  "locked_reference_byte_equal": true,
+  "logs_verified": 27,
+  "outcome_lines": 5271,
+  "production_gates": "BLOCKED; not attempt-level WAL PASS",
+  "reconciliation_sha256": "764ad2b0f4f66f40910bd4c8bbe778d4bddef56aa0081363954e035582842da3",
+  "repeated_targets": {
+    "target_895764014188e8e41d449e1152b6d4fab5a5f8be813abaa032a90c867cd6c7d7": 2
+  },
+  "retrievals_sha256": "23d67689080d7c10dfd4db32d409698459c048baa1ed6d281fc74b8cab29e5da",
+  "status": "HISTORICAL_TARGET_LEVEL",
+  "targets": 5270,
+  "verification_tier": "VERIFIED",
+  "verified_at_real": "2026-11-28T10:54:48+00:00"
+}

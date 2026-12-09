@@ -97,3 +97,9 @@ htmlcov/
 /graphify-out/
 /.graphifyignore
 
+
+# Additional local secrets and IDE/OS directories
+.env.*
+!.env.example
+/.serena/
+/Microsoft/

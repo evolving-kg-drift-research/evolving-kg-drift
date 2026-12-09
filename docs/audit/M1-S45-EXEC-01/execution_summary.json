@@ -1,0 +1,16 @@
+{
+  "producer_status": "PASS",
+  "independent_execution_status": "PASS",
+  "parent_files": 5000,
+  "parent_unchanged": true,
+  "counts": {
+    "strict_memberships": 5147,
+    "document_clusters": 4957,
+    "near_duplicate_candidates": 1608,
+    "lineage_edges": 218,
+    "attested_lineage_edges": 4
+  },
+  "acceptance_report": "runs/m1_s45_exec_01/reports/acceptance_c858c06688eb4f6d88c11a380632d08d.json",
+  "network_requests": 0,
+  "next_stage_executed": false
+}

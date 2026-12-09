@@ -1,0 +1,1 @@
+Tài liệu này đã được hợp nhất làm nguồn duy nhất tại [EVOLVING_KG_DATASET_AND_DRIFT_FRAMEWORK_v4.md](EVOLVING_KG_DATASET_AND_DRIFT_FRAMEWORK_v4.md) (kèm sơ đồ [v4_data_framework_overview.png](../reports/figures/v4_data_framework_overview.png)).

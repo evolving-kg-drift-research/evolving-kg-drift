@@ -1,0 +1,21 @@
+{
+  "amendment_sha256": "6ff8c2da49c3aa82192ede46f7d88a82ff40e02db4eb79133a57d7ce498a2051",
+  "code_behavior_changed": false,
+  "decision_id": "st_01_supersession_before_valid_to_approval_20261128",
+  "deferred_decisions": [
+    "C3 rule for valid_from = null",
+    "Q4",
+    "Q14",
+    "C6-SUPPORT-01"
+  ],
+  "production_execution": false,
+  "rule_version": "supersession_before_valid_to_v1",
+  "steps": [
+    "Filter evidence_observed_at and accepted_into_kg_at at known_at cutoff.",
+    "Exclude future-effective revisions using valid_from while retaining known lineage.",
+    "Resolve supersession transitively; reject competing effective branches.",
+    "Apply retract/tombstone after revision resolution.",
+    "Filter expiration using valid_to is null OR valid_at < valid_to."
+  ],
+  "tests_added": 0
+}

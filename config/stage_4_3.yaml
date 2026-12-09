@@ -1,4 +1,4 @@
-stage_4_3_contract_version: 1.0.0
+stage_4_3_contract_version: 1.1.0
 
 tuoitre_locked:
   source_id: tuoitre_congnghe
@@ -19,6 +19,28 @@ vnexpress:
     - 15
   article_container_selector: article.item-news
   article_path_regex: '-\d+\.html$'
+
+genk:
+  source_id: genk_ai_tech
+  robots_url: https://genk.vn/robots.txt
+  sitemap_url: https://genk.vn/sitemap.xml
+  sections:
+    - https://genk.vn/ai.chn
+    - https://genk.vn/tin-ict.chn
+  article_path_regex: '-\d{10,20}\.chn$'
+  parser_version: genk_parser_v1
+
+vietnamnet:
+  source_id: vietnamnet_congnghe
+  robots_url: https://vietnamnet.vn/robots.txt
+  sitemap_url: https://vietnamnet.vn/sitemap.xml
+  sections:
+    - https://vietnamnet.vn/cong-nghe/ai
+    - https://vietnamnet.vn/cong-nghe/chuyen-doi-so
+    - https://vietnamnet.vn/cong-nghe
+  article_path_regex: '-\d{6,10}\.html$'
+  premium_exclude_regex: '-pre\d+\.html$'
+  parser_version: vietnamnet_parser_v1
 
 http:
   user_agent: evolving-ai-kg-research/1.0

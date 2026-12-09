@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "independent_parquet_hash_row_conservation_and_fk_check",
+  "run_id": "m1_s45_exec_01",
+  "strict_memberships": 5147,
+  "document_clusters": 4957,
+  "near_duplicate_candidates": 1608,
+  "cross_publisher_candidates": 6,
+  "same_publisher_candidates": 1602,
+  "lineage_status_counts": {
+    "UNKNOWN": 214,
+    "ATTESTED": 4
+  },
+  "all_syndication_flags_null": true,
+  "physical_hashes": {
+    "document_clusters": "9c4feeb9cdb845cf1dd14f9072c2aeea2cfb7562fc83378edf75b9f961bfae1b",
+    "near_duplicate_candidates": "6d74df96b877a293b3c22ddb81f1cf5f5c56a7c3e6e1c806708ed2722ba58783",
+    "lineage_edges": "7b8b0b625fa6e3bec97933241cad26ce7734f630c94d6df465f6b9aedb71594a"
+  },
+  "does_not_certify_source_independence": true,
+  "network_requests": 0
+}

@@ -104,6 +104,10 @@ def _stage_inputs(root: Path, run_id: str, stage: str, phase: str, inputs_ref: d
     allowed_req_sets = [set(STAGES[stage].requirements)]
     if stage == "4.6":
         allowed_req_sets.append(set(STAGES[stage].requirements) | {"modality_reviews"})
+        allowed_req_sets.append(
+            set(STAGES[stage].requirements)
+            | {"modality_reviews", "tier1_filter_spec", "fnr_validation_report"}
+        )
     if not isinstance(refs, dict) or set(refs) not in allowed_req_sets:
         raise RebuildBlocked("Stage prerequisite references must match exactly")
     verified = {name: read_verified(root, ref) for name, ref in refs.items()}

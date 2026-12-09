@@ -1,0 +1,45 @@
+[
+{"stt":41,"sha8":"ca4d3faa","domain_relevant":false,"domain_rationale":"Chương trình ưu đãi hội viên; AI chỉ xuất hiện một lần trong cụm 'tổng đài thông minh tích hợp AI'.","ontology_relation_possible":true,"relation_rationale":"MobiFone và Vietnam Airlines đang triển khai chương trình chung.","relations":[
+{"relation_id":"partners_with","subject":"MobiFone","object":"Vietnam Airlines","quote":"MobiFone kết hợp cùng Vietnam Airlines - hãng hàng không quốc gia - tiếp tục triển khai"}],
+"evidence_quotes":["tổng đài thông minh tích hợp AI"],
+"analysis":"Hợp tác gần 15 năm được khẳng định rõ. Tổng đài AI không có tên riêng. 'ứng dụng My MobiFone' không có câu nói ai phát triển.","counter_argument":"Không có lý lẽ đáng kể cho việc coi là thuộc miền.","doubt":"Q10: My MobiFone có suy ra developed_by MobiFone không?"},
+{"stt":42,"sha8":"37f00d73","domain_relevant":true,"domain_rationale":"Toàn bài bàn về AI tạo sinh và nghề viết.","ontology_relation_possible":true,"relation_rationale":"Một câu gắn rõ các công cụ AI với công ty.","relations":[
+{"relation_id":"developed_by","subject":"Gemini","object":"Google","quote":"Gemini của Google"},
+{"relation_id":"developed_by","subject":"Claude","object":"Anthropic","quote":"Claude từ Anthropic"},
+{"relation_id":"developed_by","subject":"Copilot","object":"Microsoft","quote":"Copilot của Microsoft"},
+{"relation_id":"developed_by","subject":"Sora","object":"OpenAI","quote":"Sora của OpenAI"}],
+"evidence_quotes":["hàng loạt nền tảng trí tuệ nhân tạo đã thực sự tham gia vào quá trình sáng tạo nội dung"],
+"analysis":"ChatGPT, DALL·E, Midjourney, Runway, Pika, Firefly không được nêu đơn vị.","counter_argument":"'X của Y' chỉ là cách gọi quy thuộc, không phải câu khẳng định Y phát triển X.","doubt":"Q10: cụm 'X của Y' có đủ để ghi developed_by không?"},
+{"stt":43,"sha8":"ab1bd641","domain_relevant":true,"domain_rationale":"Bài về ứng dụng học máy cảnh báo thiên tai.","ontology_relation_possible":false,"relation_rationale":"Các tổ chức dùng AI nhưng hệ thống, mô hình, bản đồ đều không có tên; ontology không có quan hệ 'sử dụng'.","relations":[],
+"evidence_quotes":["Machine Learning (ML) giúp phát hiện các tín hiệu bất thường từ dữ liệu địa chấn, thủy văn và khí tượng"],
+"analysis":"Google AI, JMA, NASA, Fathom Global; Sentinel, Landsat, Copernicus là nguồn dữ liệu, không nêu đơn vị.","counter_argument":"'Google AI triển khai hệ thống cảnh báo lũ' gắn một hệ thống với tổ chức, nhưng hệ thống không có tên.","doubt":""},
+{"stt":44,"sha8":"a80eb6ac","domain_relevant":true,"domain_rationale":"Cuộc thi xây dựng mô hình AI và kết quả của nhóm Việt Nam.","ontology_relation_possible":true,"relation_rationale":"Ba kỹ sư được nêu kèm tổ chức.","relations":[
+{"relation_id":"is_CEO_of","subject":"Nguyễn Hoàng Vũ","object":"AIZ","quote":"Anh Nguyễn Hoàng Vũ, kỹ sư AI kiêm CEO của Công ty start-up AIZ"},
+{"relation_id":"works_at","subject":"Lương Đức Long","object":"Tập đoàn Viettel","quote":"Kỹ sư Lương Đức Long (thuộc Tập đoàn Viettel)"},
+{"relation_id":"works_at","subject":"Đặng Quang Minh","object":"VCCorp","quote":"Kỹ sư Đặng Quang Minh (thuộc Công ty VCCorp)"}],
+"evidence_quotes":["Đề bài cuộc thi hướng tới xây dựng các mô hình AI có khả năng dự đoán tải làm mát của tòa nhà"],
+"analysis":"Mô hình của nhóm không có tên.","counter_argument":"Không có lý lẽ đáng kể.","doubt":""},
+{"stt":45,"sha8":"0bd2ad5a","domain_relevant":true,"domain_rationale":"Siêu máy tính được giới thiệu là hạ tầng huấn luyện mô hình AI; nhiều đoạn bàn về AI.","ontology_relation_possible":true,"relation_rationale":"Giám đốc trung tâm được nêu tên.","relations":[
+{"relation_id":"works_at","subject":"Astrid Lambrecht","object":"Trung tâm nghiên cứu Jülich","quote":"Giám đốc Trung tâm nghiên cứu Jülich, Astrid Lambrecht"}],
+"evidence_quotes":["huấn luyện các mô hình trí tuệ nhân tạo hoặc các mô phỏng khoa học"],
+"analysis":"Không nêu đơn vị phát triển Jupiter. Đóng góp vốn của Ủy ban châu Âu là cho máy, không phải cho một tổ chức.","counter_argument":"Jupiter là siêu máy tính khoa học đa dụng; AI chỉ là một trong nhiều ứng dụng.","doubt":"Hạ tầng tính toán đa dụng có tính ai_infrastructure không?"},
+{"stt":46,"sha8":"aa844f9f","domain_relevant":false,"domain_rationale":"Tập huấn chuyển đổi số cho cán bộ; không nhắc AI.","ontology_relation_possible":true,"relation_rationale":"Một lãnh đạo gắn với Thành ủy.","relations":[
+{"relation_id":"works_at","subject":"Văn Thị Bạch Tuyết","object":"Thành ủy TP.HCM","quote":"bà Văn Thị Bạch Tuyết - Phó bí thư Thành ủy TP.HCM"}],
+"evidence_quotes":["Gần 800 cán bộ phụ trách công tác tham mưu chuyển đổi số, công nghệ thông tin"],
+"analysis":"Không có AI.","counter_argument":"Không có lý lẽ đáng kể.","doubt":""},
+{"stt":47,"sha8":"9199896f","domain_relevant":false,"domain_rationale":"Chứng khoán SpaceX; chỉ có tên xAI, không bàn về AI.","ontology_relation_possible":false,"relation_rationale":"Liên kết với xAI được viết 'được cho là'; quan hệ sở hữu của Musk với X không có trong ontology.","relations":[],
+"evidence_quotes":["Cổ phiếu SpaceX tăng gần 40% sau hai phiên giao dịch đầu tiên trên Nasdaq"],
+"analysis":"Bài không nêu chức vụ của Musk ở SpaceX.","counter_argument":"Người đọc có thể suy ra Musk gắn với SpaceX, nhưng đó là hiểu biết ngoài bài.","doubt":""},
+{"stt":48,"sha8":"1daaa4db","domain_relevant":false,"domain_rationale":"Lệnh cấm TikTok và an ninh dữ liệu; thuật toán đề xuất không được gọi là AI.","ontology_relation_possible":true,"relation_rationale":"Oracle được khẳng định là nhà đầu tư của liên doanh TikTok USDS.","relations":[
+{"relation_id":"invested_in","subject":"Oracle","object":"TikTok USDS","quote":"Oracle cũng là một trong ba nhà đầu tư chính của liên doanh này"}],
+"evidence_quotes":["Nhân viên liên bang Mỹ có thể tải TikTok trên thiết bị do chính phủ cấp"],
+"analysis":"ByteDance là công ty mẹ và giữ 19,9% cổ phần: ontology không có quan hệ công ty mẹ; cổ phần chưa ghi.","counter_argument":"Cổ phần 19,9% có thể tính invested_in ByteDance - TikTok USDS.","doubt":"Q7: nắm cổ phần có tính invested_in không? Q3: thuật toán đề xuất."},
+{"stt":49,"sha8":"f61b9036","domain_relevant":false,"domain_rationale":"Quy định tuổi dùng mạng xã hội; không nhắc AI.","ontology_relation_possible":false,"relation_rationale":"Chỉ có cơ quan nhà nước và văn bản luật.","relations":[],
+"evidence_quotes":["Malaysia bắt đầu áp dụng quy định yêu cầu xác minh độ tuổi"],
+"analysis":"MCMC ban hành bộ luật; không có quan hệ nào trong bảng.","counter_argument":"Có yêu cầu điều chỉnh hệ thống đề xuất nội dung, nhưng không gọi là AI.","doubt":"Q3."},
+{"stt":50,"sha8":"6939b1b3","domain_relevant":false,"domain_rationale":"Đại hội Hiệp hội Dữ liệu; không nhắc AI.","ontology_relation_possible":true,"relation_rationale":"Một người được nêu chức vụ ở bộ và hiệp hội.","relations":[
+{"relation_id":"works_at","subject":"Lương Tam Quang","object":"Bộ Công an","quote":"Đại tướng Lương Tam Quang , bộ trưởng Bộ Công an"},
+{"relation_id":"works_at","subject":"Lương Tam Quang","object":"Hiệp hội Dữ liệu quốc gia","quote":"được bầu giữ chức chủ tịch Hiệp hội Dữ liệu quốc gia"}],
+"evidence_quotes":["Chuyển đổi số, phát triển dữ liệu là cơ hội lịch sử để Việt Nam bứt phá"],
+"analysis":"Không có AI.","counter_argument":"Không có lý lẽ đáng kể.","doubt":""}
+]

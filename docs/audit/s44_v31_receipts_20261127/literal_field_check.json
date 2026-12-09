@@ -1,0 +1,179 @@
+{
+  "sample_sha256": "d9b82dd8c707552ad5348bbea629ed0e07c447f547cda75e7616275db9093cd8",
+  "archive_sha256": "9d72dfce30a63a1048e4e20cc08784a900e3de5d22401f6fe51af96cbedb5184",
+  "logs": 6,
+  "passed": 1,
+  "checked": 10,
+  "receipts": [
+    {
+      "retrieval_id": "retrieval_fcf0f468ad6422dc083aee951c42bdf3",
+      "path": "data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+      "locator": "line:85",
+      "file_sha256": "8f3cad2728247961a69edb4383547231c9b38b045bcf8fbab67a34f65e1c1941",
+      "record_sha256": "36756671cf7637514d0a136b4f1c8a3f8d64fa4df6926e5cfaf1ccb120ef5f62",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": true,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_de426612384776028535cc17939100c4",
+      "path": "data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "locator": "line:12",
+      "file_sha256": "d2fec11a600c3b494c1d1ee609310b35ab751d7afb2b58ccc774d2777d41f8fc",
+      "record_sha256": "6835da65644762a28dc20c9f14c6fab7e3eeb944ecd0e76bd4f79e2422a0c6f6",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_141b22a7b9fa771288a052089be3cb5b",
+      "path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "locator": "line:75",
+      "file_sha256": "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622",
+      "record_sha256": "56efeaf14af4212a245a1bb840b5d60466ad0df9672dddfb9f301069a925a685",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_4d8fe38bfe882410ec31582f6b5cc31e",
+      "path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "locator": "line:35",
+      "file_sha256": "3b4846522ee39af61ff1fb041148d26ddc01fe1792b4cf447ace8903884d0622",
+      "record_sha256": "3d4c5275f8a52acbe5dc60d7fa465dddbfeedeee44db130a786efbf6284e5c28",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_24d764a41e404d94682a7a4a1c19c749",
+      "path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "locator": "line:98",
+      "file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+      "record_sha256": "bbcfede6eb738293f596eaa1738bc22cd702fe67dae0f71c925bc370ba2f8fe2",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_2dd38f0e6671fd49d71dbc247673b8f1",
+      "path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "locator": "line:109",
+      "file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+      "record_sha256": "fe132fd4b7439769dc4b4d3c4a3939b92034e39a398363a452d2045100c2871d",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_52acc2134d55179f0e2f5ef564181bdd",
+      "path": "data/stage_4_4_runs/stage4_4_raw_retry_2026_05_v1/raw_acquisition_log.jsonl",
+      "locator": "line:2",
+      "file_sha256": "d0fdb3fa305442a8b1bdf87592fb01f147ecb0596a544b0feb675b7d0523cb69",
+      "record_sha256": "b7d474c2ece9fdaaf5e3a21feafecb3e6de86e589d57b2d2a2dd708f49713283",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_5bdfe0d28b5c05a8d970ddd77b4ddffa",
+      "path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+      "locator": "line:29",
+      "file_sha256": "90f943fcd75b385dfc29e9e803b54173665bc5f163e00f0cec0cbc73f8c67a91",
+      "record_sha256": "6d4eb67663ef1b94303367237b1fa3e3363841c78a3c052022c91d44935207ff",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_b20c38fb48e9b785840d1f638fd15d97",
+      "path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "locator": "line:83",
+      "file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+      "record_sha256": "eb36abe286739bc2bbf76691c42424021b07f28c805a9a7862ef92354c8366c6",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    },
+    {
+      "retrieval_id": "retrieval_db50083e9202ef24b3de3b90a7429713",
+      "path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+      "locator": "line:100",
+      "file_sha256": "f174bd3459058ec83bcb5a5a445ec4cb7d905658b998dbd9d0f4f7fd1a603174",
+      "record_sha256": "8fc55a077cee206cc03a4c831e8b67472b2f69e9d0d8c72cb9e266269fbe8084",
+      "checks": {
+        "source_id": true,
+        "requested_url": true,
+        "final_url": true,
+        "retrieved_at_real": true,
+        "archive_datetime": false,
+        "blob_sha256": true,
+        "record_sha256": true,
+        "file_sha256": true
+      }
+    }
+  ]
+}

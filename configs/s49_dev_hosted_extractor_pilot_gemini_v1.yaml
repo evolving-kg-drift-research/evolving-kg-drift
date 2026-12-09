@@ -1,0 +1,83 @@
+# Stage 4.9 Dev-Mode Hosted LLM Extractor Pilot Registration — Google Generative Language Arm (gemma-4-31b-it)
+# Strict Dev mode only: NO production writes, NO Stage 4.6 execution, NO data/locked_test/ access.
+registration_id: s49_dev_hosted_extractor_pilot_gemini_v1
+decision_id: register_s49_hosted_llm_gemini_v1_20261207
+depends_on:
+  - approve_hosted_llm_claim_proposer_v1_20261204
+  - clarify_hosted_llm_provider_agnostic_v1_20261204
+status: REGISTERED_AWAITING_SMOKE_TEST
+mode: dev_only
+external_api_allowed: true
+external_api_role: stage_4_9_claim_proposer_only
+network_requests_during_cache_replay: 0
+
+model:
+  provider: google_generative_language
+  endpoint: https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent
+  model_id: gemma-4-31b-it
+  env_model_var_reference: MODEL_BATCH
+  secondary_unexecuted_reference: gemini-3.5-flash-lite
+  api_key_env_var: GEMINI_API_KEY
+  read_dotenv_in_code_forbidden: true
+
+data_handling:
+  allowed_inputs:
+    - public_article_text
+    - instructions
+    - ontology
+    - schema
+  forbidden_inputs:
+    - gold_labels
+    - human_review_labels
+    - data/locked_test/
+    - secrets
+  gold_scoring_rule: "Send article text only; gold labels remain strictly local on disk."
+
+execution_config:
+  max_output_tokens: 4096
+  rely_on_temperature: false
+  reproducibility_basis: immutable_hash_locked_cache
+  max_retries: 2
+  error_policy: "HTTP 4xx (except 429) fails immediately; HTTP 429, 5xx, and network errors retry at most max_retries=2 times then FAIL."
+
+budget:
+  hard_cap_usd: 30.0
+  warning_threshold_ratio: 0.80
+  warning_threshold_usd: 24.0
+  stop_threshold_ratio: 1.00
+  smoke_test_counts_against_cap: true
+
+ontology:
+  path: config/ontology.yaml
+  version: "2.0"
+
+gold_evaluation_set:
+  source: "X1 50-article adjudicated gold set"
+  expected_gold_sha256_prefix: "b29f522b"
+  gold_ontology_status: GOLD_ONTOLOGY_PENDING
+  tuning_on_gold_forbidden: true
+  dev_split_rule: "All prompt iteration must occur strictly on the 10-article Dev split; gold-50 is scored at most once after prompt freeze and Ontology 2.0 migration."
+
+decision_rule:
+  precision_point_min: 0.85
+  precision_ci_lower_min: 0.75
+  recall_point_min: 0.60
+  correct_asserted_facts_per_article_min: 2.5
+  terminal_failure_articles_max: 2
+  span_verified_rate_min: 0.95
+  threshold_modification_after_results_forbidden: true
+
+real_api_call_order:
+  - step: 1
+    name: dev_smoke_test_1_article
+    marked_not_for_results: true
+    stop_and_report_after: true
+  - step: 2
+    name: dev_iteration_10_articles
+    stop_and_report_after: true
+  - step: 3
+    name: gold_50_single_eval
+    blocked_by: GOLD_ONTOLOGY_PENDING
+    stop_and_report_after: true
+
+outputs_dir: outputs/s49_dev_hosted_pilot_gemini/

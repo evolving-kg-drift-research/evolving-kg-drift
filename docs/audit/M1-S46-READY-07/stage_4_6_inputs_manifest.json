@@ -1,0 +1,46 @@
+{
+  "dirty_state": true,
+  "execution_decision_id": "approve_stage_4_6_m1_s46_ready_07_NOT_GRANTED",
+  "git_commit": "8a1fa89de387287e75137896fba3b6f36ed08a0f",
+  "parent_run_id": "m1_s45_parser_v3_01",
+  "phase": "main",
+  "prepare_script_sha256": "84d1a4824a9edc3f5d9397d87702775abf87c38cae96de6ab70feec1c3598235",
+  "previous_stage_report_ref": {
+    "path": "runs/m1_s45_parser_v3_01/reports/acceptance_m1_s45_parser_v3_01.json",
+    "sha256": "e931a36adf7dfbbc41f8547522eab9cbbe7b86402fedc199f57da16757c7cb3a"
+  },
+  "producer_code_fingerprint_sha256": "87e126454c4f8679828be28128bf8d40de57e7e98273c28c34396f6864e5bcbc",
+  "references": {
+    "acceptance_audit": {
+      "path": "inputs_m1_s46_ready_07/acceptance_audit.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    "content_reviews": {
+      "path": "inputs_m1_s46_ready_07/content_reviews.json",
+      "sha256": "8c1f6e8a8f0cc2d4e4a74c436878676c6ce7be8fdccfd2b5e060ebaac22e6901"
+    },
+    "corpus_scope": {
+      "path": "inputs_m1_s46_ready_07/corpus_scope.json",
+      "sha256": "c4b54fe6ff45faa318e70cb969d1ee18c96e7d1067862b861a90cdc1f2ee539b"
+    },
+    "document_bundle": {
+      "path": "inputs_s46_v3/document_bundle.json",
+      "sha256": "07e21fc0cb437afeadf9504aed2e41ec814ad3a13326d20ae9d3e41cc0f454b3"
+    },
+    "filter_policy": {
+      "path": "inputs_m1_s46_ready_07/filter_policy.json",
+      "sha256": "b4b2057b22517289c805dca92c69f53d2385144d2d8749ea2c06f98a58a9c2d4"
+    },
+    "modality_reviews": {
+      "path": "inputs_m1_s46_ready_07/modality_reviews.json",
+      "sha256": "d93436f57aeb1f3a5d054760abb9df5f3416835fab7f531f0883ea3cc697629a"
+    },
+    "ontology": {
+      "path": "inputs_m1_s46_ready_07/ontology.json",
+      "sha256": "d851757e3611dd9d36951d6b9aeed04d5991018a5f15f38533c4c41d1c6cac08"
+    }
+  },
+  "run_id": "m1_s46_ready_07",
+  "run_manifest_sha256": "05272bda9efe48ee9f23a6d1374ff0ce7f110c6789718942e0da7e319855a5eb",
+  "stage": "4.6"
+}

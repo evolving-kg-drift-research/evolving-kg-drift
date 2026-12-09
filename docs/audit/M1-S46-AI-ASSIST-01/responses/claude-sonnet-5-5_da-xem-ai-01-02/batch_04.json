@@ -1,0 +1,292 @@
+[
+ {
+  "stt": 31,
+  "sha8": "9daa6c9d",
+  "domain_relevant": false,
+  "domain_rationale": "Báo cáo an ninh mạng doanh nghiệp; AI được nhắc ba đoạn như công cụ của tin tặc, không phải trọng tâm.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Một người gắn với hiệp hội.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Vũ Ngọc Sơn",
+    "object": "Hiệp hội An ninh mạng quốc gia",
+    "quote": "Ông Vũ Ngọc Sơn, Trưởng Ban Công nghệ, Hiệp hội An ninh mạng quốc gia"
+   }
+  ],
+  "evidence_quotes": [
+   "Tin tặc có thể sử dụng AI để nhanh chóng tạo ra các công cụ tự động rà quét, khai thác lỗ hổng"
+  ],
+  "analysis": "Phần lớn số liệu và khuyến nghị về DDoS, APT, ransomware, phòng thủ.",
+  "counter_argument": "Dự báo năm 2026 đặt AI là động lực làm tấn công tinh vi hơn.",
+  "doubt": "Q2."
+ },
+ {
+  "stt": 32,
+  "sha8": "b45cdde6",
+  "domain_relevant": false,
+  "domain_rationale": "Giới thiệu gian hàng viễn thông của Viettel; AI chỉ nằm trong chủ đề sự kiện và danh sách công nghệ.",
+  "ontology_relation_possible": false,
+  "relation_rationale": "Ký kết với Qualcomm, Intel, AMD mới là dự kiến; không có quan hệ nào khác giữa thực thể có tên.",
+  "relations": [],
+  "evidence_quotes": [
+   "Cũng tại sự kiện này Viettel dự kiến có các ký kết với Qualcomm, Intel, AMD"
+  ],
+  "analysis": "partners_with không có cơ chế trạng thái dự định; câu dùng 'dự kiến'. Bản 01 ghi partners_with là lấy kế hoạch làm sự thật.",
+  "counter_argument": "Lead viết 'ký kết các hợp tác quốc tế' như đã có, nhưng không nêu đối tác.",
+  "doubt": ""
+ },
+ {
+  "stt": 33,
+  "sha8": "42fc7b21",
+  "domain_relevant": true,
+  "domain_rationale": "Buôn lậu máy chủ chứa chip AI, vi phạm kiểm soát xuất khẩu: hạ tầng và quy định AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Hai người được công ty xác nhận chức vụ.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Liêu Dịch Hiền",
+    "object": "Super Micro Computer",
+    "quote": "ông Liêu Dịch Hiền là Phó chủ tịch cấp cao phụ trách phát triển kinh doanh"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Trương Duệ Tăng",
+    "object": "Super Micro Computer",
+    "quote": "ông Trương Duệ Tăng là quản lý bán hàng tại Đài Loan"
+   }
+  ],
+  "evidence_quotes": [
+   "những người này bị cáo buộc buôn lậu các máy chủ chứa bộ xử lý đồ họa (GPU) xử lý AI hiệu năng cao của Nvidia"
+  ],
+  "analysis": "Tôn Đình Vĩ là nhà thầu, không ghi works_at. GPU của Nvidia không có tên mẫu.",
+  "counter_argument": "Vụ án hình sự về xuất khẩu có thể bị coi là tin pháp luật hơn là AI.",
+  "doubt": ""
+ },
+ {
+  "stt": 34,
+  "sha8": "80fba58c",
+  "domain_relevant": false,
+  "domain_rationale": "Giải thưởng CSR/ESG; AI chỉ xuất hiện một lần trong cụm 'dịch vụ Cloud, AI'.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Viettel phối hợp với Bộ Giáo dục và Đào tạo triển khai dự án.",
+  "relations": [
+   {
+    "relation_id": "partners_with",
+    "subject": "Viettel",
+    "object": "Bộ Giáo dục và Đào tạo",
+    "quote": "đã được Viettel phối hợp với Bộ Giáo dục và Đào tạo triển khai từ năm 2008"
+   }
+  ],
+  "evidence_quotes": [
+   "triển khai \"bình dân hóa\" dịch vụ Cloud, AI để hỗ trợ doanh nghiệp chuyển đổi số"
+  ],
+  "analysis": "Hợp tác đã diễn ra gần 18 năm, được khẳng định rõ. Bản 02 bỏ sót.",
+  "counter_argument": "Cơ quan nhà nước phối hợp chính sách có thể không được coi là partners_with.",
+  "doubt": ""
+ },
+ {
+  "stt": 35,
+  "sha8": "caafe46c",
+  "domain_relevant": true,
+  "domain_rationale": "Android 17 với trọng tâm AI Gemini.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có giới thiệu phiên bản, tích hợp AI và hợp tác giữa các công ty.",
+  "relations": [
+   {
+    "relation_id": "released_by",
+    "subject": "Android 17",
+    "object": "Google",
+    "quote": "Android 17 vừa được Google giới thiệu"
+   },
+   {
+    "relation_id": "integrated_into",
+    "subject": "Gemini",
+    "object": "Android 17",
+    "quote": "Android 17 tích hợp sâu AI Gemini"
+   },
+   {
+    "relation_id": "integrated_into",
+    "subject": "Rambler",
+    "object": "Gboard",
+    "quote": "tích hợp AI sâu vào bàn phím Gboard với tính năng Rambler"
+   },
+   {
+    "relation_id": "partners_with",
+    "subject": "Google",
+    "object": "Meta",
+    "quote": "Google hợp tác với Meta và Adobe"
+   },
+   {
+    "relation_id": "partners_with",
+    "subject": "Google",
+    "object": "Adobe",
+    "quote": "Google hợp tác với Meta và Adobe"
+   }
+  ],
+  "evidence_quotes": [
+   "Google dự kiến công bố chính thức Android 17 tại hội nghị Google I/O 2026"
+  ],
+  "analysis": "released_by ở giai đoạn ANNOUNCED (ontology cho phép); phát hành rộng rãi mới là dự kiến. Rambler -> Gboard bị cả bản 01 và 02 bỏ sót.",
+  "counter_argument": "Android 17 chưa phát hành, nên integrated_into có thể bị coi là kế hoạch.",
+  "doubt": "Tích hợp trong phiên bản mới giới thiệu, chưa phát hành, có tính EFFECTIVE không?"
+ },
+ {
+  "stt": 36,
+  "sha8": "e77bbe11",
+  "domain_relevant": true,
+  "domain_rationale": "Sự cố thao túng chatbot AI để chiếm tài khoản.",
+  "ontology_relation_possible": false,
+  "relation_rationale": "Chatbot không có tên riêng; không có người được nêu gắn với tổ chức.",
+  "relations": [],
+  "evidence_quotes": [
+   "chatbot AI hỗ trợ người dùng bị hacker lợi dụng để chiếm quyền một số tài khoản Instagram"
+  ],
+  "analysis": "Chỉ có Meta và Instagram; bài không nói Meta phát triển Instagram. Obama và Sephora là chủ tài khoản bị ảnh hưởng.",
+  "counter_argument": "'chatbot của Meta' tích hợp vào Instagram có thể được coi là integrated_into (bản 01).",
+  "doubt": "Q9."
+ },
+ {
+  "stt": 37,
+  "sha8": "efe361b5",
+  "domain_relevant": true,
+  "domain_rationale": "Ra mắt điện thoại với Galaxy AI là điểm nhấn chính.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có phát hành sản phẩm, tích hợp AI và người gắn với tổ chức.",
+  "relations": [
+   {
+    "relation_id": "released_by",
+    "subject": "Galaxy Z Fold8 Ultra",
+    "object": "Samsung",
+    "quote": "Samsung trình làng Galaxy Z Fold8 Ultra"
+   },
+   {
+    "relation_id": "integrated_into",
+    "subject": "Galaxy AI",
+    "object": "Galaxy Z Fold8 Ultra",
+    "quote": "Galaxy Z Fold8 Ultra và Z Flip8 với Galaxy AI, thiết kế gập mới"
+   },
+   {
+    "relation_id": "integrated_into",
+    "subject": "Gemini Intelligence",
+    "object": "Galaxy Z series mới",
+    "quote": "dòng sản phẩm mới cũng tích hợp các dịch vụ AI từ đối tác như Gemini Intelligence"
+   },
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "TM Roh",
+    "object": "Samsung Electronics",
+    "quote": "Ông TM Roh - CEO, Chủ tịch kiêm Giám đốc Trải nghiệm thiết bị (DX) của Samsung Electronics"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Phan Trần Thành",
+    "object": "FPT Shop",
+    "quote": "ông Phan Trần Thành - Phó giám đốc ngành hàng điện thoại di động của FPT Shop"
+   },
+   {
+    "relation_id": "released_by",
+    "subject": "Galaxy Z Flip8",
+    "object": "Samsung",
+    "quote": "Samsung trình làng Galaxy Z Fold8 Ultra và Z Flip8"
+   },
+   {
+    "relation_id": "integrated_into",
+    "subject": "Galaxy AI",
+    "object": "Galaxy Z Flip8",
+    "quote": "Galaxy Z Fold8 Ultra và Z Flip8 với Galaxy AI"
+   }
+  ],
+  "evidence_quotes": [
+   "Điểm nhấn của thế hệ sản phẩm mới là Galaxy AI được tối ưu theo từng kiểu gập mở"
+  ],
+  "analysis": "'Tính năng AI do Samsung phát triển' không nói riêng Galaxy AI nên tôi không ghi developed_by.",
+  "counter_argument": "Nửa sau bài là quảng bá ưu đãi bán lẻ, có thể coi là công nghệ tiêu dùng.",
+  "doubt": "Ranh giới giữa sản phẩm AI và điện thoại có AI."
+ },
+ {
+  "stt": 38,
+  "sha8": "1c85c824",
+  "domain_relevant": true,
+  "domain_rationale": "Tranh chấp pháp lý của công ty AI OpenAI với Apple.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có hợp tác được khẳng định, sản phẩm gắn với hãng và người gắn với tổ chức.",
+  "relations": [
+   {
+    "relation_id": "partners_with",
+    "subject": "Apple",
+    "object": "OpenAI",
+    "quote": "Apple và OpenAI vẫn là đối tác"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "ChatGPT",
+    "object": "OpenAI",
+    "quote": "cáo buộc công ty đứng sau ChatGPT"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Tang Tan",
+    "object": "OpenAI",
+    "quote": "ông Tang Tan, người phụ trách bộ phận phần cứng của OpenAI"
+   }
+  ],
+  "evidence_quotes": [
+   "ChatGPT đã được tích hợp vào các sản phẩm Apple từ năm 2024"
+  ],
+  "analysis": "Hợp tác OpenAI - LoveFrom chỉ là thông tin rò rỉ, không ghi. ChatGPT tích hợp vào 'các sản phẩm Apple' không nêu tên sản phẩm. Loa thông minh chưa được xác nhận.",
+  "counter_argument": "Nội dung tranh chấp là bí mật phần cứng, không phải công nghệ AI.",
+  "doubt": ""
+ },
+ {
+  "stt": 39,
+  "sha8": "69e1c3ac",
+  "domain_relevant": true,
+  "domain_rationale": "Toàn bài về công cụ AI và deepfake bị dùng để tống tiền.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Một chuyên gia gắn với công ty.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Nguyễn Kim Thọ",
+    "object": "VNetwork",
+    "quote": "ông Nguyễn Kim Thọ, trưởng nhóm nghiên cứu phát triển của Công ty bảo mật an ninh mạng VNetwork"
+   }
+  ],
+  "evidence_quotes": [
+   "Công nghệ deepfake sử dụng các mô hình học sâu (deep learning)"
+  ],
+  "analysis": "Ông H. ẩn danh, không dùng làm thực thể.",
+  "counter_argument": "Có thể coi là tin tội phạm.",
+  "doubt": ""
+ },
+ {
+  "stt": 40,
+  "sha8": "a82f69fb",
+  "domain_relevant": false,
+  "domain_rationale": "Trọng tâm là truy xuất nguồn gốc bằng chip RFID; AI chỉ ở phần cuối như một trong ba công nghệ đề xuất.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Hai người gắn với tổ chức.",
+  "relations": [
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Phạm Văn Thọ",
+    "object": "Công ty CP Công nghệ chống giả Việt Nam (Activ)",
+    "quote": "Luật sư Phạm Văn Thọ, chủ tịch HĐQT kiêm tổng giám đốc"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Trịnh Bá Dương",
+    "object": "AseanHub",
+    "quote": "TS Trịnh Bá Dương, chủ tịch Liên minh xúc tiến thương mại"
+   }
+  ],
+  "evidence_quotes": [
+   "AI đóng vai trò phân tích các dữ liệu thu được từ hệ thống RFID và blockchain"
+  ],
+  "analysis": "Tổng giám đốc tương đương CEO.",
+  "counter_argument": "Hai đoạn dài giải thích vai trò AI và học máy trong giải pháp.",
+  "doubt": "Q2."
+ }
+]

@@ -1,0 +1,70 @@
+# Tier-1 High-Recall Offline Lexicon for Stage 4.6 filter_policy_v5 (AMEND-2026-006)
+# Deterministic offline matching only. Strictly NO hosted LLM API for Stage 4.6 (data_pipeline_spec.md §23).
+lexicon_version: "1.0.0"
+policy_target: "filter_policy_v5"
+status: "DRAFT_PROPOSED"
+scan_field: "body_text"
+scan_field_contract: >-
+  Parser contract guarantees body_text concatenates title + sapo + body
+  (matching src/kg_pipeline/tuoitre_parser_v2.py:67-69 and src/kg_pipeline/inventory.py:801-824).
+unicode_normalization_for_matching_only: "NFC"
+mutate_body_text_forbidden: true
+twin_propagation_rule: "connected_components"
+twin_similarity_threshold: 0.9
+
+# Class A: Exact-case + word-boundary regexes to avoid Vietnamese false positives (e.g. "ai đó", "ml").
+class_a_exact_case_boundary:
+  - '(?<!\w)AI(?!\w)'
+  - '(?<!\w)A\.I\.(?!\w)'
+  - '(?<!\w)LLM(?!\w)'
+  - '(?<!\w)GPT-?(?:\d+[a-z]*|o\d+)(?!\w)'
+  - '(?<!\w)NPU(?!\w)'
+  - '(?<!\w)AGI(?!\w)'
+  - '(?<!\w)RAG(?!\w)'
+
+# Class B: Case-insensitive + word-boundary regexes for unambiguous AI models, products, and organizations.
+class_b_case_insensitive_boundary:
+  - '(?<!\w)GenAI(?!\w)'
+  - '(?<!\w)AI-powered(?!\w)'
+  - '(?<!\w)OpenAI(?!\w)'
+  - '(?<!\w)ChatGPT(?!\w)'
+  - '(?<!\w)Claude(?!\w)'
+  - '(?<!\w)Anthropic(?!\w)'
+  - '(?<!\w)Gemini(?!\w)'
+  - '(?<!\w)DeepSeek(?!\w)'
+  - '(?<!\w)Grok(?!\w)'
+  - '(?<!\w)Copilot(?!\w)'
+  - '(?<!\w)Sora(?!\w)'
+  - '(?<!\w)Perplexity(?!\w)'
+  - '(?<!\w)Qwen(?!\w)'
+  - '(?<!\w)Llama(?!\w)'
+  - '(?<!\w)Midjourney(?!\w)'
+  - '(?<!\w)Mistral(?!\w)'
+  - '(?<!\w)Cohere(?!\w)'
+  - '(?<!\w)xAI(?!\w)'
+  - '(?<!\w)Hugging Face(?!\w)'
+  - '(?<!\w)Stability AI(?!\w)'
+  - '(?<!\w)Runway(?!\w)'
+  - '(?<!\w)Character\.AI(?!\w)'
+  - '(?<!\w)NotebookLM(?!\w)'
+  - '(?<!\w)Meta AI(?!\w)'
+  - '(?<!\w)Apple Intelligence(?!\w)'
+  - '(?<!\w)Galaxy AI(?!\w)'
+
+# Class C: Vietnamese full-diacritic phrases matched case-insensitively on a Unicode NFC copy of body_text.
+class_c_vietnamese_nfc_case_insensitive:
+  - 'trí tuệ nhân tạo'
+  - 'học sâu'
+  - 'học máy'
+  - 'mạng nơ-ron'
+  - 'mô hình ngôn ngữ lớn'
+  - 'trợ lý ảo'
+  - 'thị giác máy tính'
+  - 'ai tạo sinh'
+  - 'tạo sinh'
+  - 'chip ai'
+  - 'trung tâm dữ liệu ai'
+  - 'nhận diện khuôn mặt'
+  - 'xử lý ngôn ngữ tự nhiên'
+  - 'tác nhân ai'
+  - 'siêu trí tuệ'

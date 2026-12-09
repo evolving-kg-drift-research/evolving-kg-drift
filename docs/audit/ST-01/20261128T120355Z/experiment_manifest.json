@@ -1,0 +1,85 @@
+{
+  "access": {
+    "actor_or_runner": "Codex; WSL Ubuntu CPython 3.11.18; temporal fixture verification only",
+    "state": "dev",
+    "timestamp": "2026-11-28T12:52:09+00:00"
+  },
+  "artifacts": {
+    "hashes": {
+      "amendments/AMEND-2026-005.yaml": "6ff8c2da49c3aa82192ede46f7d88a82ff40e02db4eb79133a57d7ce498a2051",
+      "docs/PROGRESS.md": "1574a37be59f79bfa865c649bab52c5f00bdfb06a2aac009e1ac2fd71076e194",
+      "docs/audit/ST-01/20261128T120355Z/diff-check-final.log": "ac9fbbf37818263cc76a6378756333d8ce55d22008d1d4adbd55a32fab7b3915",
+      "docs/audit/ST-01/20261128T120355Z/diff-check.log": "ac9fbbf37818263cc76a6378756333d8ce55d22008d1d4adbd55a32fab7b3915",
+      "docs/audit/ST-01/20261128T120355Z/pytest-temporal.log": "a5b789ec038102520aada9b903966b522b80c6674e50bc6a0e161c3ebd8076ec",
+      "docs/audit/ST-01/20261128T120355Z/resolved_config.json": "ab3edbadfec0af7dad0fe51095caf6a33f7fa50f45c165c973edfc3fae23609c",
+      "docs/audit/ST-01/20261128T120355Z/ruff.log": "af352a86840ad0af3d37ea0d9197f868363a6dac6b1c2ef5d2722f6b41d2d9af",
+      "docs/audit/ST-01/20261128T120355Z/workspace_integrity.json": "2d62a86dba17347ed399852fd594a472ff57cdc02021bc6f695714ead0c60481",
+      "docs/audit/ST-01/REPORT.md": "96b811c9b4be7c1fc35a2bb1b9c5b99632e434b3ee3eacfdd68da4721b6d9a8a"
+    }
+  },
+  "environment": {
+    "dependency_lock_sha256": "7eb50097473de7a25f851307432bf7d4de9e765a38966d01f436fef1a44638d4",
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.11.18 (main, Nov 24 2026, 16:57:34) [Clang 23.1.3 ]"
+  },
+  "experiment_id": "ST-01-registration-and-temporal-fixtures-20261128T120355Z",
+  "git": {
+    "commit": "1232c4e734e4f898e3f56925986a28531060bb6a",
+    "dirty_state": true,
+    "patch_sha256": "945a205cea4ba837b094be05128f3dab980da19c90038233e70439484fc3750f"
+  },
+  "hardware": {
+    "cpu": "x86_64",
+    "ram": "MemTotal:        7994128 kB"
+  },
+  "input_hash_meaning": "data_hash binds the two fixture-source file hashes; no production corpus, snapshot, QA panel or mapping artifact was consumed. Null fields are not applicable, never fabricated hashes.",
+  "inputs": {
+    "config_hash": "ab3edbadfec0af7dad0fe51095caf6a33f7fa50f45c165c973edfc3fae23609c",
+    "data_hash": "885ba04dd17d418e3666cdad380345d9149b0cb6f313aa4482e7fe9939ca3667",
+    "entity_map_hash": null,
+    "query_hash": null,
+    "relation_map_hash": null,
+    "snapshot_hash": null
+  },
+  "protocol_version": "v1-draft",
+  "rerun": {
+    "amendment_id": "AMEND-2026-005",
+    "failure_reason": "ST-01 existing implementation lacked explicit PI registration; no current code failure claimed"
+  },
+  "schema_version": "experiment_manifest_v1",
+  "seed": null,
+  "seed_reason": "Deterministic fixture tests; no random selection introduced.",
+  "source_hashes": {
+    "config/schema.yaml": "3b89e051852b0ba27aa50b3043cd3721d88c448e857f1f4e9cbf6773c798fbb7",
+    "configs/protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+    "data/manifests/sources.lock.json": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+    "docs/audit/m1_pi_proposals_20261127/C3_claims_fact_versions_mapping_DRAFT.md": "d4fa47f9bc74830231031dfa520a6a337a5cdf7794f239d36a97bd2159c6bf9f",
+    "src/kg_pipeline/acceptance_temporal.py": "8e603746f66ef7af085dee69d55a13958a263a63e52f52d101680381383a2816",
+    "src/temporal/snapshot.py": "94f40091864464b9177e40948bae976f25fea55c97ee86abdcc321aa762f73b2",
+    "tests/kg_pipeline/test_acceptance_temporal.py": "522cd3199f6da44b5c0a7048f9130a2df1741aab1e15d40667fc1d2f5511764f",
+    "tests/temporal/test_snapshot.py": "47312d5e83653c5d5bf8dd781a63b40991df749d3a8ed29e572b5c45b993c63e"
+  },
+  "verification": {
+    "deferred_decisions": [
+      "C3 rule for valid_from = null",
+      "Q4",
+      "Q14",
+      "C6-SUPPORT-01"
+    ],
+    "existing_regression_coverage_sufficient": true,
+    "full_suite_rerun": false,
+    "new_file_whitespace": "PASS",
+    "new_tests_added": 0,
+    "production_executed": false,
+    "production_verified": false,
+    "ruff": "PASS",
+    "scoped_diff_check": "PASS",
+    "temporal_tests": {
+      "elapsed_seconds": 2.83,
+      "failed": 0,
+      "passed": 56,
+      "skipped": 0
+    },
+    "tier": "IMPLEMENTED / TESTED"
+  }
+}

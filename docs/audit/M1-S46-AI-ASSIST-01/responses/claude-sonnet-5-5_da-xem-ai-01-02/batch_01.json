@@ -1,0 +1,354 @@
+[
+ {
+  "stt": 1,
+  "sha8": "66f1613c",
+  "domain_relevant": false,
+  "domain_rationale": "Bài về máy quang khắc và sản xuất chip nói chung; AI chỉ xuất hiện một lần như ví dụ về công dụng của GPU.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Ba chuyên gia được gắn rõ với tổ chức.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Jeff Koch",
+    "object": "SemiAnalysis",
+    "quote": "chuyên gia Jeff Koch của công ty nghiên cứu SemiAnalysis"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Iwamoto Kazunori",
+    "object": "Canon",
+    "quote": "Iwamoto Kazunori, người đứng đầu bộ phận quang học của Canon"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Yasin Ekinci",
+    "object": "Viện Paul Scherrer",
+    "quote": "chuyên gia Yasin Ekinci của Viện Paul Scherrer"
+   }
+  ],
+  "evidence_quotes": [
+   "GPU để huấn luyện AI đều phụ thuộc vào ASML"
+  ],
+  "analysis": "Chủ đề chính là cạnh tranh thiết bị in thạch bản. Không có mô hình, sản phẩm hay doanh nghiệp AI. Máy EUV/High-NA là phần cứng không có tên mẫu riêng nên không đưa developed_by. Shintake phát triển thiết bị tại OIST được suy ra, bài không nói rõ ông làm ở đâu trong cùng câu.",
+  "counter_argument": "Nếu coi thiết bị làm chip cho AI là ai_infrastructure thì bài thuộc miền.",
+  "doubt": "Cần chốt: chuỗi sản xuất bán dẫn nói chung có thuộc ai_infrastructure không."
+ },
+ {
+  "stt": 2,
+  "sha8": "30267ccd",
+  "domain_relevant": true,
+  "domain_rationale": "Toàn bài về mô hình AI tạo video Gen-4 của Runway.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có hãng phát triển và phát hành mô hình có tên.",
+  "relations": [
+   {
+    "relation_id": "developed_by",
+    "subject": "Gen-4",
+    "object": "Runway",
+    "quote": "Công ty Runway cho biết Gen-4 của họ"
+   },
+   {
+    "relation_id": "released_by",
+    "subject": "Gen-4",
+    "object": "Runway",
+    "quote": "Gen-4 được Runway giới thiệu sau một năm ra Gen-3 Alpha"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "Sora",
+    "object": "OpenAI",
+    "quote": "như Sora của OpenAI"
+   }
+  ],
+  "evidence_quotes": [
+   "Gen-4 hiện được triển khai cho người dùng trả phí và doanh nghiệp"
+  ],
+  "analysis": "released_by được hỗ trợ bởi câu giới thiệu và câu đã triển khai. Gen-3 Alpha -> Gen-4 (succeeded_by) chỉ suy ra từ trình tự thời gian; bài không nói Gen-4 thay thế Gen-3 Alpha.",
+  "counter_argument": "Câu 'sau một năm ra Gen-3 Alpha' đủ để người đọc hiểu đây là đời kế tiếp.",
+  "doubt": "Có nhận succeeded_by từ trình tự phát hành không?"
+ },
+ {
+  "stt": 3,
+  "sha8": "d15bf1d9",
+  "domain_relevant": false,
+  "domain_rationale": "Chủ đề là lừa đảo qua tin nhắn; AI giả giọng và AI quét hồ sơ chỉ là yếu tố phụ ở hai đoạn.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Ba người được gắn chức vụ với tổ chức.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Chris Ainsley",
+    "object": "Santander",
+    "quote": "Chris Ainsley, Giám đốc phụ trách quản lý rủi ro gian lận của ngân hàng Santander"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Steve Grobman",
+    "object": "McAfee",
+    "quote": "Steve Grobman, Giám đốc công nghệ McAfee"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Eder Ribeiro",
+    "object": "TransUnion",
+    "quote": "Eder Ribeiro, Giám đốc bộ phận ứng phó sự cố toàn cầu tại TransUnion"
+   }
+  ],
+  "evidence_quotes": [
+   "Công nghệ giả giọng AI được khai thác để tạo nội dung thoại WhatsApp và SMS"
+  ],
+  "analysis": "Phần lớn bài là kịch bản lừa đảo và cách phòng tránh. Malka Shaw là nhà trị liệu tự do, không có tổ chức.",
+  "counter_argument": "AI được nêu là lý do các vụ lừa tăng nhanh, có trích dẫn chuyên gia, không chỉ một từ khóa.",
+  "doubt": "Ranh giới Q2: AI là yếu tố làm tăng lừa đảo."
+ },
+ {
+  "stt": 4,
+  "sha8": "a1f3feae",
+  "domain_relevant": true,
+  "domain_rationale": "Trọng tâm là AI đảm nhiệm công việc tại Salesforce và tác nhân AI Agent Force.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Ba CEO và một sản phẩm AI gắn với hãng phát triển.",
+  "relations": [
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Marc Benioff",
+    "object": "Salesforce",
+    "quote": "Marc Benioff, CEO của Salesforce, cho biết"
+   },
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Sebastian Siemiatkowski",
+    "object": "Klarna",
+    "quote": "Sebastian Siemiatkowski, CEO Klarna"
+   },
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Andy Jassy",
+    "object": "Amazon",
+    "quote": "CEO Andy Jassy của Amazon"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "Agent Force",
+    "object": "Salesforce",
+    "quote": "Salesforce đang phát triển Agent Force"
+   }
+  ],
+  "evidence_quotes": [
+   "kỹ thuật phần mềm và dịch vụ khách hàng là hai mảng chính được chuyển đổi nhờ tự động hóa"
+  ],
+  "analysis": "developed_by ở trạng thái đang phát triển, ontology cho phép ONGOING. Không có quan hệ tích hợp nào có đủ hai đầu mút có tên.",
+  "counter_argument": "Câu 'đang phát triển' có thể chưa đủ để chiếu vào snapshot.",
+  "doubt": ""
+ },
+ {
+  "stt": 5,
+  "sha8": "31e60abf",
+  "domain_relevant": true,
+  "domain_rationale": "Bài về robot hình người tích hợp AI và tham vọng AI của Trung Quốc.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có CEO, chuyên gia và mô hình AI gắn với hãng.",
+  "relations": [
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Wang Xingxing",
+    "object": "Unitree Robotics",
+    "quote": "CEO Unitree Robotics, Wang Xingxing"
+   },
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Zhang Miao",
+    "object": "Casbot",
+    "quote": "Zhang Miao, CEO Casbot ở Bắc Kinh"
+   },
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Wu Changzheng",
+    "object": "MagicLab",
+    "quote": "CEO MagicLab Wu Changzheng"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "Qwen",
+    "object": "Alibaba",
+    "quote": "DeepSeek, Qwen của Alibaba và Doubao của ByteDance"
+   },
+   {
+    "relation_id": "developed_by",
+    "subject": "Doubao",
+    "object": "ByteDance",
+    "quote": "DeepSeek, Qwen của Alibaba và Doubao của ByteDance"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Claude Sammut",
+    "object": "Đại học New South Wales",
+    "quote": "Claude Sammut, giáo sư khoa học máy tính và kỹ thuật tại Đại học New South Wales"
+   }
+  ],
+  "evidence_quotes": [
+   "robot hình người đang trở thành biểu tượng vì thể hiện rõ nhất những bước tiến của nước này cả về sản xuất phần cứng lẫn phần mềm AI"
+  ],
+  "analysis": "MagicLab tích hợp DeepSeek/Qwen/Doubao vào 'sản phẩm' không có tên nên không đủ đầu mút cho integrated_into. Unitree G1/R1/H1 chỉ gắn hãng qua tên gọi, không có câu nói Unitree phát triển.",
+  "counter_argument": "Tên 'Unitree G1', 'Unitree R1' có thể đủ làm căn cứ developed_by.",
+  "doubt": "Tên sản phẩm kèm tên hãng có đủ cho developed_by không (Q10)?"
+ },
+ {
+  "stt": 6,
+  "sha8": "e20d07c1",
+  "domain_relevant": true,
+  "domain_rationale": "Liên Hợp Quốc lập hội đồng khoa học về AI: quản trị và quy định AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Tổng thư ký gắn với Liên Hợp Quốc.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Antonio Guterres",
+    "object": "Liên Hợp Quốc",
+    "quote": "Tổng thư ký LHQ Antonio Guterres"
+   }
+  ],
+  "evidence_quotes": [
+   "Đại hội đồng Liên Hợp Quốc nhất trí thành lập Hội đồng Khoa học Quốc tế Độc lập về Trí tuệ nhân tạo"
+  ],
+  "analysis": "Đại sứ Costa Rica chỉ gắn với quốc gia, không tính là tổ chức.",
+  "counter_argument": "Chức Tổng thư ký là vai trò công, một số quy tắc có thể không muốn coi là works_at.",
+  "doubt": ""
+ },
+ {
+  "stt": 7,
+  "sha8": "dc6a897e",
+  "domain_relevant": false,
+  "domain_rationale": "Bài về vật lý sóng độc; học máy chỉ được nhắc ở đoạn cuối như hướng đang làm thêm.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Nhà nghiên cứu gắn với viện.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Francesco Fedele",
+    "object": "Viện Công nghệ Georgia",
+    "quote": "Francesco Fedele, phó giáo sư ngành Kỹ thuật dân dụng và môi trường thuộc Viện Công nghệ Georgia"
+   }
+  ],
+  "evidence_quotes": [
+   "Fedele đang sử dụng học máy để rà soát dữ liệu sóng trong hàng thập kỷ"
+  ],
+  "analysis": "Kết quả công bố là hai hiệu ứng sóng, không dùng ML làm phương pháp chính. NOAA và Chevron dùng mô hình của Fedele nhưng không có quan hệ ontology.",
+  "counter_argument": "Có nghiên cứu học máy cụ thể đang triển khai, thuộc ai_research.",
+  "doubt": "Ranh giới Q1."
+ },
+ {
+  "stt": 8,
+  "sha8": "9e5cbffc",
+  "domain_relevant": true,
+  "domain_rationale": "Bài về việc Meta lôi kéo nhân tài và nhà sáng lập startup AI.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có quan hệ việc làm, lãnh đạo và mua cổ phần.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Andrew Tulloch",
+    "object": "Meta",
+    "quote": "Andrew Tulloch đã rời công ty để quay về công ty cũ Meta"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Alexandr Wang",
+    "object": "Meta",
+    "quote": "chiêu mộ thành công nhà sáng lập kiêm CEO Alexandr Wang"
+   },
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Mark Zuckerberg",
+    "object": "Meta",
+    "quote": "Mark Zuckerberg, CEO Meta, đề nghị mua lại Thinking Machines Lab"
+   },
+   {
+    "relation_id": "invested_in",
+    "subject": "Meta",
+    "object": "Scale AI",
+    "quote": "công ty chi 14,3 tỷ USD mua 49% cổ phần của Scale AI"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Andrew Tulloch",
+    "object": "Thinking Machines Lab (trước đây)",
+    "quote": "nhà đồng sáng lập Andrew Tulloch đã rời công ty"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Andrew Tulloch",
+    "object": "OpenAI (trước đây)",
+    "quote": "Ông rời đi năm 2023 để gia nhập OpenAI"
+   }
+  ],
+  "evidence_quotes": [
+   "Những tháng qua, Meta nỗ lực thu hút nhân tài AI"
+  ],
+  "analysis": "Wang được Meta chiêu mộ nên vai trò CEO Scale AI không còn là hiện tại: ghi is_CEO_of Wang->Scale AI ở thời điểm bài là sai thời gian. Đề nghị mua Thinking Machines Lab không thành nên không có acquired_by. Gói 1,5 tỷ USD là tin đồn bị phủ nhận. Tulloch từng làm ở OpenAI và Thinking Machines Lab (quá khứ).",
+  "counter_argument": "Câu 'chiêu mộ nhà sáng lập kiêm CEO' không nói rõ Wang đã rời Scale AI.",
+  "doubt": "Có ghi các quan hệ quá khứ (OpenAI, Thinking Machines Lab) không (Q6)?"
+ },
+ {
+  "stt": 9,
+  "sha8": "7640aa67",
+  "domain_relevant": true,
+  "domain_rationale": "Vibe coding là lập trình bằng AI, là trọng tâm bài.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Có người điều hành và người từng làm việc tại tổ chức.",
+  "relations": [
+   {
+    "relation_id": "is_CEO_of",
+    "subject": "Alex Beecroft",
+    "object": "Collins",
+    "quote": "Alex Beecroft, Giám đốc điều hành Collins"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Andrej Karpathy",
+    "object": "Tesla (trước đây)",
+    "quote": "Andrej Karpathy, cựu giám đốc AI tại Tesla và kỹ sư sáng lập tại OpenAI"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Andrej Karpathy",
+    "object": "OpenAI (trước đây)",
+    "quote": "cựu giám đốc AI tại Tesla và kỹ sư sáng lập tại OpenAI"
+   }
+  ],
+  "evidence_quotes": [
+   "vibe coding là việc sử dụng AI hỗ trợ viết mã máy tính"
+  ],
+  "analysis": "Quan hệ của Karpathy với Tesla và OpenAI là quá khứ. 'Giám đốc điều hành Collins' là đơn vị từ điển.",
+  "counter_argument": "Bài có thể coi là chuyện ngôn ngữ/văn hóa hơn là công nghệ AI.",
+  "doubt": "Q6: quan hệ quá khứ; chỉ riêng Beecroft đã đủ để câu 2 là có."
+ },
+ {
+  "stt": 10,
+  "sha8": "3e21a80a",
+  "domain_relevant": false,
+  "domain_rationale": "Bài về chính sách đổi mới sáng tạo vùng; AI chỉ nằm trong danh sách phiên thảo luận và lĩnh vực trưng bày.",
+  "ontology_relation_possible": true,
+  "relation_rationale": "Hai quan chức gắn với cơ quan.",
+  "relations": [
+   {
+    "relation_id": "works_at",
+    "subject": "Phạm Đức Long",
+    "object": "Bộ Khoa học và Công nghệ",
+    "quote": "Thứ trưởng Khoa học và Công nghệ Phạm Đức Long"
+   },
+   {
+    "relation_id": "works_at",
+    "subject": "Trương Cảnh Tuyên",
+    "object": "UBND TP Cần Thơ",
+    "quote": "ông Trương Cảnh Tuyên, Chủ tịch UBND TP Cần Thơ"
+   }
+  ],
+  "evidence_quotes": [
+   "các phiên thảo luận về trí tuệ nhân tạo (AI) và phát triển nguồn nhân lực khoa học công nghệ chất lượng cao"
+  ],
+  "analysis": "Không có nội dung riêng nào về AI.",
+  "counter_argument": "Miền ghi 'AI & Technology' nên chính sách công nghệ có thể bị coi là thuộc miền; tuy nhiên mô tả miền yêu cầu liên quan trực tiếp AI.",
+  "doubt": ""
+ }
+]

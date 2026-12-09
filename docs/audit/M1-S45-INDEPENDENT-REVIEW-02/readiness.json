@@ -1,0 +1,85 @@
+{
+  "run_id": "m1_s45_parser_v3_01",
+  "status": "PASS",
+  "schema_status": "PASS",
+  "input_readiness_status": "PASS",
+  "evidence_status": "PASS",
+  "execution_verification_status": "PASS",
+  "execution_blockers": [],
+  "lineage_table_state": "POPULATED",
+  "zero_attested_edges_implies_independence": false,
+  "attested_lineage_edge_count": 4,
+  "strict_membership_count": 5147,
+  "gate_a_status": "PASS",
+  "contract_tables": [
+    "document_memberships",
+    "document_clusters",
+    "near_duplicate_candidates",
+    "lineage_edges"
+  ],
+  "schema_audit": {
+    "status": "PASS",
+    "schema_version": "1.0.0",
+    "physical_contract_status": "PASS",
+    "schema_physical_sha256": "0d3c5de977b8833c549b98c6c610dc3a350edffd1e441072351028e7a3492f91",
+    "tables": [
+      {
+        "table": "document_memberships",
+        "status": "PASS",
+        "blockers": [],
+        "missing_in_pyarrow": [],
+        "undeclared_in_pyarrow": [],
+        "missing_in_dataclass": [],
+        "physical_contract": {
+          "status": "PASS",
+          "issues": []
+        }
+      },
+      {
+        "table": "document_clusters",
+        "status": "PASS",
+        "blockers": [],
+        "missing_in_pyarrow": [],
+        "undeclared_in_pyarrow": [],
+        "missing_in_dataclass": [],
+        "physical_contract": {
+          "status": "PASS",
+          "issues": []
+        }
+      },
+      {
+        "table": "near_duplicate_candidates",
+        "status": "PASS",
+        "blockers": [],
+        "missing_in_pyarrow": [],
+        "undeclared_in_pyarrow": [],
+        "missing_in_dataclass": [],
+        "physical_contract": {
+          "status": "PASS",
+          "issues": []
+        }
+      },
+      {
+        "table": "lineage_edges",
+        "status": "PASS",
+        "blockers": [],
+        "missing_in_pyarrow": [],
+        "undeclared_in_pyarrow": [],
+        "missing_in_dataclass": [],
+        "physical_contract": {
+          "status": "PASS",
+          "issues": []
+        }
+      }
+    ]
+  },
+  "evidence_blockers": [],
+  "failing_gate_a_checks": [],
+  "gate_a_blocker_guidance": {
+    "A-001": "Produce and verify reports/stage_4_3_reconciliation.json with status PASS (Stage 4.3 reconciliation).",
+    "A-005": "Resolve raw_input_blockers() in tables/raw_inventory.parquet and missing_coverage_ledger; keep known failed blobs excluded rather than relabeling them strict.",
+    "A-006": "Verify data/manifests/sources.lock.json via inspect_source_lock() without unapproved edits to protocol_v1.yaml or sources.lock.json.",
+    "A-007": "Obtain approved config baseline (data/manifests/config_baseline.json) matching the active config and runs/<run_id>/inputs/proposed_config_bundle.yaml.",
+    "A-010": "Ensure inputs/input_lock.json reaches status READY."
+  }
+}

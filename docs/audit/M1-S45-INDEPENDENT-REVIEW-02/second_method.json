@@ -1,0 +1,108 @@
+{
+  "scope": "second_check_direct_parent_tables_and_locator_roots",
+  "network_requests": 0,
+  "retrievals": {
+    "old": 5205,
+    "new": 5205,
+    "all_fields_equal": true,
+    "missing": 0,
+    "extra": 0
+  },
+  "source_versions": {
+    "old": 5205,
+    "new": 5205,
+    "all_fields_equal": true,
+    "missing": 0,
+    "extra": 0
+  },
+  "raw_inventory": {
+    "old": 5147,
+    "new": 5147,
+    "all_fields_equal": true,
+    "missing": 0,
+    "extra": 0
+  },
+  "membership_mapping": {
+    "rows": 5147,
+    "errors": [],
+    "flag_changes": [
+      {
+        "old": "membership_8da49bb26e0fb184537422885cad6daa",
+        "new": "membership_a3b06eede07c41669a5320ba8c49fb22",
+        "old_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "UNVERIFIED_ARTICLE_REGION_HOLD"
+        ],
+        "new_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "VERIFIED_EMAGAZINE_REGION"
+        ]
+      },
+      {
+        "old": "membership_a1497e158316a5510f9769becfdeeff8",
+        "new": "membership_fbfaaf8faf868ad4f875ef5d906ec09e",
+        "old_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "UNVERIFIED_ARTICLE_REGION_HOLD"
+        ],
+        "new_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "VERIFIED_EMAGAZINE_REGION"
+        ]
+      },
+      {
+        "old": "membership_e7b301be2749b69ea0df9fdb205b4299",
+        "new": "membership_f713f22835df7d74c95de25c1181a907",
+        "old_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "UNVERIFIED_ARTICLE_REGION_HOLD"
+        ],
+        "new_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "VERIFIED_EMAGAZINE_REGION"
+        ]
+      },
+      {
+        "old": "membership_fb7ec77981994b87efbb84f031a19123",
+        "new": "membership_ac8b8cde0c159b9bddead131704c0909",
+        "old_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "UNVERIFIED_ARTICLE_REGION_HOLD"
+        ],
+        "new_flags": [
+          "BODY_EXTRACTED",
+          "MISSING_SAPO",
+          "MISSING_TITLE",
+          "VERIFIED_EMAGAZINE_REGION"
+        ]
+      }
+    ],
+    "fk_missing": 0
+  },
+  "calibration_set_equal": true,
+  "calibration_locator_missing_new_workspace": 60,
+  "locator_counterexample": {
+    "body_variant_id": "bodyvariant_79cb6ff68d10c104fcde121f836ab1e3",
+    "declared_body_file": "runs/m1_gate_a_run_01/body_blobs/sha256/9f/9f8a2541c3bd3c1cd2f91b47a13371e59f61a327141ec022ef67ecf6c6f2de5b.txt",
+    "declared_in_new_workspace_exists": false,
+    "declared_in_historical_workspace_exists": true,
+    "canonical_in_new_workspace": "runs/m1_s44_parser_v3_02/body_blobs/sha256/9f/9f8a2541c3bd3c1cd2f91b47a13371e59f61a327141ec022ef67ecf6c6f2de5b.txt",
+    "canonical_sha256": "9f8a2541c3bd3c1cd2f91b47a13371e59f61a327141ec022ef67ecf6c6f2de5b",
+    "expected_sha256": "9f8a2541c3bd3c1cd2f91b47a13371e59f61a327141ec022ef67ecf6c6f2de5b",
+    "historical_sha256": "9f8a2541c3bd3c1cd2f91b47a13371e59f61a327141ec022ef67ecf6c6f2de5b"
+  }
+}

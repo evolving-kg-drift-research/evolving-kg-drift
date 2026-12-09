@@ -1,0 +1,192 @@
+[
+  {
+    "path": "data/raw/stage_4_4/blobs/sha256/00/000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97.bin",
+    "resolved_path": "D:\\User\\HUCE\\HK1_2627\\3. MLOps+\\Code\\evolving-kg-drift\\data\\raw\\stage_4_4\\blobs\\sha256\\00\\000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97.bin",
+    "candidate": "raw_88bcb160579aee432b55db5196ab654e",
+    "reasons": [
+      "tuoitre_congnghe"
+    ],
+    "byte_status": "MATCH",
+    "sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+    "bytes": 464496,
+    "matches": {
+      "inventory": true,
+      "hash_audit": true,
+      "reference": true
+    },
+    "strict_table_rows": [
+      {
+        "retrieval_id": "retrieval_fcf0f468ad6422dc083aee951c42bdf3",
+        "source_id": "tuoitre_congnghe",
+        "final_url": "https://tuoitre.vn/ai-tao-ra-vi-rut-diet-khuan-hy-vong-chua-benh-hay-hiem-hoa-tiem-an-20250922091636969.htm",
+        "utc": "2026-09-06T17:31:56+00:00",
+        "sha256": "000b165159960b76ec542bdab7647634ad56a30ebe868fd7a2d735fe9583ff97",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_001_current_tuoitre_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:85",
+        "acquisition_file_present": false
+      }
+    ],
+    "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+    "unknown_reason": null
+  },
+  {
+    "path": "data/raw/stage_4_4/blobs/sha256/00/00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1.bin",
+    "resolved_path": "D:\\User\\HUCE\\HK1_2627\\3. MLOps+\\Code\\evolving-kg-drift\\data\\raw\\stage_4_4\\blobs\\sha256\\00\\00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1.bin",
+    "candidate": "raw_38e375d7060b39abc8c9dc9f33259243",
+    "reasons": [
+      "vnexpress_sohoa"
+    ],
+    "byte_status": "MATCH",
+    "sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+    "bytes": 260954,
+    "matches": {
+      "inventory": true,
+      "hash_audit": true,
+      "reference": true
+    },
+    "strict_table_rows": [
+      {
+        "retrieval_id": "retrieval_de426612384776028535cc17939100c4",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20251230052127id_/https://vnexpress.net/nha-may-thep-trung-quoc-gan-nhu-khong-thai-carbon-cong-suat-trieu-tan-4998719.html",
+        "utc": "2026-09-07T04:02:50+00:00",
+        "sha256": "00158935dad1d9bdfc6451c56c4fbeb2472086b2b68f336583810285f56da9f1",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_020_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:12",
+        "acquisition_file_present": false
+      }
+    ],
+    "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+    "unknown_reason": null
+  },
+  {
+    "path": "data/raw/stage_4_4/blobs/sha256/42/4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8.bin",
+    "resolved_path": "D:\\User\\HUCE\\HK1_2627\\3. MLOps+\\Code\\evolving-kg-drift\\data\\raw\\stage_4_4\\blobs\\sha256\\42\\4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8.bin",
+    "candidate": "raw_d262f92cfbb7788a7a3a3eafc01e0a90",
+    "reasons": [
+      "repeated_locator"
+    ],
+    "byte_status": "MATCH",
+    "sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+    "bytes": 236439,
+    "matches": {
+      "inventory": true,
+      "hash_audit": true,
+      "reference": true
+    },
+    "strict_table_rows": [
+      {
+        "retrieval_id": "retrieval_141b22a7b9fa771288a052089be3cb5b",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20250328133048id_/https://vnexpress.net/robot-hinh-nguoi-chuan-bi-bua-sang-4865101.html",
+        "utc": "2026-09-07T03:20:36+00:00",
+        "sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:75",
+        "acquisition_file_present": false
+      },
+      {
+        "retrieval_id": "retrieval_4d8fe38bfe882410ec31582f6b5cc31e",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20250328133048id_/https://vnexpress.net/robot-hinh-nguoi-chuan-bi-bua-sang-4865101.html",
+        "utc": "2026-09-07T03:19:41+00:00",
+        "sha256": "4279245d5ca40c2a3341063a8752e4e07ae84eba82906c442a205e825ba58ea8",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_016_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:35",
+        "acquisition_file_present": false
+      }
+    ],
+    "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+    "unknown_reason": null
+  },
+  {
+    "path": "data/raw/stage_4_4/blobs/sha256/c9/c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606.bin",
+    "resolved_path": "D:\\User\\HUCE\\HK1_2627\\3. MLOps+\\Code\\evolving-kg-drift\\data\\raw\\stage_4_4\\blobs\\sha256\\c9\\c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606.bin",
+    "candidate": "raw_d9b50db5f683fdabd58e6b725b4a6b1e",
+    "reasons": [
+      "shared_hash"
+    ],
+    "byte_status": "MATCH",
+    "sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+    "bytes": 160,
+    "matches": {
+      "inventory": true,
+      "hash_audit": true,
+      "reference": true
+    },
+    "strict_table_rows": [
+      {
+        "retrieval_id": "retrieval_24d764a41e404d94682a7a4a1c19c749",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20250601154635id_/https://vnexpress.net/nhung-cong-trinh-tuong-niem-vinh-danh-nha-khoa-hoc-tren-the-gioi-4891318.html",
+        "utc": "2026-09-07T03:45:56+00:00",
+        "sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:98",
+        "acquisition_file_present": false
+      },
+      {
+        "retrieval_id": "retrieval_2dd38f0e6671fd49d71dbc247673b8f1",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20250601075445id_/https://vnexpress.net/trung-quoc-phong-tau-mang-mau-vat-tieu-hanh-tinh-ve-trai-dat-4891770.html",
+        "utc": "2026-09-07T03:46:19+00:00",
+        "sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:109",
+        "acquisition_file_present": false
+      },
+      {
+        "retrieval_id": "retrieval_52acc2134d55179f0e2f5ef564181bdd",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20260516031040id_/https://vnexpress.net/50-nguoi-lai-xe-may-o-viet-nam-thuong-xuyen-dung-ung-dung-chi-duong-5072524.html",
+        "utc": "2026-09-06T15:35:35+00:00",
+        "sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_raw_retry_2026_05_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:2",
+        "acquisition_file_present": false
+      },
+      {
+        "retrieval_id": "retrieval_5bdfe0d28b5c05a8d970ddd77b4ddffa",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20260516031040id_/https://vnexpress.net/50-nguoi-lai-xe-may-o-viet-nam-thuong-xuyen-dung-ung-dung-chi-duong-5072524.html",
+        "utc": "2026-09-06T15:20:14+00:00",
+        "sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_raw_pilot_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:29",
+        "acquisition_file_present": false
+      },
+      {
+        "retrieval_id": "retrieval_b20c38fb48e9b785840d1f638fd15d97",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20250601153347id_/https://vnexpress.net/chuyen-gia-super-vietnam-ban-ve-cong-nghe-loi-trong-chuyen-doi-so-4892384.html",
+        "utc": "2026-09-07T03:45:26+00:00",
+        "sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:83",
+        "acquisition_file_present": false
+      },
+      {
+        "retrieval_id": "retrieval_db50083e9202ef24b3de3b90a7429713",
+        "source_id": "vnexpress_sohoa",
+        "final_url": "https://web.archive.org/web/20250601075445id_/https://vnexpress.net/phat-minh-may-sap-chu-that-bai-khien-nha-dau-tu-pha-san-4890182.html",
+        "utc": "2026-09-07T03:46:02+00:00",
+        "sha256": "c9c89d274726b86306e1c97d80360f820bce86042c34c9bb2487aac4ada6d606",
+        "byte_hash_match": true,
+        "evidence_path": "data/stage_4_4_runs/stage4_4_prod_batch_017_historical_vnexpress_v1/raw_acquisition_log.jsonl",
+        "evidence_locator": "line:100",
+        "acquisition_file_present": false
+      }
+    ],
+    "provenance_status": "VERIFIED_ACQUISITION_EVIDENCE",
+    "unknown_reason": null
+  }
+]

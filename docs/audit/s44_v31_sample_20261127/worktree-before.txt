@@ -1,0 +1,73 @@
+## codex/x1-data-pilot
+ M .gitignore
+ M config/schema.yaml
+ M decisions/decision_log.jsonl
+ M docs/HANDOFF_20261122_DATASET_REDESIGN.md
+ M docs/PROGRESS.md
+ M docs/audit/m1_acceptance_design_v2/contract_field_matrix_v2.yaml
+ M docs/audit/m1_acceptance_design_v2/manifest.json
+ M docs/audit/m1_acceptance_design_v2/schema_1_1_candidate.yaml
+ M docs/audit/m1_c3_decision_package.md
+ M docs/data_pipeline_spec.md
+ M docs/index.html
+ M docs/reports/report.html
+ M reports/figures/dashboard.html
+ M src/kg_pipeline/contracts.py
+ M src/kg_pipeline/evidence.py
+ M src/kg_pipeline/extract.py
+ M src/kg_pipeline/gates.py
+ M src/kg_pipeline/inventory.py
+ M src/kg_pipeline/storage.py
+ M tests/kg_pipeline/test_acceptance_temporal.py
+ M tests/kg_pipeline/test_extraction_provenance.py
+ M tests/kg_pipeline/test_inventory.py
+ M tests/kg_pipeline/test_typed_contract_audit.py
+ M tests/kg_pipeline/test_vertical_slice_m1.py
+ M tests/temporal/test_snapshot.py
+?? .env.example
+?? .serena/.gitignore
+?? .serena/project.yml
+?? docs/EVOLVING_KG_DATASET_AND_DRIFT_FRAMEWORK_v4.md
+?? docs/EVOLVING_KG_UNIFIED_DATA_FRAMEWORK.md
+?? docs/HANDOFF_V4_STEP1_STORY_GROUP_FRAME.md
+?? docs/HANDOFF_V4_STEP2_DISCOVERY_SAMPLE.md
+?? docs/KICH_BAN_TRINH_BAY.md
+?? docs/superpowers/plans/2026-11-22-x1-va-dot-du-lieu-moi.md
+?? docs/superpowers/plans/2026-11-23-v4-pilot-kham-pha-quan-he.md
+?? docs/superpowers/plans/2026-11-24-v4-step1-story-group-execution-prompt.md
+?? docs/superpowers/plans/2026-11-24-v4-step1-story-group-frame-brief.md
+?? docs/superpowers/plans/2026-11-26-ke-hoach-tiep-tuc-nghien-cuu.md
+?? "reports/Chuẩn dữ liệu nghiên cứu v4.md"
+?? "reports/Thiết kế lại dữ liệu KG.md"
+?? "reports/Thiết kế v4 theo trạng thái.md"
+?? reports/figures/v4_data_framework_overview.png
+?? reports/figures/v4_data_roadmap_8k.png
+?? reports/figures/v4_data_roadmap_8k.svg
+?? reports/figures/v4_state_design_infographic.png
+?? reports/figures/v4_step1_frame_overview.png
+?? "research_notes/Chuẩn dữ liệu nghiên cứu v4/corpus_ontology.md"
+?? "research_notes/Chuẩn dữ liệu nghiên cứu v4/drift_power.md"
+?? "research_notes/Chuẩn dữ liệu nghiên cứu v4/temporal_qa.md"
+?? "research_notes/Thiết kế lại dữ liệu KG/drift.md"
+?? "research_notes/Thiết kế lại dữ liệu KG/ontology.md"
+?? "research_notes/Thiết kế lại dữ liệu KG/temporal_qa.md"
+?? "research_notes/Thiết kế v4 theo trạng thái/domain_coverage.md"
+?? "research_notes/Thiết kế v4 theo trạng thái/panel_epochs.md"
+?? "research_notes/Thiết kế v4 theo trạng thái/temporal_states.md"
+?? scripts/build_gold_adjudicated.py
+?? scripts/generate_unified_framework_diagram.py
+?? scripts/generate_v4_roadmap_diagram.py
+?? scripts/generate_v4_step1_figure.py
+?? scripts/v4_build_story_groups.py
+?? scripts/v4_dev_inventory.py
+?? scripts/v4_eval_discovery_pilot.py
+?? scripts/v4_sample_discovery_pilot.py
+?? scripts/verify_gold_deep.py
+?? src/kg_pipeline/acquisition.py
+?? tests/kg_pipeline/test_acquisition_attempts.py
+?? tests/kg_pipeline/test_raw_hash_manifest.py
+?? tests/kg_pipeline/test_source_revision_edges.py
+?? tests/test_v4_dev_inventory.py
+?? tests/test_v4_step1_frame.py
+?? tests/test_v4_step2_eval.py
+?? tests/test_v4_step2_sampler.py

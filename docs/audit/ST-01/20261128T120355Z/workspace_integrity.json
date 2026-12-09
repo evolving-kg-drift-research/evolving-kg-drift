@@ -1,0 +1,25 @@
+{
+  "appended_records": 1,
+  "changed_existing_files": [
+    "decisions/decision_log.jsonl",
+    "docs/PROGRESS.md",
+    "docs/data_pipeline_spec.md"
+  ],
+  "decision_count": 38,
+  "decision_prefix_bytes": 61520,
+  "decision_prefix_preserved": true,
+  "decision_prefix_sha256": "0500cb2fc178d0eb6ed2053eb3847772414e37a5e31f880cd097687b331948c0",
+  "source_hashes": {
+    "config/schema.yaml": "3b89e051852b0ba27aa50b3043cd3721d88c448e857f1f4e9cbf6773c798fbb7",
+    "configs/protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+    "data/manifests/sources.lock.json": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+    "docs/audit/m1_pi_proposals_20261127/C3_claims_fact_versions_mapping_DRAFT.md": "d4fa47f9bc74830231031dfa520a6a337a5cdf7794f239d36a97bd2159c6bf9f",
+    "src/kg_pipeline/acceptance_temporal.py": "8e603746f66ef7af085dee69d55a13958a263a63e52f52d101680381383a2816",
+    "src/temporal/snapshot.py": "94f40091864464b9177e40948bae976f25fea55c97ee86abdcc321aa762f73b2",
+    "tests/kg_pipeline/test_acceptance_temporal.py": "522cd3199f6da44b5c0a7048f9130a2df1741aab1e15d40667fc1d2f5511764f",
+    "tests/temporal/test_snapshot.py": "47312d5e83653c5d5bf8dd781a63b40991df749d3a8ed29e572b5c45b993c63e"
+  },
+  "unchanged_baselined_files": 122,
+  "verification_tier": "IMPLEMENTED / TESTED; no production EXECUTED / VERIFIED",
+  "verified_at_real": "2026-11-28T12:52:09+00:00"
+}

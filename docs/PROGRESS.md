@@ -1,5 +1,25 @@
 # Tiến độ pipeline
 
+## M1-EXPANSION-AND-S49-20261208 — Mở rộng kho dữ liệu (+3.848 bài), triển khai `filter_policy_v5` & chốt prompt S49 `v4b` (2026-12-07/08)
+
+- **Trạng thái (`AGENTS.md §5.1`):**
+  - **Luồng 1 (Mở rộng thu thập `GenK` + `VietNamNet`):** `EXECUTED / VERIFIED` (trong workspace độc lập mới, tuân thủ No-API, giữ nguyên bất biến `5.147` raw blobs cũ và `108` blocks `tuoitre_locked`).
+  - **Luồng 2 (`filter_policy_v5` / `AMEND-2026-006` + công cụ chấm mù):** `IMPLEMENTED / TESTED` (`AMEND-2026-006.yaml` ở trạng thái `DRAFT_PROPOSED`; chưa chạy Stage 4.6 production; `scientific_status = BLOCKED` chờ kết quả chấm mù FNR `n = 200` và hàng đợi Tầng 1).
+  - **Luồng 3 (S49 Dev `gemini-3.5-flash-lite` + Gold-50 Ontology 2.0):** `EXECUTED (Dev)` trên 20 bài Dev; chấm Gold-50 giữ `GOLD_ONTOLOGY_PENDING`.
+- **Luồng 1 — Kết quả mở rộng dữ liệu & hợp nhất (`outputs/m1_s45_expansion_full_20261208/`):**
+  - Cập nhật [`config/sources.yaml`](../config/sources.yaml) (`1.1.0`) và [`config/stage_4_3.yaml`](../config/stage_4_3.yaml) (`1.1.0`, giữ nguyên `tuoitre_locked`); đăng ký quyết định `approve_s43_expansion_crawl_genk_vietnamnet_v1_20261207` và `approve_s43_expansion_wave2_2000_20261207`.
+  - Đợt 1 (`outputs/s43_expansion_20261207/`): `2.348/2.350` HTTP 200 (`2.314` PASS parser). Đợt 2 (`outputs/s43_expansion_wave2_20261207/`): `1.500/1.500` HTTP 200 (`0` lỗi, `1.480` PASS parser).
+  - Hợp nhất toàn kho ([`tier1_diagnostic_report.json`](../outputs/m1_s45_expansion_full_20261208/workspace/tier1_diagnostic_report.json)): **`8.746` body duy nhất** (`0` trùng exact-body; `3.427` VnExpress + `1.525` Tuổi Trẻ + `2.331` GenK + `1.463` VietNamNet), gồm **`5.365` bài khớp Tầng 1** và **`3.381` bài ngoài Tầng 1**. Đã tính sẵn **`1.576` cặp song sinh `shingle_5_jaccard >= 0.90`** (`0` chéo nguồn) trong `twin_pairs_ge_090.jsonl`.
+- **Luồng 2 — Triển khai `filter_policy_v5` & đóng gói chấm mù:**
+  - Tạo [`config/tier1_high_recall_lexicon_v1.yaml`](../config/tier1_high_recall_lexicon_v1.yaml), [`config/filter_policy_v5.yaml`](../config/filter_policy_v5.yaml), dự thảo [`amendments/AMEND-2026-006.yaml`](../amendments/AMEND-2026-006.yaml); cập nhật [`src/kg_pipeline/stage_4_6.py`](../src/kg_pipeline/stage_4_6.py) (`OUTSIDE_DOMAIN_TIER1_VERIFIED`, `connected_components`, `stage46_membership_audit_v2`) và [`src/kg_pipeline/acceptance_runner.py`](../src/kg_pipeline/acceptance_runner.py).
+  - Nâng cấp [`scripts/stage46_adjudication_html.py`](../scripts/stage46_adjudication_html.py) (`--mode queue --blind`), viết [`scripts/evaluate_s46_fnr_200.py`](../scripts/evaluate_s46_fnr_200.py) & [`scripts/merge_stage46_blind_exports.py`](../scripts/merge_stage46_blind_exports.py), và đóng gói **6 gói ZIP chấm mù** (`~10,1 MB`) tại `outputs/review_packs_20261208/`.
+- **Luồng 3 — S49 Dev (`gemini-3.5-flash-lite`) & Gold-50:**
+  - Đăng ký nhánh Google Generative Language (`register_s49_hosted_llm_gemini_35_flash_lite_v1_20261207`); `prompt_dev10_v4b` (`SHA-256: 9e8a1dbe…`) trên 20 bài Dev đạt **`20/20` HTTP 200**, **`2,4` claims/bài**, **`97,9%` span_verified**, **`95,8%` strict_ontology_valid**, phủ **`8/11` loại quan hệ**.
+  - Đã tạo [`scripts/migrate_gold_v11_to_v20.py`](../scripts/migrate_gold_v11_to_v20.py) (`104` dòng auto `EXACT_1_TO_1` + `NO_FACT`, `64` dòng `MANUAL_RELABEL`, `50` bài `developed_by`) và [`scripts/run_s49_batch_extract.py`](../scripts/run_s49_batch_extract.py).
+- **Kiểm chứng WSL (`/home/ducan/.venv-evolving-kg/bin/python`) & Sao lưu:**
+  - `pytest tests/kg_pipeline/test_stage46_*.py`: **`44 passed`** (`42` cũ + `2` mới cho v5); `pytest tests/scientific/`: **`51 passed`**; `verify_w1 --ci`: **PASS**; `verify_g1 --ci --code-checks`: **`4 passed`**; `verify_w7 --ci`: **PASS**; `ruff check`: **PASS**.
+  - Đã xuất Git bundle di động `outputs/backups/evolving-kg-drift_20261208.bundle` (`SHA-256: 729EBBD6…`).
+
 ## M1-STATUS-20261205 — Trạng thái hiện tại (đối chiếu repo ngày 2026-12-05)
 
 Mục này tổng hợp hồ sơ đã có, không chạy stage nào và không đổi quyết định hay gate. Nhánh `codex/x1-data-pilot`, commit `7a7bfcf`.

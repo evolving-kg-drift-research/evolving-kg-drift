@@ -1,0 +1,14 @@
+{
+  "decision_id": "approve_stage_4_5_m1_s45_exec_01",
+  "action": "approve_stage_execution",
+  "approved_by": "user-delegated approval in this conversation",
+  "date_real": "2026-12-02T19:37:14.248383+00:00",
+  "bindings": {
+    "stage": "4.5",
+    "phase": "main",
+    "input_manifest_sha256": "c74ad6b5f2b8492ccbf4d95731b15c5d81e257373e3c56cdbedc1fc0bbea33d4",
+    "run_manifest_sha256": "e07130f70153e3b765c3c8a6674edcf90ea88940f38acfe3712b629800e53af6"
+  },
+  "scope": "Exactly Stage 4.5 on m1_s45_exec_01; no network collection; independent validation required before Stage 4.6",
+  "authorization_basis": "User authorized autonomous acceptance and continuation to Stage 4.6; Stage 4.5 exact package approved in preceding assistant decision."
+}

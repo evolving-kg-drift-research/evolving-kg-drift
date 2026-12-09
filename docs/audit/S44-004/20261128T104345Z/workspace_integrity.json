@@ -1,0 +1,29 @@
+{
+  "appended_records": 2,
+  "changed_existing_files": [
+    "decisions/decision_log.jsonl",
+    "docs/PROGRESS.md",
+    "docs/audit/S44-V31-002/REPORT.md",
+    "docs/audit/m1_pi_proposals_20261127/AMEND-2026-004_trinh_PI.md",
+    "docs/audit/m1_pi_proposals_20261127/S44-004_AMENDMENT_GIAI_TRINH.md",
+    "docs/audit/m1_pi_proposals_20261127/s44_004_reconcile.py",
+    "docs/data_pipeline_spec.md",
+    "src/kg_pipeline/gates.py"
+  ],
+  "decision_prefix_bytes": 57505,
+  "decision_prefix_preserved": true,
+  "existing_files_baselined": 113,
+  "new_file_whitespace_errors": [],
+  "outside_scope_baseline_unchanged": true,
+  "protected_hashes": {
+    ".gitignore": "24110981cbb29c1f1099ddd846fce134fc514ce9d259a1b54005e93640376c6c",
+    "configs/protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+    "data/evolving_kg_downstream_v3_1/tables/retrievals.parquet": "23d67689080d7c10dfd4db32d409698459c048baa1ed6d281fc74b8cab29e5da",
+    "data/manifests/sources.lock.json": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+    "docs/audit/m1_pi_proposals_20261127/AMEND-2026-004_S44-004_DRAFT.yaml": "3ef50101a51a4105323abd354f8d3441d220deb2e881877d2f05fea9f29f8e8f",
+    "docs/audit/m1_pi_proposals_20261127/s44_004_reconciliation.json": "764ad2b0f4f66f40910bd4c8bbe778d4bddef56aa0081363954e035582842da3",
+    "docs/index.html": "ed24a199c5ed145df86da58328282cf15249c0210a78ff5799b5d5d07f631d6b"
+  },
+  "tracked_changed_lines_whitespace": "git diff --check scoped: PASS; existing Markdown hard breaks left intact",
+  "verified_at_real": "2026-11-28T11:21:30+00:00"
+}

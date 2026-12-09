@@ -1,0 +1,79 @@
+{
+  "access": {
+    "actor_or_runner": "Codex; WSL Ubuntu CPython 3.11.18 read-only historical validation",
+    "state": "dev",
+    "timestamp": "2026-11-28T11:21:30+00:00"
+  },
+  "artifacts": {
+    "hashes": {
+      "docs/PROGRESS.md": "8b0aa80b33eb9fe574ee1202febd96ab01b60051e1eeddb475edc4bbf358abcc",
+      "docs/audit/S44-004/20261128T104345Z/eligibility_impact/comparison.json": "d4b84eb8bd5f2b44d12c66eb25d18a7384d558416081afa55b4954501c947aaa",
+      "docs/audit/S44-004/20261128T104345Z/eligibility_impact/impact.json": "eff90d672f18238775219cff1b80e4708e2b1d6326f7a5121bac9fadf33b7a37",
+      "docs/audit/S44-004/20261128T104345Z/git-diff-check-scoped.log": "00c6e7b8d86f1c4f1fed8c60881cecf36e2f99006ccc5587cf375f49b007d1bf",
+      "docs/audit/S44-004/20261128T104345Z/git-diff-check.log": "31220155ec1a9e68c4e4d9217830b7320c684f26f641c61b7fef779343c2c564",
+      "docs/audit/S44-004/20261128T104345Z/independent_verification.json": "de919818931b007344b8c0f2db78affb1fc0f931c191ea4c3156d5cc0014b761",
+      "docs/audit/S44-004/20261128T104345Z/pytest-full.log": "5d255f6a17af3f3506b148e7b4b01970a89c805416288794dc375589e36e9634",
+      "docs/audit/S44-004/20261128T104345Z/reconciliation/s44_004_reconciliation.json": "764ad2b0f4f66f40910bd4c8bbe778d4bddef56aa0081363954e035582842da3",
+      "docs/audit/S44-004/20261128T104345Z/resolved_config.json": "9c390422e489edc70e1b4e5ffc2131804356ae0608b365e552530137ebcebab6",
+      "docs/audit/S44-004/20261128T104345Z/verify_read_only.py": "1e1025bbe8f39bfa883412e9c3a42b91da09063adaacdffd42e2a1a8623abe70",
+      "docs/audit/S44-004/20261128T104345Z/workspace_integrity.json": "b99c1f41ee6460b3fe33f84416dedb752dcd0b89653acb6aaf2146a8d85db046",
+      "docs/audit/S44-004/REPORT.md": "0dd0974f79f63a2fa775c5f0513e29faa0c791b3d1d4baf8e44030a54764625f"
+    }
+  },
+  "environment": {
+    "dependency_lock_sha256": "7eb50097473de7a25f851307432bf7d4de9e765a38966d01f436fef1a44638d4",
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.11.18 (main, Nov 24 2026, 16:57:34) [Clang 23.1.3 ]"
+  },
+  "experiment_id": "S44-004-historical-verification-20261128T104345Z",
+  "git": {
+    "commit": "1232c4e734e4f898e3f56925986a28531060bb6a",
+    "dirty_state": true,
+    "patch_sha256": "1185ace611c7add77f0ce4535f37ec19d9d9787735242b039aec78f1b22892d1"
+  },
+  "hardware": {
+    "cpu": "x86_64",
+    "ram": "MemTotal:        7994128 kB"
+  },
+  "inputs": {
+    "config_hash": "9c390422e489edc70e1b4e5ffc2131804356ae0608b365e552530137ebcebab6",
+    "data_hash": "9d72dfce30a63a1048e4e20cc08784a900e3de5d22401f6fe51af96cbedb5184",
+    "entity_map_hash": null,
+    "query_hash": null,
+    "relation_map_hash": null,
+    "snapshot_hash": null
+  },
+  "not_applicable_inputs": "snapshot/query/entity-map/relation-map do not enter acquisition target verification; null means not applicable, never a fabricated hash.",
+  "protocol_version": "v1-draft",
+  "rerun": {
+    "amendment_id": "AMEND-2026-004",
+    "failure_reason": "Missing historical S44-004 adapter and new-run target-only false PASS"
+  },
+  "schema_version": "experiment_manifest_v1",
+  "seed": null,
+  "seed_reason": "Deterministic checks; no random selection.",
+  "source_hashes": {
+    "amendments/AMEND-2026-004.yaml": "94aecfbc325048ee1ce1020d72d45328dbdfaf72ee09908458a742e5db47b9c1",
+    "configs/protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+    "data/manifests/sources.lock.json": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+    "decisions/decision_log.jsonl": "0500cb2fc178d0eb6ed2053eb3847772414e37a5e31f880cd097687b331948c0",
+    "docs/audit/S44-004/20261128T104345Z/verify_read_only.py": "1e1025bbe8f39bfa883412e9c3a42b91da09063adaacdffd42e2a1a8623abe70",
+    "docs/audit/m1_pi_proposals_20261127/s44_004_reconcile.py": "4d4d929f7410dd65a075fb2c955058792649f5cde890b5cd680e7a5b3d93a199",
+    "requirements.lock.txt": "7eb50097473de7a25f851307432bf7d4de9e765a38966d01f436fef1a44638d4",
+    "src/kg_pipeline/gates.py": "cfdb56c178156e51c14e6b3b9c452df75f68e6ea48e6bd90b0098b512d9b0e04",
+    "src/kg_pipeline/historical_acquisition.py": "dda84eca37c6ebd830a76ea3cf82651aaeb5c50b2b85282e0797f95f9e2bfe0f",
+    "tests/kg_pipeline/test_acquisition_attempts.py": "1c836abe2433e74b63e7c19ac22d4bd359cf7d2050cbbd3aa86cb15e7c8af332",
+    "tests/kg_pipeline/test_historical_acquisition.py": "49b92ae86c84374cb847a80f7ea78627a7bf0152f7a039bf659cdbadcb04ed91"
+  },
+  "verification": {
+    "full_diff_check": "FAIL: preexisting whitespace in .gitignore and docs/index.html; files preserved",
+    "full_suite": "INTERRUPTED: 926 passed, 10 skipped, 2 failed; see pytest-full.log",
+    "ruff": "PASS: ruff check .",
+    "scope": "HISTORICAL_TARGET_LEVEL only; no production or attempt-level WAL PASS",
+    "scoped_diff_check": "PASS",
+    "static_review": "Independent reviewer found no concrete issue; static review only",
+    "targeted_final": "15 passed: historical regressions including 2 added cases",
+    "targeted_initial": "20 passed: historical13 + WAL7",
+    "tier": "VERIFIED"
+  }
+}
