@@ -1,5 +1,16 @@
 # Tiến độ pipeline
 
+## M1-S49-WAVE3-AND-M2M3M4-HARDENING-20261210 — Stage 4.9 Đợt 3 (847/3.126 bài), Gia cố M2/M3/M4, Kiểm toán hậu M1 & Chuẩn hóa báo cáo LaTeX (2026-12-10)
+
+- **Trạng thái (`AGENTS.md §5.1`):**
+  - **Stage 4.9 Production (`outputs/m1_s49_production_v5_20261209/extracted_claims.jsonl`):** `EXECUTED` (đang chạy tiếp — cộng dồn Đợt 1–3 đạt **`847 / 3.126` bài (`27,10%`)**, còn **`2.279` bài**; `3.220` claims (`3,80`/bài), `span_verified = 3.171/3.220 (98,48%)`, `strict_ontology_valid = 3.054/3.220 (94,84%)`; 3 bài cached JSON lỗi cú pháp bỏ qua sạch khi resume; dừng sạch do chạm trần miễn phí `500 RPD` của Google API).
+  - **Stage 4.10–4.16 Bridge (`src/kg_pipeline/stage_4_10_to_4_16_bridge.py`):** `IMPLEMENTED / TESTED` (`6 passed`) + `EXECUTED (Dev Dry-Run)` trên 367 bài thật (`1.274/1.373` claims vào `FactVersion`, `95` quarantined, `determinism_exact_match = true`, `local_parity_status = PASS`). Kiểm tra mật độ 2-hop/3-hop trên 374 bài thật (12% corpus) cho thấy ngay cả quy tắc chặt của `snapshot.py` đã tạo `87` thực thể `deg>=3`, `215` đường đi 2-hop và `402` đường đi 3-hop ở `S3`.
+  - **Gia cố kỹ thuật M2 (`src/drift/crossfit.py`, `src/kge/minibatch.py`, `scripts/s3_backbone.py`, `scripts/s5_drift.py`, `scripts/n1_drift_s3.py`):** `IMPLEMENTED / TESTED` — bổ sung fail-closed `ZERO_MAD`, thống nhất chuẩn Frobenius eq. (24) `||Q^T Q - I||_F / d`, `norm_floor=1e-12`, nhánh nhạy cảm `cosine_estimand` (`centered`/`affine`), `distance_metric="euclidean_l2"`, `rouss_qn_scale()` ($Q_n$), `entity_scores_knn()` theo $\log(1+\text{deg})$, tùy chọn `sparse_adam=True`, sửa lỗi double coin-flip ở `s3_backbone.py` và giao thực thể bền vững rõ ràng ở `s5_drift.py`/`n1_drift_s3.py`.
+  - **Mô-đun hỗ trợ M3 (`src/paths/bounded_paths.py`, `src/auditor/semantic_auditor.py`, `tests/test_m3_paths_and_auditor.py`):** `IMPLEMENTED / TESTED` (`7 passed`) — đường đi đơn có hướng 2--3 bước (PCRA) có fallback chính xác về Arm B và bộ kiểm toán ngữ nghĩa ràng buộc bằng chứng (`RETAIN/REPLACE/DECAY/ABSTAIN`).
+  - **Sửa lỗi toán học M4 & Đồng bộ báo cáo LaTeX (`src/statistics/two_way_fixed_effects.py`, `reports/report_latex_final/`):** `IMPLEMENTED / TESTED` — tái chiếu chính xác $M_{\text{FE}}$ cho WCR-t bootstrap (Roodman et al. 2019), bậc tự do CRV1 cho nested FE, kiểm chứng chéo với brute-force dummy OLS; bổ sung bảng tách bạch Primary vs Sensitivity (`02_theoretical_foundations.tex`), đối chiếu 4 dòng nghiên cứu quốc tế (`05_discussion_and_defense.tex`) và 11 trích dẫn đã xác minh (`references.bib`).
+  - **Kiểm toán hậu M1 ([`docs/audit/2026-12-10_post_m1_full_audit.md`](audit/2026-12-10_post_m1_full_audit.md)):** đã ghi nhận đầy đủ các finding cần xử lý trước khi dựng runner Production cho M4 (`M4-AUD-001/002/003`, `M1-M2-HANDOFF-001`) và danh sách tham số `TO_BE_FROZEN`.
+  - **Cổng sản xuất `G1`, `G2`, `G3`, `G4`, `G5`, `W7`:** giữ nguyên `BLOCKED` cho tới khi hoàn tất Stage 4.9 (`3.126/3.126`) và chạy Stage 4.10–4.18 Production.
+
 ## M1-S46-PROD-AND-S49-W1-20261210 — Chốt Stage 4.6 Production (3.126 bài INCLUDE), Prompt V5 & chạy Stage 4.9 Production (2026-12-09/10)
 
 - **Trạng thái (`AGENTS.md §5.1`):**

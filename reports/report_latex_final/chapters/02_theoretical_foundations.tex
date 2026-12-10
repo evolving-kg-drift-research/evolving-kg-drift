@@ -557,7 +557,7 @@ Trọng số Webb có các mô-men $\mathbb{E}[v_g] = 0$, $\mathbb{E}[v_g^2] = 1
 \For{$b = 1 \to B$}
     \State Lấy ngẫu nhiên trọng số Webb cho từng cụm: $v_g^{(b)} \sim \text{Uniform}(\mathcal{W}_6)$ cho mỗi $g \in \{1, \dots, G\}$.
     \State Gán trọng số cụm cho từng quan sát: $w_{it} = v_{g(t)}^{(b)}$.
-    \State Dưới giả thuyết vô hiệu $H_0: \beta_d = 0$, sinh biến phụ thuộc giả lập từ phần dư hạn chế $\widetilde{\mathbf{y}}$ và chiếu lại phép khử hiệu ứng cố định hai chiều $M_{\text{FE}}$ (theo Roodman và cộng sự, 2019):
+    \State Dưới giả thuyết vô hiệu $H_0: \beta_d = 0$, sinh biến phụ thuộc giả lập từ phần dư hạn chế $\widetilde{\mathbf{y}}$ và chiếu lại phép khử hiệu ứng cố định hai chiều $M_{\text{FE}}$ \cite{roodman2019fast}:
     \begin{equation*}
     y_{it}^* = w_{it} \cdot \widetilde{y}_{it}, \qquad \widetilde{\mathbf{y}}^* = M_{\text{FE}} \mathbf{y}^*
     \end{equation*}
@@ -632,3 +632,39 @@ Khung lý thuyết và mô hình kinh tế lượng đặt ra hai điều kiện
 \end{criterion}
 Nói đơn giản, phép kiểm bằng độ trôi giả giúp xem quy trình có nhầm nhiễu thành một mối liên hệ có ý nghĩa hay không.
 Vì vậy, phải dùng phép kiểm bằng độ trôi giả cùng phép thử đối chứng dương, tức bơm độ trôi có chủ đích, và phân tích độ nhạy. Chỉ khi cả ba cùng đạt mới có thể diễn giải hệ số $\beta_d$, dù khác 0 hay bằng 0, như một kết luận về tác động của độ trôi biểu diễn.
+
+% ==============================================================================
+% 2.9 LUẬN GIẢI LỰA CHỌN CÔNG THỨC VÀ TÁCH BẠCH NHÁNH CHÍNH -- NHÁNH NHẠY CẢM
+% ==============================================================================
+\section{Luận giải lựa chọn công thức và tách bạch nhánh chính -- nhánh nhạy cảm}
+\label{sec:formula_governance}
+
+Để ngăn chặn sai lệch lựa chọn hậu kiểm (\textit{p-hacking} / vi phạm bất biến INV-06), mọi công thức và tham số ảnh hưởng trực tiếp tới kết quả được tách rạch ròi thành hai tầng trước khi đóng băng giao thức tại mốc W7 (\texttt{configs/protocol\_v1.yaml}):
+\begin{itemize}
+    \item \textbf{Nhánh chính (Primary -- Khẳng định):} Một bộ công thức và tham số duy nhất đã đăng ký trước. Chỉ nhánh này có thẩm quyền đưa ra kết luận bác bỏ hay không bác bỏ các giả thuyết $H_1, H_2, H_{3a}$.
+    \item \textbf{Nhánh nhạy cảm (Pre-specified Sensitivity -- Đối chứng):} Thay đổi có kiểm soát từng thành phần một (\textit{one-at-a-time}) trên cùng tập dữ liệu để kiểm tra độ bền vững của kết luận chính trước các giả định hình học, thống kê và tối ưu hóa.
+\end{itemize}
+
+Bảng~\ref{tab:primary_vs_sensitivity} tổng hợp ma trận tách bạch hai tầng cùng luận giải toán học cho 7 trục thiết kế trọng yếu.
+
+\begin{table}[htbp]
+\centering
+\caption{Ma trận quản trị công thức và tham số: tách bạch Nhánh chính (Primary) và Nhánh nhạy cảm (Sensitivity).}
+\label{tab:primary_vs_sensitivity}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Trục thiết kế} & \textbf{Nhánh chính (Primary)} & \textbf{Nhánh nhạy cảm (Sensitivity)} & \textbf{Lý do toán học \& tham chiếu} \\
+\midrule
+Backbone KGE \& tối ưu & TransE-$L_2$ ($d=64$), SGD/Dense Adam, 3 seeds $\{13, 37, 101\}$ & Sparse Adam; thay đổi số vòng học $E \in \{300, 400, 500\}$ & Phép hợp thành đường đi tuyến tính trong suốt \cite{bordes2013translating}; 3 seeds tạo 6 cặp nhiễu cùng lát cắt; Sparse Adam kiểm tra hiệu ứng quán tính động lượng ở nút bậc thấp. \\
+Khoảng cách sau căn chỉnh & Centered Cosine ($1 - \cos$ sau căn chỉnh tâm hóa) & Affine Cosine; Euclidean $L_2$ ($\|Q\mathbf{e}_b - \mathbf{e}_a\|_2$) & Procrustes khử bất định xoay trực giao \cite{schonemann1966generalized, hamilton2016diachronic}; $L_2$ và Affine kiểm chứng cảnh báo méo cosine do điều chuẩn \cite{steck2024cosine}. \\
+Điều kiện hóa nhiễu nền & 3 nhóm theo bậc nút (\texttt{0--2}, \texttt{3--5}, $\ge 6$) + LTO & kNN liên tục trong không gian $\log(1+\text{deg})$ + LTO & Thực thể bậc thấp có phương sai tái huấn luyện lớn hơn nhiều \cite{dubossarsky2017outta, antoniak2018evaluating}; LTO loại rò rỉ tự thân; kNN loại bước nhảy biên nhóm. \\
+Thước đo độ phân tán & $1{,}4826 \times \text{MAD}$ + sàn $\epsilon$ (fail-closed \texttt{ZERO\_MAD}) & Thang bền vững $Q_n$ \cite{rousseeuw1993alternatives} & Phân phối nhiễu trên đồ thị thưa có đuôi nặng; MAD có điểm đổ vỡ $50\%$; $Q_n$ bền vững ngay cả khi phân phối lệch hoặc có nhiều giá trị trùng. \\
+Thang độ trôi \& gộp câu hỏi & $\text{SED}^+(e)$; gộp mức câu hỏi bằng \texttt{median} (\texttt{complete\_support\_only}) & Signed raw excess $r(e) = \delta_{\text{time}} - \mu_{\text{null}}$; gộp bằng \texttt{mean}, \texttt{max} & Kiểm tra phép cắt dương $\max(0, \cdot)$ có nén phương sai không và hiệu ứng có bị chi phối bởi một thực thể nút cổ chai (\texttt{max}) hay không. \\
+Đường đi suy luận (Arm C) & Đường đi đơn có hướng 2--3 bước (PCRA) + fallback chính xác về Arm B & Tập con có đường đi (\texttt{path\_eligible\_diagnostic}) & Bảo toàn cùng quần thể mục tiêu với Arm B; PCRA định lượng độ tin cậy đường đi đa bước \cite{lin2015ptransE}. \\
+Suy luận kinh tế lượng $H_1$ & TWFE (Query + Transition FE) + Webb-6 WCB tái chiếu $M_{\text{FE}}$ & Thêm biến kiểm soát $\log(1+\text{deg})$, LOTO, $\Delta\text{RR}$, \texttt{same\_snapshot\_pseudo\_drift} & Hấp thụ đặc thù câu hỏi và cú sốc từng mốc; Webb-6 + $M_{\text{FE}}$ kiểm soát sai lầm loại I khi số cụm thời gian nhỏ ($G < 10$) \cite{webb2014reworking, roodman2019fast}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bốn đánh đổi phương pháp cốt lõi đứng sau cấu trúc trên gồm: (i) ưu tiên tính minh bạch hình học của TransE-$L_2$ thay vì kiến trúc GNN phức tạp để không trộn lẫn độ sâu mô hình với độ trôi dữ liệu; (ii) dùng Procrustes chia chéo 5 phần thay vì khớp toàn mẫu nhằm tránh quá khớp ma trận xoay $Q$; (iii) hiệu chuẩn nhiễu theo bậc nút có LTO để loại bỏ ảo giác tần suất; và (iv) áp dụng tái chiếu $M_{\text{FE}}$ chính xác trong Wild Cluster Bootstrap thay vì sai số chuẩn tiệm cận vốn bác bỏ sai quá mức ở mẫu cụm nhỏ.

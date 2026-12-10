@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from drift.crossfit import (
     crossfit_distances,
@@ -148,3 +149,39 @@ def test_knn_null_and_qn_scale_sensitivity() -> None:
     null_alt[80] = 1.9
     res_alt = entity_scores_knn(delta, null_alt, degrees, k_neighbors=50, eps=1e-4, scale_estimator="mad")
     assert res_mad["reference_median"][80] == res_alt["reference_median"][80]
+
+
+def test_crossfit_euclidean_l2_sensitivity_and_radial_shift() -> None:
+    """Verify euclidean_l2 sensitivity: rotation/translation invariance, radial sensitivity, fail-closed."""
+    rng = np.random.default_rng(19)
+    a = rng.normal(size=(150, 8))
+    q, _ = np.linalg.qr(rng.normal(size=(8, 8)))
+    folds = stratified_folds([f"e{i}" for i in range(150)], [0] * 150, "l2", 5)
+
+    dist_rot, diag_rot = crossfit_distances(a, a @ q.T + 2.0, folds, 5, distance_metric="euclidean_l2")
+    assert np.nanmax(dist_rot) < 1e-9
+    assert all(d["valid"] and d["distance_metric"] == "euclidean_l2" for d in diag_rot)
+
+    # Translation invariance: centered and affine coordinates yield identical Euclidean L2 distances
+    b_noisy = a @ q.T + 5.0 + rng.normal(0.0, 0.05, size=a.shape)
+    l2_cent, _ = crossfit_distances(a, b_noisy, folds, 5, cosine_estimand="centered", distance_metric="euclidean_l2")
+    l2_aff, _ = crossfit_distances(a, b_noisy, folds, 5, cosine_estimand="affine", distance_metric="euclidean_l2")
+    np.testing.assert_allclose(l2_cent, l2_aff, atol=1e-12)
+
+    # Radial scaling along the same ray: cosine ~ 0, but euclidean_l2 captures radial shift
+    b_radial = a.copy()
+    fold0_mask = folds == 0
+    fit_mean = a[~fold0_mask].mean(axis=0)
+    idx0 = int(np.flatnonzero(fold0_mask)[0])
+    b_radial[idx0] = fit_mean + 3.0 * (a[idx0] - fit_mean)
+    d_cos, _ = crossfit_distances(a, b_radial, folds, 5, cosine_estimand="centered", distance_metric="cosine")
+    d_l2, _ = crossfit_distances(a, b_radial, folds, 5, cosine_estimand="centered", distance_metric="euclidean_l2")
+    assert d_cos[idx0] < 1e-9 and d_l2[idx0] > 0.5
+
+    # Non-finite row fails closed to NaN; invalid metric raises ValueError
+    b_nan = a.copy()
+    b_nan[idx0, 0] = np.nan
+    d_nan, _ = crossfit_distances(a, b_nan, folds, 5, distance_metric="euclidean_l2")
+    assert np.isnan(d_nan[idx0])
+    with pytest.raises(ValueError, match="Unsupported distance_metric"):
+        crossfit_distances(a, a.copy(), folds, 5, distance_metric="l1")

@@ -1,8 +1,9 @@
 """S4-S6 pure functions: cross-fitted Procrustes distances, null bucket merging, SED+ with leave-target-out.
 
 Hardened to unify PDF Gate C diagnostics (||Q^T Q - I||_F / d), fail-closed ZERO_MAD and
-norm_floor guards, explicit centered vs affine cosine estimands, and optional sensitivity
-estimators (Rousseeuw & Croux 1993 Q_n scale; log-degree conditional kNN null).
+norm_floor guards, explicit centered vs affine cosine estimands, optional post-Procrustes
+euclidean_l2 distance sensitivity, and optional scale/null sensitivity estimators
+(Rousseeuw & Croux 1993 Q_n scale; log-degree conditional kNN null).
 """
 
 from __future__ import annotations
@@ -65,6 +66,15 @@ def _cosine_distance(x: np.ndarray, y: np.ndarray, norm_floor: float = 1e-12) ->
     return out
 
 
+def _euclidean_distance(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Compute row-wise Euclidean L2 distance ||x - y||_2, failing closed to NaN on non-finite rows."""
+    valid = np.all(np.isfinite(x), axis=1) & np.all(np.isfinite(y), axis=1)
+    out = np.full(x.shape[0], np.nan, dtype=np.float64)
+    if np.any(valid):
+        out[valid] = np.linalg.norm(x[valid] - y[valid], axis=1)
+    return out
+
+
 def crossfit_distances(
     a: np.ndarray,
     b: np.ndarray,
@@ -75,15 +85,20 @@ def crossfit_distances(
     max_gap: float = 0.65,
     *,
     cosine_estimand: str = "centered",
+    distance_metric: str = "cosine",
     norm_floor: float = 1e-12,
 ) -> tuple[np.ndarray, list[dict[str, object]]]:
-    """Per-row (1 - cosine) of ``b`` aligned onto ``a``, each row measured by a fit that excludes its own fold.
+    """Per-row distance of ``b`` aligned onto ``a``, each row measured by a fit that excludes its own fold.
 
-    Supports explicit ``cosine_estimand`` in ``{"centered", "affine"}``. Rows of a fold whose fit
-    fails a diagnostic or vectors with norm below ``norm_floor`` get NaN (fail-closed).
+    Primary uses ``distance_metric="cosine"`` with ``cosine_estimand="centered"``.
+    Supports ``cosine_estimand`` in ``{"centered", "affine"}`` and ``distance_metric`` in
+    ``{"cosine", "euclidean_l2"}`` for pre-specified sensitivity analysis. Rows of a fold whose fit
+    fails a diagnostic or vectors failing finite/norm checks get NaN (fail-closed).
     """
     if cosine_estimand not in ("centered", "affine"):
         raise ValueError(f"Unsupported cosine_estimand: {cosine_estimand!r} (expected 'centered' or 'affine')")
+    if distance_metric not in ("cosine", "euclidean_l2"):
+        raise ValueError(f"Unsupported distance_metric: {distance_metric!r} (expected 'cosine' or 'euclidean_l2')")
     if not np.isfinite(norm_floor) or norm_floor <= 0.0:
         raise ValueError("norm_floor must be positive and finite")
 
@@ -91,16 +106,25 @@ def crossfit_distances(
     diagnostics: list[dict[str, object]] = []
     for fold in range(k):
         hold, fit = np.where(folds == fold)[0], np.where(folds != fold)[0]
+        finite_fit = np.all(np.isfinite(a[fit]), axis=1) & np.all(np.isfinite(b[fit]), axis=1)
+        fit = fit[finite_fit]
         if len(hold) == 0 or len(fit) < 2:
             diagnostics.append({"fold": fold, "valid": False, "reason": "EMPTY_FOLD_OR_FIT"})
             continue
         q, ca, cb, geo = _procrustes(a[fit], b[fit])
         if cosine_estimand == "centered":
-            fit_dist = _cosine_distance(a[fit] - ca, (b[fit] - cb) @ q, norm_floor=norm_floor)
-            hold_dist = _cosine_distance(a[hold] - ca, (b[hold] - cb) @ q, norm_floor=norm_floor)
+            a_fit_al, b_fit_al = a[fit] - ca, (b[fit] - cb) @ q
+            a_hold_al, b_hold_al = a[hold] - ca, (b[hold] - cb) @ q
         else:
-            fit_dist = _cosine_distance(a[fit], (b[fit] - cb) @ q + ca, norm_floor=norm_floor)
-            hold_dist = _cosine_distance(a[hold], (b[hold] - cb) @ q + ca, norm_floor=norm_floor)
+            a_fit_al, b_fit_al = a[fit], (b[fit] - cb) @ q + ca
+            a_hold_al, b_hold_al = a[hold], (b[hold] - cb) @ q + ca
+
+        if distance_metric == "cosine":
+            fit_dist = _cosine_distance(a_fit_al, b_fit_al, norm_floor=norm_floor)
+            hold_dist = _cosine_distance(a_hold_al, b_hold_al, norm_floor=norm_floor)
+        else:
+            fit_dist = _euclidean_distance(a_fit_al, b_fit_al)
+            hold_dist = _euclidean_distance(a_hold_al, b_hold_al)
         fit_med = float(np.nanmedian(fit_dist)) if np.any(np.isfinite(fit_dist)) else float("nan")
         hold_med = float(np.nanmedian(hold_dist)) if np.any(np.isfinite(hold_dist)) else float("nan")
         gap = hold_med - fit_med
@@ -119,6 +143,7 @@ def crossfit_distances(
             "fit_median": fit_med,
             "hold_median": hold_med,
             "cosine_estimand": cosine_estimand,
+            "distance_metric": distance_metric,
             **geo,
         })
         if not reasons:

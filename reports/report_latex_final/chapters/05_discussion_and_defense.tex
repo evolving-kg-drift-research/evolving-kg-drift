@@ -45,6 +45,32 @@ Thống kê & TWFE, bootstrap theo cụm, phép kiểm chứng giả, thử lạ
 \end{tabularx}
 \end{table}
 
+\section{Đối chiếu với các hướng nghiên cứu liên quan}
+\label{sec:related_work_comparison}
+
+Đề tài nằm tại giao điểm của bốn dòng nghiên cứu quốc tế. Bảng~\ref{tab:related_work_matrix} tóm tắt cách tiếp cận của các công trình tiêu biểu và làm rõ khoảng trống khoa học mà \texttt{evolving-kg-drift} trực tiếp giải quyết.
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu phương pháp giữa bốn dòng nghiên cứu liên quan và đề tài hiện tại.}
+\label{tab:related_work_matrix}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Dòng nghiên cứu} & \textbf{Công trình tiêu biểu} & \textbf{Trọng tâm phương pháp} & \textbf{Khác biệt của đề tài} \\
+\midrule
+Biểu diễn từ lịch đại \& đối chứng nhiễu (NLP) & Hamilton và cs. \cite{hamilton2016diachronic}; Dubossarsky và cs. \cite{dubossarsky2017outta}; Antoniak \& Mimno \cite{antoniak2018evaluating}; Wendlandt và cs. \cite{wendlandt2018factors}; SemEval-2020 \cite{schlechtweg2020semeval} & Dùng Orthogonal Procrustes + khoảng cách cosine để đo dịch chuyển nghĩa từ; chứng minh ảo giác tần suất và bất ổn theo hạt giống ngẫu nhiên bằng mô hình rỗng. & Chỉ xét không gian từ đơn tĩnh; chưa có đồ thị đa quan hệ có hướng, chưa dùng Procrustes chia chéo 5 phần + nền nhiễu LTO theo bậc nút, và không nối xuống suy luận đa bước (Multi-Hop QA) bằng TWFE. \\
+Học liên tục trên đồ thị tri thức (Continual / Lifelong KGE) & LKGE \cite{cui2023lkge}; IncDE \cite{liu2024incde}; FastKGE / IncLoRA \cite{liu2024fastkge} & Thiết kế kiến trúc cập nhật KGE (regularization, distillation, LoRA) để chống quên thảm khốc và tăng tốc huấn luyện trên lát cắt đồ thị tăng trưởng. & Coi độ trôi là yếu tố cần né để tối ưu MRR; không tách độ trôi thực khỏi nhiễu tái huấn luyện, không áp đặt tính toàn vẹn thời gian công bố báo chí (INV-01/02) và không kiểm định kinh tế lượng lên Multi-Hop QA. \\
+Hình học KGE, Cosine \& độ ổn định theo seed & Bordes và cs. \cite{bordes2013translating}; PTransE \cite{lin2015ptransE}; Steck và cs. \cite{steck2024cosine} & Phân tích phép dịch chuyển vector, độ tin cậy đường đi (PCRA), và chứng minh khoảng cách cosine có thể bị méo bởi điều chuẩn nếu dùng đơn lẻ. & Kế thừa trực tiếp các cảnh báo hình học để dựng nền nhiễu đa hạt giống cùng lát cắt, bổ sung nhánh nhạy cảm Euclidean $L_2$ và tùy chọn Sparse Adam. \\
+Kinh tế lượng mẫu cụm nhỏ & Cameron và cs. \cite{cameron2008bootstrap}; Webb \cite{webb2014reworking}; MacKinnon \& Webb \cite{mackinnon2017wild}; Roodman và cs. \cite{roodman2019fast} & Xây dựng Wild Cluster Bootstrap tốc độ cao có tái chiếu hiệu ứng cố định $M_{\text{FE}}$ và phân phối trọng số 6 điểm Webb cho số cụm nhỏ ($G < 10$). & Đưa chuẩn suy luận cụm nhỏ từ kinh tế lượng sang đánh giá bảng câu hỏi KGQA theo thời gian, thay thế t-test ghép cặp vốn vi phạm độc lập trong cùng lát cắt. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}[Vị trí đóng góp khác biệt của đề tài]
+Nếu các nghiên cứu Continual KGE \cite{cui2023lkge, liu2024incde, liu2024fastkge} trả lời câu hỏi kỹ thuật \textit{``làm sao cập nhật KGE nhanh mà ít quên?''}, thì đề tài này tập trung vào câu hỏi đo lường nền tảng hơn: \textit{``trên đồ thị tri thức tiến hóa có ràng buộc toàn vẹn thời gian nghiêm ngặt, khi nào sự dịch chuyển vector thực sự là tri thức thay đổi chứ không phải nhiễu tái huấn luyện --- và độ trôi hiệu chỉnh nhiễu đó có liên hệ thống kê với chất lượng suy luận đa bước hay không?''}
+\end{remark}
+
 \section{Những điểm có thể làm kết quả sai lệch}
 \label{sec:threats}
 \begin{itemize}
