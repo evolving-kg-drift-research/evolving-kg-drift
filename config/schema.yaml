@@ -1,24 +1,15 @@
-# config/schema.yaml
-# Schema dữ liệu dùng xuyên suốt Data/KG pipeline.
-# Nếu thay đổi semantics/field quan trọng sau khi freeze:
-# bump version và reprocess upstream theo protocol.
-
-schema_version: "1.0.0"
-
-# =========================================================
-# 1. SOURCE REGISTRY
-# =========================================================
+schema_version: 2.0.0
 source_registry:
   fields:
-    - source_id
-    - name
-    - domain
-    - source_type
-    - rss
-    - enabled
-    - trust_notes
-    - archive_availability
-    - robots_legal_notes
+  - source_id
+  - name
+  - domain
+  - source_type
+  - rss
+  - enabled
+  - trust_notes
+  - archive_availability
+  - robots_legal_notes
   columns:
     source_id:
       arrow_type: string
@@ -48,24 +39,20 @@ source_registry:
       arrow_type: string
       nullable: true
   primary_key:
-    - source_id
+  - source_id
   foreign_keys: {}
-
-# =========================================================
-# 2. RAW SOURCE VERSION
-# =========================================================
 raw_source_versions:
   fields:
-    - raw_source_id
-    - source_id
-    - url
-    - content_hash_sha256
-    - retrieved_at_real
-    - published_at_declared
-    - updated_at_declared
-    - archive_or_revision_datetime
-    - source_version_relation
-    - raw_blob_path
+  - raw_source_id
+  - source_id
+  - url
+  - content_hash_sha256
+  - retrieved_at_real
+  - published_at_declared
+  - updated_at_declared
+  - archive_or_revision_datetime
+  - source_version_relation
+  - raw_blob_path
   columns:
     raw_source_id:
       arrow_type: string
@@ -98,34 +85,28 @@ raw_source_versions:
       arrow_type: string
       nullable: false
   primary_key:
-    - raw_source_id
+  - raw_source_id
   foreign_keys:
     source_id:
-      - source_registry
-      - source_id
-
+    - source_registry
+    - source_id
 retrievals:
   fields:
-    - retrieval_id
-    - raw_blob_sha256
-    - source_id
-    - requested_url
-    - final_url
-    - retrieved_at_real
-    - archive_datetime
-    - recorded_event_at
-    - recorded_event_time_field
-    - provenance_status
-    - strict_source_input_eligible
-    - evidence_path
-    - evidence_locator
-    - evidence_file_sha256
-    - evidence_record_sha256
-  # Physical nullability mirrors the Parquet flag of the existing immutable parts, so every column
-  # stays nullable here (changing it needs a versioned contract, see the header of this file).
-  # M1-RETRIEVAL-01: every row requires raw_blob_sha256, provenance_status and a boolean strict flag.
-  # Strict rows also require VERIFIED_ACQUISITION_EVIDENCE, acquisition time and complete evidence
-  # references. Gate A verifies the referenced file, record and linked source version.
+  - retrieval_id
+  - raw_blob_sha256
+  - source_id
+  - requested_url
+  - final_url
+  - retrieved_at_real
+  - archive_datetime
+  - recorded_event_at
+  - recorded_event_time_field
+  - provenance_status
+  - strict_source_input_eligible
+  - evidence_path
+  - evidence_locator
+  - evidence_file_sha256
+  - evidence_record_sha256
   columns:
     retrieval_id:
       arrow_type: string
@@ -173,28 +154,24 @@ retrievals:
       arrow_type: string
       nullable: true
   primary_key:
-    - retrieval_id
+  - retrieval_id
   foreign_keys:
     raw_blob_sha256:
-      - raw_inventory
-      - raw_blob_sha256
-
+    - raw_inventory
+    - raw_blob_sha256
 source_versions:
   fields:
-    - source_version_id
-    - raw_blob_sha256
-    - retrieval_id
-    - source_id
-    - canonical_or_final_url
-    - retrieved_at_real
-    - archive_datetime
-    - source_version_status
-    - strict_source_input_eligible
-    - evidence_path
-    - evidence_locator
-  # Every row requires raw_blob_sha256, retrieval_id, source_version_status and a boolean strict flag.
-  # Strict rows require verified status, source, URL, acquisition time and evidence references.
-  # Gate A checks agreement with the referenced strict retrieval.
+  - source_version_id
+  - raw_blob_sha256
+  - retrieval_id
+  - source_id
+  - canonical_or_final_url
+  - retrieved_at_real
+  - archive_datetime
+  - source_version_status
+  - strict_source_input_eligible
+  - evidence_path
+  - evidence_locator
   columns:
     source_version_id:
       arrow_type: string
@@ -230,34 +207,30 @@ source_versions:
       arrow_type: string
       nullable: true
   primary_key:
-    - source_version_id
+  - source_version_id
   foreign_keys:
     raw_blob_sha256:
-      - raw_inventory
-      - raw_blob_sha256
+    - raw_inventory
+    - raw_blob_sha256
     retrieval_id:
-      - retrievals
-      - retrieval_id
-
-# Stage 4.4 §8.5/§8.11: observed byte change at one (source_id, final_url) locator.
-# Rule observed_hash_change_v1 (docs/audit/m1_c3_decision_package.md item 8);
-# not a publisher revision, so source_version_relation stays "unknown".
+    - retrievals
+    - retrieval_id
 source_revision_edges:
   fields:
-    - revision_edge_id
-    - rule_version
-    - edge_type
-    - source_version_relation
-    - source_id
-    - locator_url
-    - from_raw_source_id
-    - to_raw_source_id
-    - from_content_hash_sha256
-    - to_content_hash_sha256
-    - from_retrieval_id
-    - to_retrieval_id
-    - from_retrieved_at_real
-    - to_retrieved_at_real
+  - revision_edge_id
+  - rule_version
+  - edge_type
+  - source_version_relation
+  - source_id
+  - locator_url
+  - from_raw_source_id
+  - to_raw_source_id
+  - from_content_hash_sha256
+  - to_content_hash_sha256
+  - from_retrieval_id
+  - to_retrieval_id
+  - from_retrieved_at_real
+  - to_retrieved_at_real
   columns:
     revision_edge_id:
       arrow_type: string
@@ -302,34 +275,33 @@ source_revision_edges:
       arrow_type: string
       nullable: false
   primary_key:
-    - revision_edge_id
+  - revision_edge_id
   foreign_keys:
     from_raw_source_id:
-      - raw_source_versions
-      - raw_source_id
+    - raw_source_versions
+    - raw_source_id
     to_raw_source_id:
-      - raw_source_versions
-      - raw_source_id
+    - raw_source_versions
+    - raw_source_id
     from_retrieval_id:
-      - retrievals
-      - retrieval_id
+    - retrievals
+    - retrieval_id
     to_retrieval_id:
-      - retrievals
-      - retrieval_id
-
+    - retrievals
+    - retrieval_id
 body_variants:
   fields:
-    - body_variant_id
-    - body_text_sha256
-    - body_blob_relative_path
-    - parser_version
-    - parser_fingerprint_sha256
-    - decoder
-    - selector
-    - text_char_count
-    - extraction_status
-    - quality_flags_json
-    - normalization_version
+  - body_variant_id
+  - body_text_sha256
+  - body_blob_relative_path
+  - parser_version
+  - parser_fingerprint_sha256
+  - decoder
+  - selector
+  - text_char_count
+  - extraction_status
+  - quality_flags_json
+  - normalization_version
   columns:
     body_variant_id:
       arrow_type: string
@@ -365,25 +337,21 @@ body_variants:
       arrow_type: string
       nullable: false
   primary_key:
-    - body_variant_id
+  - body_variant_id
   foreign_keys: {}
-
-# =========================================================
-# 3. DOCUMENT CLUSTER / SOURCE LINEAGE
-# =========================================================
 document_clusters:
   fields:
-    - cluster_id
-    - cluster_type
-    - body_variant_id
-    - canonical_document_id
-    - canonical_selection_rule
-    - member_count
-    - member_ids_json
-    - dedup_method
-    - dedup_score
-    - algorithm_version
-    - policy_status
+  - cluster_id
+  - cluster_type
+  - body_variant_id
+  - canonical_document_id
+  - canonical_selection_rule
+  - member_count
+  - member_ids_json
+  - dedup_method
+  - dedup_score
+  - algorithm_version
+  - policy_status
   columns:
     cluster_id:
       arrow_type: string
@@ -419,28 +387,27 @@ document_clusters:
       arrow_type: string
       nullable: true
   primary_key:
-    - cluster_id
+  - cluster_id
   foreign_keys:
     body_variant_id:
-      - body_variants
-      - body_variant_id
+    - body_variants
+    - body_variant_id
     canonical_document_id:
-      - document_memberships
-      - membership_id
-
+    - document_memberships
+    - membership_id
 near_duplicate_candidates:
   fields:
-    - candidate_id
-    - left_body_variant_id
-    - right_body_variant_id
-    - similarity_method
-    - similarity_score
-    - algorithm_version
-    - candidate_generation_status
-    - merge_decision
-    - basis_ref
-    - reason
-    - policy_status
+  - candidate_id
+  - left_body_variant_id
+  - right_body_variant_id
+  - similarity_method
+  - similarity_score
+  - algorithm_version
+  - candidate_generation_status
+  - merge_decision
+  - basis_ref
+  - reason
+  - policy_status
   columns:
     candidate_id:
       arrow_type: string
@@ -476,29 +443,28 @@ near_duplicate_candidates:
       arrow_type: string
       nullable: true
   primary_key:
-    - candidate_id
+  - candidate_id
   foreign_keys:
     left_body_variant_id:
-      - body_variants
-      - body_variant_id
+    - body_variants
+    - body_variant_id
     right_body_variant_id:
-      - body_variants
-      - body_variant_id
-
+    - body_variants
+    - body_variant_id
 lineage_edges:
   fields:
-    - lineage_edge_id
-    - from_source_version_id
-    - to_source_version_id
-    - source_lineage_group_id
-    - upstream_origin_id
-    - relation_type
-    - is_syndicated_copy
-    - evidence_status
-    - basis_ref
-    - rule_version
-    - reason
-    - evidence_path
+  - lineage_edge_id
+  - from_source_version_id
+  - to_source_version_id
+  - source_lineage_group_id
+  - upstream_origin_id
+  - relation_type
+  - is_syndicated_copy
+  - evidence_status
+  - basis_ref
+  - rule_version
+  - reason
+  - evidence_path
   columns:
     lineage_edge_id:
       arrow_type: string
@@ -537,35 +503,31 @@ lineage_edges:
       arrow_type: string
       nullable: true
   primary_key:
-    - lineage_edge_id
+  - lineage_edge_id
   foreign_keys:
     from_source_version_id:
-      - source_versions
-      - source_version_id
+    - source_versions
+    - source_version_id
     to_source_version_id:
-      - source_versions
-      - source_version_id
-
-# =========================================================
-# 4. CORPUS FILTER
-# =========================================================
+    - source_versions
+    - source_version_id
 filter_decisions:
   fields:
-    - membership_id
-    - document_cluster_id
-    - body_variant_id
-    - raw_blob_sha256
-    - body_text_sha256
-    - source_ids_json
-    - publication_datetime_utc
-    - publication_day
-    - review_status
-    - filter_decision
-    - reason_code
-    - filter_version
-    - policy_sha256
-    - ontology_sha256
-    - basis_json
+  - membership_id
+  - document_cluster_id
+  - body_variant_id
+  - raw_blob_sha256
+  - body_text_sha256
+  - source_ids_json
+  - publication_datetime_utc
+  - publication_day
+  - review_status
+  - filter_decision
+  - reason_code
+  - filter_version
+  - policy_sha256
+  - ontology_sha256
+  - basis_json
   columns:
     membership_id:
       arrow_type: string
@@ -613,22 +575,27 @@ filter_decisions:
       arrow_type: string
       nullable: true
   primary_key:
-    - membership_id
+  - membership_id
   foreign_keys:
-    membership_id: [document_memberships, membership_id]
-    document_cluster_id: [document_clusters, cluster_id]
-    body_variant_id: [body_variants, body_variant_id]
-
+    membership_id:
+    - document_memberships
+    - membership_id
+    document_cluster_id:
+    - document_clusters
+    - cluster_id
+    body_variant_id:
+    - body_variants
+    - body_variant_id
 corpus_filtered:
   fields:
-    - document_cluster_id
-    - body_variant_id
-    - eligible_membership_ids_json
-    - filter_decision
-    - reason_code
-    - filter_version
-    - policy_sha256
-    - ontology_sha256
+  - document_cluster_id
+  - body_variant_id
+  - eligible_membership_ids_json
+  - filter_decision
+  - reason_code
+  - filter_version
+  - policy_sha256
+  - ontology_sha256
   columns:
     document_cluster_id:
       arrow_type: string
@@ -655,96 +622,222 @@ corpus_filtered:
       arrow_type: string
       nullable: true
   primary_key:
-    - document_cluster_id
+  - document_cluster_id
   foreign_keys:
-    document_cluster_id: [document_clusters, cluster_id]
-    body_variant_id: [body_variants, body_variant_id]
-
-# =========================================================
-# 5. ENTITY MENTION + VERSIONED ENTITY MAPPING
-# =========================================================
+    document_cluster_id:
+    - document_clusters
+    - cluster_id
+    body_variant_id:
+    - body_variants
+    - body_variant_id
 entity_mentions:
   fields:
-    - mention_id
+  - mention_id
+  - raw_source_id
+  - raw_form
+  - normalized_mention
+  - span_start
+  - span_end
+  columns:
+    mention_id:
+      arrow_type: string
+      nullable: true
+    raw_source_id:
+      arrow_type: string
+      nullable: true
+    raw_form:
+      arrow_type: string
+      nullable: true
+    normalized_mention:
+      arrow_type: string
+      nullable: true
+    span_start:
+      arrow_type: int64
+      nullable: true
+    span_end:
+      arrow_type: int64
+      nullable: true
+  primary_key:
+  - mention_id
+  foreign_keys:
+    raw_source_id:
+    - raw_source_versions
     - raw_source_id
-    - span_start
-    - span_end
-    - raw_form
-    - normalized_mention
-
 entity_mapping_versions:
   fields:
-    - entity_mapping_id
-    - mention_id
-    - canonical_entity_id
-    - mapping_available_at
-    - entity_map_version
-    - supersedes_mapping_id
-    - mapping_basis
-    - mapping_confidence
-
-# =========================================================
-# 6. CLAIM
-# =========================================================
+  - entity_mapping_id
+  - mention
+  - canonical_entity_id
+  - mapping_available_at
+  - entity_map_version
+  - supersedes_mapping_id
+  - mapping_basis
+  - mapping_confidence
+  columns:
+    entity_mapping_id:
+      arrow_type: string
+      nullable: true
+    mention:
+      arrow_type: string
+      nullable: true
+    canonical_entity_id:
+      arrow_type: string
+      nullable: true
+    mapping_available_at:
+      arrow_type: string
+      nullable: true
+    entity_map_version:
+      arrow_type: string
+      nullable: true
+    supersedes_mapping_id:
+      arrow_type: string
+      nullable: true
+    mapping_basis:
+      arrow_type: string
+      nullable: true
+    mapping_confidence:
+      arrow_type: double
+      nullable: true
+  primary_key:
+  - entity_mapping_id
+  foreign_keys: {}
 claims:
   fields:
-    - claim_id
+  - claim_id
+  - raw_source_id
+  - subject_id
+  - relation_id
+  - object_id
+  - object_value
+  - scope
+  - valid_from
+  - valid_to
+  - evidence_observed_at
+  - evidence_time_basis
+  - evidence_time_confidence
+  - evidence_span_start
+  - evidence_span_end
+  - evidence_text_hash
+  - extraction_confidence
+  - extractor_version
+  - event_stage
+  - org_role
+  - role_qualifier
+  - tenure_cycle_id
+  - release_edition_key
+  - announced_at_extracted
+  - valid_from_inferred
+  - ontology_version
+  - assertion_status
+  columns:
+    claim_id:
+      arrow_type: string
+      nullable: true
+    raw_source_id:
+      arrow_type: string
+      nullable: true
+    subject_id:
+      arrow_type: string
+      nullable: true
+    relation_id:
+      arrow_type: string
+      nullable: true
+    object_id:
+      arrow_type: string
+      nullable: true
+    object_value:
+      arrow_type: string
+      nullable: true
+    scope:
+      arrow_type: string
+      nullable: true
+    valid_from:
+      arrow_type: string
+      nullable: true
+    valid_to:
+      arrow_type: string
+      nullable: true
+    evidence_observed_at:
+      arrow_type: string
+      nullable: true
+    evidence_time_basis:
+      arrow_type: string
+      nullable: true
+    evidence_time_confidence:
+      arrow_type: double
+      nullable: true
+    evidence_span_start:
+      arrow_type: int64
+      nullable: true
+    evidence_span_end:
+      arrow_type: int64
+      nullable: true
+    evidence_text_hash:
+      arrow_type: string
+      nullable: true
+    extraction_confidence:
+      arrow_type: double
+      nullable: true
+    extractor_version:
+      arrow_type: string
+      nullable: true
+    event_stage:
+      arrow_type: string
+      nullable: true
+    org_role:
+      arrow_type: string
+      nullable: true
+    role_qualifier:
+      arrow_type: string
+      nullable: true
+    tenure_cycle_id:
+      arrow_type: string
+      nullable: true
+    release_edition_key:
+      arrow_type: string
+      nullable: true
+    announced_at_extracted:
+      arrow_type: string
+      nullable: true
+    valid_from_inferred:
+      arrow_type: bool
+      nullable: true
+    ontology_version:
+      arrow_type: string
+      nullable: true
+    assertion_status:
+      arrow_type: string
+      nullable: true
+  primary_key:
+  - claim_id
+  foreign_keys:
+    raw_source_id:
+    - raw_source_versions
     - raw_source_id
-    - subject_id
-    - relation_id
-    - object_id
-    - object_value
-    - scope
-
-    - evidence_span_start
-    - evidence_span_end
-    - evidence_text_hash
-
-    - valid_from  # nullable per C3 Q5(a) (c3_q5_valid_from_nullable_approval_20261130, NEW_RUN_ONLY)
-    - valid_to
-    - evidence_observed_at
-    - evidence_time_basis
-    - evidence_time_confidence
-    - valid_from_inferred  # True allowed only when valid_from is non-null with approved basis
-    - assertion_status  # Q7 (c3_q7_assertion_status_approval_20261130, NEW_RUN_ONLY): ASSERTED/NEGATED/HEDGED
-    - event_stage
-    - org_role
-    - role_qualifier
-    - tenure_cycle_id
-    - release_edition_key
-    - announced_at_extracted
-
-    - extractor_version
-    - ontology_version
-    - extraction_confidence
-
-# =========================================================
-# 6B. STAGE 4.10 CLAIMS TEMPORAL & PROVENANCE (C3 Q2(a))
-# =========================================================
 claims_temporal:
   fields:
-    - run_id
-    - claim_id
-    - body_variant_id
-    - provenance_id
-    - source_version_id
-    - retrieval_id
-    - source_url
-    - body_sha256
-    - valid_from
-    - valid_from_inferred
-    - valid_to
-    - assertion_status
-    - evidence_observed_at
-    - evidence_time_basis
-    - evidence_time_confidence
-    - temporal_eligible
-    - temporal_reason_code
-    - evidence_time_inferred
-    - proof_ref
-    - temporal_rule_version
-    - temporal_policy_sha256
-    - input_claims_sha256
+  - run_id
+  - claim_id
+  - body_variant_id
+  - provenance_id
+  - source_version_id
+  - retrieval_id
+  - source_url
+  - body_sha256
+  - valid_from
+  - valid_from_inferred
+  - valid_to
+  - assertion_status
+  - evidence_observed_at
+  - evidence_time_basis
+  - evidence_time_confidence
+  - temporal_eligible
+  - temporal_reason_code
+  - evidence_time_inferred
+  - proof_ref
+  - temporal_rule_version
+  - temporal_policy_sha256
+  - input_claims_sha256
   columns:
     run_id:
       arrow_type: string
@@ -813,30 +906,29 @@ claims_temporal:
       arrow_type: string
       nullable: false
   primary_key:
-    - claim_id
+  - claim_id
   foreign_keys: {}
-
 evidence_time_provenance:
   fields:
-    - run_id
-    - claim_id
-    - winning_provenance_id
-    - source_version_id
-    - retrieval_id
-    - proof_id
-    - proof_path
-    - proof_sha256
-    - observed_at
-    - body_sha256
-    - basis
-    - confidence
-    - temporal_eligible
-    - reason_code
-    - candidate_provenance_count
-    - verified_candidate_count
-    - rule_version
-    - policy_sha256
-    - input_claims_sha256
+  - run_id
+  - claim_id
+  - winning_provenance_id
+  - source_version_id
+  - retrieval_id
+  - proof_id
+  - proof_path
+  - proof_sha256
+  - observed_at
+  - body_sha256
+  - basis
+  - confidence
+  - temporal_eligible
+  - reason_code
+  - candidate_provenance_count
+  - verified_candidate_count
+  - rule_version
+  - policy_sha256
+  - input_claims_sha256
   columns:
     run_id:
       arrow_type: string
@@ -896,27 +988,23 @@ evidence_time_provenance:
       arrow_type: string
       nullable: false
   primary_key:
-    - claim_id
+  - claim_id
   foreign_keys:
     claim_id:
-      - claims_temporal
-      - claim_id
-
-# =========================================================
-# 7. DOCUMENT MEMBERSHIP
-# =========================================================
+    - claims_temporal
+    - claim_id
 document_memberships:
   fields:
-    - membership_id
-    - raw_blob_sha256
-    - raw_candidate_id
-    - body_variant_id
-    - exact_cluster_id
-    - retrieval_ids_json
-    - source_provenance_status
-    - strict_input_eligible
-    - membership_status
-    - reason
+  - membership_id
+  - raw_blob_sha256
+  - raw_candidate_id
+  - body_variant_id
+  - exact_cluster_id
+  - retrieval_ids_json
+  - source_provenance_status
+  - strict_input_eligible
+  - membership_status
+  - reason
   columns:
     membership_id:
       arrow_type: string
@@ -949,133 +1037,364 @@ document_memberships:
       arrow_type: string
       nullable: true
   primary_key:
-    - membership_id
+  - membership_id
   foreign_keys:
     raw_blob_sha256:
-      - raw_inventory
-      - raw_blob_sha256
+    - raw_inventory
+    - raw_blob_sha256
     raw_candidate_id:
-      - raw_inventory
-      - raw_candidate_id
+    - raw_inventory
+    - raw_candidate_id
     body_variant_id:
-      - body_variants
-      - body_variant_id
+    - body_variants
+    - body_variant_id
     exact_cluster_id:
-      - document_clusters
-      - cluster_id
-
-# =========================================================
-# 8. ADJUDICATION
-# =========================================================
+    - document_clusters
+    - cluster_id
 adjudication_decisions:
   fields:
-    - decision_id
-    - LogicalFactID
-    - candidate_claim_ids
-    - supporting_claim_ids
-    - decision
-    - acceptance_basis
-    - accepted_into_kg_at
-    - adjudicated_at_real
-    - adjudication_rule_version
-    - reviewer_provenance
-
-# =========================================================
-# 8. FACT VERSION STORE
-# =========================================================
+  - decision_id
+  - claim_id
+  - fact_version_id
+  - decision_type
+  - rule_id
+  - decider
+  - evaluated_at_real
+  - reason
+  columns:
+    decision_id:
+      arrow_type: string
+      nullable: true
+    claim_id:
+      arrow_type: string
+      nullable: true
+    fact_version_id:
+      arrow_type: string
+      nullable: true
+    decision_type:
+      arrow_type: string
+      nullable: true
+    rule_id:
+      arrow_type: string
+      nullable: true
+    decider:
+      arrow_type: string
+      nullable: true
+    evaluated_at_real:
+      arrow_type: string
+      nullable: true
+    reason:
+      arrow_type: string
+      nullable: true
+  primary_key:
+  - decision_id
+  foreign_keys:
+    claim_id:
+    - extracted_claims
+    - claim_id
 fact_versions:
   fields:
-    - FactVersionID
-    - LogicalFactID
-    - logical_fact_id_rule_version  # Q9 (c3_q9_logical_fact_id_rule_v2_approval_20261130, NEW_RUN_ONLY)
-
-    - subject_id
-    - relation_id
-    - object_id
-    - object_value
-    - scope
-
-    - valid_from  # nullable per C3 Q5(a) (c3_q5_valid_from_nullable_approval_20261130, NEW_RUN_ONLY)
-    - valid_to
-    - evidence_observed_at
-    - accepted_into_kg_at
-
-    - retrieved_at_real
-    - adjudicated_at_real
-
-    - event_stage
-    - org_role
-    - role_qualifier
-    - tenure_cycle_id
-    - release_edition_key
-    - announced_at
-    - valid_from_inferred  # True allowed only when valid_from is non-null with approved basis
-    - assertion_status  # Q7 (c3_q7_assertion_status_approval_20261130, NEW_RUN_ONLY): ASSERTED/NEGATED/HEDGED
-
-    - supersedes_version_id
-    - revision_type
-
-    - source_id
-    - url
-    - raw_source_id
-    - supporting_claim_ids
-
-    - extractor_version
-    - entity_map_version
-    - ontology_version
-    - adjudication_rule_version
-
-    - confidence
-    - adjudication_status
-
-# =========================================================
-# 9. CLAIM PROVENANCE
-# =========================================================
+  - fact_version_id
+  - supporting_claim_ids
+  - logical_fact_id
+  - logical_fact_id_rule_version
+  - subject_id
+  - relation_id
+  - object_id
+  - valid_from
+  - valid_to
+  - evidence_observed_at
+  - ingested_at_real
+  - supersedes_version_id
+  - revision_type
+  - source_id
+  - source_url
+  - evidence_span_start
+  - evidence_span_end
+  - evidence_text_hash
+  - extractor_version
+  - entity_map_version
+  - confidence
+  - adjudication_status
+  - event_stage
+  - org_role
+  - role_qualifier
+  - tenure_cycle_id
+  - release_edition_key
+  - announced_at
+  - valid_from_inferred
+  - assertion_status
+  - ontology_version
+  - accepted_into_kg_at
+  - event_stage_raw
+  - event_stage_normalized
+  - has_explicit_named_attestation
+  columns:
+    fact_version_id:
+      arrow_type: string
+      nullable: true
+    supporting_claim_ids:
+      arrow_type: 'list<item: string>'
+      nullable: true
+    logical_fact_id:
+      arrow_type: string
+      nullable: true
+    logical_fact_id_rule_version:
+      arrow_type: string
+      nullable: true
+    subject_id:
+      arrow_type: string
+      nullable: true
+    relation_id:
+      arrow_type: string
+      nullable: true
+    object_id:
+      arrow_type: string
+      nullable: true
+    valid_from:
+      arrow_type: string
+      nullable: true
+    valid_to:
+      arrow_type: string
+      nullable: true
+    evidence_observed_at:
+      arrow_type: string
+      nullable: true
+    ingested_at_real:
+      arrow_type: string
+      nullable: true
+    supersedes_version_id:
+      arrow_type: string
+      nullable: true
+    revision_type:
+      arrow_type: string
+      nullable: true
+    source_id:
+      arrow_type: string
+      nullable: true
+    source_url:
+      arrow_type: string
+      nullable: true
+    evidence_span_start:
+      arrow_type: int64
+      nullable: true
+    evidence_span_end:
+      arrow_type: int64
+      nullable: true
+    evidence_text_hash:
+      arrow_type: string
+      nullable: true
+    extractor_version:
+      arrow_type: string
+      nullable: true
+    entity_map_version:
+      arrow_type: string
+      nullable: true
+    confidence:
+      arrow_type: double
+      nullable: true
+    adjudication_status:
+      arrow_type: string
+      nullable: true
+    event_stage:
+      arrow_type: string
+      nullable: true
+    org_role:
+      arrow_type: string
+      nullable: true
+    role_qualifier:
+      arrow_type: string
+      nullable: true
+    tenure_cycle_id:
+      arrow_type: string
+      nullable: true
+    release_edition_key:
+      arrow_type: string
+      nullable: true
+    announced_at:
+      arrow_type: string
+      nullable: true
+    valid_from_inferred:
+      arrow_type: bool
+      nullable: true
+    assertion_status:
+      arrow_type: string
+      nullable: true
+    ontology_version:
+      arrow_type: string
+      nullable: true
+    accepted_into_kg_at:
+      arrow_type: string
+      nullable: true
+    event_stage_raw:
+      arrow_type: string
+      nullable: true
+    event_stage_normalized:
+      arrow_type: string
+      nullable: true
+    has_explicit_named_attestation:
+      arrow_type: bool
+      nullable: true
+  primary_key:
+  - fact_version_id
+  foreign_keys: {}
 claim_provenance:
   fields:
-    - provenance_id
+  - provenance_id
+  - claim_id
+  - membership_id
+  - source_version_id
+  - retrieval_id
+  - raw_blob_sha256
+  - publisher_source_id
+  - source_url
+  columns:
+    provenance_id:
+      arrow_type: string
+      nullable: true
+    claim_id:
+      arrow_type: string
+      nullable: true
+    membership_id:
+      arrow_type: string
+      nullable: true
+    source_version_id:
+      arrow_type: string
+      nullable: true
+    retrieval_id:
+      arrow_type: string
+      nullable: true
+    raw_blob_sha256:
+      arrow_type: string
+      nullable: true
+    publisher_source_id:
+      arrow_type: string
+      nullable: true
+    source_url:
+      arrow_type: string
+      nullable: true
+  primary_key:
+  - provenance_id
+  foreign_keys:
+    claim_id:
+    - extracted_claims
     - claim_id
+    membership_id:
+    - document_memberships
     - membership_id
+    source_version_id:
+    - source_versions
     - source_version_id
+    retrieval_id:
+    - retrievals
     - retrieval_id
-    - raw_blob_sha256
-    - publisher_source_id
-    - source_url
-
-# =========================================================
-# 10. SNAPSHOT EDGES (UNIQUE TRIPLES)
-# =========================================================
 snapshot_edges:
   fields:
-    - edge_id
-    - subject_id
-    - relation_id
-    - object_id
-    - snapshot_id
-
-# =========================================================
-# 11. SNAPSHOT EDGE SUPPORT (PROVENANCE MULTIPLICITY)
-# =========================================================
+  - edge_id
+  - subject_id
+  - relation_id
+  - object_id
+  - snapshot_id
+  columns:
+    edge_id:
+      arrow_type: string
+      nullable: true
+    subject_id:
+      arrow_type: string
+      nullable: true
+    relation_id:
+      arrow_type: string
+      nullable: true
+    object_id:
+      arrow_type: string
+      nullable: true
+    snapshot_id:
+      arrow_type: string
+      nullable: true
+  primary_key:
+  - edge_id
+  foreign_keys: {}
 snapshot_edge_support:
   fields:
-    - support_id
+  - support_id
+  - provenance_id
+  - edge_id
+  - fact_version_id
+  - claim_id
+  - source_version_id
+  - raw_blob_sha256
+  columns:
+    support_id:
+      arrow_type: string
+      nullable: true
+    provenance_id:
+      arrow_type: string
+      nullable: true
+    edge_id:
+      arrow_type: string
+      nullable: true
+    fact_version_id:
+      arrow_type: string
+      nullable: true
+    claim_id:
+      arrow_type: string
+      nullable: true
+    source_version_id:
+      arrow_type: string
+      nullable: true
+    raw_blob_sha256:
+      arrow_type: string
+      nullable: true
+  primary_key:
+  - support_id
+  foreign_keys:
+    provenance_id:
+    - claim_provenance
     - provenance_id
+    edge_id:
+    - snapshot_edges
     - edge_id
+    fact_version_id:
+    - fact_versions
     - fact_version_id
-    - claim_id
+    source_version_id:
+    - source_versions
     - source_version_id
-    - raw_blob_sha256
-
-# =========================================================
-# 12. SNAPSHOT EXCLUSIONS (FAIL-CLOSED QUARANTINE)
-# =========================================================
 snapshot_exclusions:
   fields:
-    - exclusion_id
-    - record_id
-    - fact_version_id
-    - reason_code
-    - severity
-    - stage
-    - field
-    - detail
+  - exclusion_id
+  - record_id
+  - fact_version_id
+  - reason_code
+  - severity
+  - stage
+  - field
+  - detail
+  columns:
+    exclusion_id:
+      arrow_type: string
+      nullable: true
+    record_id:
+      arrow_type: string
+      nullable: true
+    fact_version_id:
+      arrow_type: string
+      nullable: true
+    reason_code:
+      arrow_type: string
+      nullable: true
+    severity:
+      arrow_type: string
+      nullable: true
+    stage:
+      arrow_type: string
+      nullable: true
+    field:
+      arrow_type: string
+      nullable: true
+    detail:
+      arrow_type: string
+      nullable: true
+  primary_key:
+  - exclusion_id
+  foreign_keys: {}

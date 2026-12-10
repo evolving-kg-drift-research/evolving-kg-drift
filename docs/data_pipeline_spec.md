@@ -1242,6 +1242,20 @@ Quy tắc Q2(a) cho bằng chứng thời gian Stage 4.10 (quyết định `c3_q
    `evidence_observed_at = null`, `evidence_time_basis = TIME_BASIS_UNVERIFIED`,
    `evidence_time_confidence = null`, `temporal_eligible = false` và ghi `temporal_reason_code`
    tường minh (chặn adjudication auto-accept).
+   - **Bổ sung theo `AMEND-2026-007` (2026-12-10, `stage410_policy_v2`, NEW_RUN_ONLY):** Đối với
+     tập Production Stage 4.6 đã xác minh (3.126 bài từ 4 nguồn chính thống `vnexpress_sohoa`,
+     `tuoitre_congnghe`, `genk_ai_tech`, `vietnamnet_congnghe`), áp dụng phân cấp 2 bậc có phiên bản cho
+     `evidence_observed_at`:
+     - **Bậc 1 (`wayback_archive_datetime`, `confidence = 0.96`):** Dùng `archive_datetime` từ
+       Wayback Memento đã qua kiểm chứng `historical_wayback_memento_capture_v1` khi khớp
+       `raw_blob_sha256` trong `retrievals.parquet`.
+     - **Bậc 2 (`publisher_declared_published_at`, `confidence = 0.75`):** Chỉ được phép khi
+       không có Wayback Bậc 1, bắt buộc thỏa bất đẳng thức `published_at_declared <= retrieved_at_real`,
+       **cấm tuyệt đối** thay thế bằng `retrieved_at_real` hoặc `dateModified`, dùng mốc cắt nguyên tử
+       cuối ngày Việt Nam (`< (D+1) 00:00:00+07:00`, tức `23:59:59.999999+07:00`), và bắt buộc xuất
+       báo cáo kiểm toán `dateModified > datePublished` từ HTML thô để kiểm định độ nhạy sửa bài ngầm.
+     - Mọi bài thiếu cả Bậc 1 và Bậc 2 (hoặc vi phạm `published_at_declared <= retrieved_at_real`)
+       vẫn fail-closed về `TIME_BASIS_UNVERIFIED` (`temporal_eligible = false`).
 4. Truy vết đa đường provenance / đa phiên bản cùng URL: nếu một claim có nhiều đường provenance hoặc
    cùng URL có nhiều phiên bản nội dung, chỉ đường khớp đúng phiên bản chứa claim mới được tính là
    xác minh; `evidence_time_provenance` phải ghi rõ `winning_provenance_id`, `source_version_id`,

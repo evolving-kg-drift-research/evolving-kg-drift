@@ -206,65 +206,46 @@ Trong không gian $d = 64$, nghiệm $Q^* = U V^T$ thuộc nhóm trực giao $\m
 \begin{equation}
 E_{\text{orth}} = \frac{1}{d} \| Q^T Q - I_d \|_F \le 10^{-6}, \qquad \frac{\text{rank}(\widetilde{X}_{\text{fit}})}{\min(d,\, m_{\text{fit}} - 1)} \ge 0{,}90
 \end{equation}
-Đồng thời, hệ thống so khoảng cách sau căn chỉnh trên phần thực thể neo giữ lại (không dùng để tìm nghiệm) với phần dùng để khớp:
+Đồng thời, hệ thống kiểm tra độ ổn định ngoài mẫu bằng phần dư Frobenius tương đối trong không gian đã trừ tâm trên cả 5 fold kiểm định chéo (yêu cầu bắt buộc $\text{valid\_folds} = 5/5$ ở Production):
 \begin{equation}
-\text{Gap} = \operatorname{median}_{\text{holdout}} \left\| \tilde{\mathbf{x}}_e Q^* - \tilde{\mathbf{y}}_e \right\|_2 - \operatorname{median}_{\text{fit}} \left\| \tilde{\mathbf{x}}_e Q^* - \tilde{\mathbf{y}}_e \right\|_2 \le 0{,}65
+R_{\text{hold}} = \frac{\| \widetilde{X}_{\text{hold}} Q^* - \widetilde{Y}_{\text{hold}} \|_F}{\| \widetilde{Y}_{\text{hold}} \|_F} \le 1{,}50, \qquad
+\text{Gap}_{\text{Frob}} = R_{\text{hold}} - R_{\text{fit}} \le 0{,}65
 \end{equation}
 \end{remark}
 Sai số trực giao cho biết phép biến đổi có giữ được hình học hay không. Sai số trên phần giữ lại cho biết phép căn chỉnh có phù hợp cả với những thực thể neo không dùng để tìm nghiệm hay không.
-\subsection{So sánh cô-sin sau biến đổi afin và cô-sin sau dịch tâm}
-Để đo độ dịch chuyển của thực thể $e$ giữa hai không gian, có thể dùng hai cách đo mức khác nhau về hướng:
+\subsection{So sánh cô-sin sau dịch tâm (Chính) và cô-sin sau biến đổi afin (Độ nhạy)}
+Để đo độ dịch chuyển của thực thể $e$ giữa hai không gian sau căn chỉnh Procrustes trực giao có trừ tâm, hệ thống đăng ký thước đo chính là \textbf{cô-sin sau dịch tâm} (Centered Cosine, khớp Bảng~2.1 và tu chỉnh \texttt{AMEND-2026-007}), đồng thời giữ \textbf{cô-sin sau biến đổi afin} (Affine Cosine) và khoảng cách \textbf{Euclidean $L_2$} làm nhánh kiểm định độ nhạy:
 
-\begin{definition}[Cô-sin sau biến đổi afin -- Công thức 14 \& 26 của đề cương gốc]
-Đưa vector nguồn $\mathbf{x} \in \mathbb{R}^d$ sang hệ tọa độ đích bằng cách trừ tâm nguồn, biến đổi trực giao rồi cộng tâm đích:
-\begin{equation}
-\mathbf{x}' = (\mathbf{x} - \boldsymbol{\mu}_s) Q^* + \boldsymbol{\mu}_t
-\label{eq:affine_transform}
-\end{equation}
-Sau đó, đo mức khác hướng giữa vector nguồn đã biến đổi $\mathbf{x}'$ và vector đích $\mathbf{y}$ bằng:
-\begin{equation}
-d_{\text{aff}}(\mathbf{x}, \mathbf{y}) = 1 - \cos(\mathbf{x}', \mathbf{y}) = 1 - \frac{{\mathbf{x}'}^T \mathbf{y}}{\|\mathbf{x}'\|_2 \|\mathbf{y}\|_2}
-\label{eq:affine_cosine}
-\end{equation}
-\end{definition}
-Phép đo lấy một trừ đi độ tương đồng cô-sin: hai hướng càng giống nhau thì giá trị càng nhỏ.
-\begin{definition}[Cô-sin sau dịch tâm]
-Cách đo này chỉ xét thay đổi góc sau khi đã trừ toàn bộ độ lệch tâm của hai tập điểm:
+\begin{definition}[Cô-sin sau dịch tâm -- Thước đo chính]
+Sau khi trừ tâm đám mây điểm $\boldsymbol{\mu}_s, \boldsymbol{\mu}_t$ và áp dụng nghiệm trực giao $Q^*$ của bài toán Procrustes có trừ tâm:
 \begin{equation}
 \mathbf{x}_c = (\mathbf{x} - \boldsymbol{\mu}_s) Q^*, \quad \mathbf{y}_c = \mathbf{y} - \boldsymbol{\mu}_t
 \end{equation}
+khoảng cách góc quanh tâm được định nghĩa là:
 \begin{equation}
 d_{\text{cent}}(\mathbf{x}, \mathbf{y}) = 1 - \cos(\mathbf{x}_c, \mathbf{y}_c) = 1 - \frac{\mathbf{x}_c^T \mathbf{y}_c}{\|\mathbf{x}_c\|_2 \|\mathbf{y}_c\|_2}
 \label{eq:centered_cosine}
 \end{equation}
 \end{definition}
-Khác với cách trên, cả hai vector ở đây đều được so sánh quanh tâm của tập điểm, không cộng tâm đích trở lại.
-\subsubsection{Khác biệt giữa hai cách đo}
-Hai cách đo khác nhau ở việc xử lý sự dịch chuyển của toàn bộ đám mây điểm:
-\begin{enumerate}
-    \item \textbf{Cô-sin sau dịch tâm:} Không đổi khi toàn bộ không gian cùng tịnh tiến. Sau khi trừ các tâm $\boldsymbol{\mu}_s$ và $\boldsymbol{\mu}_t$, phép đo chỉ thấy thay đổi hướng quanh tâm. Tuy nhiên, trong TransE, vị trí tâm phản ánh mật độ liên kết chung của đồ thị. Loại bỏ hoàn toàn tọa độ tuyệt đối sẽ làm mất thông tin về sự dịch chuyển của các cụm thực thể trong không gian vector.
-    \item \textbf{Cô-sin sau biến đổi afin theo đề cương:} Ánh xạ \eqref{eq:affine_transform} đưa tâm nguồn về gốc tọa độ, xoay trực giao bằng $Q^*$ rồi cộng $+\boldsymbol{\mu}_t$ để đưa về tâm đích. Khi đó, vector $\mathbf{x}'$ nằm trong hệ tọa độ đích. So sánh cô-sin giữa $\mathbf{x}'$ và $\mathbf{y}$ phản ánh chính xác độ trôi vị trí của thực thể trong hệ này, đồng thời giữ hình học tịnh tiến của TransE.
-\end{enumerate}
 
-\begin{example}[Ví dụ cho thấy hai cách đo khác nhau]
-Xét không gian 2 chiều, với phép biến đổi đồng nhất $Q = I_2$.
-Vector nguồn là $\mathbf{x} = (1, 0)^T$, tâm nguồn là $\boldsymbol{\mu}_s = (0, 0)^T$.
-Vector đích là $\mathbf{y} = (10, 11)^T$, tâm đích là $\boldsymbol{\mu}_t = (10, 10)^T$.
-Ta tính được:
-\begin{itemize}
-    \item Với cô-sin sau dịch tâm: $\mathbf{x}_c = (1, 0)^T$, $\mathbf{y}_c = (10-10, 11-10)^T = (0, 1)^T$.
-    Khoảng cách sau dịch tâm là:
-    \begin{equation}
-    d_{\text{cent}}(\mathbf{x}, \mathbf{y}) = 1 - \frac{1 \cdot 0 + 0 \cdot 1}{1 \cdot 1} = 1 - 0 = 1{,}0000
-    \end{equation}
-    \item Với cô-sin sau biến đổi afin: $\mathbf{x}' = (1-0, 0-0)^T I_2 + (10, 10)^T = (11, 10)^T$.
-    Khoảng cách sau biến đổi afin là:
-    \begin{equation}
-    d_{\text{aff}}(\mathbf{x}, \mathbf{y}) = 1 - \frac{11 \cdot 10 + 10 \cdot 11}{\sqrt{11^2 + 10^2} \sqrt{10^2 + 11^2}} = 1 - \frac{220}{221} \approx 0{,}004525
-    \end{equation}
-\end{itemize}
-Ví dụ cho thấy hai cách đo cho kết quả rất khác. Cụm điểm cùng dịch chuyển với tâm, nên thay đổi thật nhìn trên toàn không gian là rất nhỏ. Cô-sin sau dịch tâm lại báo sai lệch cực đại ($1{,}0$), còn cô-sin sau biến đổi afin phản ánh đúng sự tương đồng cấu trúc ($0{,}0045$).
-\end{example}
+\begin{definition}[Cô-sin sau biến đổi afin -- Nhánh kiểm định độ nhạy]
+Đưa vector nguồn $\mathbf{x} \in \mathbb{R}^d$ sang hệ tọa độ đích bằng cách trừ tâm nguồn, xoay/phản xạ trực giao bằng $Q^*$ rồi cộng lại tâm đích $\boldsymbol{\mu}_t$:
+\begin{equation}
+\mathbf{x}' = (\mathbf{x} - \boldsymbol{\mu}_s) Q^* + \boldsymbol{\mu}_t
+\label{eq:affine_transform}
+\end{equation}
+\begin{equation}
+d_{\text{aff}}(\mathbf{x}, \mathbf{y}) = 1 - \cos(\mathbf{x}', \mathbf{y}) = 1 - \frac{{\mathbf{x}'}^T \mathbf{y}}{\|\mathbf{x}'\|_2 \|\mathbf{y}\|_2}
+\label{eq:affine_cosine}
+\end{equation}
+\end{definition}
+
+\subsubsection{Căn cứ toán học chọn cô-sin sau dịch tâm làm thước đo chính}
+Việc lựa chọn $d_{\text{cent}}$ làm thước đo chính (thay thế quyết định sơ bộ trước đó trên cơ sở thuần toán học--tối ưu hóa, không sử dụng bất kỳ kết quả đầu ra downstream nào theo bất biến INV-06) dựa trên hai tính chất hình học:
+\begin{enumerate}
+    \item \textbf{Nhất quán với hàm mục tiêu Procrustes có trừ tâm:} Ma trận $Q^*$ tối thiểu hóa trực tiếp $\|\widetilde{X} Q - \widetilde{Y}\|_F^2 = \|(X - \boldsymbol{\mu}_s) Q - (Y - \boldsymbol{\mu}_t)\|_F^2$ trong hệ tọa độ đã trừ tâm, chứ không tối ưu hàm mục tiêu của $d_{\text{aff}}$.
+    \item \textbf{Hình học mặt cầu đơn vị của TransE-$L_2$:} Hàm năng lượng $\|\mathbf{h} + \mathbf{r} - \mathbf{t}\|_2$ bất biến dưới nhóm $\mathcal{O}(d) \ltimes \mathbb{R}^d$; tuy nhiên, phép chiếu chuẩn hóa thực thể lên mặt cầu đơn vị $\mathbb{S}^{d-1}$ ($\|\mathbf{e}\|_2 = 1$) phá vỡ tính bất biến tịnh tiến tùy ý nhưng vẫn bảo toàn nhóm trực giao $\mathcal{O}(d)$. Trong mẫu hữu hạn, hiện tượng dị hướng (\emph{anisotropy / narrow cone}) tạo ra độ lệch trọng tâm đám mây $\boldsymbol{\mu}_s, \boldsymbol{\mu}_t \neq \mathbf{0}$; việc trừ tâm khử trực tiếp sai lệch trọng tâm hữu hạn mẫu này. Khi $\|\boldsymbol{\mu}\|_2 \ll 1$ trên mặt cầu đơn vị, $d_{\text{cent}}$ và $d_{\text{aff}}$ gần như đồng tuyến nhưng $d_{\text{cent}}$ không bị nhiễu bởi độ lệch tâm mẫu.
+\end{enumerate}
 
 % ==============================================================================
 % 2.4 PHÂN PHỐI NHIỄU NỀN THỰC NGHIỆM VÀ LEAVE-TARGET-OUT

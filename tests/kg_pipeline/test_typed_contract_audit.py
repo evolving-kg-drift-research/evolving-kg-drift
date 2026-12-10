@@ -566,13 +566,13 @@ def test_schema_hash_distinguishes_old_and_new_contract_under_same_schema_versio
 
     init_run(tmp_path, "run_old_schema", mode="inventory")
     old_manifest = load_run_manifest(tmp_path, "run_old_schema")
-    assert old_manifest["machine_schema"]["schema_version"] == "1.0.0"
+    assert old_manifest["machine_schema"]["schema_version"] == "2.0.0"
 
     target.write_text(yaml.safe_dump(current_doc, sort_keys=False), encoding="utf-8")
     init_run(tmp_path, "run_new_schema", mode="inventory")
     new_manifest = load_run_manifest(tmp_path, "run_new_schema")
 
-    assert new_manifest["machine_schema"]["schema_version"] == "1.0.0"
+    assert new_manifest["machine_schema"]["schema_version"] == "2.0.0"
     assert old_manifest["machine_schema"]["physical_sha256"] != new_manifest["machine_schema"]["physical_sha256"]
 
     with pytest.raises(ArtifactConflict, match="Configuration differs"):

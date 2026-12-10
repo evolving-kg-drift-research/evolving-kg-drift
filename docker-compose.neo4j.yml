@@ -1,0 +1,21 @@
+services:
+  neo4j-s418:
+    image: neo4j:5.26-community
+    container_name: evolving-kg-neo4j-s418
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    environment:
+      NEO4J_AUTH: "${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD:-evolving_kg_s418_local}"
+      NEO4J_initial_dbms_default__database: "${NEO4J_DATABASE:-kg-parity-s418}"
+      NEO4J_server_memory_heap_initial__size: "256m"
+      NEO4J_server_memory_heap_max__size: "512m"
+      NEO4J_server_memory_pagecache_size: "256m"
+    volumes:
+      - neo4j_s418_data:/data
+      - neo4j_s418_logs:/logs
+
+volumes:
+  neo4j_s418_data:
+  neo4j_s418_logs:

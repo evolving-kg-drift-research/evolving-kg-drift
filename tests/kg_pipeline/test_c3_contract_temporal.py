@@ -60,19 +60,33 @@ def test_matching_retrieval_contract_round_trip():
     assert table_from_rows("retrievals", [row]).to_pylist() == [row]
 
 
-def test_fact_contract_drift_is_explicit_blocker():
-    audit = audit_machine_contract(ROOT, ["fact_versions", "adjudication_decisions"])
+def test_fact_contract_drift_is_explicit_blocker(tmp_path):
+    # Live repository schema v2.0.0 must PASS 23/23
+    live_audit = audit_machine_contract(ROOT, ["fact_versions", "adjudication_decisions"])
+    assert live_audit["status"] == "PASS"
+
+    # Intentionally drifted schema in tmp_path must still fail closed (BLOCKED)
+    drifted = tmp_path / "config/schema.yaml"
+    drifted.parent.mkdir()
+    doc = yaml.safe_load((ROOT / "config/schema.yaml").read_text(encoding="utf-8"))
+    doc["fact_versions"]["fields"] = ["FactVersionID", "undeclared_col"]
+    drifted.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    audit = audit_machine_contract(tmp_path, ["fact_versions"])
     assert audit["status"] == "BLOCKED"
-    fact = audit["tables"][0]
-    assert "accepted_into_kg_at" in fact["missing_in_pyarrow"]
-    assert "accepted_into_kg_at" in fact["missing_in_dataclass"]
-    assert "ingested_at_real" in fact["undeclared_in_pyarrow"]
     with pytest.raises(ContractError, match="Authoritative schema drift"):
-        require_schema_compatible(ROOT, ["fact_versions"])
+        require_schema_compatible(tmp_path, ["fact_versions"])
 
 
-def test_schema_audit_cli_exits_nonzero_on_repository_drift(capsys):
-    assert cli_main(["--repo-root", str(ROOT), "audit-schema"]) == 2
+def test_schema_audit_cli_exits_nonzero_on_repository_drift(capsys, tmp_path):
+    assert cli_main(["--repo-root", str(ROOT), "audit-schema"]) == 0
+    assert '"status": "PASS"' in capsys.readouterr().out
+
+    drifted = tmp_path / "config/schema.yaml"
+    drifted.parent.mkdir()
+    doc = yaml.safe_load((ROOT / "config/schema.yaml").read_text(encoding="utf-8"))
+    doc["fact_versions"]["fields"] = ["FactVersionID"]
+    drifted.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    assert cli_main(["--repo-root", str(tmp_path), "audit-schema"]) == 2
     assert '"status": "BLOCKED"' in capsys.readouterr().out
 
 
@@ -81,7 +95,9 @@ def test_adjudication_runner_blocks_schema_drift_before_outputs(tmp_path, monkey
 
     target = tmp_path / "config/schema.yaml"
     target.parent.mkdir()
-    target.write_bytes((ROOT / "config/schema.yaml").read_bytes())
+    doc = yaml.safe_load((ROOT / "config/schema.yaml").read_text(encoding="utf-8"))
+    doc["fact_versions"]["fields"] = ["FactVersionID"]
+    target.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
     monkeypatch.setattr(gates, "require_gate_a", lambda *args, **kwargs: {"gate": "A"})
     with pytest.raises(ContractError, match="Authoritative schema drift"):
         run_adjudication(tmp_path, "blocked_run")
@@ -104,7 +120,7 @@ def test_run_binds_machine_schema_version_and_hash(tmp_path):
     target.write_bytes((ROOT / "config/schema.yaml").read_bytes())
     init_run(tmp_path, "schema_bound_run", mode="inventory")
     manifest = load_run_manifest(tmp_path, "schema_bound_run")
-    assert manifest["machine_schema"]["schema_version"] == "1.0.0"
+    assert manifest["machine_schema"]["schema_version"] == "2.0.0"
     assert len(manifest["machine_schema"]["physical_sha256"]) == 64
     target.write_text(target.read_text(encoding="utf-8") + "\n# changed\n", encoding="utf-8")
     with pytest.raises(ArtifactConflict, match="Configuration differs"):

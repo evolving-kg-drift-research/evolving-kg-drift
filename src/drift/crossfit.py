@@ -75,6 +75,18 @@ def _euclidean_distance(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return out
 
 
+def _relative_frobenius_residual(x_centered: np.ndarray, y_centered: np.ndarray, norm_floor: float = 1e-12) -> float:
+    """Compute ||X_c - Y_c||_F / ||Y_c||_F on finite rows, failing closed to NaN."""
+    valid = np.all(np.isfinite(x_centered), axis=1) & np.all(np.isfinite(y_centered), axis=1)
+    if not np.any(valid):
+        return float("nan")
+    denom = float(np.linalg.norm(y_centered[valid], ord="fro"))
+    if not np.isfinite(denom) or denom < norm_floor:
+        return float("nan")
+    numer = float(np.linalg.norm(x_centered[valid] - y_centered[valid], ord="fro"))
+    return numer / denom
+
+
 def crossfit_distances(
     a: np.ndarray,
     b: np.ndarray,
@@ -84,6 +96,8 @@ def crossfit_distances(
     min_rank_fraction: float = 0.90,
     max_gap: float = 0.65,
     *,
+    max_relative_holdout_residual: float = 1.50,
+    require_all_folds_valid: bool = False,
     cosine_estimand: str = "centered",
     distance_metric: str = "cosine",
     norm_floor: float = 1e-12,
@@ -91,9 +105,9 @@ def crossfit_distances(
     """Per-row distance of ``b`` aligned onto ``a``, each row measured by a fit that excludes its own fold.
 
     Primary uses ``distance_metric="cosine"`` with ``cosine_estimand="centered"``.
-    Supports ``cosine_estimand`` in ``{"centered", "affine"}`` and ``distance_metric`` in
-    ``{"cosine", "euclidean_l2"}`` for pre-specified sensitivity analysis. Rows of a fold whose fit
-    fails a diagnostic or vectors failing finite/norm checks get NaN (fail-closed).
+    Gap diagnostics use relative Frobenius residual (``hold_rel_frob - fit_rel_frob <= max_gap`` and
+    ``hold_rel_frob <= max_relative_holdout_residual``) per AMEND-2026-007 / d_diag_g3_thresholds_20261028.
+    When ``require_all_folds_valid=True``, any invalid fold fails closed all rows to NaN (valid_folds == k).
     """
     if cosine_estimand not in ("centered", "affine"):
         raise ValueError(f"Unsupported cosine_estimand: {cosine_estimand!r} (expected 'centered' or 'affine')")
@@ -112,12 +126,14 @@ def crossfit_distances(
             diagnostics.append({"fold": fold, "valid": False, "reason": "EMPTY_FOLD_OR_FIT"})
             continue
         q, ca, cb, geo = _procrustes(a[fit], b[fit])
+        a_fit_c, b_fit_c = a[fit] - ca, (b[fit] - cb) @ q
+        a_hold_c, b_hold_c = a[hold] - ca, (b[hold] - cb) @ q
         if cosine_estimand == "centered":
-            a_fit_al, b_fit_al = a[fit] - ca, (b[fit] - cb) @ q
-            a_hold_al, b_hold_al = a[hold] - ca, (b[hold] - cb) @ q
+            a_fit_al, b_fit_al = a_fit_c, b_fit_c
+            a_hold_al, b_hold_al = a_hold_c, b_hold_c
         else:
-            a_fit_al, b_fit_al = a[fit], (b[fit] - cb) @ q + ca
-            a_hold_al, b_hold_al = a[hold], (b[hold] - cb) @ q + ca
+            a_fit_al, b_fit_al = a[fit], b_fit_c + ca
+            a_hold_al, b_hold_al = a[hold], b_hold_c + ca
 
         if distance_metric == "cosine":
             fit_dist = _cosine_distance(a_fit_al, b_fit_al, norm_floor=norm_floor)
@@ -127,27 +143,37 @@ def crossfit_distances(
             hold_dist = _euclidean_distance(a_hold_al, b_hold_al)
         fit_med = float(np.nanmedian(fit_dist)) if np.any(np.isfinite(fit_dist)) else float("nan")
         hold_med = float(np.nanmedian(hold_dist)) if np.any(np.isfinite(hold_dist)) else float("nan")
-        gap = hold_med - fit_med
+        fit_rel_frob = _relative_frobenius_residual(b_fit_c, a_fit_c, norm_floor=norm_floor)
+        hold_rel_frob = _relative_frobenius_residual(b_hold_c, a_hold_c, norm_floor=norm_floor)
+        rel_frob_gap = hold_rel_frob - fit_rel_frob
         reasons = []
         if geo["orthogonality_error"] > max_orthogonality_error:
             reasons.append("ORTHOGONALITY")
         if geo["rank_fraction"] < min_rank_fraction:
             reasons.append("RANK")
-        if not np.isfinite(gap) or gap > max_gap:
+        if not np.isfinite(rel_frob_gap) or rel_frob_gap > max_gap:
             reasons.append("FIT_HOLDOUT_GAP")
+        if not np.isfinite(hold_rel_frob) or hold_rel_frob > max_relative_holdout_residual:
+            reasons.append("HOLDOUT_RESIDUAL")
         diagnostics.append({
             "fold": fold,
             "valid": not reasons,
             "reason": ",".join(reasons) or None,
-            "gap": gap,
+            "gap": rel_frob_gap,
+            "gap_unit": "relative_frobenius_residual",
+            "fit_rel_frob": fit_rel_frob,
+            "hold_rel_frob": hold_rel_frob,
             "fit_median": fit_med,
             "hold_median": hold_med,
+            "median_gap": hold_med - fit_med,
             "cosine_estimand": cosine_estimand,
             "distance_metric": distance_metric,
             **geo,
         })
         if not reasons:
             out[hold] = hold_dist
+    if require_all_folds_valid and sum(1 for d in diagnostics if d.get("valid")) < k:
+        out[:] = np.nan
     return out, diagnostics
 
 
@@ -314,3 +340,40 @@ def entity_scores_knn(
         "reference_scale": ref_scale,
         "unavailable_reason": reasons,
     }
+
+
+def symmetrized_pseudo_drift(
+    at_a_median: np.ndarray,
+    at_b_median: np.ndarray,
+    buckets: np.ndarray,
+    support: int,
+    eps: float,
+    *,
+    mad_threshold: float = 1e-12,
+) -> dict[str, np.ndarray]:
+    """Symmetrized negative-control pseudo-drift (a->b and b->a averaged) per AMEND-2026-007.
+
+    Eliminates structural positive bias when cumulative snapshot ``a`` is sparser than ``b``
+    (where ``median(at_a) > median(at_b)`` systematically).
+    """
+    fwd = entity_scores(at_a_median, at_b_median, buckets, support, eps, mad_threshold=mad_threshold)
+    rev = entity_scores(at_b_median, at_a_median, buckets, support, eps, mad_threshold=mad_threshold)
+    sym_excess = 0.5 * (fwd["signed_excess"] + rev["signed_excess"])
+    sym_sed = 0.5 * (fwd["sed_plus"] + rev["sed_plus"])
+    return {
+        "signed_excess_a_vs_b": fwd["signed_excess"],
+        "signed_excess_b_vs_a": rev["signed_excess"],
+        "signed_excess_symmetrized": sym_excess,
+        "sed_plus_symmetrized": sym_sed,
+    }
+
+
+def matched_sample_null_median(pair_distances: np.ndarray, n_pairs: int = 3) -> np.ndarray:
+    """Sensitivity helper: compute per-entity null median using matched sample size n_pairs (default 3)
+    to match the 3-seed median variance of delta_time (AMEND-2026-007).
+    ``pair_distances`` has shape (n_entities, total_pairs) where total_pairs >= n_pairs.
+    """
+    arr = np.asarray(pair_distances, dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[1] < n_pairs:
+        raise ValueError(f"Expected 2D array with at least {n_pairs} pair columns, got shape {arr.shape}")
+    return np.nanmedian(arr[:, :n_pairs], axis=1)

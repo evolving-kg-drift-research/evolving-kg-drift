@@ -1,0 +1,74 @@
+amendment_id: AMEND-2026-007
+date: "2026-12-10"
+status: APPROVED
+approved_by: user_explicit_confirmation
+supersedes_decisions:
+  - d_cos_affine_estimand_20261028
+  - c3_q2_stage410_temporal_evidence_approval_20261130 (Clause 3 only)
+  - c6_support_01_approval_20261130 (Group-2 attestation rule for V5 outputs)
+protocol_v1_modified: false
+note: >
+  Formal pre-W7 scientific & engineering governance registration covering
+  all 8 approved decisions (2A-1, 2B, 2C, 2D, 3A-2, 3B-1, 3C, C6-A + M2 null symmetrization).
+  configs/protocol_v1.yaml and data/manifests/sources.lock.json remain untouched here;
+  final protocol_v1.yaml parameter lock occurs at W7 freeze.
+
+decisions:
+  2A_primary_cosine_estimand:
+    choice: "2A-1: Centered Cosine Primary; Affine Cosine & Euclidean L2 Sensitivity"
+    supersedes: d_cos_affine_estimand_20261028
+    scientific_basis: >
+      Purely mathematical/optimization basis (outcome-blind, INV-06 compliant):
+      Centered Orthogonal Procrustes minimizes ||(X - mu_s)Q - (Y - mu_t)||_F^2 directly
+      in centered coordinates; unit-sphere TransE-L2 (||e||_2 = 1) preserves O(d) while
+      centering removes finite-sample anisotropy / centroid offset.
+    actions:
+      - "Fix self-contradiction in reports/report_latex_final/chapters/02_theoretical_foundations.tex (Section 2.3.4 vs Table 2.1)."
+      - "Delete geometrically invalid 2D example y=(10,11) (lines 249-267) which violated ||e||_2=1."
+
+  2B_snapshot_schedule:
+    choice: "OUTCOME_BLIND_EVENT_BALANCED_V1_TIE_SAFE (target=10, G=9); bimonthly_9 Sensitivity"
+    actions:
+      - "Compute cutoffs strictly on kg_events.parquet after Stage 4.15 (KG state transitions, NOT article count, per spec §19)."
+      - "Unify tie-safe boundary algorithm on src/kg_pipeline/acceptance_temporal.py:event_boundaries()."
+
+  2C_procrustes_crossfit_and_g3_gap:
+    choice: "5-fold Cross-Fit Procrustes; mandatory valid_folds == 5/5; relative Frobenius residual Gap unit"
+    actions:
+      - "Align Gap metric in src/drift/crossfit.py and Chapter 2 LaTeX to relative Frobenius residual (hold_rel_frob - fit_rel_frob <= 0.65, hold_rel_frob <= 1.50 per d_diag_g3_thresholds_20261028)."
+      - "Add require_all_folds_valid=True option for Production G3 enforcement."
+      - "Add symmetrized_pseudo_drift (a<->b) and matched-sample n=3 sensitivity to address M2 negative-control bias."
+
+  2D_stage413_g2_gold50_v20:
+    choice: "Calibrated Gold-50 v2.0 annex + pilot_error_taxonomy.csv + event_stage/ER audit + Stage 4.10 structural guards"
+    actions:
+      - "Generate pilot_error_taxonomy.csv decomposing all 66 Strict FP and 112 Strict FN (0 API calls)."
+      - "Audit event_stage and entity_map_v2 linking accuracy on Gold-50."
+      - "Enforce deterministic outcome-blind structural guards (s410_structural_guards_v1): self-loop and same-article opposite-direction contradiction on asymmetric relations."
+
+  3A_developed_by_stage_normalization:
+    choice: "3A-2: Deterministic developed_by_stage_norm_v1 at Stage 4.10/4.11; 3A-1 raw Sensitivity"
+    actions:
+      - "Preserve event_stage_raw alongside event_stage_normalized (INV-03)."
+      - "Use expanded Vietnamese R&D lexicon + cross-claim rule (released_by:COMPLETED => developed_by:COMPLETED)."
+      - "Sample n=80 blind validation pack (50 ONGOING->COMPLETED + 30 kept ONGOING) outside Gold-50."
+
+  3B_is_ceo_of_projection:
+    choice: "3B-1: Strict Ontology 2.0 (snapshot.py:720 unchanged; 0 KGE edges when valid_from=None)"
+    disclosure: >
+      KGE snapshots project 10 relations (is_CEO_of remains in FactVersion for Q1 provenance).
+      Prompt V5 deduplication rule (no works_at when is_CEO_of emitted) disconnects 91.2% of CEO-Org pairs in KGE.
+
+  3C_stage410_temporal_evidence:
+    choice: "2-tier evidence_observed_at: Tier 1 wayback_archive_datetime (0.96) > Tier 2 publisher_declared_published_at (0.75)"
+    amends: "c3_q2_stage410_temporal_evidence_approval_20261130 Clause 3 & docs/data_pipeline_spec.md §14"
+    actions:
+      - "Join real Wayback archive_datetime from m1_s44_parser_v3_02/tables/retrievals.parquet."
+      - "Enforce published_at <= retrieved_at_real; prohibit retrieved_at_real substitution and dateModified substitution."
+      - "Use atomic VN day cutoff < (D+1) 00:00:00+07:00 (23:59:59.999999+07:00)."
+      - "Audit dateModified > datePublished from raw HTML for silent post-publication edit sensitivity."
+      - "Sync review_status from stage46_decisions_full_8746.jsonl (resolving stale DRAFT labels)."
+
+  C6_A_group2_adjudication:
+    choice: "c6_support_policy_v2: Group-2 POLICY_AUTO_ACCEPT from 4 Stage-4.6-verified sources + q7_quote_classifier_v1 + named_attestation_v1 flag"
+    config_file: configs/c6_support_policy_v2.yaml

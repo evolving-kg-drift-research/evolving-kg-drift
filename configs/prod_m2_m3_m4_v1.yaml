@@ -1,0 +1,59 @@
+# Unified M2 -> M3 -> M4 Production Configuration (AMEND-2026-007)
+version: prod_m2_m3_m4_v1
+amendment_id: AMEND-2026-007
+status: REGISTERED_FOR_DRYRUN_AND_PRODUCTION
+
+backbone:
+  trainer: producer_sgd_transe_l2
+  normalize_entities: true
+  dimension: 64
+  learning_rate: 0.01
+  margin: 2.0
+  seeds: [13, 37, 101]
+  main_epochs: 400
+  sensitivity_epochs: [300, 400, 500]
+
+alignment:
+  method: centered_orthogonal_procrustes_crossfit
+  cross_fit_folds: 5
+  require_all_folds_valid: true
+  max_orthogonality_error: 1.0e-6
+  min_rank_fraction: 0.90
+  max_gap: 0.65
+  gap_unit: relative_frobenius_residual
+  max_relative_holdout_residual: 1.50
+  primary_estimand: centered
+  sensitivity_estimands: [affine, euclidean_l2]
+
+null_and_drift:
+  pairs: [[13, 37], [13, 101], [37, 101]]
+  leave_target_out: true
+  support_minimum: 50
+  mad_epsilon: 1.0e-4
+  mad_threshold: 1.0e-12
+  detection_call: 2.0
+  sensitivity_scales: [qn, knn_50, matched_n3]
+
+controls:
+  negative: symmetrized_pseudo_drift
+  positive:
+    injected_fraction: 0.10
+    rewire_strength: 1.0
+    detectable_sensitivity_min: 0.50
+    detectable_fpr_max: 0.10
+
+m3_support:
+  bounded_paths:
+    max_hops: 3
+    feature: pcra_score
+    exact_b_fallback: true
+  semantic_auditor:
+    mode: rule_baseline
+    sed_threshold: 2.0
+
+m4_evaluation_and_stats:
+  missing_support_primary: complete_support_only
+  falsification: same_snapshot_pseudo_drift
+  max_queries_per_head: 5
+  wcb_draws: 9999
+  wcb_seed: 101

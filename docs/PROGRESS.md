@@ -1,5 +1,15 @@
 # Tiến độ pipeline
 
+## M1-AMEND-007-B1A-B2-B1B-20261210 — Chốt `AMEND-2026-007`, Vá `B1a-Hotfix`, Dựng Runner `Làn B2` & Di cư Schema `v2.0.0` (`Làn B1b-Core`) (2026-12-10)
+
+- **Trạng thái (`AGENTS.md §5.1`):**
+  - **Quản trị & Lý thuyết (`AMEND-2026-007`, `configs/c6_support_policy_v2.yaml`, `02_theoretical_foundations.tex`, `src/drift/crossfit.py`):** `IMPLEMENTED / TESTED` — chốt 8 quyết định (`2A-1` Centered Cosine Primary, `2B` `event_balanced_10` trên `kg_events.parquet`, `2C` 5-fold Cross-Fit `valid_folds==5/5` + Gap đơn vị relative Frobenius `<= 0.65` & `R_hold <= 1.50` + `symmetrized_pseudo_drift`, `2D` Gold-50 v2.0 `pilot_error_taxonomy.csv` + guards, `3A-2` `developed_by_stage_norm_v1` giữ `event_stage_raw` + gói mù `n=80`, `3B-1` Strict `is_CEO_of`, `3C` 2-tier Wayback/Publisher + `dateModified` audit, `C6-A`).
+  - **Stage 4.10–4.18 & Neo4j (`B1a-Hotfix`, `src/kg_pipeline/stage_4_10_to_4_18_prod.py`, `docker-compose.neo4j.yml` db `kg-parity-s418`):** `IMPLEMENTED / TESTED` (`10 passed`) + `EXECUTED (Dev Dry-Run)` trên **`1.196` bài thật**: `TIME_BASIS_UNVERIFIED = 0` (`wayback_archive_datetime = 1.594`, `publisher_declared_published_at = 2.643`), `review_status = {'INCLUDE': 1.196}` (`DRAFT = 0`), `html_files_scanned = 1.196`, `pub_vs_retr = 1.196`, **Neo4j Parity `10/10 PASS`**, `post_cleanup_nodes = 0`.
+  - **Runner hợp nhất `M2 → M3 → M4` (`Làn B2`, `configs/prod_m2_m3_m4_v1.yaml`, `src/experiments/prod_m2_m3_m4.py`, `scripts/run_m2_m3_m4_prod.py`):** `IMPLEMENTED / TESTED` (`4 passed`) + `EXECUTED (Dev Dry-Run)` trên gói sạch `1.196` bài (`40` epoch, `999` WCB draws): **`G3` đạt `9/9` chuyển tiếp `valid_folds = [5,5,5]`**, `symmetrized_pseudo_drift` FPR **`0,00%–0,34%`**, `M4` `9.441` quan sát (`complete_support_only`, đóng `M4-AUD-001/002/003`), `H1 status=OK`, `H2 delta=+0.103`, `H3a delta=+0.184`.
+  - **Di cư Schema M1 `2.0.0` (`Làn B1b-Core`, `config/schema.yaml`, `contracts.py`, `FactVersion`):** `IMPLEMENTED / TESTED` — **`audit-schema` đạt `23/23 PASS` (exit code `0`)**, `pytest` 8 bộ test lõi **`104 passed, 10 skipped, 0 failed`**, `ruff check --no-cache .` **PASS (`0` lỗi)**, `verify_w1/g1/w7 --ci` **PASS**.
+  - **Stage 4.9 Production chạy nền (`task-124`, xoay vòng 3 key):** `EXECUTED` (đang chạy tiếp — đạt **`1.391 / 3.126` bài (`44,5%`)**, còn `1.735` bài).
+  - **Cổng Production (`B1b-GateCert`, `G1`, `G2`, `G3`, `G4`, `G5`, `W7`):** giữ nguyên **`BLOCKED`** cho đến khi Stage 4.9 hoàn tất `3.126 / 3.126` bài.
+
 ## M1-S49-WAVE3-AND-M2M3M4-HARDENING-20261210 — Stage 4.9 Đợt 3 (847/3.126 bài), Gia cố M2/M3/M4, Kiểm toán hậu M1 & Chuẩn hóa báo cáo LaTeX (2026-12-10)
 
 - **Trạng thái (`AGENTS.md §5.1`):**

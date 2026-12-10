@@ -63,9 +63,14 @@ def main() -> int:
         )
         return 0
 
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
+    raw_keys = os.environ.get("GEMINI_API_KEY", "").strip() or os.environ.get("GEMINI_API_KEYS", "").strip()
+    api_keys = [k.strip() for k in raw_keys.split(",") if k.strip()]
+    if not api_keys:
         raise SystemExit("GEMINI_API_KEY is not set in os.environ (never read .env in code).")
+
+    key_idx = 0
+    exhausted_keys: set[int] = set()
+    print(f"Loaded {len(api_keys)} API key(s) from environment; starting with key slot 1/{len(api_keys)}.", flush=True)
 
     cache_dir = args.out_dir / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -81,6 +86,8 @@ def main() -> int:
     stats = {
         "prompt_version": args.prompt_version,
         "prompt_sha256": prompt_sha,
+        "key_pool_size": len(api_keys),
+        "active_key_slot": key_idx + 1,
         "skipped_already_written": 0,
         "processed": 0,
         "cache_hits": 0,
@@ -111,7 +118,41 @@ def main() -> int:
                 raw_response = json.loads(cache_path.read_text(encoding="utf-8"))["raw_response"]
                 stats["cache_hits"] += 1
             else:
-                _, raw_response = _call_google_api(model_id=args.model, prompt=prompt, api_key=api_key)
+                raw_response = None
+                while True:
+                    if len(exhausted_keys) >= len(api_keys):
+                        raise RuntimeError("ALL_API_KEYS_EXHAUSTED")
+                    while key_idx in exhausted_keys:
+                        key_idx = (key_idx + 1) % len(api_keys)
+                    stats["active_key_slot"] = key_idx + 1
+                    try:
+                        _, raw_response = _call_google_api(
+                            model_id=args.model,
+                            prompt=prompt,
+                            api_key=api_keys[key_idx],
+                        )
+                        break
+                    except Exception as api_exc:  # noqa: BLE001
+                        msg = str(api_exc)
+                        is_quota = (
+                            "HTTP 429" in msg
+                            or "RESOURCE_EXHAUSTED" in msg
+                            or "quota" in msg.lower()
+                        )
+                        if is_quota and len(api_keys) > 1:
+                            exhausted_keys.add(key_idx)
+                            print(
+                                f"Key slot {key_idx + 1}/{len(api_keys)} hit quota/429; "
+                                f"exhausted={len(exhausted_keys)}/{len(api_keys)}.",
+                                flush=True,
+                            )
+                            if len(exhausted_keys) >= len(api_keys):
+                                raise RuntimeError("ALL_API_KEYS_EXHAUSTED") from api_exc
+                            key_idx = (key_idx + 1) % len(api_keys)
+                            print(f"Rotating to key slot {key_idx + 1}/{len(api_keys)}.", flush=True)
+                            continue
+                        raise
+                assert raw_response is not None
                 cache_path.write_text(
                     json.dumps(
                         {
@@ -172,6 +213,9 @@ def main() -> int:
             stats["processed"] += 1
         except Exception as exc:  # noqa: BLE001
             stats["errors"] += 1
+            if str(exc) == "ALL_API_KEYS_EXHAUSTED":
+                print("Circuit breaker triggered; all API keys exhausted (safe to resume).", flush=True)
+                break
             consecutive_errors += 1
             print(f"ERROR on {bvid}: {exc}", flush=True)
             if consecutive_errors >= args.max_consecutive_errors:

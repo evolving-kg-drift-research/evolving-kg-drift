@@ -1,0 +1,117 @@
+# C6-SUPPORT-01 Policy v2 — Stage 4.11 Adjudication & Group-2 Auto-Accept Policy
+# Approved via AMEND-2026-007 (2026-12-10). Supersedes c6_support_policy_v1 for
+# Stage 4.9 V5 outputs where PROMPT_TEMPLATE_V5 does not emit attestation/is_negative/is_speculative.
+# Original configs/c6_support_policy.yaml (v1) is preserved untouched for provenance & v1 regression tests.
+
+policy_version: c6_support_policy_v2
+supersedes: c6_support_policy_v1
+amendment_id: AMEND-2026-007
+effective_date: "2026-12-10"
+status: APPROVED
+
+approved_stage46_sources:
+  - vnexpress_sohoa
+  - tuoitre_congnghe
+  - genk_ai_tech
+  - vietnamnet_congnghe
+
+q7_quote_classifier:
+  version: q7_quote_classifier_v1
+  description: >
+    Deterministic Vietnamese/English quote classifier for Q7 assertion_status
+    when Stage 4.9 V5 does not emit explicit is_negative / is_speculative flags.
+  negated_patterns:
+    - "không phải"
+    - "không còn"
+    - "phủ nhận"
+    - "bác bỏ"
+    - "chấm dứt"
+    - "hủy bỏ"
+    - "rút lui"
+    - "ngừng hợp tác"
+    - "không đầu tư"
+    - "không mua lại"
+    - "rời ghế"
+    - "từ chức"
+    - "bị sa thải"
+    - "denied"
+    - "no longer"
+    - "canceled"
+    - "cancelled"
+  speculative_patterns:
+    - "tin đồn"
+    - "đồn đoán"
+    - "rò rỉ"
+    - "được cho là"
+    - "có thể sẽ"
+    - "dự kiến sẽ"
+    - "đang đàm phán"
+    - "đang cân nhắc"
+    - "khả năng cao"
+    - "nguồn tin tiết lộ"
+    - "theo nguồn tin"
+    - "rumored"
+    - "rumoured"
+    - "reportedly"
+    - "allegedly"
+    - "may acquire"
+    - "might"
+
+group_1_relations:
+  # Technical / product relations: single Stage-4.6-verified source auto-accepted when ASSERTED.
+  relations:
+    - developed_by
+    - released_by
+    - integrated_into
+    - version_of
+    - based_on
+    - succeeded_by
+  min_independent_sources: 1
+  require_direct_source_attestation: false
+  auto_accept_when_asserted: true
+
+group_2_relations:
+  # Corporate / personnel relations (C6-A):
+  # Auto-accept from 4 Stage-4.6-verified mainstream news sources when ASSERTED
+  # and not in a disallowed event_stage (e.g. RUMORED / SPECULATIVE).
+  # Simultaneously record deterministic has_explicit_named_attestation boolean
+  # for strict-attestation sensitivity analysis.
+  relations:
+    - is_CEO_of
+    - works_at
+    - partners_with
+    - acquired_by
+    - invested_in
+  min_independent_sources: 1
+  require_direct_source_attestation: false
+  auto_accept_policy: POLICY_AUTO_ACCEPT
+  record_named_attestation_flag: true
+  named_attestation_detector_version: named_attestation_v1
+  named_attestation_keywords:
+    - "tuyên bố"
+    - "công bố"
+    - "xác nhận"
+    - "thông báo"
+    - "cho biết"
+    - "khẳng định"
+    - "phát biểu"
+    - "theo thông cáo"
+    - "hồ sơ"
+    - "báo cáo tài chính"
+    - "sec"
+    - "announced"
+    - "confirmed"
+    - "stated"
+    - "filing"
+  disallowed_event_stages:
+    - RUMORED
+    - SPECULATIVE
+    - DENIED
+    - CANCELLED
+
+corroboration_policy:
+  # Duplicate assertions of an already-active LogicalFactID are recorded as
+  # CORROBORATION (evidence provenance) and do NOT emit a new KG state-transition event.
+  emit_kg_event_on_corroboration: false
+  emit_kg_event_on_first_assertion: true
+  emit_kg_event_on_status_change: true

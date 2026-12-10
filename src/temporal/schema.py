@@ -215,6 +215,10 @@ class FactVersion:
     ontology_version: str = ""
     logical_fact_id_rule_version: str = "logical_fact_id_v2"
     assertion_status: Optional[str] = None
+    accepted_into_kg_at: Optional[datetime] = None
+    event_stage_raw: Optional[str] = None
+    event_stage_normalized: Optional[str] = None
+    has_explicit_named_attestation: Optional[bool] = None
 
     def __post_init__(self):
         if self.assertion_status is not None and (
