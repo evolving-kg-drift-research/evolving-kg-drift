@@ -74,7 +74,10 @@ def main() -> None:
 
     # Map body_variant_id -> raw HTML blob paths + URLs for existing_s45
     dm_rows = pq.read_table(S44_TABLES / "document_memberships.parquet").to_pylist()
-    sv_rows = pq.read_table(S44_TABLES / "source_versions.parquet").to_pylist()
+    sv_path = S44_TABLES / "source_versions.parquet"
+    sv_rows = pq.read_table(sv_path).to_pylist() if sv_path.exists() else []
+    ret_path = S44_TABLES / "retrievals.parquet"
+    ret_rows = pq.read_table(ret_path).to_pylist() if ret_path.exists() else []
     rsv_rows = pq.read_table(S44_TABLES / "raw_source_versions.parquet").to_pylist()
 
     urls_by_hash: dict[str, list[str]] = collections.defaultdict(list)
@@ -84,6 +87,14 @@ def main() -> None:
         u = str(r.get("canonical_or_final_url") or "").strip()
         if h and u and u not in urls_by_hash[h]:
             urls_by_hash[h].append(u)
+    for r in ret_rows:
+        h = str(r.get("raw_blob_sha256") or "").strip()
+        if not h:
+            continue
+        for key in ("requested_url", "final_url"):
+            u = str(r.get(key) or "").strip()
+            if u and u not in urls_by_hash[h]:
+                urls_by_hash[h].append(u)
     for r in rsv_rows:
         h = str(r.get("content_hash_sha256") or "").strip()
         u = str(r.get("url") or "").strip()
@@ -91,9 +102,14 @@ def main() -> None:
         if h and u and u not in urls_by_hash[h]:
             urls_by_hash[h].append(u)
         if h and p and h not in blob_by_hash:
-            cand = S44_WS / p
-            if cand.exists():
-                blob_by_hash[h] = cand
+            candidates = [S44_WS / p, REPO_ROOT / p]
+            p_path = Path(p)
+            if p_path.is_absolute():
+                candidates.append(p_path)
+            for cand in candidates:
+                if cand.exists():
+                    blob_by_hash[h] = cand
+                    break
 
     hashes_by_bv: dict[str, list[str]] = collections.defaultdict(list)
     for dm in dm_rows:
@@ -108,28 +124,34 @@ def main() -> None:
     b9_cnt: collections.Counter[str] = collections.Counter()
     src_win_cnt: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     unresolved_ids: list[str] = []
+    unresolved_diagnostics: list[dict[str, Any]] = []
 
     for row in inc_rows:
         bvid = str(row["body_variant_id"])
         pub_day = str(row.get("publication_day") or "").strip()[:10]
         pub_iso = pub_day
         pub_source = "stage_4_3_expansion" if row.get("cohort") != "existing_s45" else "existing_cached"
+        last_ev_status: str | None = None
 
         if row.get("cohort") == "existing_s45" and (not pub_day or len(pub_day) < 10):
             for h in hashes_by_bv.get(bvid, []):
                 blob_path = blob_by_hash.get(h)
                 if blob_path is None:
                     # Fallback to standard CAS layout
-                    cand = S44_WS / "data" / "raw" / "stage_4_4" / "blobs" / "sha256" / h[:2] / f"{h}.bin"
-                    if cand.exists():
-                        blob_path = cand
+                    for base in (S44_WS, REPO_ROOT):
+                        cand = base / "data" / "raw" / "stage_4_4" / "blobs" / "sha256" / h[:2] / f"{h}.bin"
+                        if cand.exists():
+                            blob_path = cand
+                            break
                 if blob_path is None:
+                    last_ev_status = "BLOB_MISSING"
                     continue
                 ev = publication_evidence(blob_path.read_bytes(), urls_by_hash.get(h, []))
-                if ev.get("status") == "GROUNDED" and ev.get("published_at"):
-                    pub_iso = str(ev["published_at"])
-                    pub_day = pub_iso[:10]
-                    pub_source = f"stage_4_6_v3:{ev.get('basis', 'grounded')}"
+                last_ev_status = str(ev.get("status") or "UNKNOWN")
+                if ev.get("status") == "PASS" and ev.get("day"):
+                    pub_day = str(ev["day"])
+                    pub_iso = str(ev.get("datetime_utc") or pub_day)
+                    pub_source = f"stage_4_6_v3:{ev.get('rule_version', 'pass')}"
                     break
 
         w6 = _window_6m(pub_day)
@@ -137,6 +159,14 @@ def main() -> None:
         b9 = _bucket(pub_day, BIMONTHLY_9)
         if w6 == "UNKNOWN":
             unresolved_ids.append(bvid)
+            if len(unresolved_diagnostics) < 10:
+                unresolved_diagnostics.append(
+                    {
+                        "body_variant_id": bvid,
+                        "source_id": str(row["source_id"]),
+                        "last_ev_status": last_ev_status or "NO_HASH",
+                    }
+                )
 
         win6_cnt[w6] += 1
         q6_cnt[q6] += 1
@@ -161,6 +191,7 @@ def main() -> None:
         "resolved_count": len(out_rows) - len(unresolved_ids),
         "unresolved_count": len(unresolved_ids),
         "unresolved_sample": unresolved_ids[:10],
+        "unresolved_diagnostics": unresolved_diagnostics,
         "window_6m": dict(sorted(win6_cnt.items())),
         "quarterly_6": dict(sorted(q6_cnt.items())),
         "bimonthly_9": dict(sorted(b9_cnt.items())),

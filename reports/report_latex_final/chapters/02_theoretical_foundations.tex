@@ -99,9 +99,9 @@ E(h, r, t) = \|\mathbf{h} + \mathbf{r} - \mathbf{t}\|_2 = \sqrt{\sum_{k=1}^d \le
 Bộ ba đúng có năng lượng $E(h, r, t)$ gần 0; bộ ba sai hoặc không tồn tại có năng lượng lớn.
 Nói đơn giản, cộng vector quan hệ vào vector chủ thể rồi xem điểm đến gần vector đối tượng đến đâu.
 \subsection{Hàm mất mát xếp hạng theo biên và cách tối ưu}
-Nghiên cứu huấn luyện TransE bằng hàm mất mát xếp hạng theo biên, có thêm phần điều chuẩn để kiểm soát trọng số:
+Nghiên cứu huấn luyện TransE bằng hàm mất mát xếp hạng theo biên (margin-ranking loss) \cite{bordes2013translating}, kết hợp ràng buộc chuẩn hóa vector thực thể lên mặt cầu đơn vị sau mỗi bước cập nhật:
 \begin{equation}
-\mathcal{L} = \sum_{(h,r,t) \in \mathcal{T}^+} \sum_{(h',r,t') \in \mathcal{T}^-} \max\left(0, \gamma + E(h,r,t) - E(h',r,t')\right) + \lambda \sum_{e \in \mathcal{E}} \|\mathbf{e}\|_2^2
+\mathcal{L} = \sum_{(h,r,t) \in \mathcal{T}^+} \sum_{(h',r,t') \in \mathcal{T}^-} \max\left(0, \gamma + E(h,r,t) - E(h',r,t')\right)
 \label{eq:margin_ranking_loss}
 \end{equation}
 trong đó:
@@ -112,9 +112,8 @@ trong đó:
     \mathcal{T}^- = \{(h', r, t) \mid h' \in \mathcal{E}, (h', r, t) \notin \mathcal{T}^+\} \cup \{(h, r, t') \mid t' \in \mathcal{E}, (h, r, t') \notin \mathcal{T}^+\}
     \end{equation}
     \item $\gamma > 0$ là biên phân cách; trong phiên bản tái thực hiện $\gamma = 2{,}0$, chọn bằng tìm kiếm lưới trên các bộ ba giữ lại để kiểm tra.
-    \item $\lambda$ là trọng số điều chuẩn, dùng để kiểm soát độ lớn của vector.
 \end{itemize}
-Hàm mất mát phạt khi mẫu dương chưa có năng lượng thấp hơn mẫu âm đủ một biên; phần điều chuẩn phạt vector có độ lớn quá lớn.
+Hàm mất mát phạt khi mẫu dương chưa có năng lượng thấp hơn mẫu âm đủ một biên $\gamma$.
 \begin{algorithm}[H]
 \caption{Tạo bộ ba sai để luyện mô hình, có lọc để không lấy nhầm bộ ba đúng}
 \label{alg:negative_sampling}
@@ -134,11 +133,11 @@ Hàm mất mát phạt khi mẫu dương chưa có năng lượng thấp hơn m�
 \end{algorithmic}
 \end{algorithm}
 
-Mô hình được tối ưu bằng SGD, cập nhật sau từng bộ ba (không gộp lô), với số chiều $d = 64$, tốc độ học $\eta = 0{,}01$, biên $\gamma = 2{,}0$ và $E = 400$ vòng huấn luyện cố định (kiểm tra độ nhạy thêm ở $E = 300$ và $E = 500$). Sau mỗi lần cập nhật trọng số, vector thực thể được chiếu về mặt cầu đơn vị để ngăn mô hình giảm mất mát chỉ bằng cách tăng độ dài vector lên vô hạn:
+Mô hình được tối ưu bằng SGD, cập nhật sau từng bộ ba (không gộp lô), với số chiều $d = 64$, tốc độ học $\eta = 0{,}01$, biên $\gamma = 2{,}0$ và $E = 400$ vòng huấn luyện cố định (kiểm tra độ nhạy thêm ở $E = 300$ và $E = 500$). Sau mỗi lần cập nhật trọng số, các vector thực thể tham gia cập nhật được chuẩn hóa về mặt cầu đơn vị $L_2$ để ngăn mô hình giảm mất mát chỉ bằng cách tăng độ dài vector lên vô hạn:
 \begin{equation}
-\mathbf{e} \leftarrow \frac{\mathbf{e}}{\max\left(1, \|\mathbf{e}\|_2\right)}, \quad \forall e \in \mathcal{E}
+\mathbf{e} \leftarrow \frac{\mathbf{e}}{\|\mathbf{e}\|_2}, \quad \forall e \in \mathcal{E}_{\text{updated}}
 \end{equation}
-Phép cập nhật trên chia vector cho độ dài của nó khi độ dài vượt giới hạn đơn vị.
+Phép chuẩn hóa trên giữ cố định độ dài chuẩn Euclid $\|\mathbf{e}\|_2 = 1$ cho các vector thực thể.
 % ==============================================================================
 % 2.3 CĂN CHỈNH KHÔNG GIAN BẰNG CENTERED ORTHOGONAL PROCRUSTES SVD
 % ==============================================================================
@@ -435,11 +434,11 @@ S(q, c) = - \left\| \mathbf{v}_q - \mathbf{c} \right\|_2 = - \left\| \mathbf{h} 
 Điểm càng cao, tức càng gần 0, thì xác suất ứng viên $c$ là đáp án đúng càng lớn.
 
 \subsection{Thứ hạng và thứ hạng nghịch đảo RR}
-Thứ hạng của đáp án đúng $t^*$ trong tập ứng viên $\mathcal{C}$ được tính bằng:
+Thứ hạng của đáp án đúng $t^*$ trong tập ứng viên $\mathcal{C}$ (có lọc các đáp án đúng khác trong thiết lập filtered setting theo \cite{bordes2013translating}) được tính theo quy tắc trung bình khi đồng hạng (mid-rank tie-breaking):
 \begin{equation}
-\text{Rank}(q) = 1 + \sum_{c \in \mathcal{C} \setminus \{t^*\}} \mathbb{I}\left( S(q, c) > S(q, t^*) \right)
+\text{Rank}(q) = 1 + \sum_{c \in \mathcal{C} \setminus \{t^*\}} \mathbb{I}\left( S(q, c) > S(q, t^*) \right) + \frac{1}{2} \sum_{c \in \mathcal{C} \setminus \{t^*\}} \mathbb{I}\left( S(q, c) = S(q, t^*) \right)
 \end{equation}
-Trong đó, $\mathbb{I}(\cdot)$ là hàm chỉ thị. Công thức đếm số ứng viên có điểm cao hơn đáp án đúng rồi cộng thêm một. Các ứng viên bằng điểm được xếp cùng hạng theo quy tắc xếp hạng thi đấu chuẩn.
+Trong đó, $\mathbb{I}(\cdot)$ là hàm chỉ thị. Quy tắc mid-rank tránh thiên lệch lạc quan giả tạo khi có nhiều ứng viên bằng điểm.
 
 Thứ hạng nghịch đảo RR của câu hỏi $q$ được định nghĩa như sau:
 \begin{equation}
@@ -477,7 +476,7 @@ RR là nghịch đảo thứ hạng nếu đáp án nằm trong tập ứng viê
 \label{sec:twfe_econometrics}
 
 \subsection{Mô hình bảng theo dõi và giả thuyết \texorpdfstring{$H_1$}{H1}}
-Để kiểm định giả thuyết về tác động nhân quả của độ trôi lên chất lượng suy luận nhiều bước, nghiên cứu dùng mô hình hiệu ứng cố định hai chiều TWFE. Đây là phương pháp thông dụng trong kinh tế lượng ứng dụng để kiểm soát các yếu tố không quan sát được:
+Để kiểm định giả thuyết về mối liên hệ có kiểm soát trong bảng quan sát giữa độ trôi biểu diễn và chất lượng suy luận nhiều bước (không diễn giải quá mức thành tác động nhân quả từ dữ liệu quan sát), nghiên cứu dùng mô hình hiệu ứng cố định hai chiều TWFE. Đây là phương pháp thông dụng trong kinh tế lượng ứng dụng để kiểm soát các yếu tố không quan sát được:
 
 \begin{hypothesis}[Giả thuyết $H_1$ -- Độ trôi biểu diễn làm giảm chất lượng suy luận]
 Khi độ trôi biểu diễn đã chuẩn hóa ($\text{SED}^+$) của các thực thể hỗ trợ tăng, thứ hạng trả lời câu hỏi nhiều bước giảm một cách có ý nghĩa thống kê ($\beta_d < 0$).
@@ -524,15 +523,14 @@ Công thức này lấy tổng tích của hai biến sau khi trừ trung bình,
 \subsection{Sai số chuẩn theo cụm chuyển tiếp thời gian}
 Các câu hỏi trong cùng chuyển tiếp $t$ dùng chung không gian vector và cùng chịu biến động ngẫu nhiên khi huấn luyện. Vì vậy, sai số $\varepsilon_{i,t}$ có tương quan trong cùng cụm. Giả định các sai số độc lập và cùng phân phối bị vi phạm nghiêm trọng.
 
-Nghiên cứu xử lý bằng ma trận hiệp phương sai có xét sự phụ thuộc trong từng cụm chuyển tiếp:
+Nghiên cứu xử lý bằng ma trận hiệp phương sai CRV1 theo cụm chuyển tiếp có hiệu chỉnh bậc tự do cho hiệu ứng cố định không lồng trong cụm (theo chuẩn \texttt{reghdfe}/\texttt{fixest}):
 \begin{equation}
-\widehat{\text{Var}}_{\text{cluster}}(\widehat{\beta}_d) = \left(\frac{G}{G-1}\right) \left(\frac{M-1}{M-K}\right) \left( \widetilde{\mathbf{x}}^T \widetilde{\mathbf{x}} \right)^{-1} \left( \sum_{g=1}^G \mathbf{s}_g \mathbf{s}_g^T \right) \left( \widetilde{\mathbf{x}}^T \widetilde{\mathbf{x}} \right)^{-1}
+\widehat{\text{Var}}_{\text{cluster}}(\widehat{\beta}_d) = \left(\frac{G}{G-1}\right) \left(\frac{M-1}{M - K - K_{\text{FE}}^{\text{non-nested}}}\right) \left( \widetilde{\mathbf{x}}^T \widetilde{\mathbf{x}} \right)^{-1} \left( \sum_{g=1}^G \mathbf{s}_g \mathbf{s}_g^T \right) \left( \widetilde{\mathbf{x}}^T \widetilde{\mathbf{x}} \right)^{-1}
 \label{eq:clustered_se}
 \end{equation}
 trong đó:
 \begin{itemize}
-    \item $G = 9$ là tổng số cụm, ứng với 9 chuyển tiếp thời gian.
-    \item $M = 1,296$ là tổng số quan sát; $K = 1$ là số biến hồi quy.
+    \item $G$ là tổng số cụm chuyển tiếp thời gian; $M$ là tổng số quan sát; $K$ là số biến hồi quy; $K_{\text{FE}}^{\text{non-nested}} = N_{\text{query}} - C$ là số bậc tự do hiệu ứng cố định câu hỏi không lồng trong cụm thời gian (với $C$ là số thành phần liên thông của đồ thị hai phía câu hỏi--thời gian).
     \item $\mathbf{s}_g = \sum_{i \in \text{cụm } g} \widetilde{x}_{ig} \widehat{\varepsilon}_{ig}$ là vector điểm số của cụm $g$, tổng hợp tích giữa biến giải thích và phần dư trong cụm.
 \end{itemize}
 Công thức phương sai cộng đóng góp của từng cụm, rồi hiệu chỉnh theo số cụm, số quan sát và số biến hồi quy.
@@ -559,12 +557,12 @@ Trọng số Webb có các mô-men $\mathbb{E}[v_g] = 0$, $\mathbb{E}[v_g^2] = 1
 \For{$b = 1 \to B$}
     \State Lấy ngẫu nhiên trọng số Webb cho từng cụm: $v_g^{(b)} \sim \text{Uniform}(\mathcal{W}_6)$ cho mỗi $g \in \{1, \dots, G\}$.
     \State Gán trọng số cụm cho từng quan sát: $w_{it} = v_{g(t)}^{(b)}$.
-    \State Dưới giả thuyết vô hiệu $H_0: \beta_d = 0$, sinh biến phụ thuộc giả lập:
+    \State Dưới giả thuyết vô hiệu $H_0: \beta_d = 0$, sinh biến phụ thuộc giả lập từ phần dư hạn chế $\widetilde{\mathbf{y}}$ và chiếu lại phép khử hiệu ứng cố định hai chiều $M_{\text{FE}}$ (theo Roodman và cộng sự, 2019):
     \begin{equation*}
-    y_{it}^* = w_{it} \cdot \widehat{\varepsilon}_{it}
+    y_{it}^* = w_{it} \cdot \widetilde{y}_{it}, \qquad \widetilde{\mathbf{y}}^* = M_{\text{FE}} \mathbf{y}^*
     \end{equation*}
-    \State Ước lượng lại OLS trên dữ liệu giả lập: $\widehat{\beta}_d^* = (\widetilde{\mathbf{x}}^T \widetilde{\mathbf{x}})^{-1} \widetilde{\mathbf{x}}^T \mathbf{y}^*$.
-    \State Tính toán phần dư bootstrap: $\varepsilon^* = \mathbf{y}^* - \widetilde{\mathbf{x}} \widehat{\beta}_d^*$.
+    \State Ước lượng lại OLS trên dữ liệu giả lập: $\widehat{\beta}_d^* = (\widetilde{\mathbf{x}}^T \widetilde{\mathbf{x}})^{-1} \widetilde{\mathbf{x}}^T \widetilde{\mathbf{y}}^*$.
+    \State Tính toán phần dư bootstrap đã hấp thụ lại hai chiều FE: $\varepsilon^* = \widetilde{\mathbf{y}}^* - \widetilde{\mathbf{x}} \widehat{\beta}_d^*$.
     \State Tính sai số chuẩn phân cụm bootstrap $\text{SE}_{\text{cluster}}^*(\widehat{\beta}_d^*)$ theo công thức \eqref{eq:clustered_se}.
     \State Tính đại lượng kiểm định bootstrap: $t_b^* = |\widehat{\beta}_d^* / \text{SE}_{\text{cluster}}^*(\widehat{\beta}_d^*)|$.
     \If{$t_b^* \ge t_{\text{orig}}$}
@@ -595,9 +593,9 @@ Trong kinh tế lượng và suy luận nhân quả, tương quan giữa biến 
 Để bảo đảm kết luận khoa học có tính hợp lệ vô điều kiện, nghiên cứu dùng một biến đối chứng âm để kiểm tra khả năng xuất hiện tương quan giả.
 
 \subsection{Biến độ trôi giả (\texorpdfstring{$D_{\text{pseudo}}$}{D\_pseudo})}
-Nghiên cứu tạo biến ngẫu nhiên \textbf{độ trôi giả} ($D_{\text{pseudo}}$) hoàn toàn từ nhiễu trắng Gauss độc lập. Biến này được chuẩn hóa theo đúng quy trình và có cùng khoảng giá trị hình học với độ trôi thật $\text{SED}^+$:
+Theo giao thức khoa học (\texttt{configs/protocol\_v1.yaml}), phép kiểm đối chứng âm chính sử dụng \textbf{độ trôi giả cùng lát cắt} (\texttt{same\_snapshot\_pseudo\_drift}), tức thay độ dịch chuyển theo thời gian $\delta_{\text{time}}$ bằng độ dịch chuyển giữa các hạt giống ngẫu nhiên độc lập trên \textit{cùng một lát cắt thời gian} (nơi đồ thị không đổi nhưng giữ nguyên cấu trúc bậc và độ bất ổn thật của TransE), rồi hiệu chuẩn qua đúng công thức $\text{SED}^+$. Bên cạnh đó, một biến đối chứng phụ tối thiểu cũng có thể tạo từ nhiễu trắng Gauss độc lập được chuẩn hóa cùng thang đo:
 \begin{equation}
-D_{\text{pseudo}}(i, t) = \frac{\max\left(0, \eta_{it}\right)}{1{,}4826 \cdot \overline{\text{MAD}}_{\text{null}} + \epsilon}
+D_{\text{pseudo}}^{\text{gauss}}(i, t) = \frac{\max\left(0, \eta_{it}\right)}{1{,}4826 \cdot \overline{\text{MAD}}_{\text{null}} + \epsilon}
 \label{eq:pseudo_drift_def}
 \end{equation}
 trong đó:

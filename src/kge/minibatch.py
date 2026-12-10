@@ -57,6 +57,7 @@ class MiniBatchTransE:
         beta1: float = 0.9,
         beta2: float = 0.999,
         eps: float = 1e-8,
+        sparse_adam: bool = False,
     ) -> None:
         if negative_sampling not in ("uniform", "bernoulli"):
             raise ValueError("negative_sampling must be 'uniform' or 'bernoulli'")
@@ -74,6 +75,7 @@ class MiniBatchTransE:
         self.beta1 = beta1
         self.beta2 = beta2
         self.eps = eps
+        self.sparse_adam = bool(sparse_adam)
         self.rng = np.random.default_rng(seed)
 
         bound = 6.0 / math.sqrt(dimension)
@@ -85,6 +87,8 @@ class MiniBatchTransE:
         self.v_entity = np.zeros_like(self.entity_embeddings)
         self.m_relation = np.zeros_like(self.relation_embeddings)
         self.v_relation = np.zeros_like(self.relation_embeddings)
+        self.t_entity = np.zeros(len(entity_to_id), dtype=np.int64)
+        self.t_relation = np.zeros(len(relation_to_id), dtype=np.int64)
         self.t = 0
 
     def get_all_entity_embeddings(self) -> dict[str, list[float]]:
@@ -153,20 +157,43 @@ class MiniBatchTransE:
             grad_entity /= n_valid
             grad_relation /= n_valid
             self.t += 1
-            for parameter, m, v, gradient in (
-                (self.entity_embeddings, self.m_entity, self.v_entity, grad_entity),
-                (self.relation_embeddings, self.m_relation, self.v_relation, grad_relation),
-            ):
-                m *= self.beta1
-                m += (1.0 - self.beta1) * gradient
-                v *= self.beta2
-                v += (1.0 - self.beta2) * gradient**2
-                m_hat = m / (1.0 - self.beta1**self.t)
-                v_hat = v / (1.0 - self.beta2**self.t)
-                parameter -= self.learning_rate * m_hat / (np.sqrt(v_hat) + self.eps)
-            # Dense Adam moves every row through momentum, so project ALL entity rows back to the unit sphere.
-            norms = np.linalg.norm(self.entity_embeddings, axis=1, keepdims=True)
-            self.entity_embeddings /= np.maximum(norms, 1e-12)
+            if self.sparse_adam:
+                # Sparse Adam: update moments & weights ONLY for rows touched by this batch
+                # (prevents momentum ghost-drift on low-degree entities absent from the batch).
+                touched_e = np.unique(np.concatenate([h, t, nh, nt]))
+                touched_r = np.unique(r)
+                for idx, parameter, m, v, step_arr, gradient in (
+                    (touched_e, self.entity_embeddings, self.m_entity, self.v_entity, self.t_entity, grad_entity),
+                    (touched_r, self.relation_embeddings, self.m_relation, self.v_relation, self.t_relation, grad_relation),
+                ):
+                    if len(idx) == 0:
+                        continue
+                    g_sub = gradient[idx]
+                    step_arr[idx] += 1
+                    t_sub = step_arr[idx][:, None]
+                    m[idx] = self.beta1 * m[idx] + (1.0 - self.beta1) * g_sub
+                    v[idx] = self.beta2 * v[idx] + (1.0 - self.beta2) * (g_sub**2)
+                    m_hat = m[idx] / (1.0 - self.beta1**t_sub)
+                    v_hat = v[idx] / (1.0 - self.beta2**t_sub)
+                    parameter[idx] -= self.learning_rate * m_hat / (np.sqrt(v_hat) + self.eps)
+                if len(touched_e) > 0:
+                    norms = np.linalg.norm(self.entity_embeddings[touched_e], axis=1, keepdims=True)
+                    self.entity_embeddings[touched_e] /= np.maximum(norms, 1e-12)
+            else:
+                for parameter, m, v, gradient in (
+                    (self.entity_embeddings, self.m_entity, self.v_entity, grad_entity),
+                    (self.relation_embeddings, self.m_relation, self.v_relation, grad_relation),
+                ):
+                    m *= self.beta1
+                    m += (1.0 - self.beta1) * gradient
+                    v *= self.beta2
+                    v += (1.0 - self.beta2) * gradient**2
+                    m_hat = m / (1.0 - self.beta1**self.t)
+                    v_hat = v / (1.0 - self.beta2**self.t)
+                    parameter -= self.learning_rate * m_hat / (np.sqrt(v_hat) + self.eps)
+                # Dense Adam moves every row through momentum, so project ALL entity rows back to the unit sphere.
+                norms = np.linalg.norm(self.entity_embeddings, axis=1, keepdims=True)
+                self.entity_embeddings /= np.maximum(norms, 1e-12)
             total_loss += loss
             total_valid += n_valid
         return total_loss / total_valid if total_valid else 0.0

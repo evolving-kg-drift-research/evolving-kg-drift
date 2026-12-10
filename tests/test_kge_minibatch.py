@@ -218,3 +218,34 @@ def test_all_entities_stay_on_unit_sphere_across_many_batches() -> None:
     for _ in range(3):
         model.fit_epoch(triples, known)
     assert np.allclose(np.linalg.norm(model.entity_embeddings, axis=1), 1.0)
+
+
+def test_sparse_adam_prevents_ghost_drift_and_learns() -> None:
+    """With sparse_adam=True, untouched rows remain bit-identical while touched rows converge on the unit sphere."""
+    entities = {f"e{i}": i for i in range(24)}
+    # Train only on chain e0..e19; entities e20..e23 are rare/isolated and absent from training triples
+    # (use a deterministic seed + known set containing all negative candidates involving e20..e23 so they are untouched)
+    triples = np.array([[i, 0, i + 1] for i in range(19)], dtype=np.int64)
+    known = {tuple(int(x) for x in row) for row in triples}
+    for isolated in range(20, 24):
+        for other in range(24):
+            known.add((isolated, 0, other))
+            known.add((other, 0, isolated))
+
+    model = MiniBatchTransE(
+        entities,
+        {"r": 0},
+        dimension=16,
+        margin=1.0,
+        learning_rate=0.05,
+        seed=13,
+        batch_size=4,
+        sparse_adam=True,
+    )
+    init_isolated = model.entity_embeddings[20:24].copy()
+    losses = [model.fit_epoch(triples, known) for _ in range(50)]
+    assert np.isfinite(losses).all()
+    assert losses[-1] < losses[0] * 0.5
+    # Untouched entities must not suffer momentum ghost-drift
+    np.testing.assert_array_equal(model.entity_embeddings[20:24], init_isolated)
+    assert np.allclose(np.linalg.norm(model.entity_embeddings, axis=1), 1.0, atol=1e-12)

@@ -1,5 +1,27 @@
 # Tiến độ pipeline
 
+## M1-S46-PROD-AND-S49-W1-20261210 — Chốt Stage 4.6 Production (3.126 bài INCLUDE), Prompt V5 & chạy Stage 4.9 Production (2026-12-09/10)
+
+- **Trạng thái (`AGENTS.md §5.1`):**
+  - **Stage 4.6 Production (`filter_policy_v5` / `AMEND-2026-006`):** `EXECUTED / VERIFIED — PASS` (`5.374/5.374` Tầng 1 v1.2 RESOLVED 100%, `0` PENDING; FNR v1.2 **PASS** `0/200`, cận trên CI 95% Clopper–Pearson `1,8275% <= 2,0%`; đóng băng **`3.126` bài `INCLUDE`**).
+  - **Ánh xạ ngày công bố `published_at` (`stage46_include_3126_with_dates.jsonl`):** `EXECUTED / VERIFIED — PASS` (**`3.126/3.126`** resolved, `0` `UNKNOWN`, `0` `OUTSIDE_WINDOW`).
+  - **Gold-50 Ontology 2.0 & `PROMPT_TEMPLATE_V5`:** `EXECUTED / VERIFIED` (`50/50` bài, `213` fact chuẩn; `PROMPT_TEMPLATE_V5` đạt `100,0%` `span_verified`, `100,0%` `strict_ontology_valid`, Strict F1 `0.5316`, Relaxed F1 `0.6053`).
+  - **Stage 4.9 Production (`outputs/m1_s49_production_v5_20261209/`):** `EXECUTED` (đang chạy dở — đã xử lý cộng dồn **`367 / 3.126` bài (11,74%)**, còn **`2.759` bài**, dừng sạch do chạm trần miễn phí `500 RPD` của Google API).
+  - **Stage 4.10 khung mã (`src/kg_pipeline/stage_4_10_exact_span_and_er.py`):** `IMPLEMENTED / TESTED` (`4 passed`, chưa chạy Production).
+  - **Cổng `G1`, `G2`, `G3`, `G4`, `W7`:** vẫn `BLOCKED` chờ hoàn tất Stage 4.9 (`3.126/3.126`) và thực thi Stage 4.10–4.18.
+- **Đóng băng Stage 4.6 Production (`outputs/m1_s46_production_20261209/`):**
+  - Đã duyệt [`amendments/AMEND-2026-006.yaml`](../amendments/AMEND-2026-006.yaml) (`APPROVED`, quyết định `approve_amend_2026_006_s46_v5_and_s49_v5_20261209` trong [`decisions/decision_log.jsonl`](../decisions/decision_log.jsonl)), cập nhật [`config/tier1_high_recall_lexicon_v1_2.yaml`](../config/tier1_high_recall_lexicon_v1_2.yaml) (`sha256: 96b6655c…`) và báo cáo FNR v1.2 (`sha256: cb83ea7d…`).
+  - Manifest [`stage46_production_manifest.json`](../outputs/m1_s46_production_20261209/stage46_production_manifest.json): `8.746` bài (`3.126` `INCLUDED_HUMAN_VERIFIED`, `2.429` `OUTSIDE_DOMAIN`, `416` `NO_RELEVANT_RELATION`, `2.775` `OUTSIDE_DOMAIN_TIER1_VERIFIED`, hậu kiểm 3 tầng `20/20/20`, `decisions_full_sha256: af17a18e…`, `include_queue_sha256: 86ca04a3…`).
+- **Phân bố thời gian 100% (`outputs/m1_s46_production_20261209/stage46_include_temporal_profile.json`):**
+  - Đã sửa [`scripts/resolve_s46_include_dates_100pct.py`](../scripts/resolve_s46_include_dates_100pct.py) (đọc đủ `retrievals.parquet`, fallback đường dẫn blob, khớp đúng khóa `status == "PASS"` & `day` của `publication_evidence()`): **`3.126/3.126`** resolved (`0` `UNKNOWN`, `0` `OUTSIDE_WINDOW`).
+  - Phân bố 3 cửa sổ 6 tháng: `W1 = 984`, `W2 = 1.066`, `W3 = 1.076`.
+  - Phân bố 6 quý (`Q1–Q6`): `447 / 537 / 511 / 555 / 521 / 555`.
+  - Phân bố 9 kỳ 2 tháng (`B1–B9`): `292 / 356 / 336 / 324 / 369 / 373 / 307 / 402 / 367`.
+- **Stage 4.9 Production (`gemini-3.5-flash-lite` + `PROMPT_TEMPLATE_V5`, `prompt_sha256: 3b871e83…`):**
+  - Tổng cộng dồn trên [`extracted_claims.jsonl`](../outputs/m1_s49_production_v5_20261209/extracted_claims.jsonl): **`367 / 3.126` bài**, **`1.373` claims** (`3,74` claims/bài), `span_verified = 1.352/1.373 (98,47%)`, `strict_ontology_valid = 1.308/1.373 (95,27%)`.
+  - Đã gia cố nhẹ `_extract_json_object` trong [`scripts/run_s49_gemini_smoke_test.py`](../scripts/run_s49_gemini_smoke_test.py) (không đổi prompt/cache_key); `ruff check` PASS.
+- **Sao lưu GitHub:** Đã đẩy nhánh `codex/x1-data-pilot` lên `origin/codex/x1-data-pilot` tại commit `773cf5c` (loại trừ `outputs/`, `.env*`, `.venv/`, `data/raw/`, `data/locked_test/`).
+
 ## M1-EXPANSION-AND-S49-20261208 — Mở rộng kho dữ liệu (+3.848 bài), triển khai `filter_policy_v5` & chốt prompt S49 `v4b` (2026-12-07/08)
 
 - **Trạng thái (`AGENTS.md §5.1`):**

@@ -94,18 +94,25 @@ def embeddings(model: TransEModel) -> tuple[np.ndarray, np.ndarray]:
 
 
 def diagnostics(model: TransEModel, idx: list[tuple[int, int, int]], margin: float, seed: int) -> dict[str, float]:
-    """Violation rate with one random negative per training triple, and vector norms (extra to the loss)."""
+    """Violation rate with one filtered random negative per training triple, and vector norms."""
     ent, rel = embeddings(model)
     rng, n = np.random.default_rng(seed), ent.shape[0]
     pos = set(idx)
     violated = 0
+    evaluated = 0
     for h, r, t in idx:
+        corrupt_head = bool(rng.random() < 0.5)
+        original = h if corrupt_head else t
         c = int(rng.integers(n))
-        if (c, r, t) in pos if rng.random() < 0.5 else (h, r, c) in pos:
+        if c == original:
             continue
-        head, tail = (c, t) if rng.random() < 0.5 else (h, c)
+        head, tail = (c, t) if corrupt_head else (h, c)
+        if (head, r, tail) in pos:
+            continue
+        evaluated += 1
         violated += (margin + np.linalg.norm(ent[h] + rel[r] - ent[t]) - np.linalg.norm(ent[head] + rel[r] - ent[tail])) > 0
-    return {"violation_rate": float(violated / len(idx)), "entity_norm_mean": float(np.linalg.norm(ent, axis=1).mean()),
+    return {"violation_rate": float(violated / evaluated) if evaluated else 0.0,
+            "entity_norm_mean": float(np.linalg.norm(ent, axis=1).mean()),
             "relation_norm_mean": float(np.linalg.norm(rel, axis=1).mean())}
 
 

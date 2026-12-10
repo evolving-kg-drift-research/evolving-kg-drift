@@ -52,7 +52,7 @@ def embedding_task(task: tuple[Any, ...]) -> dict[str, Any]:
 
 def inject_s3(geo: Geometry, a: str, b: str, strength: float, fraction: float, minimum: int):
     """Rewire incident edges of a registered share of S3 entities (rule keys 'n1-*')."""
-    ents, _, _, buckets, _ = geo.prepare(a, b)
+    ents, _, _, _, buckets, _ = geo.prepare(a, b)
     s3 = sorted((e for e, k in zip(ents, buckets) if k >= 1), key=lambda e: hkey("n1-inject", f"{a}->{b}", e))
     chosen = set(s3[:max(minimum, math.ceil(fraction * len(s3)))])
     triples = triples_of(geo.ds[b])
@@ -116,7 +116,7 @@ def main() -> int:
                               "usable_transitions": {}, "positive_control": {}}
     transitions = list(zip(ids, ids[1:]))
     prepared = {t: geo.prepare(*t) for t in transitions}
-    s3_counts = {f"{a}->{b}": int((prepared[(a, b)][3] >= 1).sum()) for a, b in transitions}
+    s3_counts = {f"{a}->{b}": int((prepared[(a, b)][4] >= 1).sum()) for a, b in transitions}
     usable = {t: s3_counts[f"{t[0]}->{t[1]}"] >= support + 1 for t in transitions}
     report["usable_transitions"] = {"s3_entities": s3_counts, "usable": {f"{a}->{b}": u for (a, b), u in usable.items()}}
     print("S3 entities per transition:", s3_counts, "| usable:", [f"{a}->{b}" for (a, b), u in usable.items() if u], flush=True)
@@ -125,9 +125,9 @@ def main() -> int:
     for e_epoch in epochs:
         real, pseudo = [], []
         for a, b in transitions:
-            ents, idx_b, deg, buckets, folds = prepared[(a, b)]
-            delta = geo.delta_time(a, b, e_epoch, folds, idx_b)
-            at_a, at_b = geo.null_pairs(a, b, e_epoch, folds, idx_b)
+            ents, idx_a, idx_b, deg, buckets, folds = prepared[(a, b)]
+            delta = geo.delta_time(a, b, e_epoch, folds, idx_a, idx_b)
+            at_a, at_b = geo.null_pairs(a, b, e_epoch, folds, idx_a, idx_b)
             null = np.median(np.stack(at_a + at_b), axis=0)
             nulls[(e_epoch, (a, b))] = null
             mask, sub = stratum_scores(geo, delta, null, buckets, support, eps)
@@ -163,8 +163,8 @@ def main() -> int:
         per_run = {}
         for tag, (a, b, strength, chosen, collateral) in plans.items():
             override = {r["seed"]: r["emb"] for r in results if r["tag"] == tag}
-            ents, idx_b, deg, buckets, folds = prepared[(a, b)]
-            delta = geo.delta_time(a, b, e_epoch, folds, idx_b, override)
+            ents, idx_a, idx_b, deg, buckets, folds = prepared[(a, b)]
+            delta = geo.delta_time(a, b, e_epoch, folds, idx_a, idx_b, override)
             mask, sub = stratum_scores(geo, delta, nulls[(e_epoch, (a, b))], buckets, support, eps)
             names = [ents[i] for i in np.where(mask)[0]]
             sed = sub["sed_plus"]

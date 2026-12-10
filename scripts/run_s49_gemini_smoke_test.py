@@ -78,7 +78,19 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
-    return json.loads(cleaned)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if 0 <= start < end:
+            candidate = cleaned[start : end + 1]
+            try:
+                return json.loads(candidate)
+            except json.JSONDecodeError:
+                repaired = re.sub(r",(\s*[}\]])", r"\1", candidate)
+                return json.loads(repaired)
+        raise
 
 
 def _call_google_api(

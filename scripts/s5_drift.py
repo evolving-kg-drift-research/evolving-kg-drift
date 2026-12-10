@@ -79,13 +79,16 @@ class Geometry:
         self.diagnostics: list[dict[str, Any]] = []
 
     def prepare(self, a: str, b: str):
-        ents = self.ents[a]
+        # Compute explicit persistent intersection (safe when valid_to/retraction removes entities in b).
+        pos_a = {e: i for i, e in enumerate(self.ents[a])}
         pos_b = {e: i for i, e in enumerate(self.ents[b])}
-        idx_b = [pos_b[e] for e in ents]            # persistent entities (append-only)
+        ents = sorted(set(pos_a) & set(pos_b))
+        idx_a = [pos_a[e] for e in ents]
+        idx_b = [pos_b[e] for e in ents]
         deg = Counter([t.subject_id for t in self.ds[a].triples] + [t.object_id for t in self.ds[a].triples])
         buckets = np.array([degree_bucket(deg[e]) for e in ents])
         folds = stratified_folds(ents, list(buckets), f"{a}->{b}", self.k)
-        return ents, idx_b, deg, buckets, folds
+        return ents, idx_a, idx_b, deg, buckets, folds
 
     def cf(self, x: np.ndarray, y: np.ndarray, folds: np.ndarray, label: str) -> np.ndarray:
         dist, diag = crossfit_distances(x, y, folds, self.k, **self.gate)
@@ -95,15 +98,16 @@ class Geometry:
                                  "rank_fraction_min": float(min(d["rank_fraction"] for d in diag if "rank_fraction" in d))})
         return dist
 
-    def delta_time(self, a: str, b: str, e_epoch: int, folds, idx_b, b_override: dict[int, np.ndarray] | None = None):
+    def delta_time(self, a: str, b: str, e_epoch: int, folds, idx_a, idx_b, b_override: dict[int, np.ndarray] | None = None):
         per_seed = []
         for s in self.seeds:
+            earlier = self.emb[(a, s, e_epoch)][idx_a]
             later = (b_override[s] if b_override else self.emb[(b, s, e_epoch)])[idx_b]
-            per_seed.append(self.cf(self.emb[(a, s, e_epoch)], later, folds, f"time {a}->{b} seed{s} E{e_epoch}"))
+            per_seed.append(self.cf(earlier, later, folds, f"time {a}->{b} seed{s} E{e_epoch}"))
         return np.median(np.stack(per_seed), axis=0)
 
-    def null_pairs(self, a: str, b: str, e_epoch: int, folds, idx_b):
-        at_a = [self.cf(self.emb[(a, i, e_epoch)], self.emb[(a, j, e_epoch)], folds, f"null {a} pair{i}-{j} E{e_epoch}")
+    def null_pairs(self, a: str, b: str, e_epoch: int, folds, idx_a, idx_b):
+        at_a = [self.cf(self.emb[(a, i, e_epoch)][idx_a], self.emb[(a, j, e_epoch)][idx_a], folds, f"null {a} pair{i}-{j} E{e_epoch}")
                 for i, j in self.pairs]
         at_b = [self.cf(self.emb[(b, i, e_epoch)][idx_b], self.emb[(b, j, e_epoch)][idx_b], folds,
                         f"null {b} pair{i}-{j} E{e_epoch}") for i, j in self.pairs]
@@ -133,9 +137,9 @@ def main_measure(geo: Geometry, cfg: dict[str, Any], e_epoch: int) -> tuple[pd.D
     ids = list(geo.ds)
     frames, neg_rows = [], []
     for a, b in zip(ids, ids[1:]):
-        ents, idx_b, deg, buckets, folds = geo.prepare(a, b)
-        delta = geo.delta_time(a, b, e_epoch, folds, idx_b)
-        at_a, at_b = geo.null_pairs(a, b, e_epoch, folds, idx_b)
+        ents, idx_a, idx_b, deg, buckets, folds = geo.prepare(a, b)
+        delta = geo.delta_time(a, b, e_epoch, folds, idx_a, idx_b)
+        at_a, at_b = geo.null_pairs(a, b, e_epoch, folds, idx_a, idx_b)
         null = np.median(np.stack(at_a + at_b), axis=0)
         scores = entity_scores(delta, null, buckets, geo.support, geo.eps)
         frames.append(table_from(ents, deg, buckets, folds, delta, scores, a, b, e_epoch))
@@ -150,7 +154,7 @@ def main_measure(geo: Geometry, cfg: dict[str, Any], e_epoch: int) -> tuple[pd.D
 
 
 def inject(geo: Geometry, a: str, b: str, strength: float, fraction: float):
-    ents, _, _, buckets, _ = geo.prepare(a, b)
+    ents, _, _, _, buckets, _ = geo.prepare(a, b)
     triples = triples_of(geo.ds[b])
     triple_set = set(triples)
     all_ents = geo.ents[b]
@@ -192,9 +196,9 @@ def positive_controls(geo: Geometry, cfg: dict[str, Any], e_epoch: int) -> dict[
     out: dict[str, Any] = {}
     for tag, (a, b, strength, chosen, collateral, n_triples) in plans.items():
         override = {r["seed"]: r["emb"] for r in results if r["tag"] == tag}
-        ents, idx_b, deg, buckets, folds = geo.prepare(a, b)
-        delta = geo.delta_time(a, b, e_epoch, folds, idx_b, override)
-        at_a, at_b = geo.null_pairs(a, b, e_epoch, folds, idx_b)        # null from the unperturbed models
+        ents, idx_a, idx_b, deg, buckets, folds = geo.prepare(a, b)
+        delta = geo.delta_time(a, b, e_epoch, folds, idx_a, idx_b, override)
+        at_a, at_b = geo.null_pairs(a, b, e_epoch, folds, idx_a, idx_b)        # null from the unperturbed models
         scores = entity_scores(delta, np.median(np.stack(at_a + at_b), axis=0), buckets, geo.support, geo.eps)
         df = table_from(ents, deg, buckets, folds, delta, scores, a, b, e_epoch)
         df["injected"] = df.entity_id.isin(chosen)
