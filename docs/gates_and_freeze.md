@@ -1,5 +1,7 @@
 # Gate và quy trình đóng băng
 
+> [Phạm vi C từ 15/12/2026](SCOPE_C.md) chỉ gồm M1 và M2. Tài liệu này giữ lại thiết kế đầy đủ để tham chiếu. QA mô tả thuộc phương án B sau khi đóng C nếu còn thời gian.
+
 Research plan dùng fail-fast gates. File này ánh xạ các gate khoa học sang repository checks; nó không thay đổi deadline hoặc scientific criteria trong protocol.
 
 | Milestone | Deadline | Điều kiện chính | Lệnh hiện tại |

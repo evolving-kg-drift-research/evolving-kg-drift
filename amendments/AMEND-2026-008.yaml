@@ -1,0 +1,28 @@
+amendment_id: AMEND-2026-008
+date: "2026-12-15"
+status: APPROVED
+approved_by: project_owner_via_chat
+scope: pre_W7_report_scope_only
+decision_id: scope_c_m1_m2_20261215
+reason: "The owner selected a bounded measurement study. Multi-hop QA may resume after C if time permits."
+deliverable: docs/SCOPE_C.md
+active:
+  - M1_temporal_data_and_quality
+  - M2_retraining_noise_and_controlled_drift_measurement
+deferred:
+  - B_descriptive_frozen_vs_updated_QA
+  - M3_paths_auditor_QLoRA
+  - M4_confirmatory_inference_H1_H2_H3a
+  - B2_empirical_Bayes
+constraints:
+  - "B1 is a Dev measurement candidate, distinct from report option B."
+  - "Preserve D6-D10 when assessing candidate eligibility. Missing panel criteria remain unevaluated."
+  - "A bounded report may conclude with negative or inconclusive evidence. It cannot certify a method or waive a gate."
+  - "No new production execution, locked access, or protocol metric change is authorized."
+protocol_v1_modified: false
+source_lock_modified: false
+old_run_retained: true
+evidence:
+  - reports/M2-B5-1-A1-Closure-Dev.md
+  - reports/M2-B1-literature-and-design-20261215.md
+  - docs/PROGRESS.md

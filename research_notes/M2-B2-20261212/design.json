@@ -1,0 +1,59 @@
+{
+  "study": "M2-B2-20261212",
+  "scope": "DEV_ONLY_NOT_FOR_H1",
+  "purpose": "Follow-up exploratory research approved in conversation. No production settings or test populations changed.",
+  "upstream": "outputs/m1_prod_dryrun_20261210",
+  "manifest_sha256": "965d86b4b4286e9b5858df16a4c83a11454dbe03b8dd2a56eaf107d90fbea588",
+  "snapshots": [
+    "T01",
+    "T02"
+  ],
+  "selection": "First two chronological snapshots of previous Dev, analysed separately.",
+  "bytes_sha256": [
+    "aa0d929dab0eaf08782dbb27ba4cd24b38c3fd86c001870ee9e693d4fd59825a",
+    "0574461422ccba059c7571a9937a209faff5c6fe41fe2c1271ba1af06877381d"
+  ],
+  "epochs": [
+    40,
+    400
+  ],
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "dimension": 64,
+  "ablation": [
+    "base",
+    "sham",
+    "init",
+    "negative",
+    "both",
+    "order"
+  ],
+  "contrast": "Change index permutation, independently compensate entity initialization and negative proposal indices. Sham compensates both. Order reverses triple input.",
+  "intervention": "Two nested amounts, nearest even count, deterministic swaps of organization tails within relation. Match endpoint degrees when possible. Do not use outcomes.",
+  "relations": [
+    "developed_by",
+    "works_at"
+  ],
+  "edge_fractions": [
+    0.05,
+    0.1
+  ],
+  "paired": "cal0/cal1 and eval0/both use separate permutation draws. Compare to alternate rows with same evaluation permutation, keeping row slots. Calibrate only for the full permutation nuisance.",
+  "controls": "Within6 at every contrast and paired3 at matched contrasts only, LTO 50 after adjacent merging. Q95 inverse empirical CDF strict >. SED+ >=2. Report sign, spillover, all strata and unavailability.",
+  "simulation_seed": 20261213,
+  "simulation_blocks": 96,
+  "simulation_rho": [
+    0,
+    0.8
+  ],
+  "simulation_angles": [
+    0,
+    0.2,
+    0.5
+  ],
+  "fit_design": "Same 240 target panel, original vs extended stratified pool 960, same 10% shift fraction in all strata and additional fit population. Independent held-out paired3 reference with matched noise. Reuse B design scales. Keep evaluation and LTO membership fixed.",
+  "stop": "No scores on failed comparison. G3, H1, W7 and W8 not authorized. No parameter choice from drift or QA."
+}

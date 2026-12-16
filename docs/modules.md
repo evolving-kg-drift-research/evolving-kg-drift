@@ -1,5 +1,7 @@
 # Contract của từng module
 
+> [Phạm vi C từ 15/12/2026](SCOPE_C.md) chỉ gồm M1 và M2. Tài liệu này giữ lại thiết kế đầy đủ để tham chiếu. QA mô tả thuộc phương án B sau khi đóng C nếu còn thời gian.
+
 File này là **engineering map** của repository. Nó không thay thế scientific protocol. Nếu nội dung ở đây khác `configs/protocol_v1.yaml` hoặc authoritative research sources, protocol/source thắng.
 
 ## `src/ingestion` — M1 Data/KG

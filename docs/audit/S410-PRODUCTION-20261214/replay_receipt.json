@@ -1,0 +1,27 @@
+{
+  "run_id": "m1_s410_production_20261213",
+  "exact_match": true,
+  "hashes": {
+    "claims_temporal.parquet": "2b781ab406f4e93051cafafa9c4c9a5b9e90389329ee6af6c183d43968a8a984",
+    "evidence_time_provenance.parquet": "36d059cbd310b8788b7513b0e9fb8a687009f2913ece42e57834f159843da6c8",
+    "temporal_extraction_audit.csv": "f8b725bdd7bbb7fc5976173a85637d1b55c4305ce8f46def2368d8afc31ba30a",
+    "source_audit.json": "23a7c11b003e555572c77917599441b059ed90db6b21230b223447176b59271f",
+    "summary.json": "7e723e3ca2c5bd1d9bbcb1e4acef3d67728303f9e06c6f4efb7df9ad7734a556"
+  },
+  "proofs": 3156,
+  "proof_tree_sha256": "cfa33ce18b3f5f8bd665a00f608268300078b95b5d1e1c6e51cf70aa48283796",
+  "semantic_sha256": "a5c135c98988a04833c8ca9eb9282da039e768198c2b21e0dc051138d24dbd78",
+  "replay_created_at": "2026-12-13T17:09:28.694043+00:00",
+  "primary_created_at": "2026-12-13T17:05:13.713070+00:00",
+  "manifest_sha256": "8bcc19d24ec003fb41cd3cc98ce7cd394c430d12be54e6b4ce096221862924b4",
+  "git": {
+    "commit": "bc161ffd7dd2e6c80464b3db1658b2e44bb4e318",
+    "dirty_state": true
+  },
+  "audit_code": {
+    "build_review.py": "59a4d9e45bce3f9a18b713a6e27293f44f2f7ac1a8891cdaccef20865a1cf9f6",
+    "replay.py": "54e8ffa6aa03c6d9b709c8a9defb38d4e5ebb44a037729c106de4c4b2e75cf40",
+    "verify.py": "22ef73e3e97136a5329005b527c146fa29dbc5897e463c21dbc810c7e80f8999"
+  },
+  "decision_log_at_approval_sha256": "3a4e7f63da862c97128daadb111d93d1fe6e1fa0695fbd9833b28b41cdf74bf1"
+}

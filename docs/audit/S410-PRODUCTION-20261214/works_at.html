@@ -1,0 +1,37 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm toán works_at · 146 claim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#162f39;font:16px/1.55 system-ui}header{background:#103745;color:white;padding:15px 4%;display:flex;gap:18px;align-items:center;flex-wrap:wrap}header strong{margin-right:auto}main{max-width:1320px;margin:20px auto;padding:0 3%}section,aside{background:white;border:1px solid #d8e6e4;border-radius:12px;padding:22px}article{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}button,select,textarea,input{font:inherit;color:inherit;padding:8px 12px;border:1px solid #b4c9ca;border-radius:7px;background:white}button{cursor:pointer;color:#143846}button:hover{background:#e4f4ef}.go{background:#056961;color:white}.go:hover{background:#094e49}h1{font-size:22px;margin:0 0 10px}small{color:#486575;overflow-wrap:anywhere}#body{white-space:pre-wrap;overflow:auto;height:57vh;margin-top:14px;padding:8px;line-height:1.8}mark{background:#ffeb99}label{display:block;margin:14px 0 5px}textarea,aside select,input{width:100%}#msg{color:#8b3709}#jump{max-width:38vw}progress{accent-color:#7ee0c5} @media(max-width:900px){article{display:block}#body{height:37vh}}
+</style>
+<header><strong>Kiểm toán works_at · M1</strong><span id="count"></span><progress id="bar" max="146"></progress><button id="import">Nhập sổ</button><button id="export">Xuất JSONL</button><input type="file" id="file" hidden></header>
+<main><nav><button id="prev">← Trước</button><select id="jump"></select><button id="next">Sau →</button><button id="open">Chưa duyệt</button><button id="focusQuote">Đến trích dẫn</button></nav>
+<article><section><h1 id="title"></h1><small id="meta"></small><div id="body"></div></section>
+<aside><b>Đề xuất của người duyệt</b><p>Đọc cả ngữ cảnh. Kiểm tra vai trò, tổ chức, thời điểm và phạm vi phủ định. Phân biệt quan hệ công tác với dẫn nguồn, khách mời hoặc chức vụ đã kết thúc.</p>
+<label for="who">Mã người duyệt</label><input id="who" maxlength="80">
+<label for="act">Đánh giá</label><select id="act"><option value="">Chọn kết luận…</option><option value="SUPPORTED">Đủ bằng chứng</option><option value="UNSUPPORTED">Thiếu bằng chứng</option><option value="PAST_ROLE">Vai trò trong quá khứ</option><option value="REVIEW">Cần phân xử thêm</option></select>
+<label for="note">Lý do và bằng chứng</label><textarea id="note" rows="4"></textarea><button class="go" id="save">Ghi và tiếp tục</button><p id="msg" role="status"></p>
+<small>Chỉ ghi đề xuất ngoại tuyến. Xuất sổ trước khi đóng để giữ bản sao. Mỗi lần sửa tạo một dòng mới. Không thay đổi dữ liệu Production.</small></aside></article></main>
+<script>
+const pack=__PACK__,rows=pack.rows,$=id=>document.getElementById(id),key='work146-'+pack.hash,actions=['SUPPORTED','UNSUPPORTED','PAST_ROLE','REVIEW'];
+let i=0,log=[],last=new Map(),busy=false;
+const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
+function show(n){i=(n+rows.length)%rows.length;const r=rows[i],s=Array.from(pack.text[r.body_variant_id]),p=last.get(r.claim_id);
+$('jump').value=i;$('title').textContent=r.subject+' → '+r.object;$('meta').textContent=r.source_id+' · '+r.claim_id+' · ['+r.start+', '+r.end+')';
+const m=document.createElement('mark');m.textContent=s.slice(r.start,r.end).join('');$('body').replaceChildren(s.slice(0,r.start).join(''),m,s.slice(r.end).join(''));
+$('act').value=p?.action||'';$('note').value=p?.reason||'';$('count').textContent=last.size+' / 146 đã ghi';$('bar').value=last.size;$('focusQuote').click()}
+$('focusQuote').onclick=()=>{const d=$('body');d.scrollTop+=d.querySelector('mark').getBoundingClientRect().top-d.getBoundingClientRect().top-d.clientHeight*.25};
+rows.forEach((r,n)=>$('jump').add(new Option(String(n+1).padStart(3,'0')+' · '+r.subject+' → '+r.object,n)));
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);$('jump').onchange=e=>show(+e.target.value);
+$('open').onclick=()=>{for(let k=1;k<=rows.length;k++){let n=(k+i)%rows.length;if(!last.has(rows[n].claim_id))return show(n)}$('msg').textContent='Đã ghi đủ. Hãy xuất sổ.'};
+function persist(){try{localStorage.setItem(key,JSON.stringify(log))}catch{$('msg').textContent='Không lưu được trong trình duyệt. Hãy xuất sổ ngay.'}}
+$('save').onclick=async()=>{if(busy)return;let r=rows[i],reviewer=$('who').value.trim(),action=$('act').value,reason=$('note').value.trim();
+if(!reviewer||!action||!reason){$('msg').textContent='Cần mã người duyệt, đánh giá và lý do.';return}
+busy=true;try{const p={sample:pack.hash,sequence:log.length+1,previous:log.at(-1)?.sha256||null,claim_id:r.claim_id,quote_sha256:r.quote_sha256,reviewer,action,reason,time:new Date().toISOString()};
+const payload=JSON.stringify(p);log.push({payload,sha256:await hash(payload)});last.set(r.claim_id,p);$('msg').textContent='Đã ghi vào sổ.';persist();show(i+1)}finally{busy=false}};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([log.map(x=>JSON.stringify(x)).join('\n')+'\n'],{type:'application/x-ndjson'}));a.download='works-at-'+Date.now()+'.jsonl';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+async function restore(data){if(busy)return;busy=true;try{let map=new Map(),prev=null,n=0;for(const x of data){let p=JSON.parse(x.payload),r=rows.find(a=>a.claim_id===p.claim_id);
+if(!r||p.sample!==pack.hash||p.quote_sha256!==r.quote_sha256||p.sequence!==++n||p.previous!==prev||await hash(x.payload)!==x.sha256||!actions.includes(p.action)||!p.reason.trim()||!p.reviewer.trim())throw Error();prev=x.sha256;map.set(p.claim_id,p)}
+if(log.some((x,n)=>data[n]?.sha256!==x.sha256))throw Error();log=data;last=map;persist();show(i);$('msg').textContent='Đã kiểm tra sổ.'}catch{$('msg').textContent='Sổ sai chuỗi hoặc xung đột với bản hiện tại.'}finally{busy=false}}
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{await restore((await e.target.files[0].text()).trim().split(/\r?\n/).map(x=>JSON.parse(x)))}catch{$('msg').textContent='Không đọc được sổ.'}};
+show(0);try{const saved=localStorage.getItem(key);if(saved)restore(JSON.parse(saved))}catch{$('msg').textContent='Hãy xuất bản sao trước khi đóng.'}
+</script></html>

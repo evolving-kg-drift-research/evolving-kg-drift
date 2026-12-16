@@ -1,6 +1,12 @@
 # evolving-kg-drift
 
-Codebase nghiên cứu cho đề tài:
+**Phạm vi hiện hành từ 15/12/2026 · C — Độ trôi biểu diễn và nhiễu huấn luyện lại trên đồ thị tri thức tiến hóa.**
+
+Chỉ thực hiện M1 và M2 cho [báo cáo C](reports/REPORT_C.md). Xem [công việc và điều kiện đóng C](docs/SCOPE_C.md) cùng [tiến độ](docs/PROGRESS.md). B1 là thí nghiệm đo lường trong C. Phương án B bổ sung QA mô tả sau khi C hoàn tất nếu còn thời gian.
+
+## Đề cương đầy đủ lưu để tham chiếu
+
+Các mục dưới đây mô tả hệ thống gốc, bao gồm phần đã hoãn.
 
 **Định lượng độ trôi biểu diễn có hiệu chỉnh nhiễu cho suy luận đa bước trên đồ thị tri thức tiến hóa**  
 *(Noise-Calibrated Representation Drift Quantification for Multi-Hop Reasoning on Evolving Knowledge Graphs)*
@@ -202,21 +208,9 @@ python scripts/verify_g1.py
 
 ---
 
-## 7. Lộ trình triển khai tiếp theo: Vertical Slice (10–20 bài báo)
+## 7. Công việc hiện tại theo phạm vi C
 
-**Cảnh báo:** Không sử dụng `src/temporal/snapshot.py` cho dữ liệu thật khi hàm `build_snapshot()` vẫn còn mang `raise NotImplementedError`.
-
-Nhiệm vụ ưu tiên hàng đầu của nhóm là mở khóa cổng G1 và xây dựng một **Vertical Slice tối thiểu** khép kín toàn bộ pipeline:
-
-```text
-10–20 bài viết mẫu (data/raw/)
-→ Trích xuất FactVersion (src/extraction/)
-→ 3 snapshots nhỏ tất định as-of (src/temporal/)
-→ TransE d32 smoke test với 3 seeds (src/kge/)
-→ Centered Procrustes alignment & empirical null (src/drift/)
-→ 5–10 recurring multi-hop queries mẫu (src/evaluation/)
-→ A/B dry-run ranking và xuất bảng Query × Transition (src/statistics/)
-```
+M1 tiếp tục đánh giá G2. M2 dùng [quy trình sàng lọc B1 trên Dev](docs/M2_B1_DEV.md). Chạy lệnh kiểm tra đầu vào trước khi cân nhắc huấn luyện. Tách bằng chứng Dev khỏi chứng nhận Production. Chưa mở QA hoặc kiểm định xác nhận.
 
 ---
 

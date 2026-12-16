@@ -8,6 +8,7 @@ Generates:
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -24,8 +25,17 @@ def _norm(s: Any) -> str:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "--regenerate-blind",
+        action="store_true",
+        help="Regenerate s3a_developed_by_blind_validation_80.jsonl (off by default to preserve frozen R01 pack).",
+    )
+    args = ap.parse_args()
+
     gold_path = Path("outputs/s49_gold_v20_migration/gold50_v20_canonical.json")
     pred_path = Path("outputs/s49_gold50_v20_eval/gold50_v20_predictions_v5.jsonl")
+    v5_cache_dir = Path("outputs/s49_gold50_v20_eval/cache")
     prod_claims_path = Path("outputs/m1_s49_production_v5_20261209/extracted_claims.jsonl")
 
     out_tax_csv = Path("outputs/s49_gold50_v20_eval/pilot_error_taxonomy.csv")
@@ -43,6 +53,17 @@ def main() -> None:
             gold_article_ids.add(aid)
             gold_by_id[aid] = list(art.get("facts") or art.get("claims") or [])
 
+    # Load raw V5 cache by article_code (contains attributes.event_stage, org_role, evidence_quote)
+    raw_v5_by_code: dict[str, list[dict[str, Any]]] = {}
+    if v5_cache_dir.is_dir():
+        for cp in sorted(v5_cache_dir.glob("G*_v5_*.json")):
+            try:
+                cdata = json.loads(cp.read_text(encoding="utf-8"))
+                code = str(cdata.get("article_code") or cp.name.split("_")[0])
+                raw_v5_by_code[code] = list(cdata.get("claims") or [])
+            except Exception:
+                continue
+
     pred_by_id: dict[str, list[dict[str, Any]]] = {}
     with pred_path.open("r", encoding="utf-8") as fh:
         for line in fh:
@@ -51,8 +72,19 @@ def main() -> None:
                 continue
             obj = json.loads(line)
             aid = str(obj.get("article_id") or obj.get("gold_id") or obj.get("code") or "")
+            code = str(obj.get("code") or "")
             if aid:
-                pred_by_id[aid] = list(obj.get("predictions") or obj.get("claims") or [])
+                if code and code in raw_v5_by_code:
+                    # Prefer rich raw V5 cache claims (preserve relation alias)
+                    enriched = []
+                    for rc in raw_v5_by_code[code]:
+                        c_copy = dict(rc)
+                        if "relation" not in c_copy and "relation_id" in c_copy:
+                            c_copy["relation"] = c_copy["relation_id"]
+                        enriched.append(c_copy)
+                    pred_by_id[aid] = enriched
+                else:
+                    pred_by_id[aid] = list(obj.get("predictions") or obj.get("claims") or [])
 
     taxonomy_rows: list[dict[str, Any]] = []
     stage_matches_raw = 0
@@ -161,54 +193,57 @@ def main() -> None:
     }
     out_audit_json.write_text(json.dumps(audit_payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Sample n=80 blind validation pack outside Gold-50 (50 ONGOING->COMPLETED + 30 kept ONGOING)
-    flipped: list[dict[str, Any]] = []
-    kept_ongoing: list[dict[str, Any]] = []
-    if prod_claims_path.exists():
-        with prod_claims_path.open("r", encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
-                rec = json.loads(line)
-                aid = str(rec.get("body_variant_id") or rec.get("article_id") or "")
-                if aid in gold_article_ids:
-                    continue
-                for idx_c, c in enumerate(rec.get("claims") or []):
-                    if str(c.get("relation_id") or c.get("relation") or "") != "developed_by":
+    blind_pack: list[dict[str, Any]] = []
+    if args.regenerate_blind or not out_blind_jsonl.is_file():
+        # Sample n=80 blind validation pack outside Gold-50 (50 ONGOING->COMPLETED + 30 kept ONGOING)
+        flipped: list[dict[str, Any]] = []
+        kept_ongoing: list[dict[str, Any]] = []
+        if prod_claims_path.exists():
+            with prod_claims_path.open("r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
                         continue
-                    attrs = c.get("attributes") if isinstance(c.get("attributes"), dict) else {}
-                    raw_stage = str(attrs.get("event_stage") or c.get("event_stage") or "").upper()
-                    if raw_stage != "ONGOING":
+                    rec = json.loads(line)
+                    aid = str(rec.get("body_variant_id") or rec.get("article_id") or "")
+                    if aid in gold_article_ids:
                         continue
-                    quote = str(c.get("evidence_quote") or "")
-                    norm_stage, _, reason = normalize_developed_by_stage("developed_by", raw_stage, quote)
-                    item = {
-                        "sample_id": f"{aid}__c{idx_c:03d}",
-                        "article_id": aid,
-                        "subject": c.get("subject"),
-                        "object": c.get("object"),
-                        "event_stage_raw": raw_stage,
-                        "event_stage_normalized": norm_stage,
-                        "stage_norm_reason": reason,
-                        "evidence_quote": quote,
-                        "human_label": None,
-                    }
-                    if norm_stage == "COMPLETED":
-                        flipped.append(item)
-                    else:
-                        kept_ongoing.append(item)
+                    for idx_c, c in enumerate(rec.get("claims") or []):
+                        if str(c.get("relation_id") or c.get("relation") or "") != "developed_by":
+                            continue
+                        attrs = c.get("attributes") if isinstance(c.get("attributes"), dict) else {}
+                        raw_stage = str(attrs.get("event_stage") or c.get("event_stage") or "").upper()
+                        if raw_stage != "ONGOING":
+                            continue
+                        quote = str(c.get("evidence_quote") or "")
+                        norm_stage, _, reason = normalize_developed_by_stage("developed_by", raw_stage, quote)
+                        item = {
+                            "sample_id": f"{aid}__c{idx_c:03d}",
+                            "article_id": aid,
+                            "subject": c.get("subject"),
+                            "object": c.get("object"),
+                            "event_stage_raw": raw_stage,
+                            "event_stage_normalized": norm_stage,
+                            "stage_norm_reason": reason,
+                            "evidence_quote": quote,
+                            "human_label": None,
+                        }
+                        if norm_stage == "COMPLETED":
+                            flipped.append(item)
+                        else:
+                            kept_ongoing.append(item)
 
-    flipped.sort(key=lambda r: hashlib.sha256(f"blind-s3a-flip|{r['sample_id']}".encode()).hexdigest())
-    kept_ongoing.sort(key=lambda r: hashlib.sha256(f"blind-s3a-keep|{r['sample_id']}".encode()).hexdigest())
-    blind_pack = flipped[:50] + kept_ongoing[:30]
-    with out_blind_jsonl.open("w", encoding="utf-8") as fh:
-        for item in blind_pack:
-            fh.write(json.dumps(item, ensure_ascii=False) + "\n")
+        flipped.sort(key=lambda r: hashlib.sha256(f"blind-s3a-flip|{r['sample_id']}".encode()).hexdigest())
+        kept_ongoing.sort(key=lambda r: hashlib.sha256(f"blind-s3a-keep|{r['sample_id']}".encode()).hexdigest())
+        blind_pack = flipped[:50] + kept_ongoing[:30]
+        with out_blind_jsonl.open("w", encoding="utf-8") as fh:
+            for item in blind_pack:
+                fh.write(json.dumps(item, ensure_ascii=False) + "\n")
 
     print(
         f"GOLD50_AUDIT_DONE fp={audit_payload['strict_fp_total']} fn={audit_payload['strict_fn_total']} "
-        f"blind_pack={len(blind_pack)} (flip={min(50, len(flipped))}, keep={min(30, len(kept_ongoing))})"
+        f"stage_matched={stage_total} raw_match={stage_matches_raw} norm_match={stage_matches_norm} "
+        f"blind_pack={len(blind_pack)}"
     )
 
 

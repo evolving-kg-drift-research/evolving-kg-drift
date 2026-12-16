@@ -1,0 +1,102 @@
+{
+  "access": {
+    "actor_or_runner": "Codex offline advisory review",
+    "state": "dev",
+    "timestamp": "2026-12-12T15:11:55.023442+00:00"
+  },
+  "artifacts": {
+    "hashes": {
+      "REPORT.md": "6996c16ed4b7b04328cec91c9bc795fb1b8b16e821420d29532837f16a42c985",
+      "proposals.jsonl": "05f0c4ad36ff6c47759f93ef1c81eda11e310c46385c454b94db838b948916d5"
+    }
+  },
+  "config": {
+    "files": {
+      "config/ontology.yaml": "51bb40fbaa29cc8ab76acd4e52787914bccf7c1eea703a9bce0ec171c5f1e9dd",
+      "configs/protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+      "docs/audit/S49-ROUND02A-20261212/verify.py": "a3fcfbc49af8403c6bb34014505f265072cddb4c7b4d89037ac8ccee0cff30d1",
+      "scripts/audit_s49_a1_handoff.py": "d2fd210fb6bea85fe399fe4cff31ba3e5c2f2f00efe78628c33f5e3992c65047",
+      "scripts/run_s49_gemini_dev10.py": "c967676e00611dba294835ff46c06815f6612d7b25c11ded45e3d0ef5d7e5b12",
+      "scripts/run_s49_gemini_smoke_test.py": "780ecc716691c351b38e2e905fe1386b5d3fcecb3d8731b02f045b686fb45b58",
+      "src/kg_pipeline/hashing.py": "6145d9d74d3a17bf20d8e35f2eccb6f982f7f4dd936036f8b88441270eb7259b",
+      "src/kg_pipeline/stage_4_10_exact_span_and_er.py": "5308c1f35ca963f7899e159db7518dec230a8f72a32e2e1804799917ac641185",
+      "src/kg_pipeline/stage_4_10_to_4_16_bridge.py": "f908341f531ce5c565b35eaff285332bec78f4805a6690d748d3e1e1315dd363",
+      "src/kg_pipeline/stage_4_10_to_4_18_prod.py": "5866ab5b79e7ef12a0794bcf9dbf7d288597b6c0211daebda9eaa8d996986d98",
+      "src/temporal/schema.py": "d66488162d155acf78346d76a71f01d4833bc297c4e9888bf2b5f8578048801b"
+    },
+    "offsets": "Unicode code points, zero-based, end exclusive, LF",
+    "prompt": "3b871e835d553b42147653d49b163d2eec8706801ad2174bec65fd6d8077c609",
+    "q7": "q7_quote_classifier_v1",
+    "scope": "S49 A1 R2 unresolved Q7 or V5_ONTOLOGY_DISAGREEMENT plus all REVIEW_REQUIRED in the same articles"
+  },
+  "environment": {
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.11.18"
+  },
+  "experiment_id": "S49-ROUND02A-20261212",
+  "git": {
+    "commit": "bc161ffd7dd2e6c80464b3db1658b2e44bb4e318",
+    "dirty_state": true
+  },
+  "hardware": {
+    "cpu": "x86_64",
+    "ram": 8185991168
+  },
+  "inputs": {
+    "config_hash": "561696277c36bf4ec64d25b2e5e9bb886b1aee0d383428918ed19a7c85f5a1c2",
+    "data_hash": "115c7366d5c0fd48147fb12ae21cb45f1265b7ae1cf1cfb7f011e99cee2d1313",
+    "entity_map_hash": null,
+    "files": {
+      "docs/audit/S49-MANUAL-20261212/candidates.json": "7699cec9645a03615ff498a55791346e7a7fcf92f7decff0d9c38db660a07867",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/018a12b44fcbc09b6ec61c860dcc55856bda4bfbfc6942add68d69d5276c8f82.txt": "b229c32a9a162871dd993a47a4c4cf0212b98174fe02ccb2bbd55ebd6f92fc46",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/070e99b380da4c1199d02350c3e04da654da0cee7637aebbc374280a0faebd67.txt": "2b83f6b281682d248209debd0640f4a837bbeb1404ff4ef2e562491886d8d0b7",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/0f2f3c097a4a6d708e5cfdf2516876f8a15f057c6121225c89bf9c5aba24c10d.txt": "fe806e51342ec41f9e28b9239d8844064fefb8b60a6ec6879499c62aa8f890ee",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/14ea2817e96cc297dfd32fa4bed8673d0165d179b7a2992806dfcdbd46786824.txt": "2642f52fa2483613f5ef1e2a56b995b71ae6b00443bb88eba7608e605975da02",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/183bb691dc6fb4260a858963011162db7440a5b77d71d0dfff6c404c9d2f035b.txt": "183bb691dc6fb4260a858963011162db7440a5b77d71d0dfff6c404c9d2f035b",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/22d22e003e4c225e86f7cda9e57bbc9be1ff52203e9951b234db1d3e31fc0b44.txt": "383451cb6b26de4b84efca1488f3437ab4dc62774602a75c3ca20319520ca7f9",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/2a23e23b989397d44b22cdcb87383efa7d3a68e3bc0db18ba03eb66eff616d5c.txt": "bae0e02909bcb5248384263cb9c4d0bd4a1797a534e924af1e5b2f4e582f99c2",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/2d8374d7c60b7b075ce077dc52408e3eda4cd1a5f9709e4b8e02bdde29d81e65.txt": "5396b12c509830bf6da8405681a9f066270e31d51b75d7a353d67cb4c4da684c",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/32302a44dea42dbc8b8bc7d5565854bbc7fb0995131001e207c315fc70a06fc3.txt": "1111f9ad06b4b4b8276ec07664fae397470d3f171cf4b7e2db7d06fa56321ff5",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/56a80e929b46b102bec834dbe3b10ee3cc46a3f14c84b16c526f346e9253e6f8.txt": "9227d443c7eefca5e0e941bba7662df2d8044245f9e3693723d92541cf9dc575",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/746bd405d832616866f1328fb4e2dd457dfff1a89e958626c862733456cfe2a2.txt": "eb2d2224e85f8e464991e7fb8d2e5f62d52f8c6bab993a693a1dba2e1cdd2423",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/8ca9c9eb53c87f3a84c434c57d2e535caef053df9cfe6f09bb4f718449f073ab.txt": "f9da97b5941edcfe5d8919033f56fe48410f5024ee41a32c00e5fdc920e7a276",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/955bb43f991a8a3aa395a8d8362848bd003eb7995377953b55728cba904fd12c.txt": "8099505f1d24447e9336311ab400a6cce8488c0a1c62da501ab2a0a8ca8041da",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/b8cd4098e8676a3af7fff8faae9ea8de94db4a6d32a7856658e3698fd5ce6690.txt": "b75bb963d49c5811bbd59139e335eca72f7309373894a8f4811524756ffe8c6b",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/db5134787e62f3d2e8f568ce4d8387376352f7e4fea8a8c3f7ca89ab6cadebad.txt": "db5134787e62f3d2e8f568ce4d8387376352f7e4fea8a8c3f7ca89ab6cadebad",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/dbbf848f4f45bbebb372d35318d5425d2bef673d462074ef6bf904fe16fddf43.txt": "c68164053d065c46bf901266807b4b623de8992936da1bbb28a20b3d18c8148f",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/de67462b73c49c7186b0f9b86ca8e96acc92b8b75f2188c0bc4df41913d0adf1.txt": "84af5f49b9e93df38d4a332ea8a3eeaeb4cdd4e9c9d7bbab5b10e962c63ff58d",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/e95268265125a60f3988f67162ef40e8e2f7f9dc4e68830eeb7002e18946ca3c.txt": "62bc5bb02b3c5675fb902ccb0a5a6b1070e644375319a686c25e77f2fb88af1f",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/f197a243c34d5d2188667667bb8e1235c40d0b1bf912bb4af9ac6be161e83329.txt": "cc2c50df00e29763e1a3cb02adb0015ed75b1d8f55321b02b5caf9809539bac0",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/f274f79a4e539fdf18b9ade340e26c055dcc9f9fc922906905e787e39f6c0498.txt": "048eb7cb3311a75918494c508800fdb2e780aeec0e28417a2aa270cd95ccb8c3",
+      "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/f8e419fdaf39d7b2de699ea42553ae51efbab6b3e43ead863ad4bc078df56043.txt": "619d9a26d771d9c68fc83669d4e1b984c6fefa0d8762fa8bdcebbdf432dd9d35",
+      "outputs/m1_s46_production_20261209/stage46_include_queue_3126.jsonl": "86ca04a3c416271958b10cdbd8adcfb2f5eb6aaf1588b10332e18b73a89af60f",
+      "outputs/m1_s46_production_20261209/stage46_production_manifest.json": "3c00cc6cbaed5242de4f8de9ed9154bcd60058c4b182dafe259219ffaf49b50b",
+      "outputs/m1_s49_a1_audit_20261212_r2/articles.jsonl": "7bcd858d212c514ce9208ff3b2a5f162efe9db729f12871b3c43b5254ecce372",
+      "outputs/m1_s49_a1_audit_20261212_r2/claims.jsonl": "a7433a40c5eb1511a3fdafa3bf1d87e3630ded3c795cf94df6d1a438dee9ebd4",
+      "outputs/m1_s49_a1_audit_20261212_r2/manifest.json": "2261a1343487c2ffeb1bc5000748844c4b602557710feaf3f547541f4742c245",
+      "outputs/m1_s49_production_v5_a1_20261212/extracted_claims.jsonl": "662fb525ffdaa2bc8f46eda351c7015e64ffce51c4ad69c04950a95dc8ec9465",
+      "outputs/m1_s49_production_v5_a1_20261212/manifest.json": "31e548d6209530fc5676fa5ea5a1ebc27805fecb74446240fdc4b3f36b4a3d87"
+    },
+    "query_hash": null,
+    "relation_map_hash": null,
+    "snapshot_hash": null
+  },
+  "protocol_version": "v1-draft",
+  "review_status": "PENDING_HUMAN_REVIEW",
+  "seed": null,
+  "stage410": "BLOCKED",
+  "stage49": "EXECUTED",
+  "summary": {
+    "articles": 21,
+    "human_decisions": 0,
+    "overlap": 6,
+    "proposals": 30,
+    "q7": 21,
+    "recommendations": {
+      "NEED_EVIDENCE": 3,
+      "QUARANTINE": 23,
+      "REVIEW_SPAN": 4
+    },
+    "v5": 11
+  }
+}

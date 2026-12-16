@@ -1,0 +1,72 @@
+{
+  "decision_id": "approve_s49_manual_review_1dc9bfd490621504_v1_20261212",
+  "created_at": "2026-12-12T14:53:06.909155+07:00",
+  "review_status": "PENDING_HUMAN_REVIEW",
+  "proposer": "Codex",
+  "extractor_version": "option_a_draft_v1",
+  "ontology_version": "2.0",
+  "rubric_v5_sha256": "3b871e835d553b42147653d49b163d2eec8706801ad2174bec65fd6d8077c609",
+  "body_variant_id": "bv_exp_1dc9bfd490621504",
+  "source_id": "genk_ai_tech",
+  "body_text_sha256": "1dc9bfd49062150479c1b1b6e07bf5da38d9864c635b41e6c23cab9d17e95e2f",
+  "offsets": "Unicode code points [start,end), LF text, SHA-256 UTF-8",
+  "input_sha256": {
+    "outputs/m1_s46_production_20261209/stage46_include_queue_3126.jsonl": "86ca04a3c416271958b10cdbd8adcfb2f5eb6aaf1588b10332e18b73a89af60f",
+    "outputs/m1_s45_expansion_full_20261208/workspace/body_blobs/1dc9bfd49062150479c1b1b6e07bf5da38d9864c635b41e6c23cab9d17e95e2f.txt": "27cf70b5461f4ef7eacc112cbdae579599878a8413961fd0b696b955ab16a6ba",
+    "outputs/m1_s49_production_v5_20261209/extracted_claims.jsonl": "cc87321c7ac66a9336c1b93d5b28127db1c1d9495f5536a20f9e9df29bc36909",
+    "outputs/m1_s49_production_v5_20261209/cache/d8ea52031447f02d11129c36c38fbc7df5c0b1c4f45a854fb122b6fba437f402.json": "9d1d0b6505ed6acbb459c5b18059f34b029a2559ca95f8ec22a27ca15b8f5229",
+    "outputs/m1_s49_production_v5_20261209/cache_corrupt_quarantine/d8ea52031447f02d11129c36c38fbc7df5c0b1c4f45a854fb122b6fba437f402.json": "d36e689a142d5d5f2d57b4dcdd7e1d7e19b17fcd7892f6481fdcde371e046861"
+  },
+  "claims": [
+    {
+      "claim_id": "bv_exp_1dc9bfd490621504-A1-developed_by",
+      "subject": "AI Overview",
+      "subject_type": "Software",
+      "relation_id": "developed_by",
+      "object": "Google",
+      "object_type": "Organization",
+      "attributes": {
+        "event_stage": "COMPLETED"
+      },
+      "evidence_quote": "Khi gõ tên công ty lên Google, phần “AI Overview” – tính năng tổng hợp thông tin do trí tuệ nhân tạo của Google tạo ra",
+      "evidence_span_start": 375,
+      "evidence_span_end": 493,
+      "evidence_text_hash": "1405f33ca10da53e30c510a56d67b78c27ea35f7e93be58ac6934819380999e9",
+      "is_negative": false,
+      "is_speculative": false,
+      "assertion_status": "ASSERTED"
+    },
+    {
+      "claim_id": "bv_exp_1dc9bfd490621504-A1-integrated_into",
+      "subject": "AI Overview",
+      "subject_type": "Software",
+      "relation_id": "integrated_into",
+      "object": "Google",
+      "object_type": "Platform",
+      "attributes": {},
+      "evidence_quote": "Khi gõ tên công ty lên Google, phần “AI Overview” – tính năng tổng hợp thông tin do trí tuệ nhân tạo của Google tạo ra",
+      "evidence_span_start": 375,
+      "evidence_span_end": 493,
+      "evidence_text_hash": "1405f33ca10da53e30c510a56d67b78c27ea35f7e93be58ac6934819380999e9",
+      "is_negative": false,
+      "is_speculative": false,
+      "assertion_status": "ASSERTED"
+    },
+    {
+      "claim_id": "bv_exp_1dc9bfd490621504-A1-works_at",
+      "subject": "William McGeveran",
+      "subject_type": "Person",
+      "relation_id": "works_at",
+      "object": "Đại học Minnesota",
+      "object_type": "Organization",
+      "attributes": {},
+      "evidence_quote": "giáo sư luật William McGeveran, Đại học Minnesota",
+      "evidence_span_start": 2520,
+      "evidence_span_end": 2569,
+      "evidence_text_hash": "02bd17965de31f49f2a1cb9158c9b282374dcdbbfb99200babf5708f33cfddad",
+      "is_negative": false,
+      "is_speculative": false,
+      "assertion_status": "ASSERTED"
+    }
+  ]
+}

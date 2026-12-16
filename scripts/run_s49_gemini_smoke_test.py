@@ -94,6 +94,7 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
                 except json.JSONDecodeError:
                     # Strictly scoped repairs for known LLM closing-bracket & \uXXXX typos
                     repaired2 = re.sub(r"}\s*>\s*}\s*$", "}\n  ]\n}", repaired)
+                    repaired2 = re.sub(r"\}\]\s*\?\s*\}\s*$", "}]}", repaired2)
                     repaired2 = re.sub(r"\\u(?![0-9a-fA-F]{4})", r"\\\\u", repaired2)
                     return json.loads(repaired2)
         raise

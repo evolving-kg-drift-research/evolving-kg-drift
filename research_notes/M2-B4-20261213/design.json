@@ -1,0 +1,37 @@
+{
+  "study": "M2-B4-20261213",
+  "scope": "DEV_ONLY_EXPLORATORY",
+  "parent": "research_notes/M2-B3-20261213/design.json",
+  "replicas_sha256": "65547f4c7643921a8482f3f93edf742344381262c22e118b52022a116634a6fa",
+  "panel_sha256": "9f89645aa2ff6fede450b670033dd00789594220f65329f06b4d92f62e8f9549",
+  "simulation_sha256": "9a7da546d64dc9c2f705fb3df6d816739e436773f90d59e70c030b693baaf1e0",
+  "seeds": [
+    13,
+    37,
+    101
+  ],
+  "epochs": 400,
+  "dimension": 64,
+  "sids": [
+    "T01",
+    "T02",
+    "T03"
+  ],
+  "calibration": 6,
+  "evaluation": 6,
+  "per_bucket": 8,
+  "growth": "Previously exposed Dev only. For each consecutive pair keep the earlier graph, add all later edges with two new endpoints. Positive control joins via same-relation tail swaps in works_at/developed_by, stratify OLD target tail by pre-degree, up to 8 per stratum, disjoint endpoints, deterministic hash order. Unchanged candidate set and row slots across the two enlarged graphs. No labels in alignment. No future data in base. Independent RNG domains across blocks and transitions, matched domain across arms, ID v1 + SplitStream. No RR.",
+  "measurement": "5 folds on persistent IDs and 9 comparisons or no result. Delta median of three aligned same seed distances. Original within6 LTO (control), growth LTO merged and log-degree nearest 50 (all calibration draws, target excluded in every draw). Reference pool requires 50 distinct peers. Inverse CDF strict Q95, MAD scale and epsilon frozen in B3. Growth is a structural nuisance reference, not the official null.",
+  "signal": "Compare delta, r, SED+, signed MAD z, signed IQR z using IQR/1.349, and empirical midrank on the same rows. Primary evaluation paired directional wins counting ties as half, ties separately, score change, unpaired AUROC, zero mass, Q95 and SED >=2 before/after. Report by degree and arm, pooled across fixed evaluation blocks only. Independent unit is RNG block conditional on graph. Also inspect transfer to both B3 ID replicas and their recurring queries without consulting RR, no selection.",
+  "statistics": "Use original B3 9-transition incidence with new domain. Replicate B3 dense RR model independent and adjacent slope, and shared-noise stress. Add longer dependence MA(3) and zeros stress using fixed 90% zero probability in data generator before FE. Common random draws. Compare existing restricted Webb WCB vs leave-one-transition jackknife CV3J t8, Ibragimov-Muller group t2 contiguous [012][345][678] and gapped [01][34][678] with independent FE fits. No method chosen by measured Dev H1. Count unavailable. Inversion at generating effect, rejection at zero, MCSE. No confirmation.",
+  "simulation_seed": 241213,
+  "blocks": 384,
+  "effects": [
+    0,
+    0.01,
+    0.02,
+    0.04
+  ],
+  "draws": 399,
+  "alpha": 0.05
+}

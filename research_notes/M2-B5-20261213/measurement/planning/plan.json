@@ -1,0 +1,48 @@
+{
+  "scope": "Dev feasibility only. No KGE training, no outcome panels or later snapshots. Do not change D6.",
+  "seed": 5131204,
+  "replications": 10000,
+  "development_hubs": [
+    13,
+    23,
+    48
+  ],
+  "screen_blocks": [
+    12,
+    16
+  ],
+  "decision_blocks": [
+    24,
+    48,
+    96
+  ],
+  "icc": [
+    0,
+    0.01,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "rates": [
+    0.01,
+    0.02,
+    0.05,
+    0.09,
+    0.12
+  ],
+  "band": [
+    0.02,
+    0.09
+  ],
+  "calibration": [
+    3,
+    6
+  ],
+  "fixed_df": 6,
+  "interval": "95% two-sided t on independent outer block rates. Degenerate variance unresolved. Compare 3 separate hub cells to equal-transition average under independently simulated transitions. Not calibrated for real graphs. Conditional on fixed calibration when reused. Stop only on first-stage interval disjoint from band. No pooling with fresh stage 2.",
+  "cost": "2 growth families, 3 Dev pairs, 2 replicas, 3 seeds, d64 only. One shared base per eval and intervention arm set. One calibration includes separate base and extension. B1/B2 can rescore same inputs. Compare new calibration every block vs once per phase and per replica, conditional only. Excludes training on observed graphs, d32, invariant checks and internal test.",
+  "eb": "Toy log-scale calibration, tau=0.5, unit error SD, Gaussian and skew standardized lognormal. Known trend and variance target for oracle stress only. Compare raw plug-in Gaussian vs moderated variance (prior df 6), predictive t with df 6+B-1. No actual measurement validated.",
+  "parent": "098fa34e1350c194a938cef544a3d43ba014316eb31954b7526d99b048bcc2c7",
+  "b4": "5112c171e4c81edea3279b60b023964730e45f8b5aaa8c71e69e598ed315a049",
+  "timing": "Approximation based on local B4 checkpoint mtimes from graphs.json to T02-T03_11.npz, 440 elapsed seconds at 10 worker processes, fixed for reproducibility. 400 epochs, edge-linear extrapolation, no time guarantee."
+}

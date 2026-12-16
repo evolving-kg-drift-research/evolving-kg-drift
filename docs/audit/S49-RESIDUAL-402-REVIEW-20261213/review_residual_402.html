@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Duyệt 402 ca còn lại · Stage 4.9 (S49-RESIDUAL-402-v1)</title>
+<style>
+body{font:15px/1.5 system-ui,-apple-system,sans-serif;color:#1e2d3d;background:#f2f5f8;margin:1.2% auto;max-width:1460px;padding:0 1.5%}
+header,nav,.bar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+header strong{font-size:1.22rem;margin-right:auto}
+.banner{background:#eef6fb;border:1px solid #b7d4e8;border-radius:8px;padding:.6rem .9rem;margin:.6rem 0;font-size:.9rem}
+.stats{display:flex;gap:.65rem;flex-wrap:wrap;margin:.55rem 0}
+.pill{background:#fff;border:1px solid #cfdbe4;border-radius:999px;padding:.22rem .72rem;font-size:.86rem}
+.pill.done{background:#e7f6ec;border-color:#82c596;color:#14532d;font-weight:600}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.75rem}
+article,section{background:#fff;padding:1rem 1.1rem;border-radius:10px;border:1px solid #dce5ec;overflow-wrap:anywhere;min-width:0}
+input,select,button,textarea{padding:.45rem .6rem;border-radius:6px;border:1px solid #aebfcb;font:inherit;max-width:100%;box-sizing:border-box}
+button{background:#155666;color:#fff;cursor:pointer;border:none}
+button.secondary{background:#e7eef3;color:#1e2d3d;border:1px solid #c3d2dd}
+button.preset{background:#f3f7fa;color:#1e2d3d;border:1px solid #c9d6e0;font-size:.82rem;padding:.28rem .52rem}
+button:disabled{background:#7d909c;cursor:not-allowed}
+article{white-space:pre-wrap;max-height:72vh;overflow:auto;line-height:1.62}
+small{color:#4b6070}
+textarea{width:100%}
+label{display:block;margin:.5rem 0}
+.meta{display:flex;gap:.45rem;flex-wrap:wrap;margin:.3rem 0 .55rem}
+.tag{background:#edf3f7;border-radius:5px;padding:.15rem .5rem;font-size:.82rem;color:#274052}
+.tag.recorded{background:#def5e5;color:#14532d;font-weight:600}
+.tag.warn{background:#fdecec;color:#7f1d1d;font-weight:600}
+#status{color:#884115;font-weight:600}
+.presets{display:flex;gap:.38rem;flex-wrap:wrap;margin:.35rem 0}
+#matches{max-height:22vh;overflow:auto;border:1px solid #e1e9ef;border-radius:6px;padding:.45rem;background:#fafcfd}
+#matches label{margin:.35rem 0;padding:.25rem;border-bottom:1px dashed #e2e8f0}
+mark{background:#fff0b3;padding:0 2px;border-radius:3px}
+@media(max-width:900px){main{grid-template-columns:1fr}article{max-height:48vh}}
+</style>
+<header>
+  <strong>Stage 4.9 · Gói duyệt 402 ca còn lại (S49-RESIDUAL-402-v1)</strong>
+  <input id="author" placeholder="Tên người duyệt (bắt buộc)">
+  <label class="secondary" style="margin:0;padding:.4rem .6rem;border-radius:6px;background:#e7eef3;border:1px solid #c3d2dd;cursor:pointer;font-size:.88rem">
+    Nạp tiếp JSONL dở<input id="resumeFile" type="file" accept=".jsonl" hidden>
+  </label>
+  <button id="export" disabled>Xuất sổ JSONL</button>
+</header>
+<div class="banner">
+  <strong>402 ca mở cuối cùng (đã loại 30 ca ROUND02A và 641 ca S49-STRUCT-v1):</strong>
+  <code>repeat (192)</code> chọn đúng vị trí khớp nguyên văn; <code>verbatim (173)</code> bôi đen đoạn nguyên văn bên bài báo rồi bấm <b>Lấy đoạn bôi đen</b> để sửa span (hoặc <code>QUARANTINE</code> nếu bài không hỗ trợ); <code>mixed (31)</code> &amp; <code>exception (6)</code> vướng thêm lỗi cấu trúc/schema cứng nên phân xử <code>QUARANTINE</code> hoặc <code>REVIEW</code>. Tiến độ được tự lưu cục bộ trên trình duyệt.
+</div>
+<div class="stats" id="stats"></div>
+<nav>
+  <select id="group" aria-label="Nhóm"></select>
+  <select id="filter" aria-label="Lọc trạng thái">
+    <option value="all">Tất cả trong nhóm</option>
+    <option value="todo">Chỉ ca chưa duyệt</option>
+    <option value="done">Chỉ ca đã ghi</option>
+  </select>
+  <button id="prev" class="secondary">‹ Trước</button>
+  <span id="count"></span>
+  <button id="next" class="secondary">Sau ›</button>
+  <button id="nextTodo" class="secondary">Tới ca chưa duyệt ››</button>
+  <span id="status" role="status"></span>
+</nav>
+<main>
+  <section>
+    <div class="meta">
+      <span class="tag" id="identity"></span>
+      <span class="tag" id="articleTag"></span>
+      <span class="tag" id="structTag"></span>
+      <span class="tag" id="recordedTag">Chưa ghi</span>
+    </div>
+    <h3 id="triple"></h3>
+    <p><strong>Thuộc tính:</strong> <span id="attrs"></span></p>
+    <p><strong>Cờ kiểm tra:</strong> <small id="flags"></small></p>
+    <p><strong>Trích dẫn V5 gốc:</strong> <span id="quote"></span></p>
+    <div id="spans">
+      <div class="bar" style="justify-content:space-between">
+        <strong style="font-size:.92rem">Đoạn nguyên văn đối chiếu [start, end)</strong>
+        <button type="button" id="grabSel" class="preset">Lấy đoạn bôi đen bên bài báo</button>
+      </div>
+      <textarea id="search" rows="3" style="margin-top:.3rem"></textarea>
+      <small>Vị trí [start, end) theo mã ký tự chuỗi Python/UTF-16 khớp toàn văn. Phải chọn 1 vị trí radio khi dùng PROPOSE_SPAN.</small>
+      <div id="matches"></div>
+    </div>
+    <label>Phán quyết
+      <select id="action"></select>
+    </label>
+    <div class="presets" id="presetBox"></div>
+    <label>Căn cứ ngắn gọn (bắt buộc)<textarea id="note" rows="2"></textarea></label>
+    <button id="save">Ghi vào sổ phiên</button>
+  </section>
+  <article id="body"></article>
+</main>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("data").textContent);
+const STORAGE_KEY="s49_res402_v1_"+data.inputs.slice(0,16);
+const labels={
+  exception:"Ngoại lệ schema (6)",
+  mixed:"Lỗi kép span + cấu trúc (31)",
+  repeat:"Trích dẫn lặp (192)",
+  verbatim:"Cần sửa span nguyên văn (173)"
+};
+let list=[], pos=0, log=[], latestByClaim={}, exported=0;
+for(const [k,lbl] of Object.entries(labels)) $("group").add(new Option(lbl,k));
+
+function persistLocal(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({reviewer:$("author").value, log}));
+  }catch(_){}
+}
+
+function rebuildLatest(){
+  latestByClaim={};
+  for(const item of log){
+    const row=JSON.parse(item.payload);
+    latestByClaim[row.claim_id]=row;
+  }
+  $("export").disabled=log.length===0;
+}
+
+function loadLocal(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return;
+    const saved=JSON.parse(raw);
+    if(saved && Array.isArray(saved.log) && saved.log.length){
+      log=saved.log;
+      if(saved.reviewer) $("author").value=saved.reviewer;
+      rebuildLatest();
+      exported=log.length;
+      $("status").textContent="Đã khôi phục "+Object.keys(latestByClaim).length+"/402 ca từ bộ nhớ trình duyệt.";
+    }
+  }catch(_){}
+}
+
+function renderStats(){
+  const box=$("stats");
+  box.replaceChildren();
+  const total=data.cases.length;
+  const doneTotal=Object.keys(latestByClaim).length;
+  const mk=(txt,cls)=>{const s=document.createElement("span");s.className="pill"+(cls?" "+cls:"");s.textContent=txt;box.append(s)};
+  mk("Tổng tiến độ: "+doneTotal+" / "+total, doneTotal===total?"done":"");
+  for(const g of ["exception","mixed","repeat","verbatim"]){
+    const sub=data.cases.filter(c=>c.group===g);
+    const d=sub.filter(c=>latestByClaim[c.claim_id]).length;
+    mk(g+": "+d+"/"+sub.length, d===sub.length?"done":"");
+  }
+}
+
+function codePointOffset(str, cuIdx){
+  return Array.from(str.slice(0, cuIdx)).length;
+}
+
+function locate(preselectStart){
+  const q=$("search").value, t=data.bodies[list[pos].article], box=$("matches");
+  box.replaceChildren();
+  if(!q.trim())return;
+  let count=0;
+  for(let j=t.indexOf(q); j>=0; j=t.indexOf(q, j+1)){
+    count++;
+    const start=codePointOffset(t, j), end=start+Array.from(q).length;
+    const lbl=document.createElement("label"), radio=document.createElement("input");
+    radio.type="radio"; radio.name="span"; radio.value=String(start);
+    if(preselectStart!==undefined && preselectStart===start) radio.checked=true;
+    lbl.append(radio, " ["+start+", "+end+") …"+t.slice(Math.max(0,j-75), j));
+    const mark=document.createElement("mark"); mark.textContent=q;
+    lbl.append(mark, t.slice(j+q.length, j+q.length+75)+"…");
+    box.append(lbl);
+  }
+  if(count===1 && preselectStart===undefined){
+    const only=box.querySelector("input[name=span]");
+    if(only) only.checked=true;
+  }
+  if(!count){
+    box.textContent="Chưa khớp nguyên văn trong bài. Hãy bôi đen câu đúng ở khung bài báo bên phải rồi bấm 'Lấy đoạn bôi đen bên bài báo', hoặc chọn QUARANTINE.";
+  }
+}
+
+function buildPresets(r){
+  const box=$("presetBox");
+  box.replaceChildren();
+  const defs=[];
+  if(r.group==="repeat"){
+    defs.push(["PROPOSE_SPAN","Chọn vị trí nguyên văn duy nhất trực tiếp xác lập quan hệ trong ngữ cảnh bài báo.","Mẫu: Chọn span đúng"]);
+    defs.push(["QUARANTINE","Các vị trí khớp đều không đủ bằng chứng xác lập quan hệ theo Ontology v2.0 / Q7.","Mẫu: Cách ly (thiếu bằng chứng)"]);
+  } else if(r.group==="verbatim"){
+    defs.push(["PROPOSE_SPAN","Đính chính về đoạn nguyên văn khớp chính xác trong bài, bảo toàn hai thực thể, quan hệ và thuộc tính gốc.","Mẫu: Sửa về span nguyên văn"]);
+    defs.push(["QUARANTINE","Toàn văn không có đoạn nguyên văn nào xác lập trực tiếp quan hệ hoặc thiếu thực thể đối tượng.","Mẫu: Cách ly (không có căn cứ)"]);
+  } else if(r.group==="mixed"){
+    defs.push(["QUARANTINE","Ngoài lỗi span, claim còn vi phạm cứng cấu trúc Ontology v2.0 / self-loop (không tự đảo chiều hay đổi kiểu theo S49-STRUCT-v1).","Mẫu: Cách ly lỗi kép cấu trúc"]);
+  } else {
+    defs.push(["QUARANTINE","Vi phạm cứng schema Stage 4.9 (quan hệ ngoài Ontology v2.0, thiếu thuộc tính bắt buộc hoặc tên thực thể rỗng).","Mẫu: Cách ly ngoại lệ schema"]);
+  }
+  for(const [act,note,txt] of defs){
+    const b=document.createElement("button");
+    b.type="button"; b.className="preset"; b.textContent=txt;
+    b.onclick=()=>{$("action").value=act; $("note").value=note};
+    box.append(b);
+  }
+}
+
+function rebuildList(keepClaimId){
+  const g=$("group").value, flt=$("filter").value;
+  list=data.cases.filter(r=>r.group===g && (flt==="all" || (flt==="todo"?!latestByClaim[r.claim_id]:!!latestByClaim[r.claim_id])));
+  if(keepClaimId){
+    const idx=list.findIndex(r=>r.claim_id===keepClaimId);
+    pos=idx>=0?idx:Math.min(pos, Math.max(0, list.length-1));
+  } else pos=0;
+  show();
+}
+
+function show(){
+  renderStats();
+  if(!list.length){
+    $("count").textContent="0 / 0";
+    $("identity").textContent="Không còn ca phù hợp bộ lọc";
+    $("articleTag").textContent=""; $("structTag").textContent=""; $("recordedTag").textContent="";
+    $("triple").textContent=""; $("attrs").textContent=""; $("flags").textContent="";
+    $("quote").textContent=""; $("body").textContent=""; $("spans").hidden=true; $("save").disabled=true;
+    return;
+  }
+  $("save").disabled=false;
+  const r=list[pos], c=r.claim, prev=latestByClaim[r.claim_id];
+  const isSpanGroup=(r.group==="repeat" || r.group==="verbatim");
+  $("identity").textContent=r.claim_id;
+  $("articleTag").textContent=r.article+" · "+r.source;
+  $("structTag").textContent=r.structural_status;
+  $("structTag").className="tag"+(r.structural_valid?"":" warn");
+  $("recordedTag").textContent=prev?("Đã ghi: "+prev.action):"Chưa ghi";
+  $("recordedTag").className="tag"+(prev?" recorded":"");
+  $("triple").textContent=(c.subject||"(rỗng)")+" ("+(c.subject_type||"None")+") → "+(c.relation_id||"None")+" → "+(c.object||"(rỗng)")+" ("+(c.object_type||"None")+")";
+  $("attrs").textContent=JSON.stringify(c.attributes||{});
+  $("flags").textContent=r.reasons;
+  $("quote").textContent=c.evidence_quote ? c.evidence_quote : "(trống)";
+  $("count").textContent=(pos+1)+" / "+list.length;
+  $("body").textContent=data.bodies[r.article];
+  $("body").scrollTop=0;
+
+  $("spans").hidden=!isSpanGroup;
+  $("search").readOnly=(r.group==="repeat");
+  $("grabSel").hidden=(r.group!=="verbatim");
+  $("action").replaceChildren(
+    new Option("Chọn phán quyết...",""),
+    new Option("QUARANTINE — Cách ly claim lỗi","QUARANTINE"),
+    new Option("REVIEW — Cần trao đổi riêng","REVIEW")
+  );
+  if(isSpanGroup && r.structural_valid){
+    $("action").add(new Option("PROPOSE_SPAN — Chấp nhận đoạn nguyên văn [start, end)","PROPOSE_SPAN"));
+  }
+  buildPresets(r);
+  if(prev){
+    $("action").value=prev.action;
+    $("note").value=prev.reason;
+    if(isSpanGroup){
+      $("search").value=prev.quote || c.evidence_quote || "";
+      locate(prev.start);
+    }
+  } else {
+    $("action").value="";
+    $("note").value="";
+    if(isSpanGroup){
+      $("search").value=c.evidence_quote || "";
+      locate();
+    }
+  }
+}
+
+$("grabSel").onclick=()=>{
+  if(!list.length || list[pos].group!=="verbatim")return;
+  const sel=window.getSelection();
+  const txt=sel?sel.toString().trim():"";
+  if(!txt){$("status").textContent="Hãy bôi đen đoạn văn bên khung bài báo trước.";return}
+  $("search").value=txt;
+  locate();
+  $("action").value="PROPOSE_SPAN";
+};
+
+$("group").onchange=()=>rebuildList();
+$("filter").onchange=()=>rebuildList();
+$("prev").onclick=()=>{if(pos>0){pos--;show()}};
+$("next").onclick=()=>{if(pos+1<list.length){pos++;show()}};
+$("nextTodo").onclick=()=>{
+  for(let i=pos+1;i<list.length;i++){if(!latestByClaim[list[i].claim_id]){pos=i;show();return}}
+  for(let i=0;i<=pos;i++){if(!latestByClaim[list[i].claim_id]){pos=i;show();return}}
+  $("status").textContent="Nhóm hiện tại đã duyệt xong 100%.";
+};
+$("search").oninput=()=>locate();
+
+async function hash(s){
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+$("save").onclick=async()=>{
+  if(!list.length)return;
+  const {claim,...r}=list[pos], reviewer=$("author").value.trim(), action=$("action").value, reason=$("note").value.trim();
+  const text=data.bodies[r.article], quote=$("search").value, radio=document.querySelector("input[name=span]:checked");
+  if(!reviewer||!reason||!action){$("status").textContent="Cần nhập tên người duyệt, phán quyết và căn cứ.";return}
+  const row={...r,reviewer,action,reason,packet:"S49-RESIDUAL-402-v1",version:data.version,inputs:data.inputs,
+    time:new Date().toISOString(),sequence:log.length+1,previous:log.length?log[log.length-1].sha256:null};
+  $("save").disabled=true;
+  try{
+    if(await hash(text)!==r.body_sha256)throw Error("Sai mã băm văn bản nguồn");
+    if(action==="PROPOSE_SPAN"){
+      if(!r.structural_valid)throw Error("Claim vi phạm cứng cấu trúc, không thể PROPOSE_SPAN");
+      if(!radio||!quote.trim())throw Error("Cần chọn 1 vị trí radio [start, end) khớp nguyên văn.");
+      const start=Number(radio.value), end=start+Array.from(quote).length;
+      if(Array.from(text).slice(start,end).join("")!==quote)throw Error("Trích đoạn không khớp nguyên văn tại [start, end)");
+      if(r.group==="repeat" && quote!==claim.evidence_quote)throw Error("Nhóm repeat phải giữ nguyên chuỗi quote gốc");
+      Object.assign(row,{start,end,quote,quote_sha256:await hash(quote)});
+    }
+    const payload=JSON.stringify(row);
+    const sha256=await hash(payload);
+    log.push({payload,sha256});
+    latestByClaim[r.claim_id]=row;
+    persistLocal();
+    $("export").disabled=false;
+    $("status").textContent="Đã ghi #"+log.length+" ("+action+") · "+r.claim_id.slice(-8);
+    if($("filter").value==="todo") rebuildList();
+    else show();
+  }catch(e){$("status").textContent=e.message}finally{$("save").disabled=false}
+};
+
+$("resumeFile").onchange=async(ev)=>{
+  const file=ev.target.files[0];
+  if(!file)return;
+  try{
+    const txt=await file.text();
+    const lines=txt.split(/\r?\n/).filter(Boolean);
+    const loaded=[];
+    let prev=null;
+    for(let i=0;i<lines.length;i++){
+      const w=JSON.parse(lines[i]);
+      if(await hash(w.payload)!==w.sha256)throw Error("Sai hash tại dòng "+(i+1));
+      const row=JSON.parse(w.payload);
+      if(row.inputs!==data.inputs || row.packet!=="S49-RESIDUAL-402-v1")throw Error("Tệp JSONL không khớp gói S49-RESIDUAL-402-v1");
+      if(row.sequence!==i+1 || row.previous!==prev)throw Error("Đứt chuỗi hash tại dòng "+(i+1));
+      prev=w.sha256;
+      loaded.push(w);
+      if(row.reviewer && !$("author").value) $("author").value=row.reviewer;
+    }
+    log=loaded;
+    rebuildLatest();
+    persistLocal();
+    exported=log.length;
+    rebuildList();
+    $("status").textContent="Đã nạp thành công "+lines.length+" bản ghi ("+Object.keys(latestByClaim).length+"/402 ca).";
+  }catch(e){$("status").textContent="Lỗi nạp JSONL: "+e.message}
+};
+
+$("export").onclick=()=>{
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+  const blob=new Blob([log.map(x=>JSON.stringify(x)+"\n").join("")],{type:"application/x-ndjson"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="s49-residual-402-review-"+stamp+".jsonl";
+  a.click();
+  exported=log.length;
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+
+window.onbeforeunload=e=>{if(log.length>exported){e.preventDefault();e.returnValue=""}};
+loadLocal();
+rebuildList();
+</script>
+</html>

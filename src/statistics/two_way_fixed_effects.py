@@ -165,7 +165,8 @@ def fit_two_way_fe(
 
     cluster_cov = df_adjust * (XtX_inv @ meat @ XtX_inv)
     se = np.sqrt(np.maximum(0.0, np.diag(cluster_cov)))
-    t_stat = beta / se
+    t_stat = np.divide(beta, se, out=np.full_like(beta, np.nan),
+                       where=np.isfinite(se) & (se > 1e-12))
 
     return {
         "beta": beta.flatten().tolist(),
@@ -201,6 +202,10 @@ def wild_cluster_bootstrap(
     exact bootstrap residuals res* = M_FE y* - x_tilde @ beta* without re-running FE
     absorption inside the bootstrap loop.
     """
+    se_orig = float(fit_result["se"][0])
+    t_stat_orig = abs(float(fit_result["t_stat"][0]))
+    if not math.isfinite(se_orig) or se_orig <= 1e-12 or not math.isfinite(t_stat_orig):
+        raise ValueError("WCB undefined for a degenerate SE or non-finite observed t statistic")
     rng = np.random.default_rng(seed)
     t_arr = np.asarray(time_indices)
     _, t_inv = np.unique(t_arr, return_inverse=True)
@@ -210,7 +215,6 @@ def wild_cluster_bootstrap(
     if x_tilde.ndim == 1:
         x_tilde = x_tilde.reshape(-1, 1)
     y_tilde = np.asarray(fit_result["y_tilde"], dtype=float)
-    t_stat_orig = abs(float(fit_result["t_stat"][0]))
     XtX_inv = np.asarray(fit_result["XtX_inv"], dtype=float)
     K = x_tilde.shape[1]
     N_total = len(t_inv)

@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("twfe", ROOT / "src/statistics/two_way_fixed_effects.py")
@@ -17,6 +18,26 @@ _spec.loader.exec_module(_twfe)
 fit_two_way_fe = _twfe.fit_two_way_fe
 two_way_demean = _twfe.two_way_demean
 wild_cluster_bootstrap = _twfe.wild_cluster_bootstrap
+
+
+@pytest.mark.parametrize("effect", [0.0, 1.0])
+def test_exact_fit_rejects_undefined_wcb(effect: float) -> None:
+    q, t = np.repeat(np.arange(4), 4), np.tile(np.arange(4), 4)
+    x = np.where((q+t) % 2, 1., -1.)
+    with np.errstate(divide="raise", invalid="raise"):
+        fit = fit_two_way_fe(effect*x, x, q, t)
+    assert fit["se"][0] == 0 and np.isnan(fit["t_stat"][0])
+    with pytest.raises(ValueError, match="undefined"):
+        wild_cluster_bootstrap(fit, t, n_draws=99)
+
+
+@pytest.mark.parametrize(("se", "stat"), [(1., np.nan), (1., np.inf), (np.inf, 0.), (1e-12, 0.)])
+def test_wcb_checks_original_statistic_before_drawing(se: float, stat: float) -> None:
+    q, t = np.repeat(np.arange(4), 4), np.tile(np.arange(4), 4)
+    fit = fit_two_way_fe(q*t, np.where((q+t) % 2, 1., -1.), q, t)
+    fit.update(se=[se], t_stat=[stat])
+    with pytest.raises(ValueError, match="undefined"):
+        wild_cluster_bootstrap(fit, t, n_draws=99)
 
 
 def test_two_way_demean_absorbs_query_and_time_fixed_effects() -> None:

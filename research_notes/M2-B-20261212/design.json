@@ -1,0 +1,89 @@
+{
+  "study": "M2-B-20261212",
+  "scope": "DEV_SYNTHETIC_ONLY",
+  "registration": "internal design before simulation, no protocol amendment",
+  "config": "configs/prod_m2_m3_m4_v1.yaml",
+  "config_sha256": "8978922030175df1eab77e5c4ad8c973d6c8699d33bbddd78dad25ea9ea64b19",
+  "simulation_seed": 20261212,
+  "blocks": 96,
+  "per_bucket": 80,
+  "noise_norm": [
+    0.4,
+    0.3,
+    0.2
+  ],
+  "scenarios": [
+    [
+      "iid",
+      0,
+      1,
+      "gaussian"
+    ],
+    [
+      "positive_coupling",
+      0.8,
+      1,
+      "gaussian"
+    ],
+    [
+      "negative_coupling",
+      -0.5,
+      1,
+      "gaussian"
+    ],
+    [
+      "unequal_noise",
+      0,
+      1.6,
+      "gaussian"
+    ],
+    [
+      "heavy_tail",
+      0,
+      1,
+      "t4"
+    ]
+  ],
+  "angles_rad": [
+    0,
+    0.2,
+    0.5
+  ],
+  "methods": [
+    "within6",
+    "left3",
+    "right3",
+    "paired3"
+  ],
+  "q": 0.95,
+  "quantile": "inverted_cdf",
+  "q_rule": "delta_time > Q95",
+  "report": [
+    "FPR under zero rotation",
+    "sensitivity at rotated entities",
+    "spillover at unaffected entities",
+    "signed excess",
+    "symmetrized pseudo exceedance",
+    "MCSE across independent blocks",
+    "paired difference across blocks"
+  ],
+  "graph": {
+    "degrees": [
+      2,
+      4,
+      6
+    ],
+    "per_type_per_degree": 30,
+    "epochs": [
+      40,
+      400
+    ],
+    "arms": [
+      "replay",
+      "reindex",
+      "swap"
+    ]
+  },
+  "guard": "3 same-seed temporal plus 6 within-endpoint pairs, 5/5 folds each, finite, support >=50 after leave-target-out and MAD >=1e-12. Report unavailable, never impute.",
+  "interpretation": "No parameter selection on outcomes. A paired independent no-shift replicate with known noise law is a simulation benchmark only. No automatic approval of G3 or H1."
+}

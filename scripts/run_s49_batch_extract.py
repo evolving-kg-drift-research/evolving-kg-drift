@@ -36,6 +36,11 @@ def main() -> int:
     parser.add_argument("--delay-seconds", type=float, default=4.2)
     parser.add_argument("--limit", type=int, default=0, help="0 = process all")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--retry-corrupt-cache",
+        action="store_true",
+        help="Quarantine unparseable cached responses to cache_corrupt_quarantine/ (INV-03) and re-fetch",
+    )
     args = parser.parse_args()
 
     prompt_template = PROMPTS[args.prompt_version]
@@ -114,10 +119,22 @@ def main() -> int:
         cache_path = cache_dir / f"{cache_key}.json"
 
         try:
-            if cache_path.is_file():
+            use_cache = cache_path.is_file()
+            if use_cache:
                 raw_response = json.loads(cache_path.read_text(encoding="utf-8"))["raw_response"]
-                stats["cache_hits"] += 1
-            else:
+                parts = ((raw_response.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+                text_out = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
+                try:
+                    parsed = _extract_json_object(text_out)
+                    stats["cache_hits"] += 1
+                except json.JSONDecodeError:
+                    if not args.retry_corrupt_cache:
+                        raise
+                    q_dir = args.out_dir / "cache_corrupt_quarantine"
+                    q_dir.mkdir(parents=True, exist_ok=True)
+                    cache_path.replace(q_dir / cache_path.name)
+                    use_cache = False
+            if not use_cache:
                 raw_response = None
                 while True:
                     if len(exhausted_keys) >= len(api_keys):
@@ -168,11 +185,11 @@ def main() -> int:
                     encoding="utf-8",
                 )
                 time.sleep(args.delay_seconds)
+                parts = ((raw_response.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+                text_out = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
+                parsed = _extract_json_object(text_out)
 
             consecutive_errors = 0
-            parts = ((raw_response.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
-            text_out = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict))
-            parsed = _extract_json_object(text_out)
             claims: list[dict[str, Any]] = parsed.get("claims") if isinstance(parsed, dict) else []
             if not isinstance(claims, list):
                 claims = []

@@ -1,0 +1,814 @@
+{
+  "task": "s3a_blind_80_review",
+  "reviewer": "R01",
+  "total_samples": 80,
+  "label_counts": {
+    "COMPLETED": 60,
+    "ONGOING": 15,
+    "UNCERTAIN": 5
+  },
+  "jsonl_filename": "s3a_blind_80_human_labels.jsonl",
+  "jsonl_sha256": "7416d0cb6fff728044b05cc0870a13c786c29908f6fa3af0efec5298daa08fe9",
+  "records": [
+    {
+      "index": 1,
+      "sample_id": "bodyvariant_e81d00c3a517e3bd0113f2de50b39574__c002",
+      "article_id": "bodyvariant_e81d00c3a517e3bd0113f2de50b39574",
+      "publication_day": "2026-07-23",
+      "subject": "Gemini",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Gemini đã đạt 950 triệu người dùng hoạt động hằng tháng."
+    },
+    {
+      "index": 2,
+      "sample_id": "bodyvariant_d22dd01d2901ceac4f6bf2ad3ac2721e__c006",
+      "article_id": "bodyvariant_d22dd01d2901ceac4f6bf2ad3ac2721e",
+      "publication_day": "2026-03-26",
+      "subject": "Llama",
+      "object": "Meta",
+      "human_label": "COMPLETED",
+      "rationale": "Meta từng tiên phong mã nguồn mở với Llama (đã phát hành)."
+    },
+    {
+      "index": 3,
+      "sample_id": "bodyvariant_b9c4f05109562ccd0de1d37f54599e6d__c000",
+      "article_id": "bodyvariant_b9c4f05109562ccd0de1d37f54599e6d",
+      "publication_day": "2025-05-01",
+      "subject": "Amigo AI",
+      "object": "Amigo AI",
+      "human_label": "COMPLETED",
+      "rationale": "Ứng dụng hoán đổi khuôn mặt Amigo AI đang được sử dụng thực tế."
+    },
+    {
+      "index": 4,
+      "sample_id": "bodyvariant_f573f1df7e5cfe1c5eed2ada8ef027f8__c006",
+      "article_id": "bodyvariant_f573f1df7e5cfe1c5eed2ada8ef027f8",
+      "publication_day": "2026-06-26",
+      "subject": "Claude Code",
+      "object": "Anthropic",
+      "human_label": "COMPLETED",
+      "rationale": "Claude Code là sản phẩm/nhóm công cụ AI lập trình đã vận hành của Anthropic."
+    },
+    {
+      "index": 5,
+      "sample_id": "bodyvariant_83464e1f3dd41d7d072c73efcd2eeba1__c002",
+      "article_id": "bodyvariant_83464e1f3dd41d7d072c73efcd2eeba1",
+      "publication_day": "2026-02-01",
+      "subject": "Starship",
+      "object": "SpaceX",
+      "human_label": "ONGOING",
+      "rationale": "Starship đang được SpaceX thử nghiệm (11 lần phóng thử), dự kiến bay tải trọng đầu tiên trong năm."
+    },
+    {
+      "index": 6,
+      "sample_id": "bodyvariant_6df779a17399e30ca74d2fb9b54c5181__c000",
+      "article_id": "bodyvariant_6df779a17399e30ca74d2fb9b54c5181",
+      "publication_day": "2025-06-01",
+      "subject": "Google Veo 3",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Google Veo 3 đã công bố tại Google I/O 2025 và đang bán qua gói Google AI Ultra."
+    },
+    {
+      "index": 7,
+      "sample_id": "bodyvariant_7aa957e7f00f86453573e37e4f80462b__c000",
+      "article_id": "bodyvariant_7aa957e7f00f86453573e37e4f80462b",
+      "publication_day": "2026-03-27",
+      "subject": "OpenAI",
+      "object": "OpenAI",
+      "human_label": "ONGOING",
+      "rationale": "OpenAI đang phát triển thiết bị phần cứng riêng, chưa ra mắt."
+    },
+    {
+      "index": 8,
+      "sample_id": "bodyvariant_5a286ac8dabee2be2f67af086cb0ddd9__c002",
+      "article_id": "bodyvariant_5a286ac8dabee2be2f67af086cb0ddd9",
+      "publication_day": "2026-01-15",
+      "subject": "Elcom Intelligent Transportation Ecosystem",
+      "object": "Elcom",
+      "human_label": "COMPLETED",
+      "rationale": "Elcom ITS đạt giải đồng ADA 2026 và đã triển khai trên nhiều tuyến đường tại Việt Nam."
+    },
+    {
+      "index": 9,
+      "sample_id": "bodyvariant_4310ff5595ef1b63ba6d7b518ad5adca__c002",
+      "article_id": "bodyvariant_4310ff5595ef1b63ba6d7b518ad5adca",
+      "publication_day": "2025-03-18",
+      "subject": "Gemini Thinking model",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Google đã có Gemini Thinking model trước khi DeepSeek ra đời."
+    },
+    {
+      "index": 10,
+      "sample_id": "bodyvariant_2751f79e9ab0ee3a6ebfa3479b10806d__c001",
+      "article_id": "bodyvariant_2751f79e9ab0ee3a6ebfa3479b10806d",
+      "publication_day": "2026-02-15",
+      "subject": "Ray-Ban Meta",
+      "object": "Meta",
+      "human_label": "COMPLETED",
+      "rationale": "Kính Ray-Ban Meta đã ra mắt và bán hơn 7 triệu chiếc trong năm 2025."
+    },
+    {
+      "index": 11,
+      "sample_id": "bodyvariant_ca326896234d9d89b12f76a0f422510a__c002",
+      "article_id": "bodyvariant_ca326896234d9d89b12f76a0f422510a",
+      "publication_day": "2025-06-13",
+      "subject": "Copilot",
+      "object": "Microsoft",
+      "human_label": "COMPLETED",
+      "rationale": "Copilot là công cụ AI phổ biến đang được lao động tri thức sử dụng."
+    },
+    {
+      "index": 12,
+      "sample_id": "bodyvariant_bd89ab670a03b9cd9f3b697b45dfe91f__c008",
+      "article_id": "bodyvariant_bd89ab670a03b9cd9f3b697b45dfe91f",
+      "publication_day": "2025-08-01",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT của OpenAI là mô hình đã ra mắt, sẵn có để Apple thử nghiệm tích hợp."
+    },
+    {
+      "index": 13,
+      "sample_id": "bodyvariant_40b6333e99dd70b01b4343ae5163547b__c002",
+      "article_id": "bodyvariant_40b6333e99dd70b01b4343ae5163547b",
+      "publication_day": "2025-07-30",
+      "subject": "Codex",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "Dự án Codex hoàn thành trong 7 tuần thành sản phẩm hoàn chỉnh và miễn phí."
+    },
+    {
+      "index": 14,
+      "sample_id": "bodyvariant_63028ccd0a3eb58bf990e6a718a80473__c001",
+      "article_id": "bodyvariant_63028ccd0a3eb58bf990e6a718a80473",
+      "publication_day": "2025-08-04",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT bùng nổ từ năm 2022 và đang tác động thực tế tới thị trường lao động."
+    },
+    {
+      "index": 15,
+      "sample_id": "bodyvariant_ee2ce206b1acbf998062913e2e369225__c004",
+      "article_id": "bodyvariant_ee2ce206b1acbf998062913e2e369225",
+      "publication_day": "2025-08-30",
+      "subject": "Monaka-X",
+      "object": "Fujitsu",
+      "human_label": "ONGOING",
+      "rationale": "Fujitsu đang phát triển CPU Monaka-X cho siêu máy tính FugakuNEXT dự kiến hoạt động năm 2030."
+    },
+    {
+      "index": 16,
+      "sample_id": "bodyvariant_561658d3db1e54c2c0bfef25ea421c9f__c001",
+      "article_id": "bodyvariant_561658d3db1e54c2c0bfef25ea421c9f",
+      "publication_day": "2026-07-14",
+      "subject": "Gemini",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Các mô hình Gemini của Google đã vận hành và đang hỗ trợ Siri trên iOS 27."
+    },
+    {
+      "index": 17,
+      "sample_id": "bodyvariant_06e8f1b893c0cbb7af76c83ab90448bf__c002",
+      "article_id": "bodyvariant_06e8f1b893c0cbb7af76c83ab90448bf",
+      "publication_day": "2026-06-11",
+      "subject": "AI1",
+      "object": "SpaceX",
+      "human_label": "ONGOING",
+      "rationale": "AI1 mới hé lộ thiết kế, cơ sở sản xuất sắp khởi công, kỳ vọng sản xuất cuối năm 2027."
+    },
+    {
+      "index": 18,
+      "sample_id": "bodyvariant_d5f5874d2805b24b14a1f20c42b74c2d__c001",
+      "article_id": "bodyvariant_d5f5874d2805b24b14a1f20c42b74c2d",
+      "publication_day": "2025-05-08",
+      "subject": "Meta AI",
+      "object": "Meta",
+      "human_label": "COMPLETED",
+      "rationale": "Toàn văn nêu rõ người dùng (kể cả chưa đủ tuổi) đã và đang sử dụng Meta AI."
+    },
+    {
+      "index": 19,
+      "sample_id": "bodyvariant_240140a5099a35f6c0347ce84b998771__c001",
+      "article_id": "bodyvariant_240140a5099a35f6c0347ce84b998771",
+      "publication_day": "2025-11-29",
+      "subject": "Gemini",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Gemini đang được nhân lực ngoài công nghệ sử dụng để lập trình ứng dụng."
+    },
+    {
+      "index": 20,
+      "sample_id": "bodyvariant_107793f0d8cd6b6ce406c21cee8cddcc__c003",
+      "article_id": "bodyvariant_107793f0d8cd6b6ce406c21cee8cddcc",
+      "publication_day": "2025-09-05",
+      "subject": "MidJourney",
+      "object": "Midjourney",
+      "human_label": "COMPLETED",
+      "rationale": "MidJourney đang cho phép người dùng sáng tạo ảnh thực tế."
+    },
+    {
+      "index": 21,
+      "sample_id": "bodyvariant_071c0189f19b7d046023a0f37e2a85bd__c003",
+      "article_id": "bodyvariant_071c0189f19b7d046023a0f37e2a85bd",
+      "publication_day": "2026-05-05",
+      "subject": "Google Labs",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Google Labs là đơn vị/nền tảng đang vận hành của Google (quản lý AI Futures Fund từ đầu 2025)."
+    },
+    {
+      "index": 22,
+      "sample_id": "bodyvariant_1c5074de838221d6cc6866b5760dd574__c003",
+      "article_id": "bodyvariant_1c5074de838221d6cc6866b5760dd574",
+      "publication_day": "2025-07-31",
+      "subject": "Oakley Meta",
+      "object": "Meta",
+      "human_label": "COMPLETED",
+      "rationale": "Oakley Meta được liệt kê cùng Ray-Ban Meta là mẫu kính thông minh cho phép người dùng nghe nhạc, chụp ảnh, hỏi Meta AI."
+    },
+    {
+      "index": 23,
+      "sample_id": "bodyvariant_72b1e156ee7c704e00c2deee0402dc2a__c001",
+      "article_id": "bodyvariant_72b1e156ee7c704e00c2deee0402dc2a",
+      "publication_day": "2025-03-19",
+      "subject": "Blackwell Ultra GB300",
+      "object": "Nvidia",
+      "human_label": "ONGOING",
+      "rationale": "Blackwell Ultra GB300 dự kiến ra mắt cuối năm 2025, chưa công bố giá."
+    },
+    {
+      "index": 24,
+      "sample_id": "bodyvariant_e1630efaa7b3f7d71978bed3a83fe35d__c002",
+      "article_id": "bodyvariant_e1630efaa7b3f7d71978bed3a83fe35d",
+      "publication_day": "2026-03-15",
+      "subject": "OpenClaw",
+      "object": "Peter Steinberger",
+      "human_label": "COMPLETED",
+      "rationale": "OpenClaw do Peter Steinberger phát triển tháng 11/2025, phát hành miễn phí và đang gây sốt toàn cầu."
+    },
+    {
+      "index": 25,
+      "sample_id": "bodyvariant_7b211e2ab97d3d97f3c8cb3666ac4e17__c002",
+      "article_id": "bodyvariant_7b211e2ab97d3d97f3c8cb3666ac4e17",
+      "publication_day": "2025-05-12",
+      "subject": "Meta AI",
+      "object": "Meta",
+      "human_label": "COMPLETED",
+      "rationale": "Toàn văn xác nhận người dùng đã và đang sử dụng Meta AI (WSJ phản ánh tháng trước)."
+    },
+    {
+      "index": 26,
+      "sample_id": "bodyvariant_b966d0ae7d5dba9c1bad5eaef31c6e02__c001",
+      "article_id": "bodyvariant_b966d0ae7d5dba9c1bad5eaef31c6e02",
+      "publication_day": "2026-03-13",
+      "subject": "likeness detection",
+      "object": "YouTube",
+      "human_label": "COMPLETED",
+      "rationale": "Công cụ likeness detection của YouTube đã vận hành và vừa được mở rộng triển khai."
+    },
+    {
+      "index": 27,
+      "sample_id": "bodyvariant_ea29f89ac17071e77eafb364a363bc88__c000",
+      "article_id": "bodyvariant_ea29f89ac17071e77eafb364a363bc88",
+      "publication_day": "2026-01-15",
+      "subject": "Grok",
+      "object": "xAI",
+      "human_label": "COMPLETED",
+      "rationale": "Grok của xAI đang vận hành công khai và bị Indonesia tạm thời chặn truy cập."
+    },
+    {
+      "index": 28,
+      "sample_id": "bodyvariant_1fdb425996c78351c7954fedc809171f__c005",
+      "article_id": "bodyvariant_1fdb425996c78351c7954fedc809171f",
+      "publication_day": "2025-04-29",
+      "subject": "Segment Anything Model 2",
+      "object": "Meta",
+      "human_label": "COMPLETED",
+      "rationale": "Segment Anything Model 2 của Meta đã phát hành và được nhóm nghiên cứu ứng dụng gắn nhãn tự động."
+    },
+    {
+      "index": 29,
+      "sample_id": "bodyvariant_3c007f8f616adb0a01c736862ef83038__c006",
+      "article_id": "bodyvariant_3c007f8f616adb0a01c736862ef83038",
+      "publication_day": "2026-05-18",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT là sản phẩm đã ra mắt của OpenAI."
+    },
+    {
+      "index": 30,
+      "sample_id": "bodyvariant_b9a6e9a0b391dc9f4fae159985120d17__c005",
+      "article_id": "bodyvariant_b9a6e9a0b391dc9f4fae159985120d17",
+      "publication_day": "2026-08-15",
+      "subject": "Mythos 5",
+      "object": "Anthropic",
+      "human_label": "UNCERTAIN",
+      "rationale": "Bài chỉ nêu Frontier Red Team thử nghiệm Mythos 5 trong nghiên cứu an toàn, không nêu rõ đã ra mắt thương mại hay nội bộ."
+    },
+    {
+      "index": 31,
+      "sample_id": "bodyvariant_88d1200c197c8c8794f719817451a918__c002",
+      "article_id": "bodyvariant_88d1200c197c8c8794f719817451a918",
+      "publication_day": "2025-04-03",
+      "subject": "Google Gemini 2.0 Flash",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Google Gemini 2.0 Flash đã ra mắt, người dùng có thể thực hiện tạo ảnh 'đóng vỉ' ngay."
+    },
+    {
+      "index": 32,
+      "sample_id": "bodyvariant_1fdb425996c78351c7954fedc809171f__c006",
+      "article_id": "bodyvariant_1fdb425996c78351c7954fedc809171f",
+      "publication_day": "2025-04-29",
+      "subject": "Med-Gemini",
+      "object": "Google",
+      "human_label": "UNCERTAIN",
+      "rationale": "Bài chỉ nhắc thoáng qua 'các nghiên cứu cùng lĩnh vực như dự án Med-Gemini của Google', không đủ ngữ cảnh xác định trạng thái phát hành."
+    },
+    {
+      "index": 33,
+      "sample_id": "bodyvariant_97f0303e58e74808b4d8efb94c705966__c002",
+      "article_id": "bodyvariant_97f0303e58e74808b4d8efb94c705966",
+      "publication_day": "2026-01-15",
+      "subject": "Microsoft",
+      "object": "OpenAI",
+      "human_label": "UNCERTAIN",
+      "rationale": "Lỗi trích xuất (Microsoft --developed_by--> OpenAI), câu chỉ nói chung các tập đoàn tự phát triển mô hình riêng."
+    },
+    {
+      "index": 34,
+      "sample_id": "bodyvariant_8b52cf60dac439af77bd7287f45faee6__c002",
+      "article_id": "bodyvariant_8b52cf60dac439af77bd7287f45faee6",
+      "publication_day": "2026-03-27",
+      "subject": "Gemini",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Gemini đang được sử dụng thực tế trong môi trường văn phòng."
+    },
+    {
+      "index": 35,
+      "sample_id": "bodyvariant_412abfe396dd07ae3ff1ea1aa9b767d6__c004",
+      "article_id": "bodyvariant_412abfe396dd07ae3ff1ea1aa9b767d6",
+      "publication_day": "2025-11-01",
+      "subject": "Nvidia RTX Pro 6000 Blackwell",
+      "object": "Nvidia",
+      "human_label": "COMPLETED",
+      "rationale": "Chip Nvidia RTX Pro 6000 Blackwell thuộc dòng Blackwell thương mại đang được Nvidia cung cấp cho đối tác Hàn Quốc."
+    },
+    {
+      "index": 36,
+      "sample_id": "bodyvariant_84d25e75f12b2866357dbb1e13d999cd__c001",
+      "article_id": "bodyvariant_84d25e75f12b2866357dbb1e13d999cd",
+      "publication_day": "2025-11-09",
+      "subject": "Optimus",
+      "object": "Tesla",
+      "human_label": "ONGOING",
+      "rationale": "Optimus vẫn đang được Tesla đào tạo/hoàn thiện hướng tới sản xuất hàng loạt, chưa bán thương mại."
+    },
+    {
+      "index": 37,
+      "sample_id": "bodyvariant_72b1e156ee7c704e00c2deee0402dc2a__c019",
+      "article_id": "bodyvariant_72b1e156ee7c704e00c2deee0402dc2a",
+      "publication_day": "2025-03-19",
+      "subject": "Isaac GR00T N1",
+      "object": "Nvidia",
+      "human_label": "ONGOING",
+      "rationale": "Isaac GR00T N1 mới cho đối tác tiếp cận sớm và dự kiến công bố cuối năm 2025."
+    },
+    {
+      "index": 38,
+      "sample_id": "bodyvariant_b60ce1ce34b4383117ace55837a05f3d__c000",
+      "article_id": "bodyvariant_b60ce1ce34b4383117ace55837a05f3d",
+      "publication_day": "2026-01-28",
+      "subject": "PM01",
+      "object": "Engine AI",
+      "human_label": "COMPLETED",
+      "rationale": "PM01 là sản phẩm đã được Engine AI tung ra cách đây khoảng một năm."
+    },
+    {
+      "index": 39,
+      "sample_id": "bodyvariant_96d745711d88bd39742a0b194210a719__c006",
+      "article_id": "bodyvariant_96d745711d88bd39742a0b194210a719",
+      "publication_day": "2025-03-29",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT đã ra mắt và đạt thành công thương mại lớn."
+    },
+    {
+      "index": 40,
+      "sample_id": "bodyvariant_0375e559467524bda54c01a6dcb417fe__c000",
+      "article_id": "bodyvariant_0375e559467524bda54c01a6dcb417fe",
+      "publication_day": "2026-08-29",
+      "subject": "Claude",
+      "object": "Anthropic",
+      "human_label": "COMPLETED",
+      "rationale": "Claude là mô hình AI đã ra mắt của Anthropic (hệ thống MHS mới là thứ đang thử nghiệm)."
+    },
+    {
+      "index": 41,
+      "sample_id": "bodyvariant_3faf8da245e618f0b9873c91f637febb__c003",
+      "article_id": "bodyvariant_3faf8da245e618f0b9873c91f637febb",
+      "publication_day": "2025-09-11",
+      "subject": "GPT-5",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "GPT-5 đã ra mắt hồi tháng 8/2025."
+    },
+    {
+      "index": 42,
+      "sample_id": "bodyvariant_f3d02e24b06d112b5c5e433d25c14112__c002",
+      "article_id": "bodyvariant_f3d02e24b06d112b5c5e433d25c14112",
+      "publication_day": "2026-07-13",
+      "subject": "Booster T1",
+      "object": "Booster Robotics",
+      "human_label": "COMPLETED",
+      "rationale": "Robot Booster T1 của Booster Robotics đã được đội Đại học Thanh Hoa sử dụng vô địch RoboCup 2026."
+    },
+    {
+      "index": 43,
+      "sample_id": "bodyvariant_72b1e156ee7c704e00c2deee0402dc2a__c007",
+      "article_id": "bodyvariant_72b1e156ee7c704e00c2deee0402dc2a",
+      "publication_day": "2025-03-19",
+      "subject": "Feynman",
+      "object": "Nvidia",
+      "human_label": "ONGOING",
+      "rationale": "Kiến trúc Feynman dự kiến phát hành năm 2028 và chưa công bố chi tiết."
+    },
+    {
+      "index": 44,
+      "sample_id": "bodyvariant_de575c6e578f59bda696f156a20a4247__c007",
+      "article_id": "bodyvariant_de575c6e578f59bda696f156a20a4247",
+      "publication_day": "2026-05-14",
+      "subject": "Claude Security",
+      "object": "Anthropic",
+      "human_label": "COMPLETED",
+      "rationale": "Claude Security đang được phân phối rộng rãi cho các công ty quét lỗ hổng bảo mật."
+    },
+    {
+      "index": 45,
+      "sample_id": "bodyvariant_019aa891050bfbc9daebc4125dc18626__c001",
+      "article_id": "bodyvariant_019aa891050bfbc9daebc4125dc18626",
+      "publication_day": "2026-06-25",
+      "subject": "Claude Code",
+      "object": "Anthropic",
+      "human_label": "COMPLETED",
+      "rationale": "Claude Code được Anthropic phát hành năm ngoái và sử dụng rộng rãi nhất trong các startup."
+    },
+    {
+      "index": 46,
+      "sample_id": "bodyvariant_1ce43125fb02f77ef8730ed95b504e52__c000",
+      "article_id": "bodyvariant_1ce43125fb02f77ef8730ed95b504e52",
+      "publication_day": "2025-11-21",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT đang vận hành thực tế trên các trung tâm dữ liệu."
+    },
+    {
+      "index": 47,
+      "sample_id": "bodyvariant_d720c81f4ee01658a7e573f1aa9f64c6__c001",
+      "article_id": "bodyvariant_d720c81f4ee01658a7e573f1aa9f64c6",
+      "publication_day": "2025-08-27",
+      "subject": "Grok",
+      "object": "xAI",
+      "human_label": "COMPLETED",
+      "rationale": "xAI đã ra mắt mô hình Grok."
+    },
+    {
+      "index": 48,
+      "sample_id": "bodyvariant_48a9e1e90a291977e945980710a747c5__c001",
+      "article_id": "bodyvariant_48a9e1e90a291977e945980710a747c5",
+      "publication_day": "2026-02-28",
+      "subject": "Claude",
+      "object": "Anthropic",
+      "human_label": "COMPLETED",
+      "rationale": "Claude đang được sử dụng trong cộng đồng tình báo và lực lượng vũ trang Mỹ."
+    },
+    {
+      "index": 49,
+      "sample_id": "bodyvariant_704ae5e592a5c9905a793a78427f71ec__c003",
+      "article_id": "bodyvariant_704ae5e592a5c9905a793a78427f71ec",
+      "publication_day": "2025-06-29",
+      "subject": "Agent Force",
+      "object": "Salesforce",
+      "human_label": "COMPLETED",
+      "rationale": "Toàn văn xác nhận đã có hơn 5.000 khách hàng (gồm Walt Disney) sử dụng Agent Force."
+    },
+    {
+      "index": 50,
+      "sample_id": "bodyvariant_3017713cd1e26bdf63792622412583a6__c001",
+      "article_id": "bodyvariant_3017713cd1e26bdf63792622412583a6",
+      "publication_day": "2025-08-13",
+      "subject": "Copilot",
+      "object": "Microsoft",
+      "human_label": "COMPLETED",
+      "rationale": "Copilot của Microsoft đã ra mắt và đang cạnh tranh thị phần chatbot AI."
+    },
+    {
+      "index": 51,
+      "sample_id": "bodyvariant_4417d1052e2fe396dbecf3d1a452a024__c000",
+      "article_id": "bodyvariant_4417d1052e2fe396dbecf3d1a452a024",
+      "publication_day": "2026-02-24",
+      "subject": "Claude",
+      "object": "Anthropic",
+      "human_label": "COMPLETED",
+      "rationale": "Mô hình Claude đang vận hành công khai với điều khoản dịch vụ (bị tạo 24.000 tài khoản khai thác)."
+    },
+    {
+      "index": 52,
+      "sample_id": "bodyvariant_7b211e2ab97d3d97f3c8cb3666ac4e17__c001",
+      "article_id": "bodyvariant_7b211e2ab97d3d97f3c8cb3666ac4e17",
+      "publication_day": "2025-05-12",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT đang được người dùng sử dụng thực tế (nghiên cứu của OpenAI và MIT)."
+    },
+    {
+      "index": 53,
+      "sample_id": "bodyvariant_fc25dd1dfc80ce7f2adfc43f9fd06984__c001",
+      "article_id": "bodyvariant_fc25dd1dfc80ce7f2adfc43f9fd06984",
+      "publication_day": "2025-10-08",
+      "subject": "xAI",
+      "object": "Elon Musk",
+      "human_label": "UNCERTAIN",
+      "rationale": "xAI là công ty khởi nghiệp (không phải sản phẩm/mô hình), bài chỉ nói về gọi vốn 20 tỉ USD, không nêu trạng thái phát hành sản phẩm."
+    },
+    {
+      "index": 54,
+      "sample_id": "bodyvariant_a240e3ca08516115e1a522f600a67fc4__c000",
+      "article_id": "bodyvariant_a240e3ca08516115e1a522f600a67fc4",
+      "publication_day": "2025-07-31",
+      "subject": "NotebookLM",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "NotebookLM của Google đang thu hút 140.000 lượt tạo tài liệu mỗi tháng."
+    },
+    {
+      "index": 55,
+      "sample_id": "bodyvariant_e88107698212499c1f4d3564402d0a46__c001",
+      "article_id": "bodyvariant_e88107698212499c1f4d3564402d0a46",
+      "publication_day": "2025-08-01",
+      "subject": "Tìm kiếm trực tiếp",
+      "object": "Google",
+      "human_label": "ONGOING",
+      "rationale": "Tính năng dựa trên nền tảng Tìm kiếm trực tiếp (Search Live) đang thử nghiệm giới hạn trong AI Mode Labs tại Mỹ."
+    },
+    {
+      "index": 56,
+      "sample_id": "bodyvariant_2b75224b9585543f3544fdc7c9677b95__c001",
+      "article_id": "bodyvariant_2b75224b9585543f3544fdc7c9677b95",
+      "publication_day": "2025-12-30",
+      "subject": "Hera",
+      "object": "RealTime Robotics",
+      "human_label": "COMPLETED",
+      "rationale": "UAV Hera của RealTime Robotics là sản phẩm hoàn thiện được trình diễn vận hành thực tế tại triển lãm Make in Viet Nam."
+    },
+    {
+      "index": 57,
+      "sample_id": "bodyvariant_4310ff5595ef1b63ba6d7b518ad5adca__c009",
+      "article_id": "bodyvariant_4310ff5595ef1b63ba6d7b518ad5adca",
+      "publication_day": "2025-03-18",
+      "subject": "AlphaChip",
+      "object": "Google",
+      "human_label": "UNCERTAIN",
+      "rationale": "Bài chỉ nhắc một câu 'sự kiện AISC 2025 có đề cập đến AlphaChip - dự án dùng AI thiết kế chip', không đủ ngữ cảnh trạng thái."
+    },
+    {
+      "index": 58,
+      "sample_id": "bodyvariant_fe482b85d42b5687bd50e33b0ffbbcbe__c000",
+      "article_id": "bodyvariant_fe482b85d42b5687bd50e33b0ffbbcbe",
+      "publication_day": "2025-09-13",
+      "subject": "K2 \"Bumblebee\"",
+      "object": "Kepler",
+      "human_label": "ONGOING",
+      "rationale": "Kepler tin K2 sẽ được thương mại hóa trong năm 2025 (tại thời điểm 9/2025 vẫn chưa thương mại hóa)."
+    },
+    {
+      "index": 59,
+      "sample_id": "bodyvariant_2868a2752dc860144a1e3c4445dc56ee__c004",
+      "article_id": "bodyvariant_2868a2752dc860144a1e3c4445dc56ee",
+      "publication_day": "2025-07-30",
+      "subject": "Claude",
+      "object": "Anthropic",
+      "human_label": "COMPLETED",
+      "rationale": "Chatbot AI Claude của Anthropic đã ra mắt và được cập nhật Learning Mode."
+    },
+    {
+      "index": 60,
+      "sample_id": "bodyvariant_688e12d9e74a50159c31401e237dfd26__c001",
+      "article_id": "bodyvariant_688e12d9e74a50159c31401e237dfd26",
+      "publication_day": "2025-10-07",
+      "subject": "Perplexity AI",
+      "object": "Perplexity AI",
+      "human_label": "COMPLETED",
+      "rationale": "Perplexity AI được nêu rõ là nền tảng thương mại đang được giáo viên Singapore sử dụng."
+    },
+    {
+      "index": 61,
+      "sample_id": "bodyvariant_1c5074de838221d6cc6866b5760dd574__c001",
+      "article_id": "bodyvariant_1c5074de838221d6cc6866b5760dd574",
+      "publication_day": "2025-07-31",
+      "subject": "Meta AI",
+      "object": "Meta",
+      "human_label": "COMPLETED",
+      "rationale": "Trợ lý ảo Meta AI đang hoạt động trên kính thông minh của Meta."
+    },
+    {
+      "index": 62,
+      "sample_id": "bodyvariant_a15a54ba0b160af6c2a93c18ffd2cbca__c003",
+      "article_id": "bodyvariant_a15a54ba0b160af6c2a93c18ffd2cbca",
+      "publication_day": "2026-05-27",
+      "subject": "Ascend",
+      "object": "Huawei",
+      "human_label": "COMPLETED",
+      "rationale": "Chip Ascend của Huawei đã tồn tại và đang vận hành (sẽ được áp dụng thiết kế LogicFolding vào năm 2030)."
+    },
+    {
+      "index": 63,
+      "sample_id": "bodyvariant_4310ff5595ef1b63ba6d7b518ad5adca__c005",
+      "article_id": "bodyvariant_4310ff5595ef1b63ba6d7b518ad5adca",
+      "publication_day": "2025-03-18",
+      "subject": "Gemma",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Gemma là mô hình mã nguồn mở đã phát hành để các tổ chức có thể sử dụng ngay."
+    },
+    {
+      "index": 64,
+      "sample_id": "bodyvariant_6790b033ce6fe1583cb3b4d6e3646067__c000",
+      "article_id": "bodyvariant_6790b033ce6fe1583cb3b4d6e3646067",
+      "publication_day": "2025-08-03",
+      "subject": "Web Guide",
+      "object": "Google",
+      "human_label": "ONGOING",
+      "rationale": "Web Guide được nêu rõ là tính năng thử nghiệm trong Search Labs của Google."
+    },
+    {
+      "index": 65,
+      "sample_id": "bodyvariant_b8c756540c5f6e1ff56f4f0b4d59a983__c001",
+      "article_id": "bodyvariant_b8c756540c5f6e1ff56f4f0b4d59a983",
+      "publication_day": "2026-02-16",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT là sản phẩm đã ra mắt của OpenAI, được Lầu Năm Góc lên kế hoạch cấp cho 3 triệu nhân sự."
+    },
+    {
+      "index": 66,
+      "sample_id": "bodyvariant_a6985b5c828154461629cf40a73ae82d__c002",
+      "article_id": "bodyvariant_a6985b5c828154461629cf40a73ae82d",
+      "publication_day": "2026-03-05",
+      "subject": "Galaxy AI",
+      "object": "Samsung",
+      "human_label": "COMPLETED",
+      "rationale": "Galaxy AI được Samsung giới thiệu từ năm 2024 trên Galaxy S24 đến S26 series."
+    },
+    {
+      "index": 67,
+      "sample_id": "bodyvariant_58c2a4a9427de5cf9fb6aac88379bc43__c002",
+      "article_id": "bodyvariant_58c2a4a9427de5cf9fb6aac88379bc43",
+      "publication_day": "2026-08-03",
+      "subject": "Gemini Robotics ER 2",
+      "object": "Google",
+      "human_label": "ONGOING",
+      "rationale": "Gemini Robotics ER 2 vẫn đang trong quá trình thử nghiệm nghiên cứu, chưa thương mại hóa."
+    },
+    {
+      "index": 68,
+      "sample_id": "bodyvariant_6f3620de5443fe842ac0832745e854c8__c001",
+      "article_id": "bodyvariant_6f3620de5443fe842ac0832745e854c8",
+      "publication_day": "2026-02-26",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT đang vận hành thực tế với lượng truy vấn lớn."
+    },
+    {
+      "index": 69,
+      "sample_id": "bodyvariant_688e12d9e74a50159c31401e237dfd26__c000",
+      "article_id": "bodyvariant_688e12d9e74a50159c31401e237dfd26",
+      "publication_day": "2025-10-07",
+      "subject": "ChatGPT",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "ChatGPT là nền tảng thương mại đang được giáo viên Singapore sử dụng."
+    },
+    {
+      "index": 70,
+      "sample_id": "bodyvariant_ea5656c8b6fde462f5fbde4b91e4b5c7__c013",
+      "article_id": "bodyvariant_ea5656c8b6fde462f5fbde4b91e4b5c7",
+      "publication_day": "2026-03-28",
+      "subject": "AlphaFold",
+      "object": "DeepMind",
+      "human_label": "COMPLETED",
+      "rationale": "AlphaFold là mô hình đột phá đã hoàn thành và công bố của DeepMind."
+    },
+    {
+      "index": 71,
+      "sample_id": "bodyvariant_2341ecbd8ae1bf2e1571561e3ac12bab__c004",
+      "article_id": "bodyvariant_2341ecbd8ae1bf2e1571561e3ac12bab",
+      "publication_day": "2025-12-15",
+      "subject": "OpenAI Sora",
+      "object": "OpenAI",
+      "human_label": "COMPLETED",
+      "rationale": "OpenAI Sora là công cụ video thương mại đang được ngành quảng cáo và điện ảnh sử dụng."
+    },
+    {
+      "index": 72,
+      "sample_id": "bodyvariant_e8a2b96e267bb2d1cd2e731d3b26bba1__c003",
+      "article_id": "bodyvariant_e8a2b96e267bb2d1cd2e731d3b26bba1",
+      "publication_day": "2026-02-04",
+      "subject": "Grok",
+      "object": "xAI",
+      "human_label": "COMPLETED",
+      "rationale": "xAI đang vận hành chatbot Grok tích hợp trên X và có doanh thu từ gói cao cấp."
+    },
+    {
+      "index": 73,
+      "sample_id": "bodyvariant_b0a976d725461e606152d84288efbca7__c001",
+      "article_id": "bodyvariant_b0a976d725461e606152d84288efbca7",
+      "publication_day": "2026-01-29",
+      "subject": "Optimus",
+      "object": "Tesla",
+      "human_label": "ONGOING",
+      "rationale": "Optimus mới có nguyên mẫu, Tesla dự định sản xuất nửa sau 2026 và thương mại hóa năm 2027."
+    },
+    {
+      "index": 74,
+      "sample_id": "bodyvariant_fb51c379ca4ed9f67f19357bfdbfd8a1__c000",
+      "article_id": "bodyvariant_fb51c379ca4ed9f67f19357bfdbfd8a1",
+      "publication_day": "2025-09-02",
+      "subject": "Meta",
+      "object": "Llama",
+      "human_label": "COMPLETED",
+      "rationale": "Dòng mô hình Llama của Meta đã được phát triển/phát hành (Llama 5 là thế hệ tiếp theo đang chờ hoàn thiện)."
+    },
+    {
+      "index": 75,
+      "sample_id": "bodyvariant_990827e8b357e867f3796788cd253fc0__c001",
+      "article_id": "bodyvariant_990827e8b357e867f3796788cd253fc0",
+      "publication_day": "2026-02-17",
+      "subject": "Ernie",
+      "object": "Baidu",
+      "human_label": "COMPLETED",
+      "rationale": "Chatbot Ernie của Baidu đã ra mắt và đang được chi 500 triệu CNY để quảng bá."
+    },
+    {
+      "index": 76,
+      "sample_id": "bodyvariant_862dab5f5f1f19ea51e783fb7a58a7ce__c008",
+      "article_id": "bodyvariant_862dab5f5f1f19ea51e783fb7a58a7ce",
+      "publication_day": "2026-08-26",
+      "subject": "Apple Intelligence",
+      "object": "Apple",
+      "human_label": "COMPLETED",
+      "rationale": "Hệ thống Apple Intelligence đã ra mắt và vận hành trực tiếp trên thiết bị Apple."
+    },
+    {
+      "index": 77,
+      "sample_id": "bodyvariant_8a8e2d3e6fa2ddecf2f03a07aff56a42__c002",
+      "article_id": "bodyvariant_8a8e2d3e6fa2ddecf2f03a07aff56a42",
+      "publication_day": "2025-09-30",
+      "subject": "V3",
+      "object": "DeepSeek",
+      "human_label": "COMPLETED",
+      "rationale": "Mô hình V3 của DeepSeek đã ra mắt và gây sốt hồi đầu năm 2025."
+    },
+    {
+      "index": 78,
+      "sample_id": "bodyvariant_d375ee04284848e7ff9c96f45b23c566__c001",
+      "article_id": "bodyvariant_d375ee04284848e7ff9c96f45b23c566",
+      "publication_day": "2025-05-14",
+      "subject": "Google Assistant",
+      "object": "Google",
+      "human_label": "COMPLETED",
+      "rationale": "Google Assistant là trợ lý ảo đã ra mắt và đang là cốt lõi trên Android Auto."
+    },
+    {
+      "index": 79,
+      "sample_id": "bodyvariant_270ba1b330534328326965e9deef340a__c000",
+      "article_id": "bodyvariant_270ba1b330534328326965e9deef340a",
+      "publication_day": "2026-07-22",
+      "subject": "Gemini 3.5 Pro",
+      "object": "Alphabet",
+      "human_label": "ONGOING",
+      "rationale": "Alphabet đã trì hoãn ra mắt Gemini 3.5 Pro từ tháng 6, chưa phát hành."
+    },
+    {
+      "index": 80,
+      "sample_id": "bodyvariant_ac1b4c638373f98278b2c76ba88b2e68__c001",
+      "article_id": "bodyvariant_ac1b4c638373f98278b2c76ba88b2e68",
+      "publication_day": "2026-08-10",
+      "subject": "AF100",
+      "object": "Narma",
+      "human_label": "ONGOING",
+      "rationale": "FPT và Narma vừa ký hợp tác phát triển phần mềm/AI, dự kiến nghiên cứu, tinh chỉnh và hợp tác sản xuất để đưa AF100 ra thị trường."
+    }
+  ]
+}

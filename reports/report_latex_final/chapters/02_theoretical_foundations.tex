@@ -152,11 +152,11 @@ Hàm mất mát \eqref{eq:margin_ranking_loss} ràng buộc khoảng cách tươ
 Do đó, không thể so sánh trực tiếp vector thô rồi kết luận về thay đổi ý nghĩa. Trước hết phải đưa chúng về cùng hệ tọa độ bằng một phép biến đổi giữ nguyên khoảng cách. Bài toán Procrustes trực giao cho phép tìm phép biến đổi này~\cite{schonemann1966generalized}.
 
 \subsection{Bài toán Procrustes trực giao có dịch tâm}
-Giả sử cần đưa không gian nguồn $S$, có ma trận vector $X$, về không gian đích $T$, có ma trận vector $Y$. Để tránh bị chi phối bởi thực thể thay đổi cấu trúc mạnh, chỉ dùng các thực thể neo cố định để ước lượng phép căn chỉnh:
+Giả sử cần đưa không gian nguồn $S$, có ma trận vector $X$, về không gian đích $T$, có ma trận vector $Y$. Để tránh sai lệch co kéo nội mẫu (in-sample shrinkage) và tận dụng toàn bộ tập thực thể bền vững giữa hai lát cắt:
 \begin{equation}
-\mathcal{A}_{\text{fit}} \subset \mathcal{E}_S \cap \mathcal{E}_T, \quad |\mathcal{A}_{\text{fit}}| = m_{\text{fit}} = 101
+\mathcal{A} = \mathcal{E}_S \cap \mathcal{E}_T, \quad m = |\mathcal{A}|
 \end{equation}
-Tập thực thể neo này được chọn độc lập từ trước. Phân bố của nó được kiểm tra tách biệt với phần thực thể neo giữ lại để kiểm tra ($m_{\text{holdout}} = 66$).
+nghiên cứu áp dụng căn chỉnh Procrustes trực giao theo cơ chế \textit{5-fold Cross-Fit} phân tầng theo bậc thực thể (chia $\mathcal{A}$ thành 5 phần tách rời theo mã băm cố định; mỗi phần $k$ được căn chỉnh bằng ma trận $Q^{(-k)}$ ước lượng trên 4 phần còn lại $\mathcal{A} \setminus \mathcal{A}_k$ và kiểm tra chẩn đoán ngoài mẫu trên chính $\mathcal{A}_k$).
 
 Gọi $X_{\text{fit}} \in \mathbb{R}^{m \times d}$ và $Y_{\text{fit}} \in \mathbb{R}^{m \times d}$ là các ma trận chứa vector của thực thể neo ở không gian nguồn và đích. Tâm của mỗi tập được tính bằng trung bình các vector:
 \begin{equation}
@@ -396,12 +396,12 @@ Chỉ số $\text{SED}^+(e, t)$ có các tính chất sau:
 \begin{equation}
 q = \left(h, [r_1, r_2, \dots, r_k], ?t^*\right)
 \end{equation}
-Số chặng là $k \in \{1, 2\}$, cụ thể:
+Số chặng là $k \in \{2, 3\}$ (đường đi đơn có hướng, loại bỏ hoàn toàn câu hỏi 1 chặng và các cặp đỉnh có cạnh nối trực tiếp ở cả hai chiều), cụ thể:
 \begin{itemize}
-    \item Với câu hỏi 1 chặng: $h \xrightarrow{r_1} t^*$.
-    \item Với câu hỏi 2 chặng: $h \xrightarrow{r_1} e_{\text{inter}} \xrightarrow{r_2} t^*$.
+    \item Với câu hỏi 2 chặng: $h \xrightarrow{r_1} e_1 \xrightarrow{r_2} t^*$.
+    \item Với câu hỏi 3 chặng: $h \xrightarrow{r_1} e_1 \xrightarrow{r_2} e_2 \xrightarrow{r_3} t^*$.
 \end{itemize}
-Tập thực thể hỗ trợ trên đường suy luận của câu hỏi $q$ được ký hiệu là $\mathcal{S}_q = \{h, e_{\text{inter}}, t^*\}$. Câu hỏi bắt đầu từ chủ thể, đi qua các quan hệ và yêu cầu tìm đối tượng cuối cùng.
+Tập thực thể hỗ trợ trên đường suy luận của câu hỏi $q$ được ký hiệu là $\mathcal{S}_q = \{h, e_1, \dots, t^*\}$. Câu hỏi bắt đầu từ chủ thể, đi qua các quan hệ và yêu cầu tìm đối tượng cuối cùng.
 
 \subsection{Chấm điểm đáp án ứng viên bằng TransE nhiều bước}
 Theo cách biểu diễn quan hệ bằng phép dịch chuyển của TransE, vector câu hỏi sau $k$ bước được tính bằng cách cộng lần lượt các vector quan hệ vào vector chủ thể:
@@ -463,7 +463,7 @@ RR là nghịch đảo thứ hạng nếu đáp án nằm trong tập ứng viê
 Khi độ trôi biểu diễn đã chuẩn hóa ($\text{SED}^+$) của các thực thể hỗ trợ tăng, thứ hạng trả lời câu hỏi nhiều bước giảm một cách có ý nghĩa thống kê ($\beta_d < 0$).
 \end{hypothesis}
 
-Mô hình dùng bảng theo dõi cân bằng gồm $N = 144$ câu hỏi. Mỗi câu hỏi được đánh giá qua $T = 9$ chuyển tiếp thời gian, tạo thành tổng số quan sát $M = N \times T = 1,296$:
+Mô hình dùng bảng theo dõi lặp lại gồm $N$ câu hỏi nhiều bước (mỗi câu hỏi xuất hiện tối thiểu tại 2 chuyển tiếp) được đánh giá qua $T$ chuyển tiếp thời gian liên tiếp, tạo thành tổng số $M$ quan sát (quy mô cụ thể được chốt sau khi đóng băng lát cắt Production):
 \begin{equation}
 \text{RR}_{i,t} = \alpha_i + \gamma_t + \beta_d \cdot \overline{\text{SED}}^+_{i,t} + \varepsilon_{i,t}
 \label{eq:twfe_specification}

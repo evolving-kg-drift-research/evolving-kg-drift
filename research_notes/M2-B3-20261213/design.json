@@ -1,0 +1,31 @@
+{
+  "study": "M2-B3-20261213",
+  "scope": "DEV_ONLY_EXPLORATORY",
+  "seeds": [
+    13,
+    37,
+    101
+  ],
+  "epochs": 400,
+  "dimension": 64,
+  "design_parent": "research_notes/M2-B2-20261212/design.json",
+  "fit_parent": "a56fc814b1e316301b10510afef10f68a7a70b143d1f81a07ec04dc0ba697659",
+  "panel_parent": "f54c66a22b0d8e4348bb78c671a1c38721ff6a465c020f4d1b321e27ab420161",
+  "t03": "4f9fe8a53a9fe79849aa4a249b2b9773b675d73d4599de6a56cf8726d015738b",
+  "B31": "Stable key v1 (seed, domain, type, ID). Row permutations, inserts in all positions, seed/type separation, rigid motion, known perturbation and identical candidate draws.",
+  "B32": "2x2 row or keyed initialization x standard or separate sampling streams. First prior Dev snapshot, disjoint growth with new-new edges from T02, same size joined by 12 same-relation tail exchanges if possible, and observed T02. Full 400 epochs. Hold T01 folds/degree fixed. Keep non-estimable contrasts. No labels in fit.",
+  "B33": "B2 high dose tails T01 and T02, one switch per target vs up to half total degree (ceil). Start from identical B2 high edges, augment without duplicates or repeated slots. Report achieved dose, flags and changes incl. unavailable. B2 full permuted eval, both references.",
+  "B34": "T01 conditional on known nuisance, new full permutations by block, two calibration and two independent evaluation permutations + original high edge switches paired to evaluation right. 4 pilot and 12 evaluation blocks, fixed compute budget. Same seed set. Report MCSE over blocks, precision target for planning 1 percentage point. No selection or tuning. Fresh independent simulation for known truth.",
+  "B35": "Old Dev recurring complete rows, 2 independently domain-separated keyed sets of 3 seeds on first 3 Dev snapshots, compare matched vs crossed covariance after two-way demeaning. Blind support checks, placebo, LOTO. Independently simulate null/alternatives on repeated QA design with cluster dependence, bounded RR and shared nuisance. No inferential certification.",
+  "simulation_seed": 1301226,
+  "simulation_blocks": 96,
+  "alpha_diagnostic": 0.05,
+  "simulation_rr_effects": [
+    0,
+    0.005,
+    0.01,
+    0.02,
+    0.04
+  ],
+  "webb_draws_dev": 399
+}

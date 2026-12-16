@@ -1,5 +1,7 @@
 # Kiến trúc nghiên cứu và codebase
 
+> [Phạm vi C từ 15/12/2026](SCOPE_C.md) chỉ gồm M1 và M2. Tài liệu này giữ lại thiết kế đầy đủ để tham chiếu. QA mô tả thuộc phương án B sau khi đóng C nếu còn thời gian.
+
 Tài liệu này mô tả **software architecture** của repository và cách các module phụ thuộc lẫn nhau. Scientific source of truth vẫn là `configs/protocol_v1.yaml` cùng authoritative source artifacts được khóa trong `data/manifests/sources.lock.json`.
 
 ## 1. Luồng nghiên cứu chính

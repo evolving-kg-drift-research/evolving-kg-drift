@@ -1,7 +1,7 @@
 # AGENTS.md — Operational Rules for AI Agents
 
 > Repository: `evolving-kg-drift`
-> Research Project: **Noise-Calibrated Representation Drift Quantification for Multi-Hop Reasoning on Evolving Knowledge Graphs**
+> Active report since 2026-12-15: **Scope C — Representation Drift and Retraining Noise in Evolving Knowledge Graphs**. Read [docs/SCOPE_C.md](docs/SCOPE_C.md) and AMEND-2026-008. Only M1 and M2 are active. B1 is a Dev measurement candidate. Defer option B (descriptive QA) until C is complete and time permits. The full pipeline below documents retained contracts, not a queue of current tasks. All safety and gate rules still apply.
 > Operational Scope: Universal operational and safety rules for AI coding and audit agents (Claude Code, Codex, Cursor, and equivalents).
 
 ---
@@ -213,11 +213,11 @@ Every audit finding must be reported with the following structured schema:
 ## 10. Current Status Awareness & Known Blockers
 
 Before beginning any task, every agent must inspect `docs/PROGRESS.md` and `docs/audit/` to recognize the current operational state:
-- **M1 Schema Drift:** Currently **BLOCKED** (9 of 17 tables deviate from `config/schema.yaml`).
-- **Production Stage & Gates:** Gate A, G1/G2, production stages, and M2 handoff are **BLOCKED**.
-- **C4–C9 Remediation:** Implemented and fixture-tested only; **not** certified for production.
+- **M1 Schema Authority (`config/schema.yaml` v2.0.0):** **RESOLVED** (`audit-schema` 23/23 PASS, on-disk Parquet schemas aligned with `TABLE_SCHEMAS` and verified by `scripts/certify_m1_production_gates.py`).
+- **Historical extraction:** See `docs/audit/S49-VERIFIED-HANDOFF-20261213/REPORT.md`. Preserve both blocked responses and manual provenance.
+- **Production evidence on 2026-12-15:** Stage 4.18 parity and G1 certificate record PASS for the run linked in `docs/PROGRESS.md`. G2 is pending. G3–G5, W7 and W8 are not cleared by the scope decision.
 - **Stage 4.3 Acquisition:** **LOCKED upstream work** (108 blocks complete; do not rerun).
-- **Rule:** Never treat stale audit reports as current when newer evidence is present. Never unilaterally remove blockers or declare gates passed without verified production evidence.
+- **Rule:** Never treat stale audit reports or dev dry-runs as production certification. Never unilaterally remove blockers or declare gates passed without verified production evidence.
 
 ---
 

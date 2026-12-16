@@ -1,21 +1,20 @@
 """Unified M2 -> M3 -> M4 Production & Dry-Run Pipeline (AMEND-2026-007).
 
-Dual-loader architecture:
-- mode="production" -> kge.adapter.load_snapshots_from_run(repo_root, run_id) (full G1/G2 cert).
-- mode="dev_dryrun" -> reads snapshots/Txx_edges.parquet from Stage 4.10-4.18 dry-run output
-  and stamps scientific_certification=False in manifest.
+Dual/Triple-loader architecture:
+- mode="production" -> kge.adapter.load_snapshots_from_run(repo_root, run_id).
+- mode="production_certified" -> reads M1 dir certified by scripts/certify_m1_production_gates.py
+  (verifies status==PASS_READY_FOR_W7_FREEZE, scientific_certified==True, certificate_sha256,
+  and all 10 .sha256 parquet sidecars; fails closed with PermissionError on dry-run certs).
+- mode="dev_dryrun" -> reads snapshots/Txx_edges.parquet and stamps scientific_certification=False.
 
-Core stages operate strictly on dict[str, SnapshotDataset] + optional fact_versions.parquet:
-- M2: Controlled TransE-L2 (seeds 13, 37, 101), 5-fold Cross-Fit Centered Procrustes
-  (require_all_folds_valid=True, relative Frobenius residual gap <= 0.65, hold_rel_frob <= 1.50),
-  6-pair same-snapshot empirical null with LTO, Primary (Centered) + Sensitivity (Affine, L2,
-  Q_n, kNN, matched_n3), symmetrized_pseudo_drift negative control, and positive rewire control.
-- M3: Bounded simple directed paths (pcra_score, exact-B fallback) for Arm C +
-  rule_based_evidence_auditor (RETAIN/REPLACE/DECAY/ABSTAIN) grounded in fact_version_id.
-- M4: Recurring 2-hop QA panel (filtered ranking via n1_panel), Arm A (T01 frozen, OOV=-inf),
-  Arm B (Tt retrained), Arm C (bounded paths), strict complete_support_only (closes M4-AUD-001),
-  TWFE + WCR-t Webb-6 for H1, H1_falsification (same_snapshot_pseudo_drift, closes M4-AUD-002),
-  H2 (Arm B - Arm A on Seen-at-T1), and H3a (Arm C - Arm B).
+Features:
+- Parallel trajectory TransE-L2 training via ProcessPoolExecutor (bit-identical to workers=1;
+  trains once to max(epoch_checkpoints) and snapshots weights at e.g. E=300, 400, 500).
+- H1 primary regressor: sed_plus_median (per configs/protocol_v1.yaml:56).
+- Complete Sensitivity matrix: sed_plus_max, signed_excess_median, sed_plus_knn, sed_plus_matched_n3,
+  sed_plus_qn (Rousseeuw & Croux Q_n), sed_plus_affine, sed_plus_l2, and H1_LOTO (Leave-One-Transition-Out).
+- Paired transition-clustered WCR-t inference for H2 (Seen-at-T1 + secondary Open-World) and H3a (Arm C - Arm B).
+- Stratified positive control by degree bucket ([0,2], [3,5], [6+]) and deg >= 3 (S3).
 """
 
 from __future__ import annotations
@@ -23,9 +22,13 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
+import platform
 import random
 import subprocess
+import time
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -42,6 +45,7 @@ from drift.crossfit import (
     entity_scores,
     entity_scores_knn,
     matched_sample_null_median,
+    rouss_qn_scale,
     stratified_folds,
     symmetrized_pseudo_drift,
 )
@@ -49,13 +53,21 @@ from evaluation.n1_panel import (
     cap_per_head,
     eligible_paths,
     path_answers,
+    path_relations,
     reciprocal_rank_path,
     support_entities,
 )
 from kge.adapter import load_snapshots_from_run
 from kge.contract import SnapshotDataset
 from kge.model import TransEConfig, TransEModel
-from paths.bounded_paths import extract_bounded_path_features, rerank_arm_c
+from kg_pipeline.hashing import sha256_file, sha256_json, utc_now_iso
+from paths.bounded_paths import (
+    BoundedPathFeature,
+    build_directed_adjacency,
+    extract_bounded_path_features_from_head,
+    extract_bounded_path_features_from_head_adj,
+    rerank_arm_c,
+)
 from statistics.two_way_fixed_effects import fit_two_way_fe, wild_cluster_bootstrap
 
 SEEDS_DEFAULT = (13, 37, 101)
@@ -84,14 +96,91 @@ def _git_commit() -> str:
         return "UNKNOWN"
 
 
+def _git_dirty_state() -> bool:
+    try:
+        out = subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()
+        return bool(out)
+    except Exception:
+        return True
+
+
+def _parse_iso_dt_safe(val: Any) -> datetime | None:
+    if not val:
+        return None
+    s = str(val).strip()
+    if not s:
+        return None
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _load_cutoffs_by_snapshot(base_dir: Path | None) -> dict[str, str]:
+    """Load snapshot cutoff timestamps from snapshot_boundaries.json or snapshot_manifest.yaml."""
+    if base_dir is None or not base_dir.is_dir():
+        return {}
+    cutoffs: dict[str, str] = {}
+    bpath = base_dir / "snapshot_boundaries.json"
+    if bpath.is_file():
+        try:
+            bdata = json.loads(bpath.read_text(encoding="utf-8"))
+            for idx, c in enumerate(bdata.get("cutoffs") or [], start=1):
+                if c:
+                    cutoffs[f"T{idx:02d}"] = str(c)
+        except Exception:
+            pass
+    snaps_dir = base_dir / "snapshots"
+    if snaps_dir.is_dir():
+        for mpath in sorted(snaps_dir.glob("T*/snapshot_manifest.yaml")):
+            try:
+                mdata = yaml.safe_load(mpath.read_text(encoding="utf-8")) or {}
+                sid = str(mdata.get("snapshot_id") or mpath.parent.name)
+                c = mdata.get("cutoff_utc") or mdata.get("cutoff")
+                if sid and c:
+                    cutoffs[sid] = str(c)
+            except Exception:
+                pass
+    return cutoffs
+
+
+def _load_snapshots_from_dir(base_dir: Path, *, verify_sha256_sidecars: bool = False) -> dict[str, SnapshotDataset]:
+    snaps_dir = base_dir / "snapshots"
+    if not snaps_dir.is_dir():
+        raise FileNotFoundError(f"Snapshots directory missing: {snaps_dir}")
+    datasets: dict[str, SnapshotDataset] = {}
+    for p in sorted(snaps_dir.glob("T*_edges.parquet")):
+        if verify_sha256_sidecars:
+            sidecar = p.with_name(f"{p.name}.sha256")
+            if not sidecar.is_file():
+                raise PermissionError(f"Missing required .sha256 sidecar for {p.name}")
+            expected = sidecar.read_text(encoding="utf-8").strip().split()[0]
+            actual = hashlib.sha256(p.read_bytes()).hexdigest()
+            if actual != expected:
+                raise PermissionError(f"SHA-256 sidecar mismatch for {p.name}: expected={expected} actual={actual}")
+        sid = p.name.split("_")[0]
+        rows = pq.read_table(p).to_pylist()
+        triples = sorted((str(r["subject_id"]), str(r["relation_id"]), str(r["object_id"])) for r in rows)
+        datasets[sid] = SnapshotDataset.create(sid, triples)
+    if not datasets:
+        raise ValueError(f"No T*_edges.parquet found in {snaps_dir}")
+    return datasets
+
+
 def load_snapshots_for_mode(
     *,
     mode: str,
     repo_root: Path,
     run_id: str | None = None,
     dryrun_dir: Path | None = None,
+    cert_path: Path | None = None,
 ) -> tuple[dict[str, SnapshotDataset], Path | None, bool]:
-    """Dual loader returning (snapshots_by_id, fact_versions_path, scientific_certified)."""
+    """Triple loader returning (snapshots_by_id, fact_versions_path, scientific_certified)."""
     if mode == "production":
         if not run_id:
             raise ValueError("mode='production' requires --run-id")
@@ -99,17 +188,33 @@ def load_snapshots_for_mode(
         fv_path = repo_root / "runs" / run_id / "tables" / "fact_versions.parquet"
         return datasets, (fv_path if fv_path.is_file() else None), True
 
+    if mode == "production_certified":
+        if dryrun_dir is None:
+            raise ValueError("mode='production_certified' requires --dryrun-dir (M1 production dir)")
+        cpath = cert_path or (dryrun_dir / "m1_gate_readiness_production.json")
+        if not cpath.is_file():
+            raise PermissionError(f"Missing B1b-GateCert production certificate: {cpath}")
+        cert = json.loads(cpath.read_text(encoding="utf-8"))
+        semantic = {k: v for k, v in cert.items() if k not in ("evaluated_at_utc", "certificate_sha256")}
+        if (
+            cert.get("status") != "PASS_READY_FOR_W7_FREEZE"
+            or cert.get("scientific_certified") is not True
+            or cert.get("mode") != "production"
+            or cert.get("blockers")
+            or cert.get("certificate_sha256") != sha256_json(semantic)
+        ):
+            raise PermissionError(
+                f"Fail-closed: certificate at {cpath} is not a valid PRODUCTION PASS certificate "
+                f"(status={cert.get('status')}, certified={cert.get('scientific_certified')})"
+            )
+        datasets = _load_snapshots_from_dir(dryrun_dir, verify_sha256_sidecars=True)
+        fv_path = dryrun_dir / "fact_versions.parquet"
+        return datasets, (fv_path if fv_path.is_file() else None), True
+
     if mode == "dev_dryrun":
-        if dryrun_dir is None or not (dryrun_dir / "snapshots").is_dir():
-            raise FileNotFoundError(f"Dry-run snapshots directory missing: {dryrun_dir}")
-        datasets = {}
-        for p in sorted((dryrun_dir / "snapshots").glob("T*_edges.parquet")):
-            sid = p.name.split("_")[0]
-            rows = pq.read_table(p).to_pylist()
-            triples = sorted((str(r["subject_id"]), str(r["relation_id"]), str(r["object_id"])) for r in rows)
-            datasets[sid] = SnapshotDataset.create(sid, triples)
-        if not datasets:
-            raise ValueError(f"No T*_edges.parquet found in {dryrun_dir / 'snapshots'}")
+        if dryrun_dir is None:
+            raise ValueError("mode='dev_dryrun' requires --dryrun-dir")
+        datasets = _load_snapshots_from_dir(dryrun_dir, verify_sha256_sidecars=False)
         fv_path = dryrun_dir / "fact_versions.parquet"
         return datasets, (fv_path if fv_path.is_file() else None), False
 
@@ -153,6 +258,94 @@ def train_transe_snapshot(
     return model, np.asarray(model.entity_embeddings, dtype=np.float64)[rows], ents
 
 
+def _train_trajectory_worker(task: tuple[Any, ...]) -> tuple[str, int, dict[int, tuple[np.ndarray, np.ndarray, dict[str, int], dict[str, int]]]]:
+    """Top-level picklable worker: trains once to max(checkpoints) and snapshots weights at each checkpoint."""
+    sid, seed, e2i, r2i, triples, dimension, lr, margin, checkpoints = task
+    max_ep = max(checkpoints)
+    ckpt_set = set(checkpoints)
+    idx = [(e2i[h], r2i[r], e2i[t]) for h, r, t in triples if h in e2i and r in r2i and t in e2i]
+    cfg = TransEConfig(
+        dimension=dimension,
+        norm=2,
+        margin=margin,
+        learning_rate=lr,
+        epochs=max_ep,
+        batch_size=1,
+        seed=seed,
+        normalize_entities=True,
+    )
+    model = TransEModel(e2i, r2i, cfg)
+    rng = random.Random(seed)
+    pos = set(idx)
+    snaps: dict[int, tuple[np.ndarray, np.ndarray, dict[str, int], dict[str, int]]] = {}
+    for ep in range(1, max_ep + 1):
+        model.train_epoch(idx, rng, positive_triples_set=pos)
+        if ep in ckpt_set:
+            snaps[ep] = (
+                np.asarray(model.entity_embeddings, dtype=np.float64).copy(),
+                np.asarray(model.relation_embeddings, dtype=np.float64).copy(),
+                dict(e2i),
+                dict(r2i),
+            )
+    return sid, seed, snaps
+
+
+def _make_model_shell(
+    ent_mat: np.ndarray,
+    rel_mat: np.ndarray,
+    e2i: dict[str, int],
+    r2i: dict[str, int],
+    *,
+    seed: int,
+    dimension: int,
+    lr: float,
+    margin: float,
+    epochs: int,
+) -> TransEModel:
+    cfg = TransEConfig(
+        dimension=dimension,
+        norm=2,
+        margin=margin,
+        learning_rate=lr,
+        epochs=epochs,
+        batch_size=1,
+        seed=seed,
+        normalize_entities=True,
+    )
+    m = TransEModel(e2i, r2i, cfg)
+    m.entity_embeddings = ent_mat.tolist()
+    m.relation_embeddings = rel_mat.tolist()
+    return m
+
+
+def _entity_scores_qn(
+    delta: np.ndarray,
+    null_value: np.ndarray,
+    buckets: np.ndarray,
+    support: int,
+    eps: float,
+    mad_threshold: float = 1e-12,
+) -> np.ndarray:
+    """LTO SED+ using Rousseeuw & Croux (1993) Q_n scale inside each bucket."""
+    n = len(delta)
+    avail = np.isfinite(delta) & np.isfinite(null_value)
+    sed_qn = np.full(n, np.nan, dtype=np.float64)
+    for i in range(n):
+        if not avail[i]:
+            continue
+        others = np.where((buckets == buckets[i]) & avail & (np.arange(n) != i))[0]
+        if len(others) < min(support, max(5, int(np.sum(avail)) - 1)):
+            others = np.where(avail & (np.arange(n) != i))[0]
+        if len(others) < 2:
+            continue
+        ref = null_value[others]
+        med = float(np.median(ref))
+        qn = rouss_qn_scale(ref)
+        if np.isfinite(qn) and qn >= mad_threshold:
+            sed_qn[i] = max(0.0, float(delta[i]) - med) / (qn + eps)
+    return sed_qn
+
+
 def run_m2_backbone_and_drift(
     datasets: dict[str, SnapshotDataset],
     *,
@@ -162,6 +355,8 @@ def run_m2_backbone_and_drift(
     lr: float = 0.01,
     margin: float = 2.0,
     epochs: int = 400,
+    epoch_checkpoints: tuple[int, ...] | None = None,
+    workers: int = 1,
     k_folds: int = 5,
     require_all_folds_valid: bool = True,
     max_orthogonality_error: float = 1e-6,
@@ -173,172 +368,310 @@ def run_m2_backbone_and_drift(
     mad_threshold: float = 1e-12,
     run_positive_control: bool = True,
 ) -> dict[str, Any]:
-    """Run M2: TransE-L2 training + 5-fold Cross-Fit + 6-pair null + Primary/Sensitivity + Controls."""
+    """Run M2 with parallel trajectory TransE-L2 training + full Primary/Sensitivity + stratified Controls."""
+    if tuple(seeds) != SEEDS_DEFAULT or tuple(pairs) != PAIRS_DEFAULT or k_folds != 5:
+        raise ValueError("M2 design requires 13,37,101, the three registered pairs and five folds")
     sids = sorted(datasets)
-    models: dict[tuple[str, int], TransEModel] = {}
-    embs: dict[tuple[str, int], np.ndarray] = {}
+    ckpts = tuple(sorted(set(epoch_checkpoints) | {epochs})) if epoch_checkpoints else (epochs,)
+
+    tasks = []
+    for sid in sids:
+        ds = datasets[sid]
+        e2i, r2i = ds.get_entity_mapping(), ds.get_relation_mapping()
+        triples = sorted((t.subject_id, t.relation_id, t.object_id) for t in ds.triples)
+        for s in seeds:
+            tasks.append((sid, s, e2i, r2i, triples, dimension, lr, margin, ckpts))
+
+    if workers > 1 and len(tasks) > 1:
+        with ProcessPoolExecutor(max_workers=min(workers, len(tasks))) as pool:
+            results = list(pool.map(_train_trajectory_worker, tasks))
+    else:
+        results = [_train_trajectory_worker(t) for t in tasks]
+
+    models_by_ep: dict[int, dict[tuple[str, int], TransEModel]] = {ep: {} for ep in ckpts}
+    embs_by_ep: dict[int, dict[tuple[str, int], np.ndarray]] = {ep: {} for ep in ckpts}
     ents_by_sid: dict[str, list[str]] = {}
 
-    for sid in sids:
-        for s in seeds:
-            m, emb, ents = train_transe_snapshot(
-                datasets[sid], seed=s, dimension=dimension, lr=lr, margin=margin, epochs=epochs
-            )
-            models[(sid, s)] = m
-            embs[(sid, s)] = emb
+    for sid, s, snap_dict in results:
+        for ep, (ent_mat, rel_mat, e2i, r2i) in snap_dict.items():
+            ents = sorted(e2i)
             ents_by_sid[sid] = ents
+            rows = [e2i[e] for e in ents]
+            embs_by_ep[ep][(sid, s)] = ent_mat[rows]
+            models_by_ep[ep][(sid, s)] = _make_model_shell(
+                ent_mat, rel_mat, e2i, r2i, seed=s, dimension=dimension, lr=lr, margin=margin, epochs=ep
+            )
 
-    drift_rows: list[dict[str, Any]] = []
-    transition_g3: list[dict[str, Any]] = []
-    pos_ctrl_summary: dict[str, Any] = {}
+    def _measure_epoch(
+        ep: int, do_pos_ctrl: bool
+    ) -> tuple[pd.DataFrame, list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+        embs = embs_by_ep[ep]
+        drift_rows: list[dict[str, Any]] = []
+        transition_g3: list[dict[str, Any]] = []
+        pos_ctrl_summary: dict[str, Any] = {}
+        pos_ctrl_by_tid: dict[str, Any] = {}
 
-    for i in range(len(sids) - 1):
-        a, b = sids[i], sids[i + 1]
-        tid = f"{a}->{b}"
-        pos_a = {e: idx for idx, e in enumerate(ents_by_sid[a])}
-        pos_b = {e: idx for idx, e in enumerate(ents_by_sid[b])}
-        ents = sorted(set(pos_a) & set(pos_b))
-        idx_a = [pos_a[e] for e in ents]
-        idx_b = [pos_b[e] for e in ents]
-        deg = Counter([t.subject_id for t in datasets[a].triples] + [t.object_id for t in datasets[a].triples])
-        deg_arr = np.array([deg[e] for e in ents], dtype=np.float64)
-        buckets = np.array([degree_bucket(deg[e]) for e in ents], dtype=int)
-        folds = stratified_folds(ents, buckets.tolist(), f"{tid}", k_folds)
+        for i in range(len(sids) - 1):
+            a, b = sids[i], sids[i + 1]
+            tid = f"{a}->{b}"
+            pos_a = {e: idx for idx, e in enumerate(ents_by_sid[a])}
+            pos_b = {e: idx for idx, e in enumerate(ents_by_sid[b])}
+            ents = sorted(set(pos_a) & set(pos_b))
+            idx_a = [pos_a[e] for e in ents]
+            idx_b = [pos_b[e] for e in ents]
+            deg = Counter([t.subject_id for t in datasets[a].triples] + [t.object_id for t in datasets[a].triples])
+            deg_arr = np.array([deg[e] for e in ents], dtype=np.float64)
+            buckets = np.array([degree_bucket(deg[e]) for e in ents], dtype=int)
+            folds = stratified_folds(ents, buckets.tolist(), f"{tid}", k_folds)
+            if require_all_folds_valid and (not ents or len(ents) - np.bincount(folds).max() <= dimension):
+                raise ValueError(f"{tid} epoch={ep}: undersized centered fit")
 
-        gate_kw = {
-            "max_orthogonality_error": max_orthogonality_error,
-            "min_rank_fraction": min_rank_fraction,
-            "max_gap": max_gap,
-            "max_relative_holdout_residual": max_relative_holdout_residual,
-            "require_all_folds_valid": require_all_folds_valid,
-        }
-
-        # Primary (centered cosine)
-        time_per_seed = []
-        time_diags = []
-        for s in seeds:
-            d_s, dg = crossfit_distances(embs[(a, s)][idx_a], embs[(b, s)][idx_b], folds, k_folds, **gate_kw)
-            time_per_seed.append(d_s)
-            time_diags.extend(dg)
-        delta_time = np.nanmedian(np.stack(time_per_seed), axis=0)
-
-        # Sensitivity: affine cosine & euclidean_l2
-        aff_seed = [
-            crossfit_distances(
-                embs[(a, s)][idx_a], embs[(b, s)][idx_b], folds, k_folds, cosine_estimand="affine", **gate_kw
-            )[0]
-            for s in seeds
-        ]
-        l2_seed = [
-            crossfit_distances(
-                embs[(a, s)][idx_a], embs[(b, s)][idx_b], folds, k_folds, distance_metric="euclidean_l2", **gate_kw
-            )[0]
-            for s in seeds
-        ]
-        delta_aff = np.nanmedian(np.stack(aff_seed), axis=0)
-        delta_l2 = np.nanmedian(np.stack(l2_seed), axis=0)
-
-        # 6-pair same-snapshot empirical null
-        at_a_pairs = [
-            crossfit_distances(embs[(a, s1)][idx_a], embs[(a, s2)][idx_a], folds, k_folds, **gate_kw)[0]
-            for s1, s2 in pairs
-        ]
-        at_b_pairs = [
-            crossfit_distances(embs[(b, s1)][idx_b], embs[(b, s2)][idx_b], folds, k_folds, **gate_kw)[0]
-            for s1, s2 in pairs
-        ]
-        all_6 = np.stack(at_a_pairs + at_b_pairs, axis=1)  # (n_entities, 6)
-        null_med = np.nanmedian(all_6, axis=1)
-        null_n3 = matched_sample_null_median(all_6, n_pairs=3)
-
-        scores = entity_scores(delta_time, null_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
-        scores_knn = entity_scores_knn(delta_time, null_med, deg_arr, k_neighbors=min(50, max(5, len(ents) - 1)), eps=mad_epsilon, mad_threshold=mad_threshold)
-        scores_n3 = entity_scores(delta_time, null_n3, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
-
-        # Symmetrized negative control (a <-> b)
-        at_a_med = np.nanmedian(np.stack(at_a_pairs), axis=0)
-        at_b_med = np.nanmedian(np.stack(at_b_pairs), axis=0)
-        sym_neg = symmetrized_pseudo_drift(at_a_med, at_b_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
-
-        valid_fold_counts = [sum(1 for d in time_diags[k * k_folds : (k + 1) * k_folds] if d.get("valid")) for k in range(len(seeds))]
-        hold_frobs = [float(d["hold_rel_frob"]) for d in time_diags if "hold_rel_frob" in d and np.isfinite(d["hold_rel_frob"])]
-        gaps = [float(d["gap"]) for d in time_diags if "gap" in d and np.isfinite(d["gap"])]
-        avail_mask = np.isfinite(scores["sed_plus"])
-        neg_sed = sym_neg["sed_plus_symmetrized"]
-        neg_avail = np.isfinite(neg_sed)
-
-        transition_g3.append({
-            "transition": tid,
-            "persistent_entities": len(ents),
-            "valid_folds_per_seed": valid_fold_counts,
-            "all_folds_valid": all(v == k_folds for v in valid_fold_counts),
-            "hold_rel_frob_median": float(np.median(hold_frobs)) if hold_frobs else None,
-            "rel_frob_gap_median": float(np.median(gaps)) if gaps else None,
-            "sed_available_entities": int(np.sum(avail_mask)),
-            "share_sed_ge_2": float(np.mean(scores["sed_plus"][avail_mask] >= 2.0)) if np.any(avail_mask) else None,
-            "sym_neg_ctrl_fpr_ge_2": float(np.mean(neg_sed[neg_avail] >= 2.0)) if np.any(neg_avail) else None,
-        })
-
-        for idx_e, eid in enumerate(ents):
-            drift_rows.append({
-                "transition": tid,
-                "entity_id": eid,
-                "degree_a": int(deg[eid]),
-                "bucket": int(buckets[idx_e]),
-                "delta_time": float(delta_time[idx_e]),
-                "delta_affine": float(delta_aff[idx_e]),
-                "delta_l2": float(delta_l2[idx_e]),
-                "null_median": float(null_med[idx_e]),
-                "signed_excess": float(scores["signed_excess"][idx_e]),
-                "sed_plus": float(scores["sed_plus"][idx_e]),
-                "sed_plus_knn": float(scores_knn["sed_plus"][idx_e]),
-                "sed_plus_matched_n3": float(scores_n3["sed_plus"][idx_e]),
-                "pseudo_drift_sym_excess": float(sym_neg["signed_excess_symmetrized"][idx_e]),
-                "pseudo_drift_sym_sed": float(sym_neg["sed_plus_symmetrized"][idx_e]),
-                "available": bool(avail_mask[idx_e]),
-            })
-
-        # Positive control on the last transition (10% persistent entities rewired at strength 1.0)
-        if run_positive_control and i == len(sids) - 2 and len(ents) >= 20:
-            ranked_ents = sorted(ents, key=lambda e: hashlib.sha256(f"pos-ctrl|{tid}|{e}".encode()).hexdigest())
-            n_inj = max(2, int(round(0.10 * len(ents))))
-            injected = set(ranked_ents[:n_inj])
-            b_triples = sorted((t.subject_id, t.relation_id, t.object_id) for t in datasets[b].triples)
-            rewired_triples = []
-            pool = sorted(ents_by_sid[b])
-            rng_rw = random.Random(101)
-            for h, r, t_ent in b_triples:
-                if h in injected:
-                    rewired_triples.append((h, r, rng_rw.choice(pool)))
-                elif t_ent in injected:
-                    rewired_triples.append((rng_rw.choice(pool), r, t_ent))
-                else:
-                    rewired_triples.append((h, r, t_ent))
-            rw_per_seed = []
-            for s in seeds:
-                _, rw_emb, _ = train_transe_snapshot(
-                    datasets[b], seed=s, dimension=dimension, lr=lr, margin=margin, epochs=epochs,
-                    triples_override=rewired_triples,
-                )
-                d_rw, _ = crossfit_distances(embs[(a, s)][idx_a], rw_emb[idx_b], folds, k_folds, **gate_kw)
-                rw_per_seed.append(d_rw)
-            delta_rw = np.nanmedian(np.stack(rw_per_seed), axis=0)
-            sc_rw = entity_scores(delta_rw, null_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
-            inj_mask = np.array([e in injected for e in ents]) & np.isfinite(sc_rw["sed_plus"])
-            non_mask = np.array([e not in injected for e in ents]) & np.isfinite(sc_rw["sed_plus"])
-            pos_ctrl_summary = {
-                "transition": tid,
-                "injected_count": int(np.sum(inj_mask)),
-                "sensitivity_sed_ge_2": float(np.mean(sc_rw["sed_plus"][inj_mask] >= 2.0)) if np.any(inj_mask) else None,
-                "non_injected_fpr_sed_ge_2": float(np.mean(sc_rw["sed_plus"][non_mask] >= 2.0)) if np.any(non_mask) else None,
+            gate_kw = {
+                "max_orthogonality_error": max_orthogonality_error,
+                "min_rank_fraction": min_rank_fraction,
+                "max_gap": max_gap,
+                "max_relative_holdout_residual": max_relative_holdout_residual,
+                "require_all_folds_valid": require_all_folds_valid,
             }
 
+            primary: dict[str, list[dict[str, Any]]] = {}
+
+            def checked_distance(
+                label: str, left: np.ndarray, right: np.ndarray, **options: str
+            ) -> np.ndarray:
+                prefix = f"{tid} epoch={ep} {label} {options}"
+                if not np.isfinite(left).all() or not np.isfinite(right).all():
+                    raise ValueError(f"{prefix}: nonfinite input")
+                d, dg = crossfit_distances(left, right, folds, k_folds, **gate_kw, **options)
+                if len(dg) != k_folds or {row.get("fold") for row in dg} != set(range(k_folds)):
+                    raise ValueError(f"{prefix}: missing or repeated fold")
+                failed = [(row["fold"], row.get("reason")) for row in dg if not row.get("valid")]
+                if d.shape != (len(ents),) or not np.isfinite(d).all() or failed:
+                    if require_all_folds_valid or d.shape != (len(ents),):
+                        raise ValueError(f"{prefix}: incomplete alignment {failed} or nonfinite distance")
+                    d = d.copy()
+                    d[~np.isfinite(d) | np.isin(folds, [k for k, _ in failed])] = np.nan
+                if not options and not label.startswith("control"):
+                    primary[label] = dg
+                return d
+
+            def distances(**options: str) -> np.ndarray:
+                time = [checked_distance(f"time/{s}", embs[a, s][idx_a], embs[b, s][idx_b], **options)
+                        for s in seeds]
+                within = [checked_distance(f"{sid}/{s1}/{s2}", embs[sid, s1][idx], embs[sid, s2][idx], **options)
+                          for sid, idx in ((a, idx_a), (b, idx_b)) for s1, s2 in pairs]
+                return np.column_stack(time + within)
+
+            # A missing seed must never silently shorten any entity's median.
+            primary_distances = distances()
+            delta_time = np.median(primary_distances[:, :3], axis=1)
+            all_6 = primary_distances[:, 3:]
+            null_med = np.median(all_6, axis=1)
+            null_n3 = matched_sample_null_median(all_6, n_pairs=3)
+            affine = distances(cosine_estimand="affine")
+            delta_aff = np.median(affine[:, :3], axis=1)
+            null_aff_med = np.median(affine[:, 3:], axis=1)
+            l2 = distances(distance_metric="euclidean_l2")
+            delta_l2 = np.median(l2[:, :3], axis=1)
+            null_l2_med = np.median(l2[:, 3:], axis=1)
+
+            scores = entity_scores(delta_time, null_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
+            scores_aff = entity_scores(delta_aff, null_aff_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
+            scores_l2 = entity_scores(delta_l2, null_l2_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
+            scores_knn = entity_scores_knn(
+                delta_time, null_med, deg_arr, k_neighbors=min(50, max(5, len(ents) - 1)), eps=mad_epsilon, mad_threshold=mad_threshold
+            )
+            scores_n3 = entity_scores(delta_time, null_n3, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
+            sed_qn = _entity_scores_qn(delta_time, null_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
+
+            at_a_med = np.median(all_6[:, :3], axis=1)
+            at_b_med = np.median(all_6[:, 3:], axis=1)
+            sym_neg = symmetrized_pseudo_drift(
+                at_a_med, at_b_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold
+            )
+
+            time_diags = [d for s in seeds for d in primary[f"time/{s}"]]
+            counts = {label: sum(bool(d.get("valid")) for d in diag) for label, diag in primary.items()}
+            valid_fold_counts = [counts[f"time/{s}"] for s in seeds]
+            hold_frobs = [float(d["hold_rel_frob"]) for d in time_diags if "hold_rel_frob" in d and np.isfinite(d["hold_rel_frob"])]
+            gaps = [float(d["gap"]) for d in time_diags if "gap" in d and np.isfinite(d["gap"])]
+            avail_mask = np.isfinite(scores["sed_plus"])
+            neg_sed = sym_neg["sed_plus_symmetrized"]
+            neg_avail = np.isfinite(neg_sed)
+
+            transition_g3.append({
+                "transition": tid,
+                "persistent_entities": len(ents),
+                "valid_folds_per_seed": valid_fold_counts,
+                "valid_folds_by_comparison": counts,
+                "all_folds_valid": len(counts) == 9 and all(v == k_folds for v in counts.values())
+                and bool(np.isfinite(primary_distances).all()),
+                "hold_rel_frob_median": float(np.median(hold_frobs)) if hold_frobs else None,
+                "rel_frob_gap_median": float(np.median(gaps)) if gaps else None,
+                "sed_available_entities": int(np.sum(avail_mask)),
+                "share_sed_ge_2": float(np.mean(scores["sed_plus"][avail_mask] >= 2.0)) if np.any(avail_mask) else None,
+                "sym_neg_ctrl_fpr_ge_2": float(np.mean(neg_sed[neg_avail] >= 2.0)) if np.any(neg_avail) else None,
+            })
+
+            for idx_e, eid in enumerate(ents):
+                drift_rows.append({
+                    "transition": tid,
+                    "entity_id": eid,
+                    "degree_a": int(deg[eid]),
+                    "bucket": int(buckets[idx_e]),
+                    "delta_time": float(delta_time[idx_e]),
+                    "delta_affine": float(delta_aff[idx_e]),
+                    "delta_l2": float(delta_l2[idx_e]),
+                    "null_median": float(null_med[idx_e]),
+                    "signed_excess": float(scores["signed_excess"][idx_e]),
+                    "sed_plus": float(scores["sed_plus"][idx_e]),
+                    "sed_plus_affine": float(scores_aff["sed_plus"][idx_e]),
+                    "sed_plus_l2": float(scores_l2["sed_plus"][idx_e]),
+                    "sed_plus_knn": float(scores_knn["sed_plus"][idx_e]),
+                    "sed_plus_matched_n3": float(scores_n3["sed_plus"][idx_e]),
+                    "sed_plus_qn": float(sed_qn[idx_e]),
+                    "pseudo_drift_sym_excess": float(sym_neg["signed_excess_symmetrized"][idx_e]),
+                    "pseudo_drift_sym_sed": float(sym_neg["sed_plus_symmetrized"][idx_e]),
+                    "available": bool(avail_mask[idx_e]),
+                })
+
+            pos_target_indices = {len(sids) - 2}
+            if len(sids) >= 6:
+                pos_target_indices.add((len(sids) - 1) // 2)
+            if do_pos_ctrl and i in pos_target_indices and len(ents) >= 20:
+                ranked_ents = sorted(ents, key=lambda e: hashlib.sha256(f"pos-ctrl|{tid}|{e}".encode()).hexdigest())
+                n_inj = max(2, int(round(0.10 * len(ents))))
+                injected = set(ranked_ents[:n_inj])
+                b_triples = sorted((t.subject_id, t.relation_id, t.object_id) for t in datasets[b].triples)
+                rewired_triples: list[tuple[str, str, str]] = []
+                rewired_set: set[tuple[str, str, str]] = set()
+                touched_non_injected: set[str] = set()
+                pool = sorted(ents_by_sid[b])
+                rng_rw = random.Random(101)
+                for h, r, t_ent in b_triples:
+                    if h in injected:
+                        if t_ent not in injected:
+                            touched_non_injected.add(t_ent)
+                        chosen = t_ent
+                        for _ in range(16):
+                            cand = rng_rw.choice(pool)
+                            if cand != h and (h, r, cand) not in rewired_set:
+                                chosen = cand
+                                break
+                        if chosen not in injected:
+                            touched_non_injected.add(chosen)
+                        nt = (h, r, chosen)
+                    elif t_ent in injected:
+                        if h not in injected:
+                            touched_non_injected.add(h)
+                        chosen = h
+                        for _ in range(16):
+                            cand = rng_rw.choice(pool)
+                            if cand != t_ent and (cand, r, t_ent) not in rewired_set:
+                                chosen = cand
+                                break
+                        if chosen not in injected:
+                            touched_non_injected.add(chosen)
+                        nt = (chosen, r, t_ent)
+                    else:
+                        nt = (h, r, t_ent)
+                    if nt not in rewired_set:
+                        rewired_set.add(nt)
+                        rewired_triples.append(nt)
+                rw_per_seed = []
+                for s in seeds:
+                    _, rw_emb, _ = train_transe_snapshot(
+                        datasets[b], seed=s, dimension=dimension, lr=lr, margin=margin, epochs=ep,
+                        triples_override=rewired_triples,
+                    )
+                    d_rw = checked_distance(f"control/{s}", embs[(a, s)][idx_a], rw_emb[idx_b])
+                    rw_per_seed.append(d_rw)
+                delta_rw = np.median(np.stack(rw_per_seed), axis=0)
+                sc_rw = entity_scores(delta_rw, null_med, buckets, support_minimum, mad_epsilon, mad_threshold=mad_threshold)
+                sed_rw = sc_rw["sed_plus"]
+                inj_arr = np.array([e in injected for e in ents])
+                touched_arr = np.array([e in touched_non_injected for e in ents])
+                fin_arr = np.isfinite(sed_rw)
+
+                def _strat_stats(mask: np.ndarray) -> dict[str, Any]:
+                    im = mask & inj_arr & fin_arr
+                    nm_clean = mask & (~inj_arr) & (~touched_arr) & fin_arr
+                    nm_all = mask & (~inj_arr) & fin_arr
+                    return {
+                        "injected_count": int(np.sum(im)),
+                        "untouched_non_injected_count": int(np.sum(nm_clean)),
+                        "sensitivity_sed_ge_2": float(np.mean(sed_rw[im] >= 2.0)) if np.any(im) else None,
+                        "non_injected_fpr_sed_ge_2": float(np.mean(sed_rw[nm_clean] >= 2.0)) if np.any(nm_clean) else None,
+                        "non_injected_all_fpr_sed_ge_2": float(np.mean(sed_rw[nm_all] >= 2.0)) if np.any(nm_all) else None,
+                    }
+
+                pc_entry = {
+                    "transition": tid,
+                    "pooled": _strat_stats(np.ones(len(ents), dtype=bool)),
+                    "deg_ge_3_S3": _strat_stats(deg_arr >= 3),
+                    "by_bucket": {
+                        f"bucket_{b_id}": _strat_stats(buckets == b_id) for b_id in (0, 1, 2)
+                    },
+                }
+                pos_ctrl_by_tid[tid] = pc_entry
+                if i == len(sids) - 2:
+                    pos_ctrl_summary = pc_entry
+
+        return pd.DataFrame(drift_rows), transition_g3, pos_ctrl_summary, pos_ctrl_by_tid
+
+    main_df, main_g3, main_pos, main_pos_by_tid = _measure_epoch(epochs, run_positive_control)
+    by_epoch_dfs: dict[int, pd.DataFrame] = {epochs: main_df}
+    for ep in ckpts:
+        if ep != epochs:
+            df_ep, _, _, _ = _measure_epoch(ep, False)
+            by_epoch_dfs[ep] = df_ep
+
     return {
-        "models": models,
-        "drift_df": pd.DataFrame(drift_rows),
-        "transition_g3": transition_g3,
-        "positive_control": pos_ctrl_summary,
+        "models": models_by_ep[epochs],
+        "models_by_epoch": models_by_ep,
+        "drift_df": main_df,
+        "drift_by_epoch": by_epoch_dfs,
+        "transition_g3": main_g3,
+        "positive_control": main_pos,
+        "positive_control_by_transition": main_pos_by_tid,
     }
+
+
+def _score_model_on_candidates(
+    model: TransEModel,
+    head: str,
+    rels: tuple[str, ...],
+    gold_tail: str,
+    candidates: list[str],
+    other_true_tails: set[str],
+) -> float:
+    """Exact mid-rank reciprocal rank on an explicit candidate universe with OOV/OOU=0.0 and OOV cands=-inf."""
+    if gold_tail not in candidates:
+        return 0.0
+    e2i = model.entity_to_id
+    r2i = model.relation_to_id
+    if head not in e2i or gold_tail not in e2i or any(r not in r2i for r in rels):
+        return 0.0
+    ent_mat = np.asarray(model.entity_embeddings, dtype=np.float64)
+    rel_mat = np.asarray(model.relation_embeddings, dtype=np.float64)
+    q_vec = ent_mat[e2i[head]].copy()
+    for r in rels:
+        q_vec = q_vec + rel_mat[r2i[r]]
+    cand_idx = np.array([e2i.get(c, -1) for c in candidates], dtype=np.int64)
+    scores = np.full(len(candidates), float("-inf"), dtype=np.float64)
+    valid_m = cand_idx >= 0
+    if np.any(valid_m):
+        scores[valid_m] = -np.linalg.norm(ent_mat[cand_idx[valid_m]] - q_vec, axis=1)
+    gold_idx = candidates.index(gold_tail)
+    gold_score = float(scores[gold_idx])
+    if not np.isfinite(gold_score):
+        return 0.0
+    other_set = set(other_true_tails) - {gold_tail}
+    keep = np.array([c not in other_set for c in candidates], dtype=bool)
+    better = int(np.count_nonzero(keep & (scores > gold_score)))
+    tied_others = int(np.count_nonzero(keep & (scores == gold_score))) - 1
+    rank = 1.0 + better + 0.5 * max(0, tied_others)
+    return 1.0 / rank
 
 
 def _score_arm_a_oov_aware(
@@ -349,27 +682,7 @@ def _score_arm_a_oov_aware(
     candidates: list[str],
     other_true_tails: set[str],
 ) -> float:
-    """Arm A (frozen T01): OOV gold -> RR=0.0; OOV candidates -> -inf."""
-    e2i = model_t1.entity_to_id
-    r2i = model_t1.relation_to_id
-    if head not in e2i or gold_tail not in e2i or any(r not in r2i for r in rels):
-        return 0.0
-    ent_mat = np.asarray(model_t1.entity_embeddings, dtype=np.float64)
-    rel_mat = np.asarray(model_t1.relation_embeddings, dtype=np.float64)
-    q_vec = ent_mat[e2i[head]].copy()
-    for r in rels:
-        q_vec = q_vec + rel_mat[r2i[r]]
-    gold_score = -float(np.linalg.norm(q_vec - ent_mat[e2i[gold_tail]]))
-    better = 0
-    for cand in candidates:
-        if cand == gold_tail or cand in other_true_tails:
-            continue
-        if cand not in e2i:
-            continue  # OOV candidate gets -inf, never beats gold
-        sc = -float(np.linalg.norm(q_vec - ent_mat[e2i[cand]]))
-        if sc > gold_score:
-            better += 1
-    return 1.0 / (1 + better)
+    return _score_model_on_candidates(model_t1, head, rels, gold_tail, candidates, other_true_tails)
 
 
 def _score_arm_c_for_query(
@@ -381,35 +694,40 @@ def _score_arm_c_for_query(
     candidates: list[str],
     other_true_tails: set[str],
     path_cache: dict[tuple[str, str], Any] | None = None,
-) -> tuple[float, bool]:
-    """Arm C: bounded simple path PCRA reranking with mandatory exact-B fallback."""
+    *,
+    adjacency_bundle: tuple[dict[str, list[tuple[str, str]]], set[tuple[str, str]]] | None = None,
+    head_path_cache: dict[str, dict[str, BoundedPathFeature]] | None = None,
+    return_scores: bool = False,
+) -> tuple[float, bool] | tuple[float, bool, np.ndarray]:
+    """Leakage-free Arm C scoring via single-source bounded BFS from head (never inspects gold_tail)."""
+    del path_cache  # Legacy pair-cache superseded by leakage-free single-source head_path_cache
     e2i = model_t.entity_to_id
     r2i = model_t.relation_to_id
     if head not in e2i or gold_tail not in e2i or any(r not in r2i for r in rels):
-        return 0.0, True
+        empty_scores = np.full(len(candidates), float("-inf"), dtype=np.float64)
+        return (0.0, True, empty_scores) if return_scores else (0.0, True)
     ent_mat = np.asarray(model_t.entity_embeddings, dtype=np.float64)
     rel_mat = np.asarray(model_t.relation_embeddings, dtype=np.float64)
     q_vec = ent_mat[e2i[head]].copy()
     for r in rels:
         q_vec = q_vec + rel_mat[r2i[r]]
-    # Vectorized Arm B scoring
     cand_idx = np.array([e2i.get(c, -1) for c in candidates], dtype=np.int64)
     arm_b_arr = np.full(len(candidates), float("-inf"), dtype=np.float64)
     valid_m = cand_idx >= 0
     if np.any(valid_m):
         arm_b_arr[valid_m] = -np.linalg.norm(ent_mat[cand_idx[valid_m]] - q_vec, axis=1)
-    top_idx = np.argsort(-arm_b_arr)[:3]
-    probe_cands = {candidates[int(i)] for i in top_idx} | {gold_tail}
-    path_feats = {}
-    for c in probe_cands:
-        key = (head, c)
-        if path_cache is not None and key in path_cache:
-            path_feats[c] = path_cache[key]
+
+    if head_path_cache is not None and head in head_path_cache:
+        path_feats = head_path_cache[head]
+    else:
+        if adjacency_bundle is not None:
+            adj, direct_links = adjacency_bundle
+            path_feats = extract_bounded_path_features_from_head_adj(adj, direct_links, head, max_hops=3)
         else:
-            feat = extract_bounded_path_features(triples_t, head, c, max_hops=3)
-            if path_cache is not None:
-                path_cache[key] = feat
-            path_feats[c] = feat
+            path_feats = extract_bounded_path_features_from_head(triples_t, head, max_hops=3)
+        if head_path_cache is not None:
+            head_path_cache[head] = path_feats
+
     res = rerank_arm_c(
         arm_b_arr,
         candidates,
@@ -418,7 +736,63 @@ def _score_arm_c_for_query(
         feature_name="pcra_score",
         others=other_true_tails,
     )
+    if return_scores:
+        return float(res["reciprocal_rank"]), bool(res.get("fallback_used", False)), np.asarray(res["scores"], dtype=np.float64)
     return float(res["reciprocal_rank"]), bool(res.get("fallback_used", False))
+
+
+def _paired_cluster_bootstrap(
+    deltas: np.ndarray,
+    clusters: np.ndarray,
+    draws: int = 999,
+    seed: int = 101,
+) -> dict[str, Any]:
+    """Exact Restricted Webb-6 Wild Cluster Bootstrap-t (WCR-t) for H0: mean(delta) == 0."""
+    n = len(deltas)
+    if n < 2:
+        return {"mean_delta": float(np.mean(deltas)) if n else None, "se_cluster": None, "p_wcb": None}
+    mean_d = float(np.mean(deltas))
+    uniq = np.unique(clusters)
+    g = len(uniq)
+    if g < 2:
+        return {"mean_delta": mean_d, "se_cluster": None, "p_wcb": None}
+    c_sums_raw = np.array([float(np.sum(deltas[clusters == c])) for c in uniq], dtype=np.float64)
+    c_counts = np.array([int(np.sum(clusters == c)) for c in uniq], dtype=np.float64)
+    c_sums_obs = c_sums_raw - c_counts * mean_d
+    se = math.sqrt(max(0.0, (g / (g - 1)) * float(np.sum(c_sums_obs**2))) / (n * n))
+    if not math.isfinite(se) or se <= 1e-12:
+        return {
+            "mean_delta": mean_d,
+            "se_cluster": 0.0 if math.isfinite(se) else None,
+            "t_stat": None,
+            "p_wcb": None,
+            "status": "DEGENERATE_SE",
+        }
+    t_obs = abs(mean_d / se)
+    webb = np.array([-math.sqrt(1.5), -1.0, -math.sqrt(0.5), math.sqrt(0.5), 1.0, math.sqrt(1.5)])
+    rng = np.random.default_rng(seed)
+    exceed = 0
+    valid_draws = 0
+    for _ in range(draws):
+        w = rng.choice(webb, size=g)
+        # Restricted wild bootstrap under H0: mu = 0 multiplies raw cluster sums directly
+        b_sums = w * c_sums_raw
+        b_mean = float(np.sum(b_sums) / n)
+        b_se = math.sqrt(max(0.0, (g / (g - 1)) * float(np.sum((b_sums - c_counts * b_mean) ** 2))) / (n * n))
+        if math.isfinite(b_se) and b_se > 1e-12:
+            valid_draws += 1
+            if abs(b_mean / b_se) >= t_obs:
+                exceed += 1
+    if valid_draws == 0:
+        return {
+            "mean_delta": mean_d,
+            "se_cluster": se,
+            "t_stat": mean_d / se,
+            "p_wcb": None,
+            "status": "DEGENERATE_BOOTSTRAP_DRAWS",
+        }
+    p_val = (exceed + 1) / (valid_draws + 1)
+    return {"mean_delta": mean_d, "se_cluster": se, "t_stat": mean_d / se, "p_wcb": p_val, "valid_draws": valid_draws}
 
 
 def run_m3_auditor(
@@ -426,37 +800,87 @@ def run_m3_auditor(
     fact_versions_path: Path | None,
     *,
     sed_threshold: float = 2.0,
+    cutoffs_by_snapshot: dict[str, str] | None = None,
+    max_records: int | None = None,
 ) -> dict[str, Any]:
-    """Run M3 rule_based_evidence_auditor on entities with SED+ >= sed_threshold."""
-    fv_by_entity: dict[str, list[str]] = defaultdict(list)
+    """Evidence-constrained M3 semantic auditor with INV-01 cutoff enforcement and RETAIN/REPLACE/DECAY/ABSTAIN routing."""
+    fv_by_entity: dict[str, list[dict[str, Any]]] = defaultdict(list)
     if fact_versions_path is not None and fact_versions_path.is_file():
         for row in pq.read_table(fact_versions_path).to_pylist():
             fvid = str(row.get("fact_version_id") or "")
             if not fvid:
                 continue
-            fv_by_entity[str(row.get("subject_id") or "")].append(fvid)
-            fv_by_entity[str(row.get("object_id") or "")].append(fvid)
+            entry = {
+                "fact_version_id": fvid,
+                "obs_dt": _parse_iso_dt_safe(row.get("evidence_observed_at")),
+                "revision_type": str(row.get("revision_type") or "").upper(),
+                "supersedes_version_id": str(row.get("supersedes_version_id") or "").strip(),
+                "assertion_status": str(row.get("assertion_status") or "").upper(),
+                "valid_to_dt": _parse_iso_dt_safe(row.get("valid_to")),
+            }
+            subj = str(row.get("subject_id") or "")
+            obj = str(row.get("object_id") or "")
+            if subj:
+                fv_by_entity[subj].append(entry)
+            if obj and obj != subj:
+                fv_by_entity[obj].append(entry)
 
-    high_drift = drift_df[(drift_df["available"]) & (drift_df["sed_plus"] >= sed_threshold)]
+    high_drift = drift_df[(drift_df["available"]) & (drift_df["sed_plus"] >= sed_threshold)].copy()
+    if not high_drift.empty:
+        high_drift = high_drift.sort_values(
+            by=["sed_plus", "transition", "entity_id"], ascending=[False, True, True]
+        )
+    if max_records is not None:
+        high_drift = high_drift.head(max_records)
+
     label_counts: Counter[str] = Counter()
     records_validated = 0
-    for idx, row in high_drift.head(200).iterrows():
+    for idx, row in high_drift.iterrows():
         eid = str(row["entity_id"])
         tid = str(row["transition"])
-        ev_ids = fv_by_entity.get(eid, [])[:5]
+        snap_b = tid.split("->")[-1] if "->" in tid else tid
+        cutoff_b_dt = _parse_iso_dt_safe(cutoffs_by_snapshot.get(snap_b)) if cutoffs_by_snapshot else None
+
+        replace_ids: list[str] = []
+        decay_ids: list[str] = []
+        retain_ids: list[str] = []
+
+        for entry in fv_by_entity.get(eid, []):
+            if cutoff_b_dt is not None:
+                obs_dt = entry["obs_dt"]
+                if obs_dt is None or obs_dt > cutoff_b_dt:
+                    continue  # Strict INV-01: never leak post-cutoff evidence
+            fvid = entry["fact_version_id"]
+            rev = entry["revision_type"]
+            status = entry["assertion_status"]
+            vto = entry["valid_to_dt"]
+            is_expired = vto is not None and cutoff_b_dt is not None and vto <= cutoff_b_dt
+
+            if rev == "RETRACT" or status == "NEGATED" or is_expired:
+                decay_ids.append(fvid)
+            elif rev in ("SUPERSEDE", "REPLACE") or bool(entry["supersedes_version_id"]):
+                replace_ids.append(fvid)
+            elif status in ("", "ASSERTED"):
+                retain_ids.append(fvid)
+
+        allowed_ids = sorted(set(replace_ids + decay_ids + retain_ids))
         item = {
             "audit_id": f"aud_{tid}_{eid}_{idx}",
             "target_id": eid,
             "transition_id": tid,
-            "supporting_evidence_ids": ev_ids,
+            "replacement_evidence_ids": sorted(set(replace_ids)),
+            "decay_evidence_ids": sorted(set(decay_ids)),
+            "supporting_evidence_ids": sorted(set(retain_ids)),
         }
-        rec = rule_based_evidence_auditor(item, allowed_evidence_ids=ev_ids)
-        validate_audit_record(rec, allowed_evidence_ids=ev_ids)
+        rec = rule_based_evidence_auditor(item, allowed_evidence_ids=allowed_ids)
+        validate_audit_record(rec, allowed_evidence_ids=allowed_ids)
         label_counts[rec.label] += 1
         records_validated += 1
+
     return {
-        "high_drift_entity_transitions": int(len(high_drift)),
+        "high_drift_entity_transitions": int(len(drift_df[(drift_df["available"]) & (drift_df["sed_plus"] >= sed_threshold)])),
         "audited_and_validated": records_validated,
+        "inv01_cutoff_enforced": bool(cutoffs_by_snapshot),
         "label_distribution": dict(label_counts),
     }
 
@@ -468,13 +892,16 @@ def run_m4_eval_and_stats(
     *,
     seeds: tuple[int, ...] = SEEDS_DEFAULT,
     max_queries_per_head: int = 5,
+    hops: tuple[int, ...] = (2, 3),
+    panel_salt: str = "prod-m4-v1",
     wcb_draws: int = 9999,
     wcb_seed: int = 101,
 ) -> dict[str, Any]:
-    """Run M4: Recurring 2-hop QA panel (Arm A/B/C), complete_support_only, TWFE+WCB (H1, H2, H3a, Falsification)."""
+    """Run M4 with H1 primary=sed_plus_median, full Sensitivity + MDE80 + LOTO, paired WCR-t H2 & H3a."""
     sids = sorted(datasets)
     t1_sid = sids[0]
     seen_at_t1 = sorted(datasets[t1_sid].entities)
+    seen_at_t1_set = set(seen_at_t1)
 
     drift_map: dict[tuple[str, str], dict[str, Any]] = {}
     for _, row in drift_df.iterrows():
@@ -488,22 +915,41 @@ def run_m4_eval_and_stats(
     for i in range(len(sids) - 1):
         a, b = sids[i], sids[i + 1]
         tid = f"{a}->{b}"
+        triples_a = sorted((t.subject_id, t.relation_id, t.object_id) for t in datasets[a].triples)
         triples_b = sorted((t.subject_id, t.relation_id, t.object_id) for t in datasets[b].triples)
+        ents_a = sorted(datasets[a].entities)
         ents_b = sorted(datasets[b].entities)
-        all_paths = eligible_paths(triples_b, ents_b, hops=(2,))[2]
-        capped = cap_per_head(all_paths, max_queries_per_head, salt=f"m4-{tid}")
-        path_cache: dict[tuple[str, str], Any] = {}
+        ents_b_set = set(ents_b)
+        cand_seen_t1 = sorted(ents_b_set & seen_at_t1_set)
+        cand_seen_t1_set = set(cand_seen_t1)
+
+        deg_a: Counter[str] = Counter()
+        for h_t, _, t_t in triples_a:
+            deg_a[h_t] += 1
+            deg_a[t_t] += 1
+        deg_b: Counter[str] = Counter()
+        for h_t, _, t_t in triples_b:
+            deg_b[h_t] += 1
+            deg_b[t_t] += 1
+
+        by_hop = eligible_paths(triples_a, ents_a, hops=hops)
+        capped: list[tuple[str, ...]] = []
+        for hop in hops:
+            capped.extend(cap_per_head(by_hop.get(hop, []), max_queries_per_head, salt=panel_salt))
+
+        adj_b = build_directed_adjacency(triples_b)
+        head_path_cache: dict[str, dict[str, BoundedPathFeature]] = {}
 
         for path in capped:
             h = path[0]
-            rels = (path[1], path[3])
+            rels = path_relations(path)
             gold = path[-1]
-            qid = f"{h}|{rels[0]}|{rels[1]}|{gold}"
+            if h not in ents_b_set or gold not in ents_b_set:
+                continue
+            qid = "|".join(path)
             supp = support_entities(path)
-            # Enforce complete_support_only (closes M4-AUD-001)
-            seds = []
-            excesses = []
-            pseudos = []
+            seds, excesses, pseudos = [], [], []
+            knns, n3s, qns, affs, l2s = [], [], [], [], []
             complete = True
             for se in supp:
                 dinfo = drift_map.get((tid, se))
@@ -513,12 +959,20 @@ def run_m4_eval_and_stats(
                 seds.append(float(dinfo["sed_plus"]))
                 excesses.append(float(dinfo["signed_excess"]))
                 pseudos.append(float(dinfo["pseudo_drift_sym_sed"]))
+                knns.append(float(dinfo.get("sed_plus_knn", np.nan)))
+                n3s.append(float(dinfo.get("sed_plus_matched_n3", np.nan)))
+                qns.append(float(dinfo.get("sed_plus_qn", np.nan)))
+                affs.append(float(dinfo.get("sed_plus_affine", np.nan)))
+                l2s.append(float(dinfo.get("sed_plus_l2", np.nan)))
             if not complete or not seds:
                 excluded_missing_support += 1
                 continue
 
             others = path_answers(triples_b, h, rels) - {gold}
-            rr_b_seeds = [
+            others_seen = others & cand_seen_t1_set
+
+            # Open-World (ents_b): Arm B and Arm A on identical ents_b universe
+            rr_b_open_seeds = [
                 reciprocal_rank_path(
                     np.asarray(models[(b, s)].entity_embeddings, dtype=np.float64),
                     np.asarray(models[(b, s)].relation_embeddings, dtype=np.float64),
@@ -531,39 +985,81 @@ def run_m4_eval_and_stats(
                 )
                 for s in seeds
             ]
-            rr_a_seeds = [
-                _score_arm_a_oov_aware(models[(t1_sid, s)], h, rels, gold, seen_at_t1, others)
+            rr_a_open_seeds = [
+                _score_arm_a_oov_aware(models[(t1_sid, s)], h, rels, gold, ents_b, others)
                 for s in seeds
             ]
+
+            # Primary H2 Seen-at-T1: BOTH Arm A and Arm B ranked on identical cand_seen_t1 = E(T_b) ∩ E(T_1)
+            rr_a_seen_seeds = [
+                _score_model_on_candidates(models[(t1_sid, s)], h, rels, gold, cand_seen_t1, others_seen)
+                for s in seeds
+            ]
+            rr_b_seen_seeds = [
+                _score_model_on_candidates(models[(b, s)], h, rels, gold, cand_seen_t1, others_seen)
+                for s in seeds
+            ]
+
+            # Leakage-free Arm C on ents_b
             rr_c_seeds = []
             for s in seeds:
                 rr_c, fb = _score_arm_c_for_query(
-                    models[(b, s)], triples_b, h, rels, gold, ents_b, others, path_cache=path_cache
+                    models[(b, s)],
+                    triples_b,
+                    h,
+                    rels,
+                    gold,
+                    ents_b,
+                    others,
+                    adjacency_bundle=adj_b,
+                    head_path_cache=head_path_cache,
                 )
                 rr_c_seeds.append(rr_c)
                 arm_c_total_evals += 1
                 if fb:
                     arm_c_fallback_count += 1
 
+            def _safe_med(vals: list[float]) -> float:
+                arr = np.asarray(vals, dtype=np.float64)
+                return float(np.nanmedian(arr)) if np.any(np.isfinite(arr)) else float("nan")
+
             panel_rows.append({
                 "query_id": qid,
                 "transition": tid,
-                "sed_plus_max": float(max(seds)),
+                "hop": int(len(rels)),
                 "sed_plus_median": float(np.median(seds)),
+                "sed_plus_mean": float(np.mean(seds)),
+                "sed_plus_max": float(max(seds)),
                 "signed_excess_median": float(np.median(excesses)),
                 "pseudo_drift_sym_sed": float(np.median(pseudos)),
-                "rr_arm_a": float(np.median(rr_a_seeds)),
-                "rr_arm_b": float(np.median(rr_b_seeds)),
+                "sed_plus_knn_median": _safe_med(knns),
+                "sed_plus_matched_n3_median": _safe_med(n3s),
+                "sed_plus_qn_median": _safe_med(qns),
+                "sed_plus_affine_median": _safe_med(affs),
+                "sed_plus_l2_median": _safe_med(l2s),
+                "control_log_degree": float(np.mean([math.log1p(deg_b[e]) for e in supp])),
+                "min_support_deg_a": int(min(deg_a[e] for e in supp)),
+                "rr_arm_a": float(np.median(rr_a_seen_seeds)),
+                "rr_arm_a_seen_t1": float(np.median(rr_a_seen_seeds)),
+                "rr_arm_b_seen_t1": float(np.median(rr_b_seen_seeds)),
+                "rr_arm_a_open": float(np.median(rr_a_open_seeds)),
+                "rr_arm_b": float(np.median(rr_b_open_seeds)),
                 "rr_arm_c": float(np.median(rr_c_seeds)),
-                "gold_in_seen_t1": gold in seen_at_t1 and h in seen_at_t1,
+                "gold_in_seen_t1": gold in cand_seen_t1_set and h in cand_seen_t1_set,
             })
 
     panel_df = pd.DataFrame(panel_rows)
 
-    def _run_twfe(df: pd.DataFrame, xcol: str, ycol: str = "rr_arm_b") -> dict[str, Any]:
-        if df.empty:
+    def _run_twfe(
+        df: pd.DataFrame,
+        xcol: str,
+        ycol: str = "rr_arm_b",
+        control_cols: tuple[str, ...] = (),
+    ) -> dict[str, Any]:
+        req_cols = [xcol, ycol, *control_cols]
+        if df.empty or any(c not in df.columns for c in req_cols):
             return {"status": "EMPTY_PANEL", "n_obs": 0}
-        sub = df.dropna(subset=[xcol, ycol])
+        sub = df.dropna(subset=req_cols)
         q_counts = sub.groupby("query_id").size()
         sub = sub[sub["query_id"].map(q_counts) >= 2]
         if len(sub) < 10 or sub["transition"].nunique() < 3:
@@ -573,36 +1069,107 @@ def run_m4_eval_and_stats(
                 "n_clusters": int(sub["transition"].nunique()) if not sub.empty else 0,
             }
         y = sub[ycol].to_numpy(float)
-        x = sub[xcol].to_numpy(float)
+        if control_cols:
+            x = np.column_stack([sub[xcol].to_numpy(float), *[sub[c].to_numpy(float) for c in control_cols]])
+        else:
+            x = sub[xcol].to_numpy(float)
         q = pd.factorize(sub["query_id"])[0]
         t = pd.factorize(sub["transition"])[0]
         try:
             fit = fit_two_way_fe(y, x, q, t)
             p_wcb = wild_cluster_bootstrap(fit, t, wcb_draws, wcb_seed)
+            se0 = float(fit["se"][0])
             return {
                 "status": "OK",
                 "n_obs": int(len(y)),
                 "n_queries": int(len(np.unique(q))),
                 "n_clusters": int(fit["n_clusters"]),
                 "beta": float(fit["beta"][0]),
-                "se": float(fit["se"][0]),
+                "se": se0,
+                "mde80": float(2.8 * se0),
                 "t_stat": float(fit["t_stat"][0]),
                 "p_wcb": float(p_wcb),
             }
         except ValueError as exc:
             return {"status": f"DEGENERATE:{exc}", "n_obs": int(len(y))}
 
-    h1_res = _run_twfe(panel_df, "sed_plus_max", "rr_arm_b")
+    # Primary H1 strictly uses sed_plus_median per configs/protocol_v1.yaml:56
+    h1_res = _run_twfe(panel_df, "sed_plus_median", "rr_arm_b")
     h1_falsif = _run_twfe(panel_df, "pseudo_drift_sym_sed", "rr_arm_b")
+
+    h1_sens = {
+        col: _run_twfe(panel_df, col, "rr_arm_b")
+        for col in (
+            "sed_plus_mean",
+            "sed_plus_max",
+            "signed_excess_median",
+            "sed_plus_knn_median",
+            "sed_plus_matched_n3_median",
+            "sed_plus_qn_median",
+            "sed_plus_affine_median",
+            "sed_plus_l2_median",
+        )
+    }
+    if not panel_df.empty:
+        h1_sens["control_log_degree"] = _run_twfe(
+            panel_df, "sed_plus_median", "rr_arm_b", control_cols=("control_log_degree",)
+        )
+        h1_sens["deg_ge_3_S3"] = _run_twfe(
+            panel_df[panel_df["min_support_deg_a"] >= 3], "sed_plus_median", "rr_arm_b"
+        )
+        h1_sens["hop2_only"] = _run_twfe(panel_df[panel_df["hop"] == 2], "sed_plus_median", "rr_arm_b")
+        h1_sens["hop3_only"] = _run_twfe(panel_df[panel_df["hop"] == 3], "sed_plus_median", "rr_arm_b")
+        h1_sens["seen_t1_outcome"] = _run_twfe(
+            panel_df[panel_df["gold_in_seen_t1"]], "sed_plus_median", "rr_arm_b_seen_t1"
+        )
+
+    # LOTO (Leave-One-Transition-Out)
+    loto_results: dict[str, Any] = {}
+    if not panel_df.empty:
+        for tid in sorted(panel_df["transition"].unique()):
+            loto_results[f"drop_{tid}"] = _run_twfe(panel_df[panel_df["transition"] != tid], "sed_plus_median", "rr_arm_b")
 
     if not panel_df.empty:
         seen_df = panel_df[panel_df["gold_in_seen_t1"]]
+        h2_seen_test = (
+            _paired_cluster_bootstrap(
+                (seen_df["rr_arm_b_seen_t1"] - seen_df["rr_arm_a_seen_t1"]).to_numpy(float),
+                pd.factorize(seen_df["transition"])[0],
+                draws=wcb_draws,
+                seed=wcb_seed,
+            )
+            if not seen_df.empty
+            else {}
+        )
+        h2_open_test = _paired_cluster_bootstrap(
+            (panel_df["rr_arm_b"] - panel_df["rr_arm_a_open"]).to_numpy(float),
+            pd.factorize(panel_df["transition"])[0],
+            draws=wcb_draws,
+            seed=wcb_seed,
+        )
+        h3a_test = _paired_cluster_bootstrap(
+            (panel_df["rr_arm_c"] - panel_df["rr_arm_b"]).to_numpy(float),
+            pd.factorize(panel_df["transition"])[0],
+            draws=wcb_draws,
+            seed=wcb_seed,
+        )
         h2_res = {
             "seen_t1_obs": int(len(seen_df)),
             "oov_obs": int(len(panel_df) - len(seen_df)),
-            "mean_rr_arm_a": float(seen_df["rr_arm_a"].mean()) if not seen_df.empty else None,
-            "mean_rr_arm_b": float(seen_df["rr_arm_b"].mean()) if not seen_df.empty else None,
-            "mean_delta_b_minus_a": float((seen_df["rr_arm_b"] - seen_df["rr_arm_a"]).mean()) if not seen_df.empty else None,
+            "candidate_universe": "E(T_b) ∩ E(T_1)",
+            "mean_rr_arm_a": float(seen_df["rr_arm_a_seen_t1"].mean()) if not seen_df.empty else None,
+            "mean_rr_arm_b": float(seen_df["rr_arm_b_seen_t1"].mean()) if not seen_df.empty else None,
+            "mean_delta_b_minus_a": (
+                float((seen_df["rr_arm_b_seen_t1"] - seen_df["rr_arm_a_seen_t1"]).mean()) if not seen_df.empty else None
+            ),
+            **h2_seen_test,
+        }
+        h2_open = {
+            "obs": int(len(panel_df)),
+            "candidate_universe": "E(T_b)",
+            "mean_rr_arm_a": float(panel_df["rr_arm_a_open"].mean()),
+            "mean_rr_arm_b": float(panel_df["rr_arm_b"].mean()),
+            **h2_open_test,
         }
         h3a_res = {
             "obs": int(len(panel_df)),
@@ -610,18 +1177,26 @@ def run_m4_eval_and_stats(
             "mean_rr_arm_c": float(panel_df["rr_arm_c"].mean()),
             "mean_delta_c_minus_b": float((panel_df["rr_arm_c"] - panel_df["rr_arm_b"]).mean()),
             "exact_b_fallback_rate": round(arm_c_fallback_count / arm_c_total_evals, 4) if arm_c_total_evals else 1.0,
+            **h3a_test,
         }
+        by_hop_counts = {f"hop_{int(k)}": int(v) for k, v in panel_df.groupby("hop").size().items()}
     else:
-        h2_res = {"seen_t1_obs": 0, "oov_obs": 0}
+        h2_res = {"seen_t1_obs": 0, "oov_obs": 0, "candidate_universe": "E(T_b) ∩ E(T_1)"}
+        h2_open = {"obs": 0, "candidate_universe": "E(T_b)"}
         h3a_res = {"obs": 0, "exact_b_fallback_rate": 1.0}
+        by_hop_counts = {}
 
     return {
         "panel_df": panel_df,
         "panel_obs": int(len(panel_df)),
+        "panel_by_hop": by_hop_counts,
         "excluded_missing_support": excluded_missing_support,
         "H1_primary_sed_plus": h1_res,
         "H1_falsification_sym_pseudo_drift": h1_falsif,
+        "H1_sensitivity": h1_sens,
+        "H1_LOTO": loto_results,
         "H2_retrain_vs_frozen_seen_t1": h2_res,
+        "H2_secondary_open_world": h2_open,
         "H3a_arm_c_vs_arm_b": h3a_res,
     }
 
@@ -634,27 +1209,48 @@ def run_prod_m2_m3_m4(
     config_path: Path = Path("configs/prod_m2_m3_m4_v1.yaml"),
     run_id: str | None = None,
     dryrun_dir: Path | None = None,
+    cert_path: Path | None = None,
     epochs_override: int | None = None,
+    sensitivity_epochs: tuple[int, ...] | None = None,
+    workers: int | None = None,
     wcb_draws_override: int | None = None,
     max_queries_per_head_override: int | None = None,
 ) -> dict[str, Any]:
+    t0 = time.monotonic()
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     cfg_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
 
+    proto_path = repo_root / "configs" / "protocol_v1.yaml"
+    proto_version = "v1-draft"
+    if proto_path.is_file():
+        proto_version = str((yaml.safe_load(proto_path.read_text(encoding="utf-8")) or {}).get("protocol_version") or "v1-draft")
+
     datasets, fv_path, certified = load_snapshots_for_mode(
-        mode=mode, repo_root=repo_root, run_id=run_id, dryrun_dir=dryrun_dir
+        mode=mode, repo_root=repo_root, run_id=run_id, dryrun_dir=dryrun_dir, cert_path=cert_path
     )
+    source_base_dir = (repo_root / "runs" / run_id) if (mode == "production" and run_id) else dryrun_dir
+    cutoffs_by_snap = _load_cutoffs_by_snapshot(source_base_dir)
+
     epochs = epochs_override if epochs_override is not None else int(cfg["backbone"]["main_epochs"])
     wcb_draws = wcb_draws_override if wcb_draws_override is not None else int(cfg["m4_evaluation_and_stats"]["wcb_draws"])
+    n_workers = workers if workers is not None else min(8, os.cpu_count() or 1)
+    max_q = (
+        max_queries_per_head_override
+        if max_queries_per_head_override is not None
+        else int(cfg["m4_evaluation_and_stats"]["max_queries_per_head"])
+    )
 
     m2 = run_m2_backbone_and_drift(
         datasets,
         seeds=tuple(cfg["backbone"]["seeds"]),
+        pairs=tuple(tuple(p) for p in cfg["null_and_drift"]["pairs"]),
         dimension=int(cfg["backbone"]["dimension"]),
         lr=float(cfg["backbone"]["learning_rate"]),
         margin=float(cfg["backbone"]["margin"]),
         epochs=epochs,
+        epoch_checkpoints=sensitivity_epochs,
+        workers=n_workers,
         k_folds=int(cfg["alignment"]["cross_fit_folds"]),
         require_all_folds_valid=bool(cfg["alignment"]["require_all_folds_valid"]),
         max_orthogonality_error=float(cfg["alignment"]["max_orthogonality_error"]),
@@ -665,12 +1261,14 @@ def run_prod_m2_m3_m4(
         mad_epsilon=float(cfg["null_and_drift"]["mad_epsilon"]),
         mad_threshold=float(cfg["null_and_drift"]["mad_threshold"]),
     )
-    m2["drift_df"].to_parquet(out_dir / "m2_entity_drift.parquet", index=False)
+    drift_out = out_dir / "m2_entity_drift.parquet"
+    m2["drift_df"].to_parquet(drift_out, index=False)
 
     m3 = run_m3_auditor(
         m2["drift_df"],
         fv_path,
         sed_threshold=float(cfg["m3_support"]["semantic_auditor"]["sed_threshold"]),
+        cutoffs_by_snapshot=cutoffs_by_snap or None,
     )
 
     m4 = run_m4_eval_and_stats(
@@ -678,31 +1276,110 @@ def run_prod_m2_m3_m4(
         m2["models"],
         m2["drift_df"],
         seeds=tuple(cfg["backbone"]["seeds"]),
-        max_queries_per_head=(
-            max_queries_per_head_override
-            if max_queries_per_head_override is not None
-            else int(cfg["m4_evaluation_and_stats"]["max_queries_per_head"])
-        ),
+        max_queries_per_head=max_q,
         wcb_draws=wcb_draws,
         wcb_seed=int(cfg["m4_evaluation_and_stats"]["wcb_seed"]),
     )
+    panel_out = out_dir / "m4_qa_panel.parquet"
     if not m4["panel_df"].empty:
-        m4["panel_df"].to_parquet(out_dir / "m4_qa_panel.parquet", index=False)
+        m4["panel_df"].to_parquet(panel_out, index=False)
+
+    # Evaluate all sensitivity_epochs in M4 (H4)
+    m4_by_epoch: dict[str, Any] = {
+        f"E{epochs}": {
+            "panel_obs": m4["panel_obs"],
+            "H1_primary_sed_plus": m4["H1_primary_sed_plus"],
+            "H1_falsification_sym_pseudo_drift": m4["H1_falsification_sym_pseudo_drift"],
+            "H2_retrain_vs_frozen_seen_t1": m4["H2_retrain_vs_frozen_seen_t1"],
+            "H3a_arm_c_vs_arm_b": m4["H3a_arm_c_vs_arm_b"],
+        }
+    }
+    artifact_hashes: dict[str, str] = {"m2_entity_drift.parquet": sha256_file(drift_out)}
+    if panel_out.is_file():
+        artifact_hashes["m4_qa_panel.parquet"] = sha256_file(panel_out)
+
+    for ep in sorted(m2["drift_by_epoch"]):
+        if ep == epochs:
+            continue
+        m4_ep = run_m4_eval_and_stats(
+            datasets,
+            m2["models_by_epoch"][ep],
+            m2["drift_by_epoch"][ep],
+            seeds=tuple(cfg["backbone"]["seeds"]),
+            max_queries_per_head=max_q,
+            wcb_draws=wcb_draws,
+            wcb_seed=int(cfg["m4_evaluation_and_stats"]["wcb_seed"]),
+        )
+        ep_panel_out = out_dir / f"m4_qa_panel_E{ep}.parquet"
+        if not m4_ep["panel_df"].empty:
+            m4_ep["panel_df"].to_parquet(ep_panel_out, index=False)
+            artifact_hashes[ep_panel_out.name] = sha256_file(ep_panel_out)
+        m4_by_epoch[f"E{ep}"] = {
+            "panel_obs": m4_ep["panel_obs"],
+            "H1_primary_sed_plus": m4_ep["H1_primary_sed_plus"],
+            "H1_falsification_sym_pseudo_drift": m4_ep["H1_falsification_sym_pseudo_drift"],
+            "H2_retrain_vs_frozen_seen_t1": m4_ep["H2_retrain_vs_frozen_seen_t1"],
+            "H3a_arm_c_vs_arm_b": m4_ep["H3a_arm_c_vs_arm_b"],
+        }
+
+    # Compute deterministic input hashes for experiment_manifest.schema.yaml (H5)
+    snap_hash = sha256_json({
+        sid: sorted((t.subject_id, t.relation_id, t.object_id) for t in ds.triples)
+        for sid, ds in sorted(datasets.items())
+    })
+    entity_map_hash = sha256_json({sid: sorted(ds.entities) for sid, ds in sorted(datasets.items())})
+    relation_map_hash = sha256_json({sid: sorted(ds.relations) for sid, ds in sorted(datasets.items())})
+    query_hash = (
+        sha256_json(sorted(set(m4["panel_df"]["query_id"].tolist())))
+        if not m4["panel_df"].empty
+        else sha256_json([])
+    )
+    data_hash = sha256_file(fv_path) if (fv_path is not None and fv_path.is_file()) else snap_hash
+    elapsed_sec = round(time.monotonic() - t0, 3)
 
     manifest = _clean_json({
+        "schema_version": "experiment_manifest_v1",
+        "experiment_id": f"prod_m2_m3_m4_{mode}_{out_dir.name}",
+        "protocol_version": proto_version,
         "mode": mode,
         "scientific_certification": certified,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": utc_now_iso(),
         "git_commit": _git_commit(),
+        "git": {"commit": _git_commit(), "dirty_state": _git_dirty_state()},
+        "inputs": {
+            "data_hash": data_hash,
+            "snapshot_hash": snap_hash,
+            "query_hash": query_hash,
+            "entity_map_hash": entity_map_hash,
+            "relation_map_hash": relation_map_hash,
+            "config_hash": cfg_hash,
+        },
+        "seed": int(cfg["m4_evaluation_and_stats"]["wcb_seed"]),
+        "environment": {"python": platform.python_version(), "os": platform.platform()},
+        "hardware": {
+            "cpu": platform.processor() or f"cores={os.cpu_count() or 1}",
+            "ram": "local_host",
+            "elapsed_seconds": elapsed_sec,
+        },
+        "artifacts": {"hashes": artifact_hashes},
+        "access": {
+            "state": "locked" if certified else "dev",
+            "timestamp": utc_now_iso(),
+            "actor_or_runner": "prod_m2_m3_m4",
+        },
         "config_path": str(config_path),
         "config_sha256": cfg_hash,
         "epochs_used": epochs,
+        "sensitivity_epochs": list(sensitivity_epochs) if sensitivity_epochs else [epochs],
+        "workers_used": n_workers,
         "wcb_draws_used": wcb_draws,
         "snapshots_loaded": sorted(datasets),
         "m2_g3_transitions": m2["transition_g3"],
         "m2_positive_control": m2["positive_control"],
+        "m2_positive_control_by_transition": m2["positive_control_by_transition"],
         "m3_semantic_auditor": m3,
         "m4_summary": {k: v for k, v in m4.items() if k != "panel_df"},
+        "m4_sensitivity_by_epoch": m4_by_epoch,
     })
     (out_dir / "prod_m2_m3_m4_manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"

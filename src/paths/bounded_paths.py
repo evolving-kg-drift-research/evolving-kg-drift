@@ -117,6 +117,95 @@ def extract_bounded_path_features(
     )
 
 
+def extract_bounded_path_features_from_head_adj(
+    adjacency: Mapping[str, Sequence[tuple[str, str]]],
+    direct_links: Collection[tuple[str, str]],
+    head: str,
+    *,
+    max_hops: int = 3,
+    max_count_cap: int = 20,
+    max_paths_per_candidate: int = 200,
+    exclude_direct_shortcut: bool = True,
+) -> dict[str, BoundedPathFeature]:
+    """Single-source bounded simple-path BFS (2..max_hops) from head to ALL reachable candidates.
+
+    Oracle-leakage-free: never references any gold entity; scores all reachable targets identically.
+    """
+    if max_hops < 2 or max_hops > 3:
+        raise ValueError("Bounded paths support max_hops in {2, 3}")
+    if max_count_cap < 1 or max_paths_per_candidate < 1:
+        raise ValueError("max_count_cap and max_paths_per_candidate must be positive")
+    if head not in adjacency:
+        return {}
+
+    out_degree = {node: len(edges) for node, edges in adjacency.items()}
+    frontier: list[tuple[tuple[str, ...], float]] = [((head,), 1.0)]
+    weights_by_cand: dict[str, list[float]] = defaultdict(list)
+    shortest_hop_by_cand: dict[str, int] = {}
+
+    for hop in range(1, max_hops + 1):
+        next_frontier: list[tuple[tuple[str, ...], float]] = []
+        for nodes, weight in frontier:
+            cur = nodes[-1]
+            edges = adjacency.get(cur)
+            if not edges:
+                continue
+            deg = out_degree[cur]
+            step_weight = weight / float(deg)
+            for _rel, nxt in edges:
+                if nxt in nodes:
+                    continue  # Simple path only (no cycles)
+                if hop >= 2:
+                    has_direct = (head, nxt) in direct_links or (nxt, head) in direct_links
+                    if not (exclude_direct_shortcut and has_direct):
+                        wlist = weights_by_cand[nxt]
+                        if len(wlist) < max_paths_per_candidate:
+                            wlist.append(step_weight)
+                            if nxt not in shortest_hop_by_cand:
+                                shortest_hop_by_cand[nxt] = hop
+                if hop < max_hops:
+                    next_frontier.append((nodes + (nxt,), step_weight))
+        frontier = next_frontier
+        if not frontier:
+            break
+
+    result: dict[str, BoundedPathFeature] = {}
+    for cand, wlist in weights_by_cand.items():
+        if not wlist:
+            continue
+        has_direct = (head, cand) in direct_links or (cand, head) in direct_links
+        result[cand] = BoundedPathFeature(
+            path_exists=1,
+            path_count=min(len(wlist), max_count_cap),
+            pcra_score=float(min(1.0, sum(wlist))),
+            has_direct_shortcut=has_direct,
+            shortest_hop=shortest_hop_by_cand.get(cand),
+        )
+    return result
+
+
+def extract_bounded_path_features_from_head(
+    triples: Sequence[Triple],
+    head: str,
+    *,
+    max_hops: int = 3,
+    max_count_cap: int = 20,
+    max_paths_per_candidate: int = 200,
+    exclude_direct_shortcut: bool = True,
+) -> dict[str, BoundedPathFeature]:
+    """Convenience wrapper building directed adjacency once and running single-source BFS from head."""
+    adjacency, direct_links = build_directed_adjacency(triples)
+    return extract_bounded_path_features_from_head_adj(
+        adjacency,
+        direct_links,
+        head,
+        max_hops=max_hops,
+        max_count_cap=max_count_cap,
+        max_paths_per_candidate=max_paths_per_candidate,
+        exclude_direct_shortcut=exclude_direct_shortcut,
+    )
+
+
 def _rank_midrank_filtered(
     gold_entity: str,
     candidates: Sequence[str],

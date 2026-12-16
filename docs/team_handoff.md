@@ -1,5 +1,7 @@
 # Bàn giao công việc ban đầu cho nhóm
 
+> [Phạm vi C từ 15/12/2026](SCOPE_C.md) chỉ gồm M1 và M2. Tài liệu này giữ lại thiết kế đầy đủ để tham chiếu. QA mô tả thuộc phương án B sau khi đóng C nếu còn thời gian.
+
 File này dùng làm assignment sheet đầu tiên sau khi repository được tạo. Phân chia theo RACI M1–M4 nhưng mục tiêu chung đầu tiên vẫn là **end-to-end vertical slice**, không phải bốn module tách rời.
 
 ## Mục tiêu tích hợp đầu tiên

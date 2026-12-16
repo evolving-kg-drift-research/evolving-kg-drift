@@ -1,5 +1,7 @@
 # Kịch bản trình bày (khoảng 11 phút)
 
+> [Phạm vi C từ 15/12/2026](SCOPE_C.md) chỉ gồm M1 và M2. Tài liệu này giữ lại thiết kế đầy đủ để tham chiếu. QA mô tả thuộc phương án B sau khi đóng C nếu còn thời gian.
+
 Dùng cùng báo cáo [index.html](index.html). Số liệu theo trang, tính đến 25/11/2026.
 Mỗi phần gồm: **Mở** (chỗ cần chỉ trên trang), **Nói** (lời trình bày) và **Giải thích** (dùng khi người nghe hỏi từ khó).
 

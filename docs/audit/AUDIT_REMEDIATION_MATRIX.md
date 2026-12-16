@@ -70,10 +70,7 @@
 | **A29** | HIGH | Cutoff 2021–2023 xung đột phạm vi corpus 2025–2026 | `config/snapshot_cutoffs.yaml` | Tách biệt cấu hình fixture kiểm thử khỏi cấu hình corpus khóa. | `RESOLVED` |
 | **A30** | HIGH | Cạnh tranh nguồn sự thật giữa `config/` và `configs/` | `configs/protocol_v1.yaml` | `configs/protocol_v1.yaml` là thẩm quyền duy nhất; `config/` là dẫn xuất thực thi. | `RESOLVED` |
 | **A31** | HIGH | Lệch schema giữa schema.yaml, PyArrow và dataclass | `config/schema.yaml`, `contracts.py` | Chuẩn hóa đồng nhất định nghĩa trường trên toàn bộ các lớp biểu diễn. | `RESOLVED` |
-| **A32** | HIGH | Evaluation và Statistics chưa hoàn thiện | `src/evaluation/`, `src/statistics/` | Đóng băng cho tới khi hoàn tất nghiệm thu khoa học M1/M2. | `FROZEN` |
-| **A33** | HIGH | Thiếu bằng chứng CI trên các nhánh tính năng | `.github/workflows/ci.yml` | Đảm bảo CI chạy và pass 100% trên PR tích hợp. | `READY_FOR_PR` |
-| **A34** | HIGH | Chưa bật bảo vệ nhánh | GitHub Settings | Bật branch protection trước khi chạy thực nghiệm khóa. | `GOVERNANCE` |
-| **A32** | HIGH | Evaluation và Statistics chưa hoàn thiện | `src/evaluation/`, `src/statistics/` | Đóng băng cho tới khi hoàn tất nghiệm thu khoa học M1/M2. | `FROZEN` |
+| **A32** | HIGH | Evaluation và Statistics chưa hoàn thiện | `src/evaluation/`, `src/statistics/` | Hoàn thiện TWFE, WCR-t, H2 Seen-at-T1, H3a Arm C; khóa Production sau W7. | `IMPLEMENTED_DRYRUN` |
 | **A33** | HIGH | Thiếu bằng chứng CI trên các nhánh tính năng | `.github/workflows/ci.yml` | Đảm bảo CI chạy và pass 100% trên PR tích hợp. | `OPEN` |
 | **A34** | HIGH | Chưa bật bảo vệ nhánh | GitHub Settings | Bật branch protection trước khi chạy thực nghiệm khóa. | `OPEN` |
 

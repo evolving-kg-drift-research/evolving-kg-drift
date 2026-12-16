@@ -1,0 +1,19 @@
+{
+  "design": "D13 36 tier2 first then 36 eligible tier0. Round robin inside, outside, CEO. Unique article. V5 only.",
+  "files": {
+    "audit.jsonl": "f93feba3940d506b87902ea94c5c06b5be791bbec77da13b56fb77b54567f9e3",
+    "draw.py": "966b41e5b0ff75c40006254ebde19d38d7b12776bb27231ff8946908d025aa91",
+    "extracted_claims_verified.jsonl": "eb06110e22758d1488d211ff1bb0fdf47af7a49abf3d3cd67cf96459979f930f",
+    "role_scope.py": "b5c72b53a004807a16fde0899d0d6e7724a980e191de54ab52d599372611832c",
+    "stage46_include_queue_3126.jsonl": "86ca04a3c416271958b10cdbd8adcfb2f5eb6aaf1588b10332e18b73a89af60f",
+    "works_at.html": "ecc7ce998b243f1b6495b5b4fbf039206ceba3d581941140a2525fcc5fe41951",
+    "works_at_frame.json": "48bd44886d2bbffa396ee4c97d2efab6a26d8e005dc6954a4bee5dbd0de04d9d",
+    "works_at_sample.json": "ca23f0d1b77bb5c272dc9e7d5e15d4fc49f24df11e41dbe9f10bc8f4026b0db0"
+  },
+  "locked_at": "2026-12-14T05:10:17.667456+00:00",
+  "ordering": "s411-r3-display-v1|",
+  "pass_threshold": null,
+  "production": false,
+  "rule": "role_scope_local_v3",
+  "salt": "s411-r3-v1|"
+}

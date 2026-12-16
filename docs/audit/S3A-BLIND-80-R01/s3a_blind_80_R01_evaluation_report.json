@@ -1,0 +1,100 @@
+{
+  "option_decision": "OPTION_A_KEEP_DEVELOPED_BY_STAGE_NORM_V1_NO_POSTHOC_RETUNING",
+  "inv06_note": "Blind validation set R01 is held out strictly for evaluation; lexicon v1 is NOT retuned on this set.",
+  "human_labels_sha256": "7416d0cb6fff728044b05cc0870a13c786c29908f6fa3af0efec5298daa08fe9",
+  "total_pack": 80,
+  "decisive_human_labels": 75,
+  "uncertain_or_missing": 5,
+  "unweighted_decisive_accuracy": 0.6933,
+  "unweighted_wilson_95ci": [
+    0.5817,
+    0.7861
+  ],
+  "confusion_matrix_human_vs_pred": {
+    "human=COMPLETED|pred=COMPLETED": 42,
+    "human=COMPLETED|pred=ONGOING": 18,
+    "human=ONGOING|pred=COMPLETED": 5,
+    "human=ONGOING|pred=ONGOING": 10,
+    "human=UNCERTAIN|pred=COMPLETED": 3,
+    "human=UNCERTAIN|pred=ONGOING": 2
+  },
+  "per_stratum": {
+    "COMPLETED": {
+      "decisive_correct": 42,
+      "decisive_total": 47,
+      "decisive_accuracy": 0.8936,
+      "wilson_95ci": [
+        0.7741,
+        0.9537
+      ],
+      "total_including_uncertain": 50
+    },
+    "ONGOING": {
+      "decisive_correct": 10,
+      "decisive_total": 28,
+      "decisive_accuracy": 0.3571,
+      "wilson_95ci": [
+        0.2071,
+        0.5417
+      ],
+      "total_including_uncertain": 30
+    }
+  },
+  "by_reason": {
+    "NORMALIZED_ONGOING_TO_COMPLETED": {
+      "COMPLETED": 42,
+      "ONGOING": 5,
+      "UNCERTAIN": 3
+    },
+    "RD_LEXICON_MATCH:dự kiến": {
+      "ONGOING": 3,
+      "COMPLETED": 4
+    },
+    "RD_LEXICON_MATCH:dự án": {
+      "COMPLETED": 2,
+      "UNCERTAIN": 2
+    },
+    "RD_LEXICON_MATCH:kế hoạch": {
+      "COMPLETED": 5,
+      "ONGOING": 2
+    },
+    "RD_LEXICON_MATCH:nguyên mẫu": {
+      "ONGOING": 1
+    },
+    "RD_LEXICON_MATCH:đang huấn luyện": {
+      "COMPLETED": 1
+    },
+    "RD_LEXICON_MATCH:đang phát triển": {
+      "COMPLETED": 5,
+      "ONGOING": 2
+    },
+    "RD_LEXICON_MATCH:đang thử nghiệm": {
+      "ONGOING": 2,
+      "COMPLETED": 1
+    }
+  },
+  "population_weighted_horvitz_thompson": {
+    "population_raw_ongoing_total": 1205,
+    "weight_flipped": 0.956,
+    "weight_kept_ongoing": 0.044,
+    "stage_norm_v1_accuracy": 0.87,
+    "raw_v5_baseline_accuracy": 0.1174,
+    "accuracy_gain_pp": 75.26
+  },
+  "post_b1a_hotfix_surviving_subset": {
+    "survived_count": 68,
+    "decisive_count": 65,
+    "unweighted_decisive_accuracy": 0.6769,
+    "flipped_accuracy": 0.8409,
+    "kept_ongoing_accuracy": 0.3333,
+    "population_weighted_accuracy": 0.8186,
+    "confusion_matrix": {
+      "human=COMPLETED|pred=COMPLETED": 37,
+      "human=COMPLETED|pred=ONGOING": 14,
+      "human=ONGOING|pred=COMPLETED": 7,
+      "human=ONGOING|pred=ONGOING": 7,
+      "human=UNCERTAIN|pred=COMPLETED": 1,
+      "human=UNCERTAIN|pred=ONGOING": 2
+    }
+  }
+}

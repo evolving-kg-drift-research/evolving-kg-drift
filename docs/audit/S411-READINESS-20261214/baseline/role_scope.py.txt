@@ -1,0 +1,130 @@
+"""Readiness only. Role evidence never mutates an assertion or a previously accepted fact."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from typing import Any
+
+VERSION = "role_scope_local_v1"
+RELATIONS = {"works_at", "is_CEO_of"}
+PAST = re.compile(
+    r"(?<!kỳ )(?<!kì )\bcựu\b|\btừng (?:là|làm|công tác|giữ|đảm nhiệm)\b|\bformer\b"
+)
+ACTIVE = re.compile(
+    r"\b(?:hiện|nay là|gia nhập|chuyển sang|đầu quân|đang làm|trở thành|bổ nhiệm)\b"
+)
+ROLE = re.compile(
+    r"\b(?:giám đốc|ceo|cto|chủ tịch|nhân viên|lãnh đạo|kỹ sư|nhà nghiên cứu|chuyên gia|nhà khoa học|biên tập viên|quản lý|lập trình viên|làm việc|công tác|phụ trách|trưởng|employee|director)\b"
+)
+
+
+def norm(s: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", s).casefold().split())
+
+
+def screen(c: dict[str, Any], temporal: dict[str, Any]) -> dict[str, Any]:
+    rel = c["relation_id"]
+    if rel not in RELATIONS or temporal["claim_id"] != c["claim_id"]:
+        raise ValueError("Invalid role binding")
+    q, org, person = map(norm, (c["evidence_quote"], c["object"], c["subject"]))
+    if not all((q, org, person)):
+        raise ValueError("Missing role evidence")
+    tenure = norm((c.get("attributes") or {}).get("tenure_cycle_id") or "")
+    former = tenure.startswith("former") or tenure == "historical"
+    targets = list(re.finditer(r"(?<!\w)" + re.escape(org) + r"(?!\w)", q))
+    status = temporal["assertion_status"]
+    if (
+        status not in {"ASSERTED", "NEGATED", "HEDGED"}
+        or type(temporal["temporal_eligible"]) is not bool
+    ):
+        raise ValueError("Invalid Q7 or eligibility")
+    eligible = status == "ASSERTED" and temporal["temporal_eligible"]
+    result = dict(
+        tenure=tenure or None,
+        structural_former=former,
+        object_absent_in_quote=not targets,
+        past_role_local_flag=False,
+        option1_role_gate="CONTINUE_C6" if eligible else "UPSTREAM_HOLD",
+        option2_role_gate="CONTINUE_C6" if eligible else "UPSTREAM_HOLD",
+        tier=0,
+        reason="NO_ROLE_BLOCK" if eligible else "UPSTREAM_HOLD",
+    )
+    if not eligible:
+        return result
+    if former:
+        return dict(
+            result,
+            tier=1,
+            option2_role_gate="PENDING_REVIEW",
+            reason="FORMER_HOLDER_NOT_ACTIVE_INCUMBENCY",
+        )
+    if not targets:
+        return result
+    for target in targets:
+        left = q[: target.start()]
+        clause = re.split(
+            r"[;.!?]|(?:\s(?:nhưng|còn|trong khi|sau đó|và hiện)\s)", left
+        )[-1]
+        before = clause[-115:]
+        after = q[target.end() :][:85]
+        # Require a named subject close to this role, allowing an inverted title.
+        if (
+            person not in before
+            and not after.strip(" ,-–:").startswith(person)
+            and not after.startswith(" được " + person)
+        ):
+            continue
+        if (
+            rel == "works_at"
+            and (
+                re.search(
+                    r"(?:năm|vào) (?:19|20)\d\d.{0,94}(?:thành lập|sáng lập)(?: ra)? $",
+                    before,
+                )
+                or re.search(r"sáng lập (?:và|kiêm) cựu ceo $", before)
+                or (
+                    after.startswith(" được ")
+                    and person in after
+                    and re.search(r"thành lập (?:vào )?năm \d{4}", after)
+                )
+            )
+            and not ACTIVE.search(before + after)
+        ):
+            return dict(
+                result,
+                tier=2,
+                reason="ACTIVE_TENURE_NOT_ESTABLISHED",
+                option2_role_gate="PENDING_REVIEW",
+            )
+        marks = list(PAST.finditer(before))
+        if not marks:
+            continue
+        phrase = before[marks[-1].start() :]
+        if (
+            len(phrase) > 82
+            or ACTIVE.search(phrase)
+            or re.search(r"[,;:()–]|\bvà\b", phrase)
+            or re.search(
+                r"(?:ceo|kỹ sư|nhân viên|giám đốc) [^ ]+ (?:tại|của|ở) $", phrase
+            )
+        ):
+            continue
+        if not ROLE.search(phrase) or (
+            rel == "is_CEO_of" and not re.search(r"\bceo\b|giám đốc điều hành", phrase)
+        ):
+            continue
+        if ACTIVE.search(after) and re.search(
+            r"tại (?:đây|đó|tập đoàn này|công ty này)|" + re.escape(org), after
+        ):
+            continue
+        return dict(
+            result,
+            tier=2,
+            past_role_local_flag=True,
+            option2_role_gate="PENDING_REVIEW",
+            reason="LOCAL_PAST_ROLE"
+            if tenure != "current"
+            else "CONFLICT_CURRENT_PAST",
+        )
+    return result

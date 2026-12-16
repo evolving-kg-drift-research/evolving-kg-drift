@@ -60,7 +60,8 @@ def test_snapshot_cutoffs_separates_fixtures_and_operational():
 
 
 def test_protocol_authority_precedence():
-    """A30: Verify configs/protocol_v1.yaml is master protocol authority."""
+    """A30 + W7-1: Verify configs/protocol_v1.yaml is master protocol authority (draft or frozen v1)."""
     protocol_master = load_yaml("configs/protocol_v1.yaml")
-    assert protocol_master["protocol_version"] == "v1-draft"
+    assert isinstance(protocol_master["protocol_version"], str)
+    assert protocol_master["protocol_version"].startswith("v1")
     assert "hard_invariants" not in protocol_master or protocol_master.get("hard_invariants") is not None

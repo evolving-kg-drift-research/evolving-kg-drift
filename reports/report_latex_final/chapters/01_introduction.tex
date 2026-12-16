@@ -62,7 +62,7 @@ Arm A là nhánh đối chiếu giữ nguyên mô hình ban đầu.
     \textit{Trong môi trường có thêm thực thể mới, mô hình học lại tốt hơn vì vector của các thực thể đã biết được điều chỉnh, hay chủ yếu vì mô hình nhận biết được nhiều thực thể hơn và không còn bị phạt do OOV?}
 \end{quote}
 
-\noindent\textit{Ghi chú: RQ3 (Arm A, Seen-at-T1, OOV) không được trả lời trong phiên bản này vì giả thuyết $H_2$ chưa được thực hiện lại sau khi sửa dữ liệu (xem Chương~\ref{chap:conclusion}).}
+\noindent\textit{Ghi chú: Toàn bộ thiết kế kiểm định cho RQ1 ($H_1$), RQ2 ($H_1$ trên bảng lặp lại và đối chứng âm) và RQ3 ($H_2$ giữa Arm B và Arm A trên hai vũ trụ Seen-at-$T_1$ và Open-World, cùng nhánh hỗ trợ $H_{3a}$ Arm C) đã được tích hợp trong đường ống hợp nhất M2--M3--M4 (Chương~\ref{chap:system_architecture}); kết quả thực nghiệm cuối cùng sẽ được chốt sau khi hoàn tất Stage 4.9 trên toàn kho Production.}
 
 \section{Mục tiêu và các đóng góp kỳ vọng của đề tài}
 \label{sec:contributions}
@@ -88,7 +88,7 @@ Arm A là nhánh đối chiếu giữ nguyên mô hình ban đầu.
 \begin{itemize}
     \item \textbf{Mô hình biểu diễn vector cơ sở:} Dùng TransE với khoảng cách $L_2$ (TransE-L2), $d=64$. Huấn luyện bằng SGD theo từng bộ ba, lấy mẫu âm có lọc, tốc độ học $0{,}01$ và biên $\gamma = 2{,}0$. Vector thực thể được chuẩn hóa về độ dài 1. Mọi lát cắt thời gian và hạt giống ngẫu nhiên đều có ngân sách cố định 400 vòng huấn luyện; kiểm tra độ nhạy ở 300 và 500 vòng huấn luyện. Cấu hình được chọn bằng tìm kiếm lưới đã đăng ký trước, dựa trên MRR có lọc của các bộ ba giữ lại để kiểm tra. Đề tài tập trung vào độ tin cậy của phép đo độ trôi, không xây dựng kiến trúc mô hình nhúng mới.
     \item \textbf{Hạt giống ngẫu nhiên cố định:} Dùng ba giá trị $\{13, 37, 101\}$. Nhiễu nền của mỗi thực thể được ước lượng từ 6 quan sát trên cùng lát cắt thời gian: 3 cặp hạt giống ngẫu nhiên ở lát cắt trước và 3 cặp ở lát cắt sau của mỗi chuyển tiếp.
-    \item \textbf{Chuỗi 10 lát cắt thời gian:} Gồm 10 lát cắt $T_{01}, \dots, T_{10}$ từ tin công nghệ của VnExpress và Tuổi Trẻ. Sau khi sửa trục thời gian, chuỗi trải từ 27/04/2025 đến 15/08/2026 trong gói ứng viên v3.3. Đồ thị tăng từ 113 bộ ba (151 thực thể) tại $T_{01}$ lên 1.098 bộ ba (1.286 thực thể) tại $T_{10}$.
+    \item \textbf{Chuỗi 10 lát cắt thời gian:} Gồm 10 lát cắt $T_{01}, \dots, T_{10}$ xây dựng từ kho tin công nghệ khóa gồm 4 nguồn báo chí công khai (VnExpress Số Hóa, Tuổi Trẻ Công Nghệ, GenK AI/Tech và VietNamNet Công Nghệ; 3.126 bài đã duyệt Stage 4.6) theo thuật toán cân bằng sự kiện KG \texttt{OUTCOME\_BLIND\_EVENT\_BALANCED\_V1\_TIE\_SAFE} (mục tiêu 10 lát cắt, $G=9$ chuyển tiếp cho WCR-$t$).
     \item \textbf{Các bất biến khoa học cốt lõi, tức nguyên tắc không được vi phạm:}
     \begin{itemize}
         \item \textit{INV-01 (Không rò rỉ tương lai):} Không đưa sự kiện xảy ra sau mốc chốt của lát cắt thời gian vào dữ liệu huấn luyện.

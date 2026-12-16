@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kiểm toán S49-STRUCT-v1 · 225 ca mẫu cấu trúc</title>
+<style>
+body{font:15px/1.5 system-ui,-apple-system,sans-serif;color:#1e2d3d;background:#f2f5f8;margin:1.5% auto;max-width:1420px;padding:0 1.5%}
+header,nav,.bar{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+header strong{font-size:1.25rem;margin-right:auto}
+.banner{background:#fff8e6;border:1px solid #e2c275;border-radius:8px;padding:.65rem .9rem;margin:.7rem 0;font-size:.92rem}
+.stats{display:flex;gap:.75rem;flex-wrap:wrap;margin:.6rem 0}
+.pill{background:#ffffff;border:1px solid #cfdbe4;border-radius:999px;padding:.25rem .75rem;font-size:.88rem}
+.pill.done{background:#e7f6ec;border-color:#82c596;color:#14532d}
+.pill.stop{background:#fdecec;border-color:#e58b8b;color:#7f1d1d;font-weight:600}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.8rem}
+article,section{background:#fff;padding:1rem 1.1rem;border-radius:10px;border:1px solid #dce5ec;overflow-wrap:anywhere;min-width:0}
+input,select,button,textarea{padding:.48rem .6rem;border-radius:6px;border:1px solid #aebfcb;font:inherit;max-width:100%;box-sizing:border-box}
+button{background:#155666;color:#fff;cursor:pointer;border:none}
+button.secondary{background:#e7eef3;color:#1e2d3d;border:1px solid #c3d2dd}
+button.preset{background:#f3f7fa;color:#1e2d3d;border:1px solid #c9d6e0;font-size:.84rem;padding:.3rem .55rem}
+button:disabled{background:#7d909c;cursor:not-allowed}
+article{white-space:pre-wrap;max-height:70vh;overflow:auto;line-height:1.6}
+small{color:#4b6070}
+textarea{width:100%}
+label{display:block;margin:.55rem 0}
+.meta{display:flex;gap:.5rem;flex-wrap:wrap;margin:.35rem 0 .6rem}
+.tag{background:#edf3f7;border-radius:5px;padding:.15rem .5rem;font-size:.82rem;color:#274052}
+.tag.recorded{background:#def5e5;color:#14532d;font-weight:600}
+#status{color:#884115;font-weight:600}
+.presets{display:flex;gap:.4rem;flex-wrap:wrap;margin:.35rem 0}
+@media(max-width:880px){main{grid-template-columns:1fr}article{max-height:48vh}}
+</style>
+<header>
+  <strong>Lô kiểm toán S49-STRUCT-v1 · 225 ca mẫu cấu trúc</strong>
+  <input id="author" placeholder="Tên người duyệt (bắt buộc)">
+  <button id="export" disabled>Xuất sổ kiểm toán JSONL</button>
+</header>
+<div class="banner">
+  <strong>Quy tắc S49-STRUCT-v1 (chỉ gồm 3 nhóm cấu trúc, tách riêng khỏi 365 ca span):</strong>
+  Chỉ xác nhận <b>Cách ly (QUARANTINE)</b> khi kiểm tra toàn văn thấy đúng lỗi kiểu đối số hoặc tự nối theo Ontology v2.0 (không tự đảo chiều/đổi kiểu).
+  Nếu gặp bất kỳ ca ngoại lệ nào (nhầm loại có thể cứu, alias/tách thực thể hợp lệ, lỗi gán cờ), chọn <b>STOP_BATCH</b> để dừng áp dụng hàng loạt cho nhóm tương ứng (416 ca ngoài mẫu đang được giữ nguyên).
+</div>
+<div class="stats" id="stats"></div>
+<nav>
+  <select id="group" aria-label="Nhóm cấu trúc"></select>
+  <select id="filter" aria-label="Lọc trạng thái">
+    <option value="all">Tất cả trong nhóm</option>
+    <option value="todo">Chỉ ca chưa duyệt</option>
+    <option value="done">Chỉ ca đã ghi</option>
+  </select>
+  <button id="prev" class="secondary">‹ Trước</button>
+  <span id="count"></span>
+  <button id="next" class="secondary">Sau ›</button>
+  <button id="nextTodo" class="secondary">Tới ca chưa duyệt ››</button>
+  <span id="status" role="status"></span>
+</nav>
+<main>
+  <section>
+    <div class="meta">
+      <span class="tag" id="identity"></span>
+      <span class="tag" id="articleTag"></span>
+      <span class="tag" id="recordedTag">Chưa ghi</span>
+    </div>
+    <h3 id="triple"></h3>
+    <p><strong>Thuộc tính:</strong> <span id="attrs"></span></p>
+    <p><strong>Cờ kiểm tra:</strong> <small id="flags"></small></p>
+    <p><strong>Trích dẫn V5 gốc:</strong> <span id="quote"></span></p>
+    <label>Phán quyết kiểm toán
+      <select id="action">
+        <option value="">Chọn phán quyết...</option>
+        <option value="QUARANTINE">QUARANTINE — Xác nhận lỗi cấu trúc, đề nghị cách ly</option>
+        <option value="STOP_BATCH">STOP_BATCH — Gặp ngoại lệ, dừng áp dụng hàng loạt cho nhóm này</option>
+        <option value="REVIEW">REVIEW — Cần trao đổi/rà soát riêng</option>
+      </select>
+    </label>
+    <div class="presets">
+      <button type="button" class="preset" data-act="QUARANTINE" data-note="Xác nhận sai kiểu domain/range ngoài Ontology v2.0 trên toàn văn; không đảo chiều hay đổi kiểu tự động.">Mẫu: Sai domain/range</button>
+      <button type="button" class="preset" data-act="QUARANTINE" data-note="Xác nhận tự nối cùng một thực thể trên quan hệ cấm self-loop theo văn bản gốc.">Mẫu: Tự nối cấm</button>
+      <button type="button" class="preset" data-act="QUARANTINE" data-note="Xác nhận đồng thời sai domain/range và tự nối theo toàn văn; giữ đủ hai mã lỗi.">Mẫu: Cả hai lỗi</button>
+    </div>
+    <label>Căn cứ ngắn gọn (bắt buộc)<textarea id="note" rows="3"></textarea></label>
+    <button id="save">Ghi vào sổ kiểm toán</button>
+  </section>
+  <article id="body"></article>
+</main>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("data").textContent);
+const labels={domain:"Sai domain/range (82)",loop:"Tự nối (77)",both:"Đồng thời hai lỗi (66)"};
+let list=[], pos=0, log=[], latestByClaim={}, exported=0;
+for(const [key,label] of Object.entries(labels)) $("group").add(new Option(label,key));
+
+function renderStats(){
+  const box=$("stats");
+  box.replaceChildren();
+  const total=data.cases.length;
+  const doneTotal=Object.keys(latestByClaim).length;
+  const stops=Object.values(latestByClaim).filter(r=>r.action==="STOP_BATCH").length;
+  const mk=(txt,cls)=>{const s=document.createElement("span");s.className="pill"+(cls?" "+cls:"");s.textContent=txt;box.append(s)};
+  mk("Tổng tiến độ: "+doneTotal+" / "+total, doneTotal===total?"done":"");
+  for(const g of ["domain","loop","both"]){
+    const sub=data.cases.filter(c=>c.group===g);
+    const d=sub.filter(c=>latestByClaim[c.claim_id]).length;
+    const st=sub.filter(c=>latestByClaim[c.claim_id]?.action==="STOP_BATCH").length;
+    mk(g+": "+d+"/"+sub.length+(st?" (STOP="+st+")":""), st?"stop":(d===sub.length?"done":""));
+  }
+  if(stops) mk("CẢNH BÁO: Có "+stops+" ca STOP_BATCH", "stop");
+}
+
+function rebuildList(keepClaimId){
+  const g=$("group").value, flt=$("filter").value;
+  list=data.cases.filter(r=>r.group===g && (flt==="all" || (flt==="todo"?!latestByClaim[r.claim_id]:!!latestByClaim[r.claim_id])));
+  if(keepClaimId){
+    const idx=list.findIndex(r=>r.claim_id===keepClaimId);
+    pos=idx>=0?idx:Math.min(pos, Math.max(0, list.length-1));
+  } else {
+    pos=0;
+  }
+  show();
+}
+
+function show(){
+  renderStats();
+  if(!list.length){
+    $("count").textContent="0 / 0";
+    $("identity").textContent="Không còn ca phù hợp bộ lọc";
+    $("articleTag").textContent="";
+    $("recordedTag").textContent="";
+    $("triple").textContent="";
+    $("attrs").textContent="";
+    $("flags").textContent="";
+    $("quote").textContent="";
+    $("body").textContent="";
+    $("save").disabled=true;
+    return;
+  }
+  $("save").disabled=false;
+  const r=list[pos], c=r.claim, prev=latestByClaim[r.claim_id];
+  $("identity").textContent=r.claim_id;
+  $("articleTag").textContent=r.article+" · "+r.source;
+  $("recordedTag").textContent=prev?("Đã ghi: "+prev.action):"Chưa ghi";
+  $("recordedTag").className="tag"+(prev?" recorded":"");
+  $("triple").textContent=c.subject+" ("+c.subject_type+") → "+c.relation_id+" → "+c.object+" ("+c.object_type+")";
+  $("attrs").textContent=JSON.stringify(c.attributes||{});
+  $("flags").textContent=r.reasons;
+  $("quote").textContent=c.evidence_quote ? c.evidence_quote : "(trống)";
+  $("count").textContent=(pos+1)+" / "+list.length;
+  $("body").textContent=data.bodies[r.article];
+  $("body").scrollTop=0;
+  $("action").value=prev?prev.action:"";
+  $("note").value=prev?prev.reason:"";
+}
+
+document.querySelectorAll("button.preset").forEach(btn=>{
+  btn.onclick=()=>{$("action").value=btn.dataset.act;$("note").value=btn.dataset.note};
+});
+$("group").onchange=()=>rebuildList();
+$("filter").onchange=()=>rebuildList();
+$("prev").onclick=()=>{if(pos>0){pos--;show()}};
+$("next").onclick=()=>{if(pos+1<list.length){pos++;show()}};
+$("nextTodo").onclick=()=>{
+  for(let i=pos+1;i<list.length;i++){if(!latestByClaim[list[i].claim_id]){pos=i;show();return}}
+  for(let i=0;i<=pos;i++){if(!latestByClaim[list[i].claim_id]){pos=i;show();return}}
+  $("status").textContent="Nhóm hiện tại đã duyệt xong toàn bộ.";
+};
+
+async function hash(s){
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+$("save").onclick=async()=>{
+  if(!list.length)return;
+  const {claim,...r}=list[pos], reviewer=$("author").value.trim(), action=$("action").value, reason=$("note").value.trim();
+  const text=data.bodies[r.article];
+  if(!reviewer||!reason||!action){$("status").textContent="Cần nhập tên người duyệt, phán quyết và căn cứ.";return}
+  const row={...r,reviewer,action,reason,packet:"S49-STRUCT-v1",version:data.version,inputs:data.inputs,
+    time:new Date().toISOString(),sequence:log.length+1,previous:log.length?log[log.length-1].sha256:null};
+  $("save").disabled=true;
+  try{
+    if(await hash(text)!==r.body_sha256)throw Error("Sai mã băm văn bản nguồn");
+    const payload=JSON.stringify(row);
+    const sha256=await hash(payload);
+    log.push({payload,sha256});
+    latestByClaim[r.claim_id]=row;
+    $("export").disabled=false;
+    $("status").textContent="Đã ghi #"+log.length+" ("+action+") · "+r.claim_id.slice(-8);
+    if($("filter").value==="todo") rebuildList();
+    else show();
+  }catch(e){$("status").textContent=e.message}finally{$("save").disabled=false}
+};
+
+$("export").onclick=()=>{
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+  const blob=new Blob([log.map(x=>JSON.stringify(x)+"\n").join("")],{type:"application/x-ndjson"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="s49-struct-v1-audit-"+stamp+".jsonl";
+  a.click();
+  exported=log.length;
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+
+window.onbeforeunload=e=>{if(log.length>exported){e.preventDefault();e.returnValue=""}};
+rebuildList();
+</script>
+</html>

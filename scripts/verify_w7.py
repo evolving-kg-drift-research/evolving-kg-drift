@@ -47,12 +47,17 @@ def load_yaml(path: Path) -> dict[str, Any]:
     return data
 
 
-def contains_placeholder(value: Any) -> bool:
+_EXEMPT_ENUM_KEYS = frozenset({"unknown_independence_status"})
+
+
+def contains_placeholder(value: Any, *, key_name: str = "") -> bool:
     if isinstance(value, str):
         text = value.strip()
+        if key_name in _EXEMPT_ENUM_KEYS and text == "UNKNOWN":
+            return False
         return "TO_BE_FROZEN" in text or text in {"TODO", "TBD", "UNKNOWN", "TO_BE_SET"}
     if isinstance(value, dict):
-        return any(contains_placeholder(v) for v in value.values())
+        return any(contains_placeholder(v, key_name=str(k)) for k, v in value.items())
     if isinstance(value, list):
         return any(contains_placeholder(v) for v in value)
     return False

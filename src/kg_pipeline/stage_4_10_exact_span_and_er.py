@@ -105,12 +105,31 @@ def ground_claim_exact_span(
     if not quote:
         return None, {"reason": "EMPTY_EVIDENCE_QUOTE", "claim": claim}
 
-    start = body_text.find(quote)
-    if start < 0:
-        return None, {"reason": "SPAN_NOT_VERBATIM", "claim": claim}
-    end = start + len(quote)
-    exact_slice = body_text[start:end]
-    exact_hash = hashlib.sha256(exact_slice.encode("utf-8")).hexdigest()
+    explicit_start = claim.get("evidence_span_start")
+    explicit_end = claim.get("evidence_span_end")
+    if explicit_start is not None or explicit_end is not None:
+        if (
+            type(explicit_start) is not int
+            or type(explicit_end) is not int
+            or explicit_start < 0
+            or explicit_end <= explicit_start
+            or explicit_end > len(body_text)
+        ):
+            return None, {"reason": "INVALID_EXPLICIT_SPAN", "claim": claim}
+        start, end = explicit_start, explicit_end
+        exact_slice = body_text[start:end]
+        if exact_slice != quote:
+            return None, {"reason": "EXPLICIT_SPAN_TEXT_MISMATCH", "claim": claim}
+        exact_hash = hashlib.sha256(exact_slice.encode("utf-8")).hexdigest()
+        if claim.get("evidence_text_hash") is not None and claim["evidence_text_hash"] != exact_hash:
+            return None, {"reason": "EXPLICIT_SPAN_HASH_MISMATCH", "claim": claim}
+    else:
+        start = body_text.find(quote)
+        if start < 0:
+            return None, {"reason": "SPAN_NOT_VERBATIM", "claim": claim}
+        end = start + len(quote)
+        exact_slice = body_text[start:end]
+        exact_hash = hashlib.sha256(exact_slice.encode("utf-8")).hexdigest()
     if exact_hash == body_text_sha256 and len(exact_slice) < len(body_text):
         raise RuntimeError("Hash collision between proper slice and whole body")
 

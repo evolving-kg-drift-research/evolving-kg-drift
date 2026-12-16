@@ -47,10 +47,10 @@ Nói đơn giản, hệ thống giống một dây chuyền: mỗi khâu nhận 
         \centering $\boldsymbol{\Downarrow}$ \textit{(Bảng theo dõi câu hỏi + tập đáp án ứng viên)} \\[0.15cm]
         \textbf{\large 4. Phân hệ đánh giá và kinh tế lượng M4}
         \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-            \item Bảng câu hỏi nhiều chặng 2--3 chặng, đủ hỗ trợ trên nhóm bậc $\geq 3$ (590 dòng câu hỏi $\times$ chuyển tiếp).
-            \item Arm A (nhánh giữ nguyên mô hình) và tập thực thể có tại T1/tập mở ($H_2$): chưa thực hiện lại trong phiên bản này.
-            \item Ước lượng mô hình hiệu ứng cố định hai chiều TWFE $\to$ bootstrap theo cụm (9.999 lần, trọng số Webb).
-            \item Kiểm chứng bằng độ trôi giả $D^{\text{pseudo}}$.
+            \item Bảng câu hỏi nhiều chặng định kỳ (xếp hạng có lọc, bắt buộc đủ hỗ trợ \texttt{complete\_support\_only}).
+            \item Đánh giá đủ 3 nhánh: Arm A (đóng băng $T_{01}$, tập \texttt{Seen-at-T1} và chấm OOV $-\infty$), Arm B (huấn luyện lại $T_t$), Arm C (đường đi đơn có giới hạn \texttt{pcra\_score} có dự phòng chính xác về Arm B).
+            \item Ước lượng mô hình hiệu ứng cố định hai chiều TWFE (thước đo chính $H_1$: trung vị $\text{SED}^+$ trên tập thực thể hỗ trợ) $\to$ bootstrap theo cụm (9.999 lần, trọng số Webb-6), kiểm định $H_2$, $H_{3a}$ và phân tích độ nhạy (LOTO, $E \in \{300, 400, 500\}$, Affine/$L_2$/$Q_n$/kNN).
+            \item Kiểm chứng giả mạo bằng độ trôi giả đối xứng hai chiều (\texttt{symmetrized\_pseudo\_drift}).
         \end{itemize}
         \vspace{0.1cm}
     }
@@ -61,7 +61,14 @@ Nói đơn giản, hệ thống giống một dây chuyền: mỗi khâu nhận 
 \end{figure}
 
 \subsection{M1: Dữ liệu và đồ thị tri thức theo thời gian}
-M1 chuẩn bị dữ liệu cho toàn bộ nghiên cứu. Dữ liệu được thu thập từ tin công khai qua HTTP, sơ đồ trang XML và kho lịch sử Wayback, không dùng giao diện lập trình riêng tư. M1 tách rõ ba trục thời gian và trích xuất bản ghi \texttt{FactVersion} theo cách chỉ ghi thêm, không sửa xóa. Từ đó dựng các lát cắt tri thức đã khóa tại 10 mốc $T_{01}, \dots, T_{10}$. Tệp Parquet chuẩn, được nhận diện bằng mã băm SHA-256, là nguồn dữ liệu đúng duy nhất. Neo4j chỉ lưu bản biểu diễn để truy vấn và phải khớp $100\%$ về tập nút lẫn tập cạnh.
+M1 chuẩn bị dữ liệu cho toàn bộ nghiên cứu. Dữ liệu được thu thập từ 4 nguồn báo công nghệ công khai (\texttt{vnexpress\_sohoa}, \texttt{tuoitre\_congnghe}, \texttt{genk\_ai\_tech}, \texttt{vietnamnet\_congnghe}) qua HTTP, sơ đồ trang XML và kho lịch sử Wayback, không dùng giao diện lập trình riêng tư. M1 tách rõ ba trục thời gian và trích xuất bản ghi \texttt{FactVersion} theo Ontology~2.0 chỉ ghi thêm, không sửa xóa, chuẩn hóa trên lược đồ máy \texttt{schema\_version 2.0.0} (đạt $23/23$ bảng \texttt{audit-schema PASS}). Theo tu chỉnh \texttt{AMEND-2026-007}, M1 áp dụng bốn quy tắc vận hành đã khóa:
+\begin{itemize}
+    \item \textbf{Phân cấp thời gian 2 bậc (\texttt{3C}, \texttt{stage410\_policy\_v2}):} Ưu tiên Bậc 1 \texttt{wayback\_archive\_datetime} (độ tin cậy $0{,}96$) hơn Bậc 2 \texttt{publisher\_declared\_published\_at} ($0{,}75$, bắt buộc thỏa $t_{\text{pub}} \le t_{\text{retrieved\_at\_real}}$, cấm thay bằng $t_{\text{retrieved}}$ hay \texttt{dateModified}), cắt nguyên tử cuối ngày Việt Nam ($< (D+1)\text{ 00:00:00+07:00}$) kèm kiểm toán HTML \texttt{dateModified > datePublished}.
+    \item \textbf{Chuẩn hóa trạng thái \texttt{developed\_by} (\texttt{3A-2}, \texttt{developed\_by\_stage\_norm\_v1}):} Bảo toàn \texttt{event\_stage\_raw} (INV-03) và chuẩn hóa các sản phẩm thương mại bị gán nhầm \texttt{ONGOING} sang \texttt{COMPLETED} bằng từ điển R\&D tiếng Việt tất định. Kiểm định mù độc lập R01 trên $n = 80$ mẫu kèm toàn văn (Phương án A, không tinh chỉnh hậu nghiệm theo INV-06) đạt độ chính xác có trọng số Horvitz--Thompson \textbf{$87{,}00\%$} so với $11{,}74\%$ của bản thô Gemini V5 ($+75{,}26$ điểm phần trăm).
+    \item \textbf{Chiếu đồ thị chặt \texttt{is\_CEO\_of} (\texttt{3B-1}):} Giữ nguyên quy tắc chặt của Ontology~2.0 (loại cạnh \texttt{is\_CEO\_of} khi thiếu \texttt{valid\_from} trước mốc chốt để tránh nhấp nháy cạnh giả); đồ thị KGE chiếu 10 quan hệ, còn \texttt{is\_CEO\_of} được lưu đầy đủ trong \texttt{FactVersion} cho truy vết nguồn gốc.
+    \item \textbf{Thẩm định nguồn hỗ trợ (\texttt{C6-A}, \texttt{c6\_support\_policy\_v2}):} Áp dụng bộ phân loại khẳng định/phủ định/suy đoán tất định \texttt{q7\_quote\_classifier\_v1} kết hợp ghi cờ chứng thực nêu tên \texttt{named\_attestation\_v1} cho phân tích độ nhạy.
+\end{itemize}
+Từ bảng sự kiện chuyển trạng thái \texttt{kg\_events.parquet}, M1 dựng 10 lát cắt thời gian $T_{01}, \dots, T_{10}$ bằng thuật toán cân bằng sự kiện mù kết quả (\texttt{OUTCOME\_BLIND\_EVENT\_BALANCED\_V1\_TIE\_SAFE}). Tệp Parquet chuẩn (kèm mã băm SHA-256) là nguồn dữ liệu đúng duy nhất; Neo4j chỉ là lớp vật chất hóa để truy vấn và phải khớp $100\%$ tập nút và tập cạnh.
 
 \subsection{M2: Đo và hiệu chuẩn độ trôi biểu diễn}
 M2 huấn luyện TransE-$L_2$ trong không gian $\mathbb{R}^{64}$ trên từng lát cắt thời gian độc lập, với 3 hạt giống ngẫu nhiên cố định ($S = \{13, 37, 101\}$). M2 căn chỉnh Procrustes trực giao có dịch tâm, giải bằng SVD, trên toàn bộ thực thể bền vững của chuyển tiếp. Việc khớp chéo chia thành 5 phần, để phép căn chỉnh dùng đo mỗi thực thể không sử dụng chính thực thể đó. Để tách độ trôi thật khỏi nhiễu do học lại, M2 ước lượng nhiễu nền từ 6 quan sát trên cùng lát cắt thời gian: 3 cặp hạt giống ngẫu nhiên ở mỗi đầu chuyển tiếp. Phần tham chiếu cũng loại chính thực thể đang xét. Từ đó tính chỉ số độ trôi vượt nhiễu đã chuẩn hóa ($SED^+$).
@@ -70,7 +77,7 @@ M2 huấn luyện TransE-$L_2$ trong không gian $\mathbb{R}^{64}$ trên từng 
 M3 hỗ trợ Arm C bằng các đường đi đơn có giới hạn độ dài để suy luận nhiều bước. Nếu không có đường đi phù hợp trong đồ thị đã khóa, M3 dùng cơ chế dự phòng trả về đúng kết quả Arm B. Cơ chế này chạy lại cho kết quả giống hệt và giúp việc kiểm định không bị gián đoạn. M3 cũng phân loại trạng thái bằng chứng ngữ nghĩa bằng các nhãn \texttt{RETAIN} (giữ lại), \texttt{REPLACE} (thay thế), \texttt{DECAY} (suy giảm), để theo dõi thay đổi dữ liệu.
 
 \subsection{M4: Đánh giá câu hỏi và ước lượng kinh tế lượng}
-M4 thực hiện bước kiểm định giả thuyết khoa học cuối cùng. Trong phiên bản thực hiện lại, M4 xây dựng bảng câu hỏi nhiều chặng (2--3 chặng, ẩn mắt xích, loại cạnh tạo đường tắt, đủ hỗ trợ) trên nhóm thực thể bậc $\geq 3$. Phân hệ đo thứ hạng nghịch đảo của mô hình cập nhật (RR$_B$, xếp hạng có lọc, trung vị qua ba hạt giống ngẫu nhiên). Sau đó, phân hệ ước lượng mô hình hiệu ứng cố định hai chiều TWFE, kết hợp bootstrap theo cụm (trọng số Webb), kèm phép kiểm bằng độ trôi giả và phân tích độ nhạy. Các phân tích Arm A, tập thực thể có tại T1/tập mở và thực thể mới chưa từng gặp (OOV) ($H_2$) chưa được thực hiện lại.
+M4 thực hiện bước kiểm định giả thuyết khoa học cuối cùng. M4 xây dựng bảng câu hỏi nhiều chặng định kỳ (xếp hạng có lọc, loại cạnh tạo đường tắt, bắt buộc đủ hỗ trợ \texttt{complete\_support\_only} không điền mặc định $0{,}0$). Hệ thống đo thứ hạng nghịch đảo trung vị qua 3 hạt giống ngẫu nhiên cho cả 3 nhánh: Arm A (đóng băng tại $T_{01}$, chấm ứng viên OOV bằng $-\infty$ và đáp án OOV bằng $0$), Arm B (huấn luyện lại tại $T_t$), và Arm C (đường đi đơn có giới hạn \texttt{pcra\_score} có dự phòng chính xác về Arm B). Từ đó ước lượng mô hình hiệu ứng cố định hai chiều TWFE với thước đo chính $H_1$ là trung vị $\text{SED}^+$ trên tập thực thể hỗ trợ (\texttt{median\_unique\_support\_entities}), kết hợp bootstrap theo cụm WCR-$t$ trọng số Webb-6 (9.999 lần), kiểm định $H_2$ (Arm B $-$ Arm A trên \texttt{Seen-at-T1} và tập mở), $H_{3a}$ (Arm C $-$ Arm B), kiểm chứng giả mạo bằng độ trôi giả đối xứng hai chiều (\texttt{symmetrized\_pseudo\_drift}), và ma trận độ nhạy (LOTO, $E \in \{300, 400, 500\}$, max/raw excess, Affine/$L_2$/$Q_n$/kNN/matched-$n_3$).
 
 % ==============================================================================
 \section{Quy trình nghiên cứu 9 giai đoạn}
@@ -86,7 +93,7 @@ Chu trình nghiên cứu gồm 9 giai đoạn khép kín. Cả 9 giai đoạn đ
     \item \textbf{Giai đoạn 5: Căn chỉnh Procrustes trực giao có dịch tâm bằng SVD:} Chọn các thực thể neo bền vững $A_{\text{persist}} = V_s \cap V_t$, tức thực thể có ở cả hai đầu chuyển tiếp. Dịch tâm không gian rồi giải bài toán Procrustes trực giao bằng phân tích giá trị kỳ dị SVD để tìm ma trận xoay tối ưu $Q^* \in \mathcal{O}(d)$.
     \item \textbf{Giai đoạn 6: Ước lượng nhiễu nền trên cùng lát cắt thời gian:} Với mỗi chuyển tiếp $T_{t-1} \to T_t$, đo khoảng cách chỉ do nhiễu học lại từ 6 quan sát trên cùng lát cắt thời gian (3 cặp hạt giống ngẫu nhiên $\times$ 2 đầu chuyển tiếp). Khi tính trung vị và độ lệch tuyệt đối trung vị MAD, loại chính thực thể đang xét khỏi phần tham chiếu để loại bỏ hoàn toàn sự tự phụ thuộc.
     \item \textbf{Giai đoạn 7: Định lượng độ trôi đã hiệu chuẩn $SED^+$:} Đo dịch chuyển theo thời gian $\delta_{\text{time}}$, trừ mức nhiễu nền để được phần dư có dấu $r$, rồi chuẩn hóa thành chỉ số vượt nhiễu không âm $SED^+ = \max(0, r / (1{,}4826 \cdot \text{MAD}))$.
-    \item \textbf{Giai đoạn 8: Đánh giá bảng theo dõi câu hỏi nhiều chặng:} Đo thứ hạng nghịch đảo RR của mô hình cập nhật theo từng chuyển tiếp. Các câu hỏi có 2--3 chặng và đủ hỗ trợ; phiên bản thực hiện lại gồm 590 dòng, 259 câu hỏi.
+    \item \textbf{Giai đoạn 8: Đánh giá bảng theo dõi câu hỏi nhiều chặng:} Đo thứ hạng nghịch đảo RR trung vị qua 3 hạt giống ngẫu nhiên cho cả 3 nhánh Arm A, Arm B và Arm C trên tập câu hỏi định kỳ đủ hỗ trợ (\texttt{complete\_support\_only}).
     \item \textbf{Giai đoạn 9: Ước lượng hiệu ứng cố định hai chiều và kiểm chứng bằng độ trôi giả:} Ước lượng hệ số hồi quy bảng hai chiều $\beta_d$ để kiểm tra giả thuyết $H_1$ về suy giảm khả năng suy luận. Tính giá trị $p$ có xét phụ thuộc trong cụm bằng bootstrap theo cụm (9.999 lần, trọng số Webb), rồi kiểm chứng bằng độ trôi giả ($D^{\text{pseudo}}$).
 \end{enumerate}
 
@@ -144,13 +151,14 @@ Mỗi bước tiếp theo trong quy trình chỉ được chạy khi vượt qua
 \begin{itemize}
     \item \textbf{Cổng kiểm tra W1 -- Kiểm tra nguồn đã khóa:} Đối chiếu mã băm trong \texttt{sources.lock.json} để kiểm tra tính toàn vẹn của tài liệu nguồn có thẩm quyền và kế hoạch nghiên cứu. Bước này ngăn dùng sai phiên bản tài liệu nền tảng.
     \item \textbf{Cổng kiểm tra G1 / G2 -- Thời gian và chất lượng thực thể:} Tự động kiểm tra $100\%$ bản ghi trước khi đưa vào lát cắt thời gian. Không bộ ba nào được vi phạm mốc chốt $t_{\text{cutoff}}$; danh tính thực thể phải nhất quán.
-    \item \textbf{Cổng kiểm tra G3 -- Mô hình nền và phép căn chỉnh:} Đánh giá chất lượng hình học của phép căn chỉnh Procrustes trong không gian vector:
+    \item \textbf{Cổng kiểm tra G3 -- Mô hình nền và phép căn chỉnh:} Đánh giá chất lượng hình học của phép căn chỉnh Procrustes trực giao có trừ tâm trên cả 5 fold kiểm định chéo (yêu cầu bắt buộc $\text{valid\_folds} = 5/5$ theo \texttt{AMEND-2026-007}):
     \begin{align}
-        \text{Tỷ lệ hạng} &\ge 0{,}90 \quad (\text{đạt ở } 239/243 \text{ lần căn chỉnh}), \\
-        \text{Sai số trực giao chuẩn hóa} &\le 1{,}0 \times 10^{-6} \quad (\text{đạt ở mọi lần}), \\
-        \text{Chênh lệch giữ lại} - \text{khớp} &\le 0{,}65 \quad (\text{trung vị thực tế} \approx 0{,}085).
+        \text{Tỷ lệ hạng} &\ge 0{,}90, \\
+        \text{Sai số trực giao chuẩn hóa } E_{\text{orth}} = \tfrac{1}{d}\|Q^T Q - I_d\|_F &\le 1{,}0 \times 10^{-6}, \\
+        \text{Phần dư Frobenius tương đối giữ lại } R_{\text{hold}} &\le 1{,}50, \\
+        \text{Chênh lệch } \text{Gap}_{\text{Frob}} = R_{\text{hold}} - R_{\text{fit}} &\le 0{,}65.
     \end{align}
-    Các chỉ số lần lượt kiểm tra tỷ lệ hạng ma trận, sai số trực giao đã chuẩn hóa, và chênh lệch khoảng cách trung vị giữa phần thực thể giữ lại với phần dùng để khớp (căn chỉnh chéo 5 phần). Bốn lần không đạt đều ở lát cắt $T_{01}$ với $E = 500$ (quá ít thực thể neo, tỷ lệ hạng 0,86--0,89); thực thể trong các lần đó được ghi là không đo được thay vì bị ép tính.
+    Nếu bất kỳ fold nào không đạt chuẩn trên một chuyển tiếp, toàn bộ chuyển tiếp đó thất bại an toàn (\texttt{fail-closed}) thay vì ép tính chỉ số độ trôi.
     \item \textbf{Cổng kiểm tra G4 / W7 -- Bảng câu hỏi và khóa quy trình:} Khóa quy trình thực nghiệm, danh sách câu hỏi theo dõi định kỳ và cỡ mẫu trước khi ước lượng kinh tế lượng, để ngăn hoàn toàn việc chọn lọc dữ liệu nhằm có kết quả mong muốn.
 \end{itemize}
 Nói đơn giản, cổng kiểm tra là điểm dừng bắt buộc: chưa đạt điều kiện của bước trước thì chưa chạy bước sau.
@@ -167,6 +175,7 @@ Khi môi trường tính toán làm thay đổi dữ liệu ở mức byte, hệ
 Các quyết định làm thay đổi nội dung khoa học được lưu vĩnh viễn trong \url{decisions/decision_log.jsonl}. Mỗi bản ghi phải có mã quyết định (\texttt{decision\_id}), căn cứ lý thuyết (\texttt{basis}), phạm vi ảnh hưởng (\texttt{affected\_stages}) và bằng chứng đã kiểm tra việc không nhìn kết quả để chọn cách làm (\texttt{forbidden\_downstream\_evidence\_checked}). Một số quyết định tiêu biểu gồm:
 \begin{itemize}
     \item \textbf{D-SOURCE (2026-10-28):} Phê chuẩn văn bản \texttt{AMEND-2026-001}, khôi phục tính toàn vẹn nguồn cho giai đoạn M2 và cổng kiểm tra W1.
-    \item \textbf{D-COS (2026-10-28):} Đăng ký cô-sin sau biến đổi afin, gồm dịch tâm và biến đổi trực giao, làm phép đo khoảng cách chuẩn theo đúng công thức toán học của đề cương.
-    \item \textbf{D-DIAG (2026-10-28):} Khóa khoảng giá trị chấp nhận của cổng kiểm tra G3 dựa trên thử nghiệm 81 phép so sánh. Nhờ đó, tiêu chuẩn hình học không bị điều chỉnh theo kết quả độ trôi.
+    \item \textbf{D-DIAG (2026-10-28):} Khóa ngưỡng phần dư Frobenius tương đối của cổng kiểm tra G3 ($R_{\text{hold}} \le 1{,}50$, $\text{Gap}_{\text{Frob}} \le 0{,}65$) trên cơ sở hình học, không dựa trên kết quả độ trôi.
+    \item \textbf{AMEND-2026-007 (2026-12-10):} Thay thế quyết định sơ bộ \texttt{D-COS (2026-10-28)} trên cơ sở thuần toán học--tối ưu hóa (INV-06) để đăng ký \textbf{cô-sin sau dịch tâm} làm thước đo chính (giữ cô-sin afin và Euclidean $L_2$ làm nhánh độ nhạy); đồng bộ hóa lịch cắt \texttt{event\_balanced\_10}, yêu cầu \texttt{valid\_folds == 5/5}, đối chứng âm đối xứng, quy tắc \texttt{3A-2}/\texttt{3B-1}/\texttt{3C} và \texttt{C6-A}.
+    \item \textbf{SCHEMA-V2 \& S3A-R01-OPTION-A (2026-12-10/11):} Di cư lược đồ máy \texttt{config/schema.yaml} lên phiên bản \texttt{2.0.0} (đạt $23/23$ bảng \texttt{audit-schema PASS}) và đóng băng quy tắc \texttt{developed\_by\_stage\_norm\_v1} theo Phương án A sau kiểm định mù độc lập R01 ($n=80$, $87{,}00\%$ có trọng số).
 \end{itemize}

@@ -1,5 +1,233 @@
 # Tiến độ pipeline
 
+## 16/12/2026 · G2 đơn người chấm (`owner_v1`) — EXECUTED / TESTED (`SINGLE_RATER_SCORED_PENDING_DUAL_ADJUDICATION`)
+
+- **Lưu trữ bất biến & kiểm toán (`INV-03` / `INV-04`):** Đã lưu bất biến gói `g2_std_v1_owner_v1_csv_only.zip` (`sha256 = 8bbfec628ea05b4d5952c455962f1dbed8d3c893f538ef15f44c2d702bf80d72`) vào [submission_manifest.json](../outputs/g2_annotation/submissions/g2_std_v1_owner_v1_20261216/submission_manifest.json), giữ nguyên mẫu trống `outputs/g2_annotation/g2_std_v1_owner_v1/` (0 lệch hash). Bộ chấm [score_g2_owner_v1.py](../scripts/score_g2_owner_v1.py) đạt `4 passed` (`pytest -W error`) và chạy 2 lượt trùng khớp `semantic_sha256 = ad57c995f800a5701a9330e0f6a7045c438405846e21621a64f2e5f7964f7fec`. Hồ sơ chi tiết tại [REPORT.md](audit/G2-OWNER-V1-20261216/REPORT.md) và [g2_owner_v1_score_report.json](../outputs/g2_annotation/submissions/g2_std_v1_owner_v1_20261216/g2_owner_v1_score_report.json).
+- **Kết quả Pool A (80 bài, khung chính không thiên lệch) & Pool B-only (19 bài, chẩn đoán `based_on` tách riêng):** Trên T10 Canonical KG, Pool A không trọng số đạt **Precision `57,34%`**, **Recall `32,93%`**, **F1 `41,84%`** (`82 TP / 61 FP / 167 FN`); theo trọng số Horvitz-Thompson (`N = 2.603`) đạt **`P_HT = 56,61%`** (`[45,00%, 68,51%]`), **`R_HT = 35,73%`** (`[27,63%, 43,96%]`), **`F1_HT = 43,81%`** (`[34,95%, 52,46%]`). So sánh với toàn bộ S412 `core_8rel` (`103 TP`, `P = 61,31%`, `R = 41,37%`) cho thấy bộ lọc 3B-1 loại `21` bộ ba đúng. Pool B-only (19 bài) đạt `P = 78,35%`, `R = 42,94%`, `F1 = 55,47%`.
+- **Kết quả Pools C–F (122 mục):** Pool C (`released_by` G07, `n=30`): `supported = 27/30 (90,0%)`, `entity_link = 30/30 (100%)`, `temporal = 27/27 (100%, 3 NA)`, `span = 23/30 (76,7%)`. Pool D (sibling ngoài khung, `n=40`): `supported = 33/40 (82,5%)`, `entity_link = 40/40 (100%)`, `temporal = 33/36 (91,7%, 4 NA)`, `span = 33/40 (82,5%)` *(gộp C+D `temporal = 60/63 = 95,24%`, đạt `n >= 45`)*. Pool E (`n=32`): `rejection_correct = 21/32 (65,62%)` (`11` ca loại sai, tập trung `7/8` ở `NON_ASSERTED_NEGATED`). Pool F (`n=20 >= 15`): `copy_classification_correct = 19/20 (95,0%)` (`19 INDEPENDENT / 1 MIXED`).
+- **Điểm chặn chứng nhận G2 chính thức:** Chưa cấp chứng nhận G2 `PASS` (`scientific_certified = false`) do còn **54 đơn vị chờ phân xử kép** (`28` A/B + `6` C + `8` D + `8` E + `4` F) và **chưa khóa phụ lục ngưỡng số G2** trong `decisions/decision_log.jsonl`.
+
+## 16/12/2026 · B1 Dev sàng lọc (8.640 lượt) — EXECUTED · Phát hiện & vá M2-B1-001 (INV-04)
+
+- **Trạng thái đợt chạy (`outputs/b1_dev_screen_20261215_v1/`):** Đã hoàn tất 192/192 khối (8.640 lượt, tổng `40.583,57` giây / ~11,27 giờ, đóng [manifest.json](../outputs/b1_dev_screen_20261215_v1/manifest.json) lúc 05:27:37 UTC+7). Trạng thái giữ ở **`EXECUTED`** (chưa đạt `verify_b1.py` nghiêm ngặt do lỗi `M2-B1-001`, `panel = NOT_EVALUATED`, `certified = false`).
+- **Phát hiện & kiểm toán độc lập chỉ-đọc ([REPORT.md](audit/M2-B1-001-20261216/REPORT.md) · [m2_b1_001_audit.json](../outputs/b1_dev_screen_20261215_v1_evidence/m2_b1_001_audit.json)):** `verify_b1.py` bắt được lỗi `M2-B1-001` (`HIGH`, `INV-04`): `build_50pct_intervention_graph` trong `run_a1_screening.py:236` duyệt `set` `growing_rels` không sắp xếp làm `6_positive` phụ thuộc `PYTHONHASHSEED`. Kiểm toán chỉ-đọc độc lập xác nhận PASS toàn bộ phần còn lại: **387/387 SHA-256**, **14/14 đồ thị `0_base..6_growth`** và `6_growth` coupling trên 192/192 khối, tái tính **23.040/23.040 fold Procrustes**, LTO `oracle()`, `blocks.json` và [summary.json](../outputs/b1_dev_screen_20261215_v1/summary.json).
+- **Kết quả sàng lọc B1 Dev (`screening = CLEAR_FAIL`):** Độ nhạy gộp `sens/-1` đạt **84,38%–100%**, độ nhạy hub `sens/2` đạt **64,06%–100%**, AUROC từng bậc `auc/0..2` đạt **0,930–0,996** (0 lỗi độ nhạy/AUROC); tuy nhiên có **7 ô `CLEAR_FAIL` ở hiệu chuẩn `cal/*`** (`T01/degree` hub `17,31%` & `18,27%`; `T02/random/A` bậc 3–5 `0,63%`; cả 4 tổ hợp `T05` hub `0,26%`/`0,39%` và `0,13%`/`0,13%`). Toàn bộ 7 ô `CLEAR_FAIL` này đều nằm trên nhánh `cal/*` độc lập hoàn toàn với `6_positive`.
+- **Vá lỗi `M2-B1-001` (`IMPLEMENTED / TESTED`):** Đã vá `sorted(growing_rels)` tại `run_a1_screening.py:236` và bổ sung kiểm thử đa tiến trình trong `test_b1.py`. `ruff check .` 0 lỗi, `52 passed` (`-W error`), `run_b1.py preflight` sau vá đạt 192 khối với `binding = 68494c3ac42ff2471a004ed282418f29976a52b6a17acff19b76cd8d091d9289`. Theo Phạm vi C, không mở chặng 48 khối, B2, QA, chứng nhận G3 hay W7/W8; G2 vẫn chờ gán nhãn.
+
+## 15/12/2026 · B1 Dev đang chạy theo phạm vi C
+
+Đã chốt [cấu hình](../outputs/b1_dev_screen_20261215_v1/header.json) và bắt đầu lúc 18:06:31 UTC+7 với 10 worker. Theo dõi [các khối đã đối chiếu](../outputs/b1_dev_screen_20261215_v1_evidence/progress.log) trên tổng 192 khối × 45 lượt. Chờ manifest và kiểm chứng toàn đợt trước khi kết luận. Không mở panel thật hoặc chặng tiếp theo.
+
+## 15/12/2026 · M2 B1 đã kiểm thử chặng sàng lọc Dev
+
+[Runner, verifier và quy trình kiểm tra](M2_B1_DEV.md) · **IMPLEMENTED / TESTED**. 51 kiểm thử đạt, Ruff sạch. Đã kiểm tra đầu vào và dựng 192 tổ hợp đối chứng, không huấn luyện B1 trên dữ liệu nghiên cứu. Thí nghiệm 8.640 lượt chưa chạy. Chưa có phán quyết B1 hoặc G3. G2 vẫn chờ đánh giá. Chưa mở QA, chặng quyết định, B2 hoặc W8.
+
+## 15/12/2026 · Đã chốt C — M1 và M2
+
+[Phạm vi và điều kiện đóng C](SCOPE_C.md) · [Quyết định](../amendments/AMEND-2026-008.yaml) · [Bản thảo hiện hành](../reports/REPORT_C.md).
+
+Tiếp tục G2 và tổng hợp bằng chứng đo nhiễu A1. QA mô tả thuộc phương án B, chỉ xem xét sau khi C hoàn tất và còn thời gian. Không mở M3, suy luận xác nhận, B2 hoặc W7/W8 trong C. Các mục cũ bên dưới giữ nguyên theo thời điểm ghi nhận.
+
+## 15/12/2026 · Đã có kết quả Stage 4.18 và G1, đang chờ G2
+
+- [Parity Stage 4.18](../outputs/m1_s418_production_20261214/parity_report.json) ghi PASS trên 4.686 nút và 27.409 cạnh. [Chứng nhận G1](../outputs/m1_certifications/m1_s418_production_20261214/02d9e00f2d73f8f05e4dbdfd37bdd0d291a315887f477a2272898280cc565f41/G1/g1_prod_v1/certificate.json) ghi PASS, evaluated_count = 10.783. Bản cập nhật này chỉ đối chiếu hồ sơ, chưa kiểm chứng độc lập lại dữ liệu.
+- [Gói gán nhãn G2](../outputs/g2_annotation/g2_std_v1_owner_v1/README_HUONG_DAN_GAN_NHAN.md) có 99 bài A/B, trong đó 28 bài cần phân xử kép. Bản xuất chưa đánh dấu bài nào hoàn tất. [Đã khóa ứng viên QA W3](../outputs/m1_certifications/m1_s418_production_20261214/02d9e00f2d73f8f05e4dbdfd37bdd0d291a315887f477a2272898280cc565f41/W3_QA_CANDIDATES/w3_prod_v1/candidate_lock.json). Chưa có kết luận G2 hoặc G4 từ các tệp này.
+- [M2 B5.1 A1 trên Dev](../outputs/m2_b51_a1_closure_20261213/addendum.json) không đạt cả hai kiểm tra hiệu chuẩn và độ nhạy. Cần đánh giá trên bộ dữ liệu hiện hành trước khi kết luận về G3. G2–G5, W7 và W8 vẫn chưa được xác nhận hoàn tất.
+
+## 14/12/2026 · Stage 4.13 PASS theo D19-core_8rel-v1 · Dừng trước Stage 4.14
+
+- [Quyết định dòng 105](../decisions/decision_log.jsonl#L105) · [Báo cáo đóng](audit/S413-V2-A-20261214/VERDICT.md) · [Manifest](../outputs/m1_s413_v2_result_20261214/manifest.json) · [Kiểm chứng](audit/S413-V2-A-20261214/verify.py).
+- S413-09 MEDIUM. Bảo toàn R01 và V1. Nối 4 quyết định vào sổ V2, giữ #9, đổi #17, #41, #56 thành WRONG_STAGE_OR_NON_ACTIVE. HT 80,16% trên 7.052 dòng tươi, không trọng số 69/86 (80,23%), thấp nhất released_by 8/12. 84 pytest đạt, Ruff sạch.
+- Stage 4.14 Freeze và 4.15–4.18 tiếp tục BLOCKED chờ phê duyệt riêng. Chưa chứng nhận các gate Production.
+
+## 14/12/2026 · Stage 4.13 D19 đã khóa, S413-V2-A chờ chấm 86 ca
+
+- [Quyết định dòng 104](../decisions/decision_log.jsonl#L104) · [Báo cáo](audit/S413-V2-A-20261214/REPORT.md) · [Mở gói chấm](../outputs/m1_s413_v2_blind_20261214/review.html) · [Receipt](../outputs/m1_s413_v2_blind_20261214/receipt.json).
+- D19 core_8rel sau 3B-1 giữ 8.851 FactVersion. Khung 7.052, loại 396 URL đã dùng, rút 86 FactVersion trên 83 URL. 84 kiểm thử đạt, ruff sạch. V1 giữ CONDITIONAL_ESCALATE. Chờ sổ V2 và xem xét hai nhãn event_stage G07 (S413-09) trước khi xét PASS. Stage 4.14–4.18 tiếp tục BLOCKED.
+
+## 14/12/2026 · Stage 4.13 Phán quyết chính thức `S413-POST412-V1` — `CONDITIONAL_ESCALATE`
+
+- **Quyết định & hồ sơ:** `s413_post412_verdict_20261214` ([decision_log.jsonl](../decisions/decision_log.jsonl#L103)) · [VERDICT.md](audit/S413-POST412-20261214/VERDICT.md) · [s413_verdict.json](../outputs/m1_s413_post412_result_20261214/s413_verdict.json) · [pilot_error_taxonomy.csv](../outputs/m1_s413_post412_result_20261214/pilot_error_taxonomy.csv).
+- **Kết quả (`100` `FactVersion` hiệu lực, `R01` + phân xử `#033 = UNSUPPORTED_OR_HALLUCINATED`):** **`P_HT = 81,39%`** (`95% CI [71,23%, 91,55%]`, `>= 80%` PASS), unweighted **`68,00%`** (`68/100`, `< 75%`). 3 quan hệ trụ cột đạt cao (`released_by 12/12 = 100%`, `developed_by 11/12 = 91,7%`, `works_at 9/12 = 75%`); 2 quan hệ nhỏ suy sụp (`succeeded_by 0/6 = 0%`, `version_of 3/10 = 30%` — chiếm `3,92%` quần thể nhưng gây `13/32` lỗi). **Stage 4.14 Freeze và Stage 4.15–4.18 tiếp tục `BLOCKED` chờ chủ dự án quyết định xử lý `CONDITIONAL_ESCALATE`.**
+
+## 14/12/2026 · Stage 4.13 Kiểm toán chỉ đọc hoàn tất & mở gói chấm mù hậu-4.12 (`S413-POST412-V1` · `100` ca)
+
+- **Khóa thiết kế & hồ sơ:** `s413_post412_audit_design_lock_20261214` ([decision_log.jsonl](../decisions/decision_log.jsonl#L102)) · [REPORT.md](audit/S413-POST412-20261214/REPORT.md) · [stage413_audit.py](../src/kg_pipeline/stage413_audit.py) (`70/70 pytest PASS`, `verify_g1.py --ci --code-checks` `4/4 PASS`, `audit-schema 23/23 PASS`, `ruff` `0` lỗi).
+- **Kiểm toán chỉ đọc (`outputs/m1_s413_readiness_20261214/`):** `44/44` cụm gộp `entity_map_v2` (`0` gộp sai, giữ nguyên đóng băng; ghi nhận `84` cặp ứng viên tách alias trên top thực thể); `source_copying_audit` xác nhận `0` sao chép chéo báo, `366/366` cặp twin Stage 4.12 là cùng `source_url` trên `vnexpress_sohoa` (`922/1.388` LFID có ≥ 2 `source_url`, `696/1.388` có ≥ 2 `source_id`).
+- **Gói chấm mù 100 `FactVersion`:** [review.html](../outputs/m1_s413_post412_blind_20261214/review.html) (`100` URL tươi độc lập, `0` trùng Gold-50/Dev134/R3, khóa ngưỡng `P_HT >= 0,80`). **Stage 4.13 `PASS`, Stage 4.14 Freeze, Stage 4.15–4.18, G1–G5, W7, W8 tiếp tục `BLOCKED` chờ sổ JSONL chấm mù 100 ca.**
+
+## 14/12/2026 · Stage 4.12 Production VERIFIED, dừng trước Stage 4.13/4.14
+
+- **Phê duyệt & hồ sơ:** `s412_production_execution_approval_20261214` ([decision_log.jsonl](../decisions/decision_log.jsonl#L101)) · [REPORT.md](audit/S412-PRODUCTION-20261214/REPORT.md) · [replay_receipt.json](audit/S412-PRODUCTION-20261214/replay_receipt.json) · [verify.py](audit/S412-PRODUCTION-20261214/verify.py) (`outputs/m1_s412_production_20261214/`).
+- **Kết quả (`VERIFIED`):** `fact_versions.parquet` (`10.783` dòng = `5.918` `FIRST_ASSERTION` + `4.865` `CORROBORATION`, `0` `supersedes_version_id` theo D15, `ontology_version = "2.0"`), `fact_version_lineage.parquet` (`10.783` dòng = `211` manual + `10.572` V5, `1.203` cờ `silent_edit_gt_24h`), `entity_mapping_versions.parquet` (`5.315` dòng, `0` lỗi mơ hồ `INV-02`). `verify.py` `PASS` (chiếu thử `build_snapshot_edges_and_support()`: `5.269` cạnh, `9.212` support, `1.571` exclusions, `0` `is_CEO_of`, `M1-S417-003` `PASS`). Hai lần replay `INV-04` trên WSL2 khớp `overall_semantic_sha256 = a2a741f1430c23396c25afb1f70414f975224936585d770fa41fff9d61023b2a` (`4/4` tệp bất biến khớp byte khi khác dấu thời gian, `6/6` tệp khớp byte khi cố định `ingested_at_real`). `ruff` `0` lỗi. **Đã dừng nghiêm ngặt trước Stage 4.13/4.14; Stage 4.13–4.18, G1–G5, W7, W8 và H1 tiếp tục `BLOCKED`.**
+
+## 14/12/2026 · Khóa D15–D18 & Stage 4.12 Readiness PASS — Sẵn sàng phê duyệt Stage 4.12 Production
+
+- **Quyết định & hồ sơ:** `s412_d15_d18_architecture_approval_20261214` ([decision_log.jsonl](../decisions/decision_log.jsonl#L100)) · [REPORT.md](audit/S412-READINESS-20261214/REPORT.md) · [stage412_production.py](../src/kg_pipeline/stage412_production.py) · [test_stage412_production.py](../tests/kg_pipeline/test_stage412_production.py) (`35/35 pytest PASS`, `ruff` `0` lỗi).
+- **Readiness (`outputs/m1_s412_readiness_20261214/`):** `10.783` `FactVersion` (`5.918` `FIRST_ASSERTION` + `4.865` `CORROBORATION`, `0` `supersedes_version_id` theo D15), `10.783` `fact_version_lineage` (`211` manual + `10.572` V5, `1.203` cờ `silent_edit_gt_24h`), `5.315` `EntityMappingVersion` (`0` lỗi mơ hồ `INV-02`), `0` cột `pa.null()`. Chiếu thử `build_snapshot_edges_and_support()` trong bộ nhớ: `9.212` support + `1.571` exclusions = `10.783`, `5.269` cạnh (`5.376 - 140 + 33`), `0` cạnh `is_CEO_of`, `M1-S417-003` `PASS`. Replay khác dấu thời gian khớp `overall_semantic_sha256 = a2a741f1430c23396c25afb1f70414f975224936585d770fa41fff9d61023b2a`. **Chưa chạy Stage 4.12 Production (chờ phê duyệt); Stage 4.12–4.18, G1–G5, W7, W8 tiếp tục `BLOCKED`.**
+
+## 14/12/2026 · Stage 4.11 Production VERIFIED, dừng trước Stage 4.12
+
+- **Phê duyệt & hồ sơ:** `s411_production_execution_approval_20261214` ([decision_log.jsonl](../decisions/decision_log.jsonl#L99)) · [REPORT.md](audit/S411-PRODUCTION-20261214/REPORT.md) · [replay_receipt.json](audit/S411-PRODUCTION-20261214/replay_receipt.json) · [verify.py](audit/S411-PRODUCTION-20261214/verify.py) (`outputs/m1_s411_production_20261214/`).
+- **Kết quả (`VERIFIED`):** Đủ `3.126` bài / `11.209` claim nối 1–1; Option 2 (chính): `10.783` `POLICY_AUTO_ACCEPT` (`5.918` LFID), `190` `PENDING_REVIEW` (`93` Bậc 1 + `97` Bậc 2), `118` `NEGATED` (`0` auto-retract), `98` `HEDGED`, `20` `QUARANTINED`; đối chứng Option 1: `10.973` `POLICY_AUTO_ACCEPT` (`6.006` LFID). `verify.py` kiểm chứng toàn diện `11.209/11.209` span trên `body_workspace`, `M1-S417-003` `PASS`, `0` cột `pa.null()`. Hai lần replay `INV-04` khớp `overall_semantic_sha256 = 716e5c55cad9c3eb359777b5f8bc76f8eff0d2eaa01fc83f9353bdb7e8e798fd` (khớp từng byte `7/7` tệp bất biến khi khác dấu thời gian, `8/8` tệp khi cố định `evaluated_at_real`; chạy trên WSL2). `ruff` `0` lỗi. **Đã dừng nghiêm ngặt trước Stage 4.12; Stage 4.12–4.18, G1–G5, W7, W8 và H1 tiếp tục `BLOCKED`.**
+
+## 14/12/2026 · Stage 4.11 Readiness v2 PASS (đóng `M1-S411-PROD-001/002/003/004`) — Sẵn sàng phê duyệt Stage 4.11 Production
+
+- **Hồ sơ:** [R4-READINESS-V2.md](audit/S411-READINESS-20261214/R4-READINESS-V2.md) · [stage411_production.py](../src/kg_pipeline/stage411_production.py) · [test_stage411_production.py](../tests/kg_pipeline/test_stage411_production.py) (`36/36 pytest PASS`, `ruff` 0 lỗi).
+- **Readiness v2 (`outputs/m1_s411_readiness_20261214_v2/`):** `span_and_schema_contract = PASS` (`11.209/11.209` span khớp verbatim, `0` null span, `0` cột `pa.null()`, schema khớp tường minh), `M1-S417-003 = PASS`, phân bổ giữ nguyên tuyệt đối (`10.783 / 190 / 118 / 98 / 20`, `5.918` LFID Option 2 vs `6.006` Option 1), đối chiếu replay khác dấu thời gian khớp `overall_semantic_sha256 = 716e5c55cad9c3eb359777b5f8bc76f8eff0d2eaa01fc83f9353bdb7e8e798fd`. **Chưa chạy Stage 4.11 Production (chờ phê duyệt chính thức); Stage 4.11–4.18, G1–G5, W7, W8 tiếp tục `BLOCKED`.**
+
+## 14/12/2026 · D14 & hoàn tất 4.11-R4 (`R4.1–R4.5`) — Sẵn sàng Stage 4.11 Production
+
+- **Quyết định & báo cáo:** `s411_d14_escalate_r4_approval_20261214` ([decision_log.jsonl](../decisions/decision_log.jsonl)) · [R4-READINESS.md](audit/S411-READINESS-20261214/R4-READINESS.md) · [stage411_production.py](../src/kg_pipeline/stage411_production.py) (`IMPLEMENTED / TESTED`, `ruff` 0 lỗi).
+- **Readiness trên `11.209` claim (`outputs/m1_s411_readiness_20261214/`):** Nối 1–1 `11.209/11.209` (`3.126` bài), `M1-S417-003` provenance `PASS` 100% (`217` manual giữ `decision_id`, `10.992` V5 giữ `cache_key`), `M1-S417-007` xác nhận `1.402/1.402` `is_CEO_of` có `obs < atomic_cutoff` (`0` ca bằng biên). Option 2 (chính): `10.783` `POLICY_AUTO_ACCEPT` (`5.918` LFID), `190` `PENDING_REVIEW`, `216` `NON_ASSERTED` bảo toàn (`0` auto-retract), `20` `QUARANTINED`; đối chứng Option 1: `10.973` `POLICY_AUTO_ACCEPT` (`6.006` LFID). **Stage 4.11 Production, 4.12–4.18, G1–G5, W7, W8 tiếp tục `BLOCKED` chờ phê duyệt chạy Stage 4.11 Production.**
+
+## 14/12/2026 · R3 mở kết quả D13b — Phán quyết chính thức `ESCALATE` (Bậc 2 PASS xuất sắc)
+
+- **Quyết định & báo cáo:** `s411_r3_d13b_verdict_20261214` ([decision_log.jsonl](../decisions/decision_log.jsonl)) · [D13B-VERDICT.md](audit/S411-READINESS-20261214/D13B-VERDICT.md) · [Sổ phân xử 2 ca](../decisions/s411_r3_adjudication_20261214.jsonl). Hai đánh giá viên độc lập (`70/71 = 98,59%`, $\kappa = 0{,}9772$).
+- **Kết quả R02 chính thức (và R01 độ nhạy đều trả `ESCALATE`):** Bậc 2 đạt **`1/36` (`2,78%`)** chặn nhầm `SUPPORTED` (`≤ 3/36` PASS) và **`34/36` (`94,44%`)** đúng mục tiêu (`≥ 29/36` PASS); nhánh tiếp tục đạt tổng bỏ sót **`5/36` (`13,89%`, `≤ 5/36`)**, riêng nhóm ngoài khung `works_at` + `is_CEO_of` là **`3/24` (`12,50%`, vượt ngưỡng `2/24` đúng 1 ca)** do 3 ca giới hạn đơn câu (`Gordon Moore → Intel`, `Mustafa Suleyman → Inflection`, `Jonathan Ross → Groq` thuộc `is_CEO_of` chiếu 0 cạnh theo `3B-1`). Chờ chủ dự án phê duyệt xử lý `ESCALATE` trước khi mở `4.11-R4`. Stage 4.11–4.18, G1–G5, W7, W8 vẫn **`BLOCKED`**.
+
+## 14/12/2026 · R3 R02 còn một ca REVIEW
+
+[Đối chiếu R02](audit/S411-READINESS-20261214/R02-check.md) · 72/72 khớp mẫu. D13b BLOCKED tại #18. Chờ xác nhận nguồn chấm và phân xử. R01 chỉ đối chiếu mô tả. R4 và 4.11 Production vẫn chặn.
+
+## 14/12/2026 · R3 R01 chờ xác minh thời gian
+
+[M1-S411-R3-001](audit/S411-READINESS-20261214/R01-time.md) · 72 ID và chuỗi hash khớp. 55 mốc trước khóa mẫu, 61 trước D13b. Chưa mở điểm theo nhánh. R4 và 4.11 Production vẫn bị chặn.
+
+## 14/12/2026 · Kiểm toán độc lập M1 Stage 4.11–4.18 & bộ chấm R3/D13b (độc lập R3)
+
+- **Báo cáo kiểm toán 4.11–4.18:** [REPORT.md](audit/M1-S411-S418-PREFLIGHT-AUDIT-20261214/REPORT.md) ghi nhận `9` phát hiện cấu trúc (`1 CRITICAL`, `2 HIGH`, `5 MEDIUM`, `1 LOW`), nổi bật là `M1-S417-003` (`snapshot_edge_support` nhánh Dev ghi nhầm `source_id`/`evidence_text_hash` vào `source_version_id`/`raw_blob_sha256`), `M1-S411-001` (`adjudicate.py` gắn cứng C6 v1), và `M1-S417-006` (xung đột `certify_m1_production_gates.py` với runner Dev).
+- **Bộ chấm R3/D13b sẵn sàng (`IMPLEMENTED / TESTED` bằng fixture):** [score_r3_d13b.py](audit/S411-READINESS-20261214/score_r3_d13b.py) · [test_r3_d13b_scorer.py](../tests/kg_pipeline/test_r3_d13b_scorer.py) (`28/28 pytest PASS`, `ruff` 0 lỗi). Không truy cập nhãn R3, không sửa `role_scope_local_v3`/`D13b`/4.9/4.10. Stage 4.11–4.18, G1–G5, W7, W8 vẫn `BLOCKED`.
+
+## 14/12/2026 · Đã khóa D13b trước khi mở nhãn R3
+
+[Quyết định D13b](../decisions/decision_log.jsonl#L96) bổ sung ngưỡng cho mẫu đã rút. Chờ sổ duyệt mù 72 ca. R4 và 4.11 Production vẫn bị chặn.
+
+## 14/12/2026 · Đã khóa v3 và rút R3 một lần
+
+[Hồ sơ](audit/S411-READINESS-20261214/V3-R3.md) · [Duyệt mù 72 claim](../outputs/m1_s411_r3_blind_20261214/review.html). R3 chưa được chấm. Chưa duyệt ngưỡng đạt. Giữ chặn R4 và 4.11 Production.
+
+## 14/12/2026 · D11–D13 và 4.11 R0–R2
+
+[Báo cáo](audit/S411-READINESS-20261214/REPORT.md) · Đã ghi 14 phán quyết, kiểm tra chỉ đọc 4.365 claim nhân sự. V2 đề xuất giữ thêm 184 claim chờ phân xử. Còn bỏ sót 10/47 vai trò cũ và 4/6 ca chưa xác lập trong mẫu phát triển. R3 đã đăng ký 72 ca, chưa lấy mẫu. R4 và Production 4.11 chưa chạy. Giữ nguyên 4.9 và 4.10 VERIFIED.
+
+## 14/12/2026 · Stage 4.10 Production VERIFIED, dừng trước 4.11
+
+[Báo cáo](audit/S410-PRODUCTION-20261214/REPORT.md) · [Đối chiếu hash](audit/S410-PRODUCTION-20261214/replay_receipt.json). Đủ 3.126 bài nguồn, 11.209/11.209 claim đối chiếu 1–1 trên ba tệp, 2.013 dùng Wayback và 9.196 dùng ngày công bố. Đọc lại độc lập đạt yêu cầu. Chạy lại trong thư mục tạm khớp SHA-256 cả ba tệp chuẩn và 3.156 proof. Giữ tên run m1_s410_production_20261213 theo phê duyệt. [Gói works_at](../outputs/m1_works_at_review_20261214/review.html) có 146 claim để duyệt trước 4.11. Chưa chạy 4.11–4.18 hoặc CRN. G1–G5, W7, W8 và H1 xác nhận vẫn BLOCKED.
+
+## 13/12/2026 · P0-A đóng A1 và P0-B kiểm tra sẵn sàng 4.10
+
+- [Đính chính A1](../reports/M2-B5-1-A1-Closure-Dev.md) thay số lỗi Gate 2 ở mục lịch sử bên dưới từ 11 thành **10**. Gate 1 vẫn 4. Một ô hub không có CI hợp lệ chuyển thành INCONCLUSIVE. A1 vẫn trượt cả hai cổng. Tổng hai phiên 4.281,94 giây, không huấn luyện mới. CRN hoãn, T07→T08 chưa mở.
+- [Readiness 4.10](audit/S410-READINESS-20261213/REPORT.md) đối chiếu đủ 3.126 bài, 11.209 claim. Bộ đọc v2 khôi phục ngày công bố của 23 bài từ HTML. Đã bốc 146/819 claim works_at ASSERTED trong khung 873 để duyệt trước 4.11. Runner 4.10 IMPLEMENTED / TESTED. Chưa chạy 4.10 Production, chờ phê duyệt. 4.11–4.18, G1–G5, W7/W8 và H1 xác nhận vẫn BLOCKED.
+
+## 13/12/2026 · M2-B5.1 Stage 1 A1 Screening (`894` lượt train) — `CLEAR_FAIL_BOTH_GATE1_AND_GATE2`
+
+- **Kết quả (`IMPLEMENTED / TESTED / EXECUTED` trên Dev, `verify_a1_screening.py` PASS, `ruff` 0 lỗi):** [verdict_summary.json](../outputs/m2_b51_a1_screening_20261213/verdict_summary.json) · [manifest.json](../outputs/m2_b51_a1_screening_20261213/manifest.json) (`894` lượt TransE-L2, `10.800` fold căn chỉnh đạt ngưỡng G3, chưa mở `T07→T08`, chưa đọc RR/H1).
+  - **Gate 1 (hiệu chuẩn nền, `4` lỗi rõ):** `T02→T03` `bucket_1` vượt mạnh (`17,19%` ở `growth_random`, `21,56%` ở `growth_degree`), trong khi `bucket_2` (hub) sụp xuống `0,27%` (`equal_3pair_avg = 0,09%`, dưới dải `2–9%`).
+  - **Gate 2 (độ nhạy đối chứng dương & bảo toàn tín hiệu, `11` lỗi rõ):** trên `T01→T02` và `T05→T06`, `pooled_sens_q95` chỉ đạt `18,75%–36,46%`, còn `hub_sens_q95` sụp xuống `0,00%–6,25%` (`0,00%` ở `T05→T06 degree`). Trên panel 2 chuyển tiếp Dev thật (`249` truy vấn lặp / `498` hàng), `SED+` có `450/498` (Rep A) và `453/498` (Rep B) hàng bằng 0, `changed_fraction = 12,05% / 12,85%` (`< 50%`), `rho_within_fe = 0,7544` (`< 0,80`), trong khi `r` có dấu đạt `changed_fraction = 100%` và `rho_within_fe = 0,8374`.
+  - **Quyết định theo D10:** Loại phương án A1 (`ID-salted + within6`) ngay ở Stage 1; **đủ căn cứ khoa học mở nhánh CRN (`B1` / `B2`)** (`crn_b1_b2_authorized_by_d10 = true`). Protocol gốc, G3, H1, W7, W8 tiếp tục giữ nguyên trạng thái `BLOCKED`.
+
+## 13/12/2026 · Chặng 1c — Vá Q7/Handoff/Span và kiểm chứng bản bàn giao Stage 4.9 (`3.126` bài / `11.209` claim)
+
+- **Vá lỗi kỹ thuật (`IMPLEMENTED / TESTED`):** Đóng `M1-S49-Q7-402` (chặn auto-`RETRACT` thiếu cha tường minh cùng `LogicalFactID` hoặc thiếu căn cứ S4, bảo toàn claim `NEGATED`/`HEDGED` vào `non_asserted_claims.jsonl`), `M1-S49-410-HANDOFF-001` (nguồn gốc cấp từng claim cho 120 bài trộn `V5+MANUAL` và bảo toàn `original_ordinal` cho 295 bài), và `M1-S49-410-SPAN-002` (xác thực chặt tọa độ `[start, end)` tường minh cho 20 span ngoài lần khớp đầu và 92 trích dẫn lặp). Kiểm thử hồi quy `39/39 pytest PASS`, `verify_g1.py --ci --code-checks` `4/4 PASS`, `ruff check --no-cache .` `0` lỗi.
+- **Bản bàn giao Stage 4.9 bất biến (`VERIFIED` về hợp đồng kỹ thuật trên `3.126` bài):** [REPORT.md](audit/S49-VERIFIED-HANDOFF-20261213/REPORT.md) · `outputs/m1_s49_verified_handoff_20261213/` (`11.209` claim sạch + `858` claim cách ly = `12.067` claim A1 gốc; `verify_handoff.py` `PASS` 100%, `v5_anomalies = 0`, `determinism_exact_match = true`, A1/R2/4 sổ nguyên byte). Kiểm toán chỉ đọc `s49_works_at_affiliation_guideline_v1` ghi nhận `873/2.895` ứng viên khớp từ khóa heuristic trong `works_at_checked_audit.json` (chưa tự ý sửa claim `CHECKED`).
+- **Trạng thái cổng:** Chưa chạy Stage 4.10 Production (chờ phê duyệt chủ dự án theo `AGENTS.md §8.2`). Stage 4.10–4.18, G1–G5, W7, W8 vẫn **`BLOCKED`**.
+
+## 13/12/2026 · Đã đóng 1.073/1.073 quyết định Stage 4.9
+
+[Lô cuối 402](audit/S49-RESIDUAL-402-FINAL-20261213/REPORT.md) gồm 191 cách ly và 211 sửa span (208 ASSERTED, 3 NEGATED). Tổng cộng 858 cách ly, 215 sửa, còn 0 claim chờ quyết định. Đã kiểm chứng sổ và nguồn. Stage 4.9 vẫn EXECUTED, chưa VERIFIED. Cần kiểm chứng bàn giao mới theo từng claim và xử lý M1-S49-Q7-402 trước 4.10. G1–G5, W7 và W8 vẫn BLOCKED.
+
+## 13/12/2026 · Đóng lô cấu trúc S49-STRUCT-v1 (641/641), còn 402 claim Stage 4.9 mở
+
+- **M1 4.9 (`S49-STRUCT-v1` đóng 641/641, cộng dồn 671/1.073):** Ghi nối tiếp quyết định `s49_struct_v1_641_20261213` vào [decision_log.jsonl](../decisions/decision_log.jsonl) và 641 bản ghi `QUARANTINE` vào sổ [s49_struct_v1_641_20261213.jsonl](../decisions/s49_struct_v1_641_20261213.jsonl) (SHA-256 `38e2ff39517fd1b996c90ec031e5b78d8722aa307eff601acc87c7ebe86c032b`), giữ nguyên từng byte A1, R2 và hai sổ `ROUND02A`; [báo cáo đóng S49-STRUCT-v1](audit/S49-STRUCT-V1-FINAL-20261213/REPORT.md). Theo phê duyệt Q1–Q3 của chủ dự án: (Q1) khai báo trung thực nguồn gốc hồ sơ đối chiếu 225 ca mẫu `08-45-00` (`assisted_serialized_preaudit_human_policy_approved`, loại bỏ tệp rải lại thời gian `09-01-19` theo `AGENTS.md §4.6`), kết hợp kiểm tra xác định 100% trên cả 641 claim; (Q2) cách ly `459` `domain` + `105` `both` (kèm đính chính chú thích range `Organization` cho `#199/#206/#208`); (Q3) cách ly `77` `loop` theo L1 tinh chỉnh (`62` `QUARANTINE_SELF_LOOP_V5_ERROR` + `15` `QUARANTINE_UNTYPED_ER_HOMONYM_BOUNDARY`, giữ nguyên `entity_map_v2` không phân kiểu). Hàng đợi mở giảm từ `1.043` xuống **`402`** claim (`repeat=192`, `verbatim=173`, `mixed=31`, `exception=6` tại `outputs/m1_s49_struct_v1_final_20261213/remaining_402.csv`). Stage 4.9 vẫn ở mức **`EXECUTED`** (chưa `VERIFIED`); Stage 4.10 Production và G1–G5, W7, W8 vẫn **`BLOCKED`**.
+
+## 13/12/2026 · Đóng ROUND02A 30/30, gói kiểm toán S49-STRUCT-v1, hoàn thiện M2 Bước 3–4 và đóng gói dự án
+
+- **M1 4.9 (ROUND02A đóng 30/30 & gói kiểm toán S49-STRUCT-v1):** Ghi nối tiếp quyết định `s49_round02a_final_20261213` vào [decision_log.jsonl](../decisions/decision_log.jsonl) và 3 ca cuối (`02A-01`, `02A-08`, `02A-11`) vào sổ bổ sung [s49_round02a_final3_20261213.jsonl](../decisions/s49_round02a_final3_20261213.jsonl) (giữ nguyên từng byte sổ 27 ca lịch sử và A1/R2); [báo cáo đóng ROUND02A](audit/S49-ROUND02A-FINAL-20261213/REPORT.md). Hàng đợi mở giảm còn **1.043** claim (`0` ca `02A`). Đã đóng gói riêng lô kiểm toán **S49-STRUCT-v1** (225 ca mẫu cấu trúc: `domain=82`, `loop=77`, `both=66` trên 170 bài, tách khỏi 365 ca span; giữ nguyên 416 ca cấu trúc ngoài mẫu) tại `outputs/m1_s49_struct_v1_audit_20261213/` kèm giao diện `review_struct_v1.html` và tệp ZIP di động (`SHA-256` đã đối chiếu). Stage 4.9 vẫn `EXECUTED` (chưa `VERIFIED`), Stage 4.10 và G1–G5/W7/W8 vẫn `BLOCKED`.
+- **M2 (Kiểm toán toàn diện & Bước 3–4):** Hoàn thiện [M2-B5-1b-hoan-thien-thiet-ke-Dev.md](../reports/M2-B5-1b-hoan-thien-thiet-ke-Dev.md) đối chiếu 13 vấn đề kỹ thuật/logic của M2. Mô phỏng Bước 3 (`outputs/m2_b51b_step3_20261213/`) chứng minh **Korn–Graubard DEFF-Wilson (`kg_wilson`)** khắc phục thiếu bao phủ khoảng theo khối (`94,2–96,4%` ở `ICC ≤ 0,05`, giảm false-stop chặng 1 từ `5,28%` xuống `1,15%` ở `ICC = 0,20`) và **`EB-log` phương sai gộp theo bậc + phân vị thực nghiệm LOO (`pooled_var_loo_emp`, $\epsilon = 10^{-6}$)** đạt chuẩn `4,89–5,25%` xuyên suốt cả 3 chế độ MC (đồng thời phát hiện độ nhạy cú sốc khối `cal` trên `T01→T02` B4 thật). Đã khóa thiết kế tiền đăng ký **Sàng lọc A1 (`M2-B5.1-A1-SCREENING-v1`)** tại [a1_screening_design.json](../research_notes/M2-B5-20261213/measurement/a1_screening_design.json) (`894` lượt train / ~`1,12` giờ máy — nhanh gấp `38,7×` CRN; chưa huấn luyện KGE, chưa mở `T07→T08`, chưa đọc RR/H1/H2/H3a). Trạng thái `IMPLEMENTED` / `TESTED`.
+- **Đóng gói dự án:** Xuất gói sao lưu đầy đủ có kiểm tra toàn vẹn (`git bundle` + cây mã nguồn làm việc + gói kết quả kiểm toán/thiết kế trọng yếu + `SHA256SUMS.txt`, ngoại trừ bí mật `.env`, `.venv`, `data/raw` và `data/locked_test/*`) tại `outputs/backups/evolving-kg-drift_20261213/` bằng [package_project_bundle.py](../scripts/package_project_bundle.py).
+
+## 13/12/2026 · Phán quyết ROUND02A một phần và mô phỏng B5.1a
+
+- **M1 4.9** · [Sổ và kết quả đối chiếu](audit/S49-ROUND02A-DECISIONS-20261213/REPORT.md) gồm 26 cách ly và sửa riêng chữ hoa 24. Còn 1.046 claim sau đối chiếu, gồm 01, 08, 11 chờ duyệt. [Gói duyệt cục bộ](../outputs/m1_s49_b51a_review_20261213/review.html) có 225 claim mẫu cấu trúc và 365 claim cần đối chiếu trích dẫn. Chưa áp dụng hàng loạt. Giữ A1 và R2. Stage 4.9 EXECUTED, chưa VERIFIED. Chưa mở 4.10.
+- **M2** · [B5.1a](../reports/M2-B5-1a-Dev.md) đã chạy mô phỏng cỡ mẫu, chi phí và phương sai B2, kiểm tra riêng rủi ro nới T01. Giữ D6. Chưa khóa huấn luyện, chưa đo độ tin cậy mới hoặc mở T07→T08. H1 xác nhận, Production G1–G5, W7 và W8 vẫn bị chặn.
+
+## 13/12/2026 · Tái thẩm định ROUND02A và khả năng khóa B5.1
+
+- **M1 4.9** · [Đối chiếu lần hai](audit/S49-ROUND02A-RECHECK-20261213/REPORT.md) đủ 21 văn bản và 30 mã, tái tạo trùng SHA-256. Đề nghị cách ly 23, giữ 04/22/28 chờ bằng chứng, trình duyệt sửa chữ hoa 24, phân xử riêng 01/08/11. Chưa ghi quyết định thay người duyệt. Cả 1.073 claim còn REVIEW_REQUIRED. Giữ A1 và R2 nguyên trạng. 4.9 EXECUTED, chưa VERIFIED. Chưa mở 4.10.
+- **M2** · [Thẩm định trước B5.1](../reports/M2-B5-1-tham-dinh-thiet-ke-Dev.md). Giữ D6–D10, ưu tiên xác định tính hợp lệ phép đo. Chưa khóa chi tiết thực nghiệm. Đã dựng 24 cấu hình phụ đúng số lượng trên ba cặp Dev. T01/T02/T05 chỉ có 12/22/47 đối chứng cùng nhóm bậc cao sau LTO. Liều làm tròn 25% và 50% trùng nhau trên toàn bộ nhóm bậc thấp. Chưa đo drift, chưa train, chưa mở T07→T08.
+- **Bước tiếp** · Phân xử hồ sơ theo mã. Chốt đơn vị lặp, độ chính xác, khớp can thiệp, cơ chế sinh nền và đánh giá độ tin cậy trước khi khóa B5.1. [Bộ đọc lại](../research_notes/M2-B5-20261213/measurement/verify.py) chỉ kiểm hồ sơ và cấu trúc. Các kiểm tra mới ở mức IMPLEMENTED/TESTED. H1 và gate Production vẫn bị chặn.
+
+## M2 · B5.3 phần 1 và M1 4.9 · 13/12/2026 · Dev, chưa mở H1
+
+- [D6–D10](../research_notes/M2-B5-20261213/D6-D10.md) ghi nối tiếp trong sổ quyết định ở phạm vi thiết kế Dev. [Thiết kế](../research_notes/M2-B5-20261213/design.json) và [kết quả](../reports/M2-B5-3-phan-1-Dev.md). Chưa thay protocol hoặc gate.
+- M4-B5-001 HIGH đã tái hiện p = 0,0001 giả trên hai ca SE = 0. Đã chặn WCB và kiểm thử hồi quy. 157 kiểm thử đạt với RuntimeWarning là lỗi, Ruff đạt. Mã TWFE thay đổi nên khi đối chiếu B3/B4 phải dùng phiên bản mã tương ứng manifest cũ.
+- B5.3 phần 1 hoàn tất 1.000 khối, 720 ô, không thiếu thống kê. MA(1) có nhiễu checkpoint cho β trung bình ở 0 từ +0,0037 cùng bộ về −0,0001 chéo bộ. IM-4 chéo bộ có size / power 5,6 / 55,1% ở MA(1) và 9,0 / 54,1% ở MA(3). Chưa có phương án đồng thời đạt yêu cầu dưới phụ thuộc. Chưa kết luận MDE80 hoặc D10.
+- [Phân nhóm M1](audit/S49-B5-TRIAGE-20261213/REPORT.md) đối chiếu đủ 1.073 ID, giữ 30 đề xuất 02A. Có 641 claim thuộc ba nhóm cấu trúc để xem xét quy tắc. Chưa áp dụng quyết định. Stage 4.9 vẫn EXECUTED, chưa VERIFIED. 4.10 Production, G1–G5, G6/W7 và W8 vẫn BLOCKED.
+- Tiếp theo là duyệt 02A, khóa chi tiết B5.1 trước huấn luyện, B5.2 và đánh giá nội bộ một lần, rồi B5.3 phần 2 bằng khối độc lập. Không đọc kết quả QA quan sát trên T05→T06 và T07→T08. [Kiểm tra chỉ đọc](../research_notes/M2-B5-20261213/verify.py). Phạm vi công việc mới chỉ IMPLEMENTED và TESTED.
+
+## M2 · B4 · 13/12/2026 · Hoàn tất ba thí nghiệm Dev, H1 vẫn bị chặn
+
+- [Báo cáo và phương án tiếp theo](../reports/M2-B4-ket-qua-Dev.md), [nhật ký](../research_notes/M2-B4-20261213/progress.md), [thiết kế](../research_notes/M2-B4-20261213/design.json) và [bộ kiểm tra](../research_notes/M2-B4-20261213/verify.py). IMPLEMENTED và TESTED. 135 kiểm thử đạt, hai cảnh báo TWFE trên fixture. Ruff đạt.
+- **B4.1.** 180 lượt huấn luyện, 1.800 fold. Với khởi tạo theo ID và nền tăng trưởng rời, 6,08% và 4,23% nút vượt Q95 trước can thiệp. Sau nối, tỷ lệ ở đuôi mục tiêu là 62,50% và 82,64%, ở nút không bị sửa trực tiếp là 30,24% và 34,54%. Chưa xác nhận hiệu chuẩn theo bậc.
+- **B4.2.** Trên hai bộ trọng số B3, số hàng SED⁺ bằng 0 giảm từ 494/498 ở cả hai bộ xuống 99/498 và 97/498. Bốn truy vấn vẫn chiếm 40–44% biến thiên. Theo dõi thêm r và zMAD có dấu. Chưa chọn thay nền sáu cặp.
+- **B4.3.** 384 khối mô phỏng, 30.720 dòng. Với MA(3) ở β = 0, WCB bác bỏ 21,35%, CV3J 15,10%, t ba nhóm liên tiếp 4,17%. Phép t này chỉ phát hiện 29,95% ở β = 0,02. Chỉ dùng làm phân tích độ nhạy.
+- **Tiếp theo.** Kiểm tra trên nhiều cấu hình KG độc lập, tách bậc khỏi liều can thiệp, kiểm tra nhiễu chung và sức mạnh thống kê trước H1. Không thay protocol, quyết định M1 hoặc trạng thái gate Production. G1–G5, G6/W7 và W8 vẫn bị chặn.
+
+## M2 · B3.0–B3.5 · 13/12/2026 · Hoàn tất nghiên cứu Dev, chưa mở H1
+
+- [Báo cáo chi tiết](../reports/M2-B3-ket-qua-Dev.md), [nhật ký từng bước](../research_notes/M2-B3-20261213/progress.md) và [bộ kiểm tra chỉ đọc](../research_notes/M2-B3-20261213/verify.py). Phạm vi IMPLEMENTED và TESTED. 126 kiểm thử chọn lọc đạt, hai cảnh báo TWFE trên fixture. Ruff đạt.
+- **B3.0–B3.2.** Runner kiểm tra đủ chín phép × năm fold trước khi lấy trung vị. Trong nhánh nghiên cứu, khởi tạo theo ID giữ vector cũ cho 296/296 thực thể và 9/9 quan hệ ở ba seed. Với phần mở rộng tách rời, δ trung bình giảm từ 0,20470 còn 0,01789. Giữ khởi tạo ID ở Dev.
+- **B3.3–B3.4.** Khi tăng tỷ lệ cạnh bị sửa, SED⁺ nền ghép tăng trên 8/9 và 14/15 mục tiêu bậc cao nhưng Q95 vẫn không báo. Qua 12 khối đánh giá T01 tách khỏi bốn khối thí điểm, Q95 báo 6,22% và 5,72% trên KG nguyên vẹn, 30,28% và 28,06% trên đuôi bị sửa, theo thứ tự sáu cặp và ghép. Chưa chọn nền mới.
+- **B3.5.** Hai bộ huấn luyện theo ID có cùng 494/498 hàng SED⁺ bằng 0. Chỉ bốn câu hỏi thay đổi điểm gốc. Trong mô phỏng chín chuyển tiếp, WCB 9.999 lượt bác bỏ 13/96 và 16/96 ở hiệu ứng 0 trong hai kịch bản không có nhiễu đo chung. Chưa xác nhận sai số loại I, MDE80 hoặc power trên Production.
+- **Tiếp theo.** Cần hiệu chuẩn nền ghép đúng cơ chế ID và tăng trưởng, đồng thời kiểm tra suy luận khi các chuyển tiếp dùng chung checkpoint. Không đổi ngưỡng, protocol, corpus hoặc quyết định M1. G1–G5, G6/W7 và W8 vẫn bị chặn.
+
+## M2 · Hướng B2 · 13/12/2026 · Đối chứng trên hai snapshot Dev
+
+- [Báo cáo B2 và mã tái lập](../reports/M2-B2-doi-chung-ghep-cap.md). Khi bù đúng khởi tạo và mẫu âm theo thực thể, hoán vị chỉ số giữ nguyên 12/12 ma trận đối chiếu. Chỉ gán lại vector khởi tạo đã làm 17/296 và 21/599 thực thể vượt Q95 của nền sáu cặp ở 400 epoch dù cạnh giữ nguyên.
+- Với nền ghép ba cặp, ở 400 epoch, đối chứng đổi chỉ số báo 20/296 và 38/599. Can thiệp khoảng 10% cạnh tạo thêm 7/30 và 11/58 cảnh báo ở đuôi mục tiêu. Chưa có ưu thế nhất quán tại cùng mức báo sai. Trong mô phỏng ρ = 0,8 và góc 0,5 rad, mở rộng tập fit giảm báo sai ở nhóm đứng yên từ 29,68% xuống 9,12%.
+- 107 kiểm thử chọn lọc và Ruff đạt. Đối chiếu 1.980 fold Dev, 69.120 fold mô phỏng và bốn tệp kết quả đo lại trùng SHA-256. Chưa thay quy tắc chính hay runner Production. G3 và H1 vẫn bị chặn. Bước nghiên cứu tiếp theo là kiểm tra khởi tạo theo ID tại cutoff và lặp độc lập khi tập thực thể mở rộng.
+
+## M2 · Hướng B · 12/12/2026 · Đã chạy nghiên cứu Dev, G3 vẫn bị chặn
+
+- [Báo cáo M2-B, số liệu và mã tái lập](../reports/M2-B-kiem-dinh-nen-nhieu.md). Đã hoàn thành 96 khối mô phỏng cho mỗi kịch bản trong 5 kịch bản nhiễu, 3 mức dịch chuyển và 4 cách tạo nền. Khi nhiễu độc lập và không có dịch chuyển, Q95 của nền sáu cặp báo sai 9,22%, SED⁺ ≥ 2 báo 6,82%. Nền ghép theo đúng cơ chế mô phỏng cho Q95 báo sai 5,14%, nhưng còn hiện tượng báo nhầm ở nhóm đứng yên khi một phần quần thể đổi hướng. Chưa thay nền chính.
+- Trên KG tổng hợp ở 40 epoch, đổi chỉ số lưu trữ mà giữ nguyên cạnh làm Q95 báo 24/180. Khi thay 72 cạnh có kiểm soát, cả hai quy tắc bỏ sót 18/18 mục tiêu. Ở 400 epoch, 135/135 fold của 3 nhánh không đạt điều kiện hạng. Không phát hành điểm ở mốc này.
+- Đã kiểm tra băm giữa hai lần mô phỏng và tính lại tỷ lệ từ khoảng cách gốc. 102 kiểm thử chọn lọc và Ruff qua. Kiểm tra đủ 9 phép so sánh mới áp dụng trong nhánh nghiên cứu. Runner chính còn rủi ro bỏ qua phép lỗi khi lấy trung vị.
+- Tiếp theo cần kiểm tra cơ chế ghép seed, ảnh hưởng của mapping và đối chứng cùng snapshot trên Dev có nguồn gốc đầy đủ. Giữ nguyên M1, ngưỡng và protocol. Chưa đủ điều kiện kiểm định H1 Production.
+
+## Trạng thái khoa học M1–M4 · 12/12/2026 · Sau đối chiếu Vòng 02A
+
+**Chưa đủ căn cứ kiểm định H1 trên corpus Production mới.** [D1–D5](audit/ROUND01_S49_A1_20261212.md#truy-vết-năm-quyết-định-khoa-học) được duyệt về hướng thiết kế. [Protocol](../configs/protocol_v1.yaml) vẫn là `v1-draft`, còn 10 trường chờ khóa.
+
+- **M1.** Chạy lại [kiểm tra 02A](audit/S49-ROUND02A-20261212/verify.py) khớp 21 bài và 30 hồ sơ. Chưa áp dụng quyết định nào. Vẫn còn 1.073 claim cần duyệt. Stage 4.9 ở mức `EXECUTED`, chưa `VERIFIED`. Chưa chuyển sang 4.10 Production.
+- **M2.** SED⁺ đo phần dịch chuyển vượt trung vị nhiễu nhóm sau chuẩn hóa, chưa chứng minh thay đổi ngữ nghĩa. Hướng đề xuất dùng SED⁺ liên tục cho H1, δ_time > Q95 cho cờ drift và SED⁺ ≥ 2 cho chẩn đoán. Cần kiểm chứng nền nhiễu, ngưỡng và điều kiện dự phòng trên thiết kế đã đăng ký.
+- **Bằng chứng Dev.** Đã đối chiếu [manifest 400 epoch](../outputs/m2_m3_m4_dryrun_20261210/prod_m2_m3_m4_manifest.json) với băm của ba tệp Parquet và [cấu hình](../configs/prod_m2_m3_m4_v1.yaml). Có đủ fold căn chỉnh theo thời gian ở 9/9 chuyển tiếp. Độ nhạy gộp tại SED⁺ ≥ 2 chỉ đạt 49/142 (34,51%) ở T05 → T06 và 58/244 (23,77%) ở T09 → T10, đều dưới mốc 50%. Đây là phép thử Dev cũ, chưa đánh giá A1. Không dùng kết quả này để chỉnh ngưỡng hoặc thu hẹp mẫu.
+- **M3–M4.** Chưa chứng nhận G5 cho Arm C và kiểm toán ngữ nghĩa. Ở cùng lần Dev, H1 có β = −0,0314 (p WCB = 0,296), pseudo-drift có β = −0,0842 (p WCB = 0,106). Mã `OK` chỉ cho biết mô hình ước lượng được. Cần kiểm tra khả năng phân biệt tín hiệu với nhiễu, power và tính độc lập của tập QA trước đánh giá xác nhận. G1–G5, G6/W7 và W8 vẫn `BLOCKED`.
+
+## Vòng 02A · 12/12/2026 · Stage 4.9 chờ duyệt 30 claim
+
+- [Báo cáo và từng đoạn trích](audit/S49-ROUND02A-20261212/REPORT.md) đối chiếu 21 bài. Có 21 claim chưa xác định Q7 và 11 claim lệch quy tắc V5 về `event_stage`, trùng 6 claim. Cộng 4 claim khác bị gắn cờ trong cùng các bài được 30 dòng duy nhất.
+- [Sổ đề xuất](audit/S49-ROUND02A-20261212/proposals.jsonl) gồm 4 đoạn thay thế để xem xét, 3 claim cần thêm bằng chứng và 23 claim đề xuất cách ly. [Kiểm tra chỉ đọc](audit/S49-ROUND02A-20261212/verify.py) đã đối chiếu A1, R2, 21 văn bản, 21 phản hồi cache và 30 đoạn trích. Bốn đoạn đề xuất qua kiểm tra vị trí, ontology và Q7. 26 đoạn còn lại chỉ cung cấp ngữ cảnh.
+- Chưa áp dụng quyết định nào. Vẫn còn 1.073 claim cần duyệt, trong đó 1.043 claim thuộc 671 bài ngoài đợt này. Bước kế tiếp là người duyệt xem xét 30 đề xuất theo mã 02A và ghi quyết định mới. Giữ nguyên A1, C2 ngoài bàn giao và cả hai phản hồi bị chặn. Stage 4.9 vẫn `EXECUTED`, chưa `VERIFIED`. 4.10 Production, G1–G5, G6/W7 và W8 vẫn `BLOCKED`.
+
+## Vòng 01 · 12/12/2026 · Giữ Stage 4.9 ở EXECUTED
+
+- [Báo cáo kiểm toán và bảng truy vết D1–D5](audit/ROUND01_S49_A1_20261212.md) ghi kết quả mới nhất. W1 đã đối chiếu thành công ba tệp nguồn thật. Chưa tạo tag. Quyết định `approve_round1_d1_d5_in_principle_20261212` chỉ ghi nhận hướng nghiên cứu. Protocol, nguồn khóa và ngưỡng giữ nguyên.
+- Đã đối chiếu 3.126 bài, 3.125 phản hồi V5 và 12.067 claim với sổ `outputs/m1_s49_a1_audit_20261212_r2/`. C1 và C3 giữ nguồn thủ công. C2 ở ngoài A1. Đủ ID và băm, còn 1.073 claim cần rà soát, gồm 801 bị gắn cờ gốc và 272 phát hiện thêm. Chưa xác nhận độ đúng ngữ nghĩa của 10.994 dòng còn lại.
+- Đã sửa gán cứng V5, chặn chạy Production gộp và thay xóa Neo4j bằng kiểm tra đích trống cùng rollback. Runner riêng `src/kg_pipeline/stage410_handoff.py` chỉ dành cho fixture. 93 kiểm thử qua, kiểm tra mã G1 qua và Ruff không báo lỗi. Chưa có kiểm chứng nguồn xuyên suốt đến 4.17 hoặc đối chiếu Neo4j thật.
+- Bước kế tiếp là duyệt các trường hợp chưa rõ ở 4.9, ưu tiên 21 dòng Q7 và 11 dòng `developed_by` thiếu `event_stage`. Chưa VERIFIED toàn stage. Chưa chạy 4.10 Production. G1–G5, G6/W7 và W8 vẫn BLOCKED.
+
+## Stage 4.9 — 2026-12-12 — EXECUTED, đủ 3.126 ID
+
+- Chủ dự án duyệt A1. Bản bàn giao `outputs/m1_s49_production_v5_a1_20261212/extracted_claims.jsonl` giữ nguyên từng byte của 3.125 dòng cũ và bổ sung một dòng nguồn `manual_review_a1_v1` với C1 và C3. C2 giữ trạng thái REVIEW_REQUIRED trong quyết định `approve_s49_a1_1dc9bfd490621504_20261212`.
+- Đã đối chiếu 3.126 ID duy nhất và hash văn bản với hàng đợi, kiểm tra span và ontology bài cuối. Chưa VERIFIED toàn Stage. G1–G5 Production, W7 và W8 vẫn BLOCKED.
+- Tại thời điểm lập A1, hai nhánh FactVersion gán cố định Gemini V5. Xem cập nhật Vòng 01 phía trên về phần đã sửa và phạm vi cần kiểm chứng tiếp.
+
+### Đối chiếu bản Gemini V5 gốc trước A1
+
+- **Đối chiếu chỉ đọc** giữa `outputs/m1_s46_production_20261209/stage46_include_queue_3126.jsonl` và `outputs/m1_s49_production_v5_20261209/extracted_claims.jsonl`. Có 3.125/3.126 ID duy nhất, không dư hoặc trùng. Cả 3.125 dòng đều khớp `body_text_sha256` với hàng đợi và có tệp cache tương ứng.
+- **Bài thiếu** `bv_exp_1dc9bfd490621504`. Đã kiểm tra SHA-256 văn bản và tính lại khóa từ prompt V5 với `gemini-3.5-flash-lite`. Cả `cache/` và `cache_corrupt_quarantine/` chứa `d8ea52031447f02d11129c36c38fbc7df5c0b1c4f45a854fb122b6fba437f402.json` với `promptFeedback.blockReason=OTHER`, không có candidates. Chưa rõ lý do cụ thể. Không tính là bài có 0 claim.
+
 ## M1-AMEND-007-B1A-B2-B1B-20261210 — Chốt `AMEND-2026-007`, Vá `B1a-Hotfix`, Dựng Runner `Làn B2` & Di cư Schema `v2.0.0` (`Làn B1b-Core`) (2026-12-10)
 
 - **Trạng thái (`AGENTS.md §5.1`):**

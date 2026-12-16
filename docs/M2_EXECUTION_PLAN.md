@@ -1,4 +1,10 @@
-# Kế hoạch M2 — nhánh codex/m2-drift-workflow
+# M2 · Kế hoạch hiện hành và lịch sử pilot
+
+Theo [hướng dẫn B1 Dev](M2_B1_DEV.md) cho vòng sàng lọc hiện tại. Dùng [báo cáo C](../reports/REPORT_C.md) để ghi kết quả sau khi kiểm tra artifact.
+
+## Lịch sử pilot tháng 10 · codex/m2-drift-workflow
+
+> [Phạm vi C từ 15/12/2026](SCOPE_C.md) chỉ gồm M1 và M2. Tài liệu này giữ lại thiết kế đầy đủ để tham chiếu. QA mô tả thuộc phương án B sau khi đóng C nếu còn thời gian.
 
 Ngày: 14/10/2026. Base: `2860235`, kế thừa code hiện tại; giữ nguyên các thay đổi
 M1 đang mở của người dùng. Người dùng yêu cầu bỏ tiêu chí M1 và xác nhận hướng
