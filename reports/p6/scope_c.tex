@@ -1,0 +1,307 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=16pt]{geometry}
+\usepackage{fontspec,graphicx,amsmath,amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\IfFontExistsTF{Cambria}{\setmainfont{Cambria}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{TeX Gyre Heros}}
+\definecolor{ink}{HTML}{173249}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{muted}{HTML}{435E70}
+\definecolor{light}{HTML}{E8F4F2}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdftitle={Độ trôi biểu diễn và nhiễu huấn luyện lại trên đồ thị tri thức tiến hóa},
+pdfauthor={Nhóm nghiên cứu HUCE}}
+\graphicspath{{figures/}{../figures_c/p3/}}
+\input{tables.tex}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}\textbf{HUCE}\enspace / \enspace KHOA CÔNG NGHỆ THÔNG TIN}
+\fancyhead[R]{\sffamily\small\color{muted}MLOps+\enspace / \enspace 2026}
+\fancyfoot[L]{\sffamily\small\color{muted}Phạm vi C\enspace / \enspace Đo lường trên tập phát triển}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.24}
+\linespread{1.09}
+\raggedbottom\raggedright
+\newcommand{\pagehead}[2]{\clearpage\pdfbookmark[1]{#2}{p#1}%
+{\sffamily\color{teal}\small\bfseries #1\par}
+{\sffamily\fontsize{21}{25}\selectfont\bfseries #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{teal}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par{\small\color{muted}#1\par}}
+\newcommand{\labelled}[2]{\par{\sffamily\bfseries\color{teal}#1}\enspace #2\par}
+\newcommand{\pic}[2]{\par\noindent\includegraphics[width=\linewidth]{#1}\par\vspace{-5pt}\note{#2}}
+\newcommand{\boxtext}[1]{\par\vspace{4pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{light}{\parbox{\dimexpr\linewidth-20pt\relax}{\raggedright #1}}\par\endgroup}
+\newcommand{\tbl}[2]{\par\begingroup\centering\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule #2\bottomrule\end{tabular*}\par\endgroup}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Tóm tắt}{abstract}
+{\sffamily\bfseries\color{teal}BÁO CÁO NGHIÊN CỨU \quad / \quad P6 / 22.12.2026\par}
+\vspace{7mm}
+{\sffamily\bfseries\fontsize{26}{32}\selectfont
+Độ trôi biểu diễn và nhiễu huấn luyện lại trên đồ thị tri thức tiến hóa\par}
+{\large\itshape\color{muted}An Empirical Study of Representation Drift and Retraining Noise in Evolving Knowledge Graphs\par}
+\vspace{4mm}
+{\sffamily Nhóm sinh viên thực hiện \enspace · \enspace Bộ môn Khoa học Máy tính\\
+Trường Đại học Xây dựng Hà Nội\par}
+\vspace{5mm}
+\sub{Tóm tắt}
+Một thực thể có thể dịch chuyển trong không gian nhúng ngay cả khi các cạnh liên quan không đổi. Nghiên cứu này đo mức dịch chuyển do học lại và kiểm tra liệu ngưỡng phát hiện có giữ được tỷ lệ báo ổn định khi đồ thị tăng trưởng.
+
+Trên ba mốc Dev của đồ thị tin tức, dịch chuyển trung bình sau căn chỉnh TransE-L2 giảm theo bậc trong cả 48 khối học lại. Nhóm bậc thấp dịch chuyển gấp 3,19--3,96 lần nhóm bậc cao. Hai đồ thị ngoài FACT và RELATION cũng cho thứ tự này. WN18RR đảo chiều chênh lệch giữa hai nhóm.
+
+Với can thiệp ở liều danh nghĩa 50\%, độ nhạy gộp của phương án B1 đạt 84,38--100\%. Tuy nhiên, 7 trong 36 khoảng tin cậy hiệu chuẩn nằm hoàn toàn ngoài dải 2--9\%. Sáu trường hợp thuộc nhóm bậc cao. Phân tích phân vị cho thấy ngưỡng dùng chung có thể quá thấp ở một mốc và quá cao ở mốc khác.
+
+\boxtext{\textbf{Kết luận.} Cần kiểm tra hiệu chuẩn riêng từng bậc và từng đồ thị. B1 dừng ở sàng lọc. Trong ba đối chứng ngoài của A1, chỉ FACT đạt cả 19 tiêu chí chính. G2 còn chờ chấm kép và phân xử. G3 chưa được chứng nhận.}
+\vfill
+\note{\textbf{Từ khóa}\quad đồ thị tri thức, nhiễu huấn luyện lại, căn chỉnh Procrustes, hiệu chuẩn theo nhóm, tái lập thực nghiệm.}
+
+\pagehead{01 \quad / \quad BỐI CẢNH}{Câu hỏi và nghiên cứu liên quan}
+\sub{Tách thay đổi biểu diễn khỏi thay đổi dữ kiện}
+Khi một hệ thống cập nhật đồ thị tri thức (KG), nó có thể phải học lại cả những thực thể không nhận cạnh mới. Nếu chỉ so hai vector tại hai thời điểm, ta dễ quy dịch chuyển do tối ưu ngẫu nhiên hoặc do đổi hệ tọa độ cho một thay đổi trong thế giới thực.
+
+\labelled{RQ1}{Khi học lại cùng KG, phân bố khoảng cách biểu diễn sau căn chỉnh khác nhau thế nào theo bậc thực thể?}
+\labelled{RQ2}{Khi KG tăng trưởng, phép đo có giữ tỷ lệ báo trên đối chứng âm trong dải đã định và định vị được thực thể bị can thiệp hay không?}
+
+\sub{Mô hình thời gian và phép đo qua thời gian}
+TransE biểu diễn quan hệ bằng phép tịnh tiến từ thực thể đầu đến thực thể cuối \cite{transe}. HyTE đưa thông tin thời gian vào mô hình qua các siêu phẳng theo mốc \cite{hyte}. Ở đây, chúng tôi giữ kiến trúc TransE cố định và thay đổi dữ liệu đầu vào có kiểm soát. Cách làm này cho phép đo độ lặp lại của biểu diễn mà không đồng thời thay đổi kiến trúc.
+
+\sub{Tính ổn định và căn chỉnh}
+Hamilton và cộng sự căn chỉnh các không gian nhúng từ giữa nhiều thời kỳ trước khi đo biến đổi \cite{hamilton}. Chúng tôi dùng cùng nguyên lý hình học, nhưng mỗi thực thể được chấm bằng phép xoay ước lượng ngoài phần dữ liệu chứa nó. Dù đã căn chỉnh, các nghiệm tối ưu vẫn có thể khác nhau.
+
+Schumacher và cộng sự ghi nhận bất ổn hình học khi lặp lại các thuật toán nhúng nút trên cùng đồ thị \cite{schumacher}. Với KG đa quan hệ, Méroué và cộng sự quan sát thấy điểm dự đoán liên kết tốt vẫn có thể đi kèm biến thiên ở từng bộ ba \cite{meroue}. Nghiên cứu này đo trực tiếp khoảng cách sau học lại và xác suất vượt ngưỡng theo bậc. Bậc cạnh ở đây không tương đương mọi thước đo trung tâm của nút.
+
+\sub{Đánh giá theo nhóm}
+Nghiên cứu về hiệu chuẩn đa nhóm đặt câu hỏi liệu chất lượng gộp có được duy trì trong từng nhóm con hay không \cite{multi}. Chúng tôi dùng góc nhìn này cho tần suất vượt ngưỡng trên đối chứng tăng trưởng. Đại lượng đó khác với hiệu chuẩn xác suất dự đoán nhãn. Đóng góp thực nghiệm là đối chiếu ngưỡng, đuôi phân bố và khả năng định vị trên cùng thiết kế.
+
+\pagehead{02 \quad / \quad DỮ LIỆU}{Nguồn dữ liệu và giới hạn sử dụng}
+\sub{Hai bộ dữ liệu có vai trò riêng}
+Bộ phát triển (Dev) cung cấp đồ thị cho các thí nghiệm A1 và B1. Mỗi chuyển tiếp lấy đồ thị đầu làm gốc và mức tăng số nút, số cạnh theo quan hệ từ mốc kế tiếp. Phần tăng trưởng được mô phỏng. Không sử dụng các cạnh thật ở mốc sau để xác định thực thể cần báo.
+
+\tbl{llrrrrr}{Mốc & Ngày cắt UTC & Nút & Cạnh & Bậc 0--2 & Bậc 3--5 & Bậc $\geq6$\\\midrule
+T01 & 31/03/2025 & 296 & 291 & 250 & 33 & 13\\
+T02 & 29/04/2025 & 599 & 586 & 516 & 60 & 23\\
+T05 & 30/09/2025 & 1.422 & 1.456 & 1.220 & 154 & 48\\}
+\note{\textbf{Bảng 1.} Đồ thị đầu của T01 sang T02, T02 sang T03 và T05 sang T06. Bậc đếm số lần ID xuất hiện ở hai đầu cạnh. Số liệu lấy từ Parquet Dev và kết quả tái tính P2.}
+
+Bộ vận hành (Production) phục vụ kiểm tra dữ liệu. Hệ thống lưu riêng thời gian hiệu lực của sự kiện, thời điểm quan sát bằng chứng và thời điểm thu thập. Mỗi ảnh chụp chỉ dùng bằng chứng và ánh xạ thực thể có sẵn tại mốc cắt. Parquet là bản chuẩn. Đối chiếu Neo4j ở bước 4.18 ghi nhận 4.686 nút và 27.409 cạnh. Chứng nhận toàn vẹn thời gian G1 ghi PASS trên 10.783 mục.
+
+\sub{Chất lượng trích xuất còn chờ phân xử}
+Tại T10, người chấm đầu tiên ghi nhận 82 bộ ba đúng, 61 dự đoán sai và 167 bộ ba bỏ sót trên 80 bài thuộc mẫu chính A. Mẫu B bổ sung 19 bài nhắm vào một quan hệ, được tách khỏi ước lượng chính. Cột có trọng số dùng các tổng Horvitz--Thompson cho khung 2.603 bài.
+
+\tbl{lrrr}{Chỉ số & Thô (\%) & Có trọng số (\%) & CI bootstrap 95\% (\%)\\\midrule\Quality}
+\note{\textbf{Bảng 2.} Điểm G2 của một người chấm. CI áp dụng cho cột có trọng số. Độ bất định do bất đồng giữa người chấm chưa được phản ánh.}
+
+Trong mẫu chính, quan hệ làm việc tại một tổ chức chiếm 92/167 trường hợp bỏ sót. Thiếu cạnh có thể làm thay đổi bậc quan sát. Các số liệu vận hành này chưa lượng hóa độ lệch của Dev. Còn 54 đơn vị cần chấm kép và chưa khóa phụ lục ngưỡng G2. Vì vậy, kết quả dưới đây chỉ mô tả phương pháp đo trên Dev.
+
+\pagehead{03 \quad / \quad PHƯƠNG PHÁP}{Từ hai lần học đến một cờ phát hiện}
+\sub{Học lại và căn chỉnh ngoài mẫu}
+TransE-L2 dùng khoảng cách $\lVert h+r-t\rVert_2$ cho bộ ba đầu, quan hệ và đuôi. Chúng tôi dùng 64 chiều và ba seed 13, 37, 101. Các ID chung được chia thành năm phần theo bậc. Khi chấm phần $k$, chỉ dùng bốn phần còn lại làm tập neo. Gọi $X_c,Y_c$ là hai ma trận neo đã trừ trung bình riêng trên tập khớp. Với từng seed $s$, giải
+\[
+ R_{s,k}=\arg\min_{R^\top R=I}\lVert Y_cR-X_c\rVert_F^2,
+ \qquad Y_c^\top X_c=U\Sigma V^\top,\quad R_{s,k}=UV^\top .
+\]
+Căn tâm ID đích bằng chính các trung bình đã học từ tập neo. Với hai vector đã căn tâm $x_{e,s}$ và $y_{e,s}$, đặt
+\[
+ \delta_e=\operatorname{median}_{s}\{1-\cos(x_{e,s},y_{e,s}R_{s,k})\}.
+\]
+Bước này xử lý sự khác nhau về hệ tọa độ. Những biến đổi hình học khác vẫn có thể tồn tại sau căn chỉnh.
+
+\sub{Hai nền tham chiếu}
+\labelled{A1}{Tách nguồn ngẫu nhiên. Mỗi ID nền đóng góp một trung vị của sáu khoảng cách khác seed trong cùng đồ thị, ba cặp ở mỗi đầu. Tính phân vị trên các trung vị đó.}
+\labelled{B1}{Ghép khởi tạo theo ID và luồng ngẫu nhiên theo vị trí. Giữ cả sáu giá trị của mỗi ID từ sáu cặp tăng trưởng, mỗi giá trị là trung vị ba seed. Cặp thứ bảy dùng đánh giá.}
+
+\sub{Loại thực thể đích khỏi nền}
+Gộp nhóm bậc liền kề khi cần để còn ít nhất 50 ID khác. Với mỗi ID đích $e$, bỏ toàn bộ lượt của nó khỏi nền, thu được tập giá trị $\mathcal N_e$. Gọi $m_e$ và $a_e$ là trung vị và độ lệch tuyệt đối trung vị (MAD) của tập này. Đặt
+\[
+ r_e=\delta_e-m_e,\qquad
+ \mathrm{SED}^{+}_e=\frac{\max(0,r_e)}{1{,}4826\,a_e+10^{-4}},
+ \qquad F_e=\mathbf{1}\{\delta_e>Q_{95}(\mathcal N_e)\}.
+\]
+Ở T01, sau khi loại đích, 295 ID cho 295 giá trị A1 hoặc 1.770 giá trị B1. B1 lấy phần tử thứ $\lceil0{,}95|\mathcal N_e|\rceil$ theo thứ tự tăng. Bằng ngưỡng thì không gắn cờ.
+
+\pagehead{04 \quad / \quad THIẾT KẾ}{Đối chứng và quy tắc đánh giá}
+\sub{Đối chứng âm và can thiệp dương}
+Ở đối chứng âm tăng trưởng, thành phần mới tách rời các nút cũ. Có hai cách tạo phần tăng thêm, gồm liên kết ngẫu nhiên và liên kết thiên lệch theo bậc. Một nút cũ vẫn có thể dịch chuyển vì việc học dùng chung tham số quan hệ và không gian lấy mẫu âm. Cờ trên nút cũ cho biết phép đo phản ứng ra sao khi lân cận trực tiếp không đổi.
+
+Ở nhánh dương B1, hoán đổi đuôi các cạnh cùng quan hệ để bảo toàn bậc. Mỗi khối chọn 12 mục tiêu. Liều 50\% tính theo bậc, làm tròn lên số cạnh. Với một nút bậc một, can thiệp một cạnh đã thay đổi toàn bộ lân cận. Cùng liều danh nghĩa có thể tương ứng với mức can thiệp thực tế khác nhau.
+
+\sub{Đơn vị thống kê}
+\labelled{RQ1}{Mỗi mốc có 16 khối học lại A1. Lấy trung bình khoảng cách trong từng bậc của mỗi khối, rồi lấy trung bình đều giữa các khối. Chênh lệch giữa bậc thấp và hub được tính trong cùng khối trước khi tổng hợp.}
+\labelled{RQ2}{B1 có $3$ chuyển tiếp $\times\,2$ cơ chế $\times\,2$ lần lặp độc lập A/B $\times\,16$ khối, tổng cộng 192 khối. Mỗi khối có 15 đồ thị nhân ba seed, tức 45 lượt học, mỗi lượt 400 epoch. Đánh giá riêng ba nhóm bậc ban đầu cho từng tổ hợp, tạo 36 ô hiệu chuẩn.}
+
+\sub{Tiêu chí sàng lọc định trước trên Dev}
+Theo D6, một ô đạt khi toàn bộ khoảng tin cậy (CI) 95\% nằm trong dải 2--9\%, trượt rõ khi CI nằm hẳn ngoài dải. Các ô còn giao biên hoặc thiếu CI hợp lệ đều chưa kết luận. Báo cáo giữ nguyên CI Wilson điều chỉnh theo biến thiên giữa khối của B1.
+
+Ở liều 50\%, độ nhạy là tỷ lệ đích có cờ, yêu cầu tối thiểu 50\% gộp và 30\% tại hub. Trong mỗi bậc, AUROC so sánh $\mathrm{SED}^{+}$ của đích trực tiếp với các ID cùng bậc ngoài cả hai tập đầu cạnh và đích trực tiếp. Thắng tính một, hòa tính nửa. Ngưỡng AUROC là 0,75.
+
+\boxtext{\textbf{Phân biệt hai loại CI.} Các CI bổ sung cho chênh lệch ghép cặp dùng $\bar D\pm t_{0{,}975;15}s_D/\sqrt{16}$. Đây là khoảng mô tả trên khối. Quyết định sàng lọc vẫn dùng CI của thí nghiệm gốc.}
+\pagehead{05 \quad / \quad KẾT QUẢ RQ1}{Nhiễu theo bậc trên đồ thị tin tức}
+Trên cả 48 khối A1 giữ nguyên KG, khoảng cách trung bình của nhóm bậc 0--2 luôn lớn hơn nhóm 3--5 và nhóm 3--5 luôn lớn hơn hub. Thứ tự này xuất hiện trong từng khối ở cả ba mốc.
+
+\pic{rq1_noise.png}{\textbf{Hình 1.} Mỗi chấm nhỏ là trung bình khoảng cách của một nhóm trong một lần học lại. Vị trí dọc của các chấm trong cùng hàng chỉ giúp phân biệt các lần đo. Mỗi hình thoi tổng hợp 16 khối.}
+
+\tbl{lrrrrrr}{KG & 0--2 & 3--5 & Hub & Tỷ số & Hiệu & CI 95\% của hiệu\\\midrule\Noise}
+\note{\textbf{Bảng 3.} Tỷ số lấy trung bình bậc 0--2 chia trung bình hub. Hiệu lấy bậc 0--2 trừ hub trong từng khối rồi tính trung bình. Đơn vị của hiệu là khoảng cách cosine.}
+
+\sub{Hai cách đọc độ lớn chênh lệch}
+Tỷ số lớn nhất ở T02 (3,96 lần), trong khi hiệu tuyệt đối lớn nhất ở T05 (0,2218). Từ T02 sang T05, trung bình của cả hai nhóm đều tăng. Vì giá trị nền ở hub cũng tăng, chênh lệch tương đối có thể thu hẹp ngay cả khi hiệu tuyệt đối tăng.
+
+Trung vị của hiệu theo thứ tự ba mốc là 0,1386, 0,2116 và 0,2216. Khoảng tứ phân vị tương ứng là 0,0094, 0,0059 và 0,0040. Kết quả mô tả sự ổn định trên các đồ thị đã quan sát. Không thể từ đó kết luận rằng chỉ cần thêm cạnh cho một thực thể là nhiễu của nó sẽ giảm.
+
+\pagehead{06 \quad / \quad KẾT QUẢ RQ2}{Hiệu chuẩn thay đổi theo nhóm}
+B1 có 14 ô trong dải, 15 ô chưa kết luận và 7 ô trượt rõ. Trong 12 ô của mỗi bậc, nhóm 0--2 có 9 ô trong dải, nhóm 3--5 có 4 ô và hub chỉ có 1 ô. Hai lần lặp A và B được đánh giá riêng.
+
+\pic{rq2_calibration.png}{\textbf{Hình 2.} Khoảng Wilson điều chỉnh theo khối. Tròn biểu thị trong dải, vuông biểu thị chưa kết luận và dấu nhân chỉ ô trượt rõ. Tỷ lệ trên hình được làm tròn. Quyết định dùng CI gốc.}
+
+\tbl{lllrrrr}{Mốc & Tăng trưởng & Lặp & Bậc & Lượt báo & Tỷ lệ (\%) & CI 95\% (\%)\\\midrule\Failures}
+\note{\textbf{Bảng 4.} Bảy ô có CI tách hẳn khỏi dải 2--9\%. Mẫu số là lượt thực thể trên 16 khối. Cùng ID có thể xuất hiện nhiều lần.}
+
+Tại T01, hai lần lặp thiên lệch bậc đều báo quá nhiều ở hub. Tại T05, cả hai cơ chế đều báo quá ít ở hub. Hướng sai lệch đổi giữa các mốc nên một con số trung bình cho toàn bộ thí nghiệm sẽ che khuất thông tin quan trọng.
+
+\pagehead{07 \quad / \quad KẾT QUẢ RQ2}{Định vị can thiệp và chọn ngưỡng}
+Ở T02, A1 báo quá nhiều trên nhóm 3--5 khi tăng trưởng ngẫu nhiên (17,19\%) và thiên lệch bậc (21,56\%), nhưng chỉ báo 0,27\% ở hub khi tăng trưởng thiên lệch bậc. Ba CI đều nằm ngoài dải. B1 thay đổi hướng sai lệch tại một số mốc mà chưa khắc phục được vấn đề hiệu chuẩn.
+\sub{Độ nhạy cao vẫn có thể đi kèm ngưỡng lệch}
+Ở liều danh nghĩa 50\%, độ nhạy gộp A1 dao động từ 18,75\% đến 48,44\% trên sáu tổ hợp mốc và cơ chế. Bốn tổ hợp có cận trên dưới 50\%. Với B1, khoảng biến thiên của 12 ước lượng điểm là 84,38--100\%. Cả độ nhạy gộp và độ nhạy hub đều có 11/12 ô đủ bằng chứng đạt tiêu chí tương ứng.
+
+AUROC định vị hub của B1 đạt 0,932--0,994. Tính cả ba bậc, 26/36 ô AUROC đạt tiêu chí. Các ô còn lại chưa đủ bằng chứng. Ở T05 thiên lệch bậc, lần lặp B có độ nhạy gộp quan sát 100\% nhưng thiếu CI hợp lệ. Theo quy tắc đã định, ô này vẫn chưa kết luận.
+
+\sub{Nhóm nào chi phối đuôi phân bố?}
+T01 chỉ có 13 hub và 33 nút bậc 3--5. Gộp hai nhóm này vẫn thiếu 50 ID khác nên cả ba nhóm dùng chung nền. T02 và T05 gộp hub với bậc 3--5. Sau khi loại đích, số ID tham chiếu cho mỗi hub lần lượt là 295, 82 và 201. Mỗi ID đóng góp sáu giá trị.
+
+\tbl{llrrrrr}{Mốc & Cơ chế & ID hub & Đuôi hub & Báo gộp & Báo hub & Khối $D>0$\\\midrule\Tail}
+\note{\textbf{Bảng 5.} Bốn cột số đầu tính theo \%. Đuôi hub là tỷ trọng giá trị của hub trong phần vượt P95 của nền gộp trước loại đích. Hai tỷ lệ báo dùng cờ sau loại đích. $D$ là P95 riêng hub trước loại đích trừ trung bình Q95 áp dụng cho hub trong khối. Các hàng tổng hợp 32 khối để mô tả.}
+
+Ở T05 ngẫu nhiên, tỷ lệ báo 4,95\% trên nhóm gộp nằm gần mức 5\% danh nghĩa. Riêng hub chỉ báo 0,13\%. Nhóm bậc 3--5 cung cấp hơn 98\% giá trị ở đuôi trên của nền gộp. Tại T01 thiên lệch bậc, hub lại đóng góp khoảng ba lần tỷ trọng ID của mình vào phần đuôi.
+
+\boxtext{\textbf{Ý nghĩa.} AUROC mô tả trật tự xếp hạng giữa các mục tiêu và đối chứng. Tỷ lệ vượt Q95 phụ thuộc vị trí ngưỡng trong phân bố từng nhóm. Hai đại lượng trả lời hai câu hỏi khác nhau.}
+
+\pagehead{08 \quad / \quad THẢO LUẬN}{Vì sao sai lệch đổi chiều?}
+Gọi $F_b$ là hàm phân phối khoảng cách của bậc $b$ và $w_b$ là tỷ trọng nhóm trong nền. Với $F_{\mathrm{gộp}}=\sum_b w_b F_b$, ngưỡng $q$ ở phân vị 95\% của hỗn hợp có thể cho tỷ lệ vượt gộp gần 5\% dù từng $1-F_b(q)$ cách xa 5\%. Đây là cơ chế phù hợp với quan sát ở T01 và T05.
+
+\pic{rq2_hub.png}{\textbf{Hình 3.} Chênh lệch trong cùng khối theo từng lần lặp. Hình trái dùng $D$ ở Bảng 5. Hình giữa so hub với nhóm gộp có chứa hub. Hình phải dùng cùng ID, seed và phần giữ lại, căn tâm trước khi so ảnh hưởng phép xoay. CI t phục vụ phân tích hậu nghiệm.}
+
+\sub{Mức nhất quán và trường hợp ngoại lệ}
+T01 thiên lệch bậc có $D>0$ ở 32/32 khối. Trung bình $D$ ở A đạt 0,0321 (CI 95\% từ 0,0274 đến 0,0368), ở B đạt 0,0309 (0,0227 đến 0,0391). T05 có $D<0$ ở 64/64 khối. P95 riêng hub chỉ là đại lượng chẩn đoán. Dữ liệu này chưa cho biết thay nền có khắc phục được sai lệch hay không.
+
+Ô T02 ngẫu nhiên A ở bậc 3--5 cần giải thích thêm. Cả nhóm gộp báo 1,81\%. Trung bình $\delta$ của bậc này là 0,0559 ở mẫu đánh giá và 0,0602 ở mẫu hiệu chuẩn. Lần lặp B báo 2,19\% và CI còn giao dải. Gộp nhóm chưa giải thích đầy đủ khác biệt giữa hai lần lặp.
+
+\sub{Vai trò của phép xoay}
+Ở tăng trưởng thiên lệch bậc, khoảng cách hub trước và sau xoay lần lượt là 0,1457 và 0,1597 tại T01, nhưng là 0,0301 và 0,0137 tại T05. Cả 20.160 phần kiểm tra của bảy cặp nền và đối chứng đều đủ hạng. Phép xoay có thể ảnh hưởng đồng thời đến khoảng cách và ngưỡng.
+
+\pagehead{09 \quad / \quad ĐỐI CHỨNG NGOÀI}{Khi nào thứ tự nhiễu thay đổi?}
+E3 áp dụng A1 trên WN18RR và hai đồ thị LKGE ở snapshot S1. Mỗi bộ có 16 khối, sáu nhánh và ba seed, tổng cộng 864 lượt học. Mỗi đồ thị tăng thêm 10\% số nút và 10\% số cạnh, làm tròn lên. Hai cách nối phần mới là ngẫu nhiên và thiên lệch theo bậc. Đây là tăng trưởng tổng hợp trên Dev.
+
+\sub{Cùng đồ thị, khác seed}
+\tbl{lrrrr}{Đồ thị & Bậc 0--2 & Bậc 3--5 & Bậc $\geq 6$ & Khối giảm dần\\\midrule
+WN18RR & 0,37942 & 0,40453 & 0,39525 & 0/16\\
+FACT S1 & 0,11808 & 0,01462 & 0,00992 & 16/16\\
+RELATION S1 & 0,09218 & 0,00675 & 0,00160 & 16/16\\}
+\note{Khoảng cách cosine sau căn chỉnh, trung bình đều trên khối. Cột cuối đếm khối có trung bình giảm nghiêm ngặt qua cả ba bậc.}
+
+\sub{Chênh lệch trong cùng khối}
+\tbl{lrr}{Đồ thị & Bậc thấp trừ hub & CI 95\% ghép cặp\\\midrule
+WN18RR & $-0{,}01583$ & $[-0{,}01670,\,-0{,}01495]$\\
+FACT S1 & 0,10817 & $[0{,}10781,\,0{,}10852]$\\
+RELATION S1 & 0,09058 & $[0{,}08994,\,0{,}09122]$\\}
+
+Trên WN18RR, nhóm giữa dịch chuyển nhiều nhất và nhóm thấp ít nhất. Cận trên của chênh lệch thấp trừ hub vẫn âm. Trên FACT và RELATION, cả hai cận đều dương. Kết quả trên đồ thị tin tức vì thế chỉ khái quát được sang một phần các đồ thị đã thử.
+
+\boxtext{\textbf{Giới hạn suy luận.} Quy mô, kiểu liên kết, số quan hệ và phân bố bậc cùng thay đổi giữa các bộ. So sánh này chưa tách riêng tác động của từng yếu tố.}
+
+\pagehead{10 \quad / \quad ĐỐI CHỨNG NGOÀI}{Hiệu chuẩn khi đồ thị tăng trưởng}
+Mỗi bộ có chín ô hiệu chuẩn, bốn ô độ nhạy và sáu ô AUROC. Với can thiệp hoán đổi đuôi ở liều danh nghĩa 50\%, mỗi khối có bốn đích mỗi bậc. Giữ nguyên tiêu chí đã đăng ký cho từng ô. Các ô dùng chung mô hình và dữ liệu.
+
+\tbl{lrrr}{Đồ thị & Đạt & Trượt rõ & Chưa kết luận\\\midrule
+WN18RR & 16 & 0 & 3\\
+FACT S1 & 19 & 0 & 0\\
+RELATION S1 & 13 & 4 & 2\\\midrule
+Tổng & 48 & 4 & 5\\}
+
+\sub{Vì sao còn chín ô chưa đạt?}
+\labelled{RELATION S1.}{Khi học lại cùng đồ thị, cả ba bậc đều đạt. Khi tăng trưởng, tỷ lệ báo nền là 10,79--13,21\% ở bậc 3--5 và 21,60--22,83\% ở hub. Cả bốn cận dưới đều vượt 9\%. Ở nhánh dương, mỗi cơ chế phát hiện 64/64 đích hub. Phương sai giữa khối bằng 0 khiến cả hai CI độ nhạy hub không hợp lệ.}
+
+\labelled{WN18RR.}{Độ nhạy gộp với tăng trưởng ngẫu nhiên là 42,71\% [35,35\%, 50,40\%]. Khoảng này cắt ngưỡng 50\%. Hai CI của AUROC bậc thấp cũng cắt ngưỡng 0,75.}
+
+\labelled{FACT S1.}{Cả 19 ô chính đều đạt. Trong phân tích bổ sung, tỷ lệ báo gộp ở nhóm xa khác quan hệ vượt 9\% theo ước lượng điểm ở cả hai cơ chế. Mẫu số thay đổi giữa khối nên thiếu CI hợp lệ. Chỉ tiêu này nằm ngoài 57 ô chính.}
+
+\boxtext{\textbf{Phạm vi kiểm chứng.} Hồ sơ E3 ghi 48 checkpoint, 10.800 fold và khoảng 20 giờ 44 phút cho các lô đã lưu. P6 đối chiếu 960 dòng với bản tái tính từ checkpoint và tính lại 57 quyết định. Chưa đánh giá thay đổi tự nhiên.}
+
+\pagehead{11 \quad / \quad CƠ CHẾ}{Điều gì có thể làm ngưỡng mất ổn định?}
+\sub{Bằng chứng từ huấn luyện trên Dev}
+Khi nhiều thực thể cùng vượt ngưỡng trong một khối, số cờ có thể dao động mạnh giữa các lần học. ROLE48 kiểm tra độc lập trên T01 và T02 và dừng theo D10. Một cụm cờ đồng thời là dấu hiệu phụ thuộc giữa các thực thể. Quan sát này chưa xác định nguyên nhân của cụm cờ.
+
+\sub{Giả thuyết từ mô phỏng}
+HIER48 và các mô phỏng P3 tách biến thiên theo thực thể khỏi cú sốc chung. Định tâm theo trung vị có thể giảm phản ứng với xung chung. Khi nhiều thực thể cùng dịch chuyển, phép trừ này cũng loại bớt tín hiệu cần tìm. Các thí nghiệm thay hình dạng xung cho thấy độ nhọn của phân phối có thể giúp phân loại trong một cơ chế cụ thể.
+
+\sub{Khi xung và dịch chuyển cùng xuất hiện}
+P3.5b so sánh khối chỉ có xung với khối có cả xung và dịch chuyển bền vững. Bộ phân loại dùng trung bình từng đặc trưng của khối qua các cặp, bỏ thông tin trùng ID. Trong 81 cấu hình gộp với 23 hub, AUROC trung bình trong miền tăng từ 0,7839--0,7900 với một cặp lên 0,8395--0,8553 với sáu cặp.
+
+\tbl{lrrr}{Xung trơn, sáu cặp & AUROC & Độ nhạy & Báo sai\\\midrule
+Học trên xung trơn & 0,8553 & 60,46\% & 5,05\%\\
+Chuyển từ xung nhị phân & 0,7478 & 76,81\% & 42,77\%\\}
+\note{P3.5b dùng 128 lần lặp để khớp mô hình và 128 lần để đánh giá. Ngưỡng là phân vị 95\% trên lớp âm khi khớp mô hình. Đây là phân loại khối mô phỏng, khác phép đo theo ID của D6.}
+
+\boxtext{\textbf{Diễn giải.} Khi đổi miền, độ nhạy tăng cùng với báo sai. Chưa thể dùng kết quả mô phỏng để thay nền A1 hoặc B1. Kiểm tra CPU mở rộng còn sai số số học P35B-NUM-01, chưa thấy thay đổi cờ.}
+
+\pagehead{12 \quad / \quad GIỚI HẠN}{Các nguy cơ đối với tính hợp lệ}
+\labelled{Đại lượng đo.}{Một cờ vượt ngưỡng có thể phản ánh thay đổi của mô hình dù sự kiện ngoài đời không thay đổi. Đối chứng tăng trưởng tách rời cho biết phản ứng với thay đổi toàn cục. Can thiệp hoán đổi cạnh kiểm tra khả năng định vị thay đổi cấu trúc. Cả hai đều thiếu nhãn độc lập về thay đổi ngữ nghĩa tự nhiên.}
+
+\labelled{Khả năng quy nguyên nhân.}{A1 và B1 khác nhau về cách ghép nguồn ngẫu nhiên, nền tham chiếu và mẫu can thiệp. Trong mô phỏng epoch đầu ở nhánh đánh giá, tỷ lệ cùng ID âm trên cạnh chung chỉ 0--0,69\% mỗi khối. Dùng chung luồng theo vị trí không bảo đảm ghép theo cạnh. Dấu vết một epoch không đại diện cho toàn bộ 400 epoch.}
+
+\labelled{Phụ thuộc và độ bất định.}{Các ID lặp giữa khối và nhóm gộp có chứa chính nhóm hub. Thiết kế dùng chênh lệch ghép cặp để giữ quan hệ này. CI t bổ sung giả định độc lập giữa các khối và phân bố trung bình xấp xỉ chuẩn. Chúng không điều chỉnh đa so sánh. Kiểm tra 36 ô là quy tắc sàng lọc, không phải 36 kiểm định xác nhận độc lập.}
+
+\labelled{Khả năng suy rộng.}{Ba chuyển tiếp Dev dùng chung một quy trình tạo dữ liệu. Kích thước, thành phần thực thể và lượng tăng trưởng thay đổi đồng thời. Chưa đánh giá độ ổn định trên tập truy vấn lặp của B1. Chưa có căn cứ suy sang hỏi đáp, can thiệp nhẹ hoặc dữ liệu vận hành. Kết quả G2 một người chấm không thay thế phân xử độc lập.}
+
+\labelled{Tái lập.}{Sự cố M2-B1-001 làm thứ tự duyệt quan hệ ở nhánh can thiệp phụ thuộc tiến trình Python. Bản sửa đã qua kiểm thử. Kết quả dương lịch sử vẫn mang giới hạn này. Tái tính chỉ từ sáu cặp nền và đối chứng tăng trưởng khớp 148.288 cờ và 36 tỷ lệ. Bảy ô trượt do đó không phụ thuộc nhánh bị lỗi.}
+
+\sub{Thí nghiệm có thể phân biệt các giả thuyết}
+Nếu có phê duyệt riêng, ưu tiên một mẫu Dev độc lập có đủ ID tham chiếu từng bậc. Đăng ký trước thiết kế giữ cố định tăng trưởng, mục tiêu và seed. Nếu sai lệch vẫn còn khi không cần gộp, cần kiểm tra khác biệt giữa mẫu đánh giá và mẫu hiệu chuẩn. Một thiết kế $2\times2$ tiếp theo có thể tách cách ghép nguồn ngẫu nhiên và loại nền. Không dùng kết quả hiện tại để sửa ngưỡng rồi chấm lại cùng mẫu.
+
+\pagehead{13 \quad / \quad KẾT LUẬN}{Kết luận và khả năng tái lập}
+\labelled{RQ1}{Nhiễu giảm theo bậc trong 48/48 khối nội bộ, 16/16 khối FACT và 16/16 khối RELATION. WN18RR không có khối nào theo thứ tự này.}
+\labelled{RQ2}{B1 định vị tốt nhiều đích ở liều 50\% nhưng trượt 7/36 ô hiệu chuẩn. Ở đối chứng ngoài của A1, chỉ FACT đạt cả 19 ô chính. Cần đánh giá riêng thứ hạng và tỷ lệ báo theo bậc.}
+\boxtext{\textbf{Quyết định nghiên cứu.} B1 dừng ở bước sàng lọc Dev với kết quả CLEAR\_FAIL. Chưa chứng nhận phép đo G3. G2 vẫn chờ chấm kép và phân xử. Báo cáo không mở thí nghiệm tiếp theo hoặc truy cập tập kiểm thử khóa.}
+
+\sub{Chi phí và nguồn kiểm tra}
+A1 gồm 894 lượt học. Thời gian ước tính 1,19 giờ gồm 4.125,20 giây do chủ dự án báo cho phiên đầu và 156,74 giây trong hồ sơ phiên cuối. B1 gồm 8.640 lượt học với 10 tiến trình, khoảng 11 giờ 21 phút theo đồng hồ. Hai ngân sách khác thiết kế, không dùng tỷ số thời gian để suy hiệu suất thuật toán.
+
+\labelled{M1}{Báo cáo đối chiếu bước 4.18, chứng nhận G1 và tệp điểm G2 của người chấm đầu tiên.}
+\labelled{A1}{Dùng bảng đối chứng âm của phiên sàng lọc và bảng phát hiện đã đính chính. Ô độ nhạy hub T05 thiên lệch bậc có 0/64 mục tiêu và CI không hợp lệ được giữ ở trạng thái chưa kết luận.}
+\labelled{B1}{Dùng kết quả từng khối và tổng hợp của phiên ngày 15/12/2026, kết hợp phân tích P2 từ checkpoint và bảng P3. Không học lại mô hình trong bước lập báo cáo.}
+
+\sub{Đọc lại số liệu}
+Từ gốc kho, chạy \texttt{python -I -B reports/p6/demo.py --self-test}. Cần các tệp thí nghiệm đã lưu. Bộ kiểm tra đối chiếu bảng và mã băm, tính lại thống kê nội bộ và E3, rồi thử thay đổi số liệu trong bộ nhớ. Gói LaTeX kèm bảng và hình để biên dịch độc lập.
+
+\pagehead{14 \quad / \quad THƯ MỤC}{Tài liệu tham khảo}
+\renewcommand{\refname}{}
+\begingroup
+\makeatletter\renewcommand{\section}{\@ifstar{\@gobble}{\@gobble}}\makeatother
+\begin{thebibliography}{9}
+\setlength{\itemsep}{9pt}
+\bibitem{transe} A. Bordes, N. Usunier, A. García-Durán, J. Weston và O. Yakhnenko (2013).
+\href{https://proceedings.neurips.cc/paper_files/paper/2013/hash/1cecc7a77928ca8133fa24680a88d2f9-Abstract.html}{Translating Embeddings for Modeling Multi-relational Data}.
+\emph{Advances in Neural Information Processing Systems}, 26.
+\bibitem{hyte} S. S. Dasgupta, S. N. Ray và P. Talukdar (2018).
+\href{https://aclanthology.org/D18-1225/}{HyTE: Hyperplane-based Temporally aware Knowledge Graph Embedding}.
+\emph{EMNLP}. DOI 10.18653/v1/D18-1225.
+\bibitem{hamilton} W. L. Hamilton, J. Leskovec và D. Jurafsky (2016).
+\href{https://aclanthology.org/P16-1141/}{Diachronic Word Embeddings Reveal Statistical Laws of Semantic Change}.
+\emph{ACL}, 1489--1501. DOI 10.18653/v1/P16-1141.
+\bibitem{schumacher} T. Schumacher, H. Wolf, M. Ritzert, F. Lemmerich, J. Bachmann, F. Frantzen, M. Klabunde, M. Grohe và M. Strohmaier (2020).
+\href{https://arxiv.org/abs/2005.10039}{The Effects of Randomness on the Stability of Node Embeddings}.
+Bản thảo arXiv:2005.10039.
+\bibitem{meroue} G. Méroué, F. Gandon và P. Monnin (2026).
+\href{https://arxiv.org/abs/2606.03365}{Link Prediction or Perdition: the Seeds of Instability in Knowledge Graph Embeddings}.
+Bản thảo arXiv:2606.03365.
+\bibitem{multi} U. Hebert-Johnson, M. Kim, O. Reingold và G. Rothblum (2018).
+\href{https://proceedings.mlr.press/v80/hebert-johnson18a.html}{Multicalibration: Calibration for the (Computationally-Identifiable) Masses}.
+\emph{ICML}, PMLR 80, 1939--1948.
+\end{thebibliography}
+\endgroup
+\sub{Hồ sơ nội bộ của nghiên cứu}
+Quyết định phạm vi AMEND-2026-008 và tài liệu Scope C ngày 15/12/2026. Các tiêu chí Dev D6 đến D10, thiết kế B1 và phụ lục đính chính A1 xác định cách diễn giải các khoảng tin cậy và điểm dừng.
+
+Báo cáo G2-OWNER-V1 và kiểm toán M2-B1-001 ngày 16/12/2026 ghi giới hạn dữ liệu và tái lập. Phân tích P2 và bộ hình P3 ngày 20/12/2026 cung cấp đối chiếu theo khối cho Bảng 3 đến Bảng 5 và ba hình trong báo cáo.
+
+Đối chứng ngoài theo AMEND-2026-012 và báo cáo M2-EXT-E3 ngày 22/12/2026. Phần cơ chế dùng hồ sơ ROLE48, HIER48, P3.4b, P3.5a-R và P3.5b. Bảng mô phỏng lấy từ P3.5b, nhóm 23 hub, 81 cấu hình gộp.
+\end{document}

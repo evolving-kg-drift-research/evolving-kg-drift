@@ -1,5 +1,249 @@
 # Tiến độ pipeline
 
+## 22/12/2026 · P6 · Tổng hợp Scope C (tích hợp E3, vá P5-01/02, PDF, slide, demo)
+
+[Báo cáo C](../reports/REPORT_C.md) · [PDF 16 trang](../reports/scope_c/scope_c.pdf) · [Slide 14 trang](../reports/defense/Scope_C.pptx) · [26 câu phản biện](../reports/defense/QA.md) · [Demo chỉ đọc](../reports/defense/DEMO.md) · [Manifest bàn giao](../reports/p6/submission_manifest.json)
+
+- **E3 & chẩn đoán hậu nghiệm:** Đã tích hợp đầy đủ kết quả E3 (`864/864` mô hình, `48` checkpoint, `57` ô chính = **48 PASS / 4 CLEAR_FAIL / 5 INCONCLUSIVE**; WN18RR `16/0/3`, FACT S1 `19/0/0`, RELATION S1 `13/4/2`). Đã đưa phân tích hậu nghiệm (RELATION `δ` tăng mạnh hơn `Q95` nền; Gram quan hệ; nghịch lý Simpson `d = u` vs `d > u` 16/16 ở WN18RR) vào chương riêng và nêu rõ **không suy luận nhân quả**.
+- **P5-01 (MEDIUM — Đã vá & kiểm thử):** Đã tách việc sinh bảng khỏi kiểm tra tham chiếu trong [reports/scope_c/check.py](../reports/scope_c/check.py) (mặc định chỉ đọc, lỗi `FileNotFoundError` nếu thiếu tệp, chỉ tạo khi truyền `--write-references`). Đã thêm kiểm thử hồi quy [tests/test_scope_c_check_refs.py](../tests/test_scope_c_check_refs.py) (`4 passed`).
+- **P5-02 (LOW — Đã bổ sung):** Đã bổ sung định nghĩa tường minh về đơn vị mẫu nền A1 (`295` trung vị ID tại T01) / B1 (`1.770` giá trị phụ thuộc của `295` ID tại T01) và đối tượng so sánh AUROC vào cả `REPORT_C.md` và `scope_c.tex`/`scope_c.pdf`.
+- **Cấu trúc báo cáo 10 chương + phụ lục:** Sắp xếp lại `REPORT_C.md` và `scope_c.tex` theo 10 chương (Giới thiệu, Nghiên cứu liên quan, Dữ liệu, Phương pháp, RQ1, RQ2, Phân tích cơ chế, Độ giá trị bên ngoài, Nguy cơ hợp lệ, Kết luận); chuyển benchmark CUDA/VRAM sang Phụ lục A và ma trận mô phỏng sang Phụ lục B. Biên dịch `scope_c.pdf` 16 trang bằng XeLaTeX (0 lỗi).
+- **Đối chiếu & giới hạn:** Đã xác minh lại `242/242` SHA-256 của E3, `6/6` của chẩn đoán, `0` sai lệch trong `scripts/verify_p6_consistency.py`, và chạy `python -I -B reports/p6/demo.py --self-test` PASS. Giữ nguyên **D6–D10** (SHA-256 trước/sau trùng khớp). Không huấn luyện KG mới, không mở `T07` hay `data/locked_test/`. **G2 vẫn chặn** (`SINGLE_RATER_SCORED_PENDING_DUAL_ADJUDICATION`, chờ 54 đơn vị chấm kép). **G3 chưa được chứng nhận.** P3.5c chưa bắt đầu (tùy chọn).
+
+## 22/12/2026 · E3 hoàn tất lúc 05:01 giờ Việt Nam
+
+[Báo cáo 57 ô](../reports/M2-EXT-E3-20261222.md) · [Trạng thái](../outputs/ext_20261221_v1/e3_status.json) · [Kết quả](../outputs/ext_20261221_v1/analysis_e3/summary.json) · [Tái tính từ checkpoint](../outputs/ext_20261221_v1/audit_e3_replay.json)
+
+**EXECUTED** trên RTX 2050. Đã tiếp tục đúng 60 mô hình RELATION và hoàn tất 864/864 mô hình. **VERIFIED** trong phạm vi 48 checkpoint, 10.800 fold, 960 dòng đối chiếu và 57 quyết định. Đã sao chép và kiểm tra bản đầy đủ trong kho. Mốc tạm dừng 804 mô hình bên dưới chỉ còn giá trị lịch sử.
+
+| Bộ | Đạt | Trượt rõ | Chưa kết luận | Kết quả |
+|---|---:|---:|---:|---|
+| WN18RR | 16 | 0 | 3 | Chưa kết luận về độ nhạy gộp khi tăng trưởng ngẫu nhiên và hai AUROC bậc thấp |
+| LKGE FACT S1 | 19 | 0 | 0 | Đạt 19 ô chính. Tỷ lệ báo xa khác quan hệ vượt 9% theo ước lượng điểm, chưa có CI hợp lệ |
+| LKGE RELATION S1 | 13 | 4 | 2 | Trượt hiệu chuẩn ở bậc 3–5 và ≥6 trong cả hai họ tăng trưởng |
+
+Thứ tự nhiễu giảm theo bậc xuất hiện ở 16/16 khối FACT, 16/16 RELATION và 0/16 WN18RR. Không quy kết khác biệt cho riêng số quan hệ. Giữ D6–D10, không mở E4, không chứng nhận G3. G2 vẫn chờ chấm kép và phân xử.
+
+## 22/12/2026 · Tổng hợp Scope C và điểm dừng E3
+
+**Ưu tiên hiện tại là hoàn tất G2.** [Scope C](SCOPE_C.md) tập trung vào M1 và M2. E3 là đối chứng Dev độc lập. Tỷ lệ 93,06% dưới đây chỉ tính số mô hình E3 đã lưu.
+
+| Hạng mục | Bằng chứng và trạng thái |
+|---|---|
+| M1 · 4.18 và G1 | [Parity](../outputs/m1_s418_production_20261214/parity_report.json) PASS với 4.686 nút và 27.409 cạnh. [Chứng nhận G1](../outputs/m1_certifications/m1_s418_production_20261214/02d9e00f2d73f8f05e4dbdfd37bdd0d291a315887f477a2272898280cc565f41/G1/g1_prod_v1/certificate.json) PASS trên 10.783 mục. |
+| M1 · G2 | Đã có điểm của một người chấm. [Gói R2](audit/G2-R2-20261218/REPORT.md) gồm 54 đơn vị. Chưa có bài nộp R2 trong kho. Còn chấm độc lập, đo đồng thuận, phân xử và khóa phụ lục ngưỡng. |
+| M2 · RQ1 | [Báo cáo C](../reports/REPORT_C.md) ghi nhận cùng thứ tự nhiễu theo bậc ở 48/48 khối Dev. Dịch chuyển trung bình nhóm bậc 0–2 gấp 3,19–3,96 lần nhóm ≥6. |
+| M2 · RQ2 | A1 trượt hiệu chuẩn và độ nhạy. [B1](../reports/M2-P2-B1-20261220.md) vẫn CLEAR_FAIL, 7/36 ô trượt hiệu chuẩn. [Kiểm toán P5](audit/M2-P5-20261220/REPORT.md) tái tính từ vector đã lưu. Panel chưa đánh giá, G3 chưa được chứng nhận. |
+| Thử nghiệm bổ sung | ROLE48 dừng theo D10. HIER48 và [P3.5b](../reports/P35B-MULTIPAIR-20261221.md) là mô phỏng. P35B-NUM-01 còn mở ở kiểm tra CPU mở rộng. Giữ nguyên công thức và D6–D10. |
+| Báo cáo và bảo vệ | Đã có [PDF](../reports/scope_c/scope_c.pdf), [slide](../reports/defense/Scope_C.pptx), [18 câu phản biện](../reports/defense/QA.md) và [demo](../reports/defense/DEMO.md). Cần cập nhật sau G2 và khi có kết quả E3. |
+
+### Đối chứng ngoài với tăng trưởng 10%
+
+[E0–E2](../reports/M2-EXT-E0-E2-20261221.md) hoàn tất, [phiếu E2](../outputs/ext_20261221_v1/e2/e2_review.json) ghi `ready=true`. E3 tạm dừng theo yêu cầu lúc 22:50 ngày 21/12, giờ Việt Nam. Kiểm tra lại ngày 22/12 xác nhận SHA-256 khớp cho 45 cặp tệp dữ liệu và siêu dữ liệu theo biên nhận.
+
+| Bộ dữ liệu | Mô hình đã lưu | Checkpoint |
+|---|---:|---:|
+| WN18RR | 288/288 | 16/16 |
+| LKGE FACT S1 | 288/288 | 16/16 |
+| LKGE RELATION S1 | 228/288 | 13/16 |
+| **Tổng E3** | **804/864** | **45/48** |
+
+**Điểm tiếp tục.** Trên máy RTX 2050, dùng thư mục hiện có `%USERPROFILE%/evolving-kg-drift-e3/2dbe01e3ab19/e3` và đối chiếu [đăng ký gốc](../outputs/ext_20261221_v1/e3/registration.json). Bản trong kho chỉ có 24 checkpoint. Lệnh khởi tạo lần tiếp tục đầu tiên tạo thư mục mới nên không dùng lại nguyên lệnh đó. [Nhật ký](../outputs/ext_20261221_v1/e3.resume.stdout.log) ghi lô cuối hoàn tất là `RELATION-12_base-0`. Khi được yêu cầu tiếp tục, chạy lại `12_growth` rồi `14_base` và `14_growth`. Còn 60 mô hình, kiểm tra manifest và chấm 57 ô. Chưa có kết luận đối chứng E3.
+
+M3/M4 và QA tiếp tục hoãn. Chưa mở G3–G5, W7/W8 hoặc tập khóa.
+
+## 21/12/2026 · P3.5b · Nhiều cặp đánh giá khi drift và xung cùng xuất hiện
+
+[Báo cáo](../reports/P35B-MULTIPAIR-20261221.md) · [Thiết kế](../research_notes/M2-P35B-20261221/design.md) · [Đăng ký](../reports/figures_c/p35b_20261221/registration.json) · [Chênh lệch](../reports/figures_c/p35b_20261221/analysis/contrasts.csv) · [Manifest](../reports/figures_c/p35b_20261221/analysis/manifest.json) · [Kiểm tra CPU mở rộng](../reports/figures_c/p35b_20261221/extended_cpu/receipt.json)
+
+**Kết quả.** Trên hỗn hợp 81 cấu hình, khi học riêng theo số cặp và cơ chế xung, AUROC tăng qua cả bốn mức K ở cả hai cỡ nhóm. Với 23 ID bậc cao, K = 1, 2, 3, 6 lần lượt đạt 0,7839–0,7900, 0,7950–0,8113, 0,8102–0,8281 và 0,8395–0,8553. Tăng từ 3 lên 6 cặp thêm 0,0272–0,0294 AUROC. Ở 6 cặp, TPR 57,00–60,46% tại FPR 4,90–5,27%. Mang nguyên mô hình và ngưỡng từ xung cung nhị phân sang Gaussian trơn khiến FPR lên 42,77%. Các cặp độc lập có điều kiện trên nền, hiệu chuẩn và drift chung.
+
+**Kiểm chứng.** Đăng ký lúc 12:52:37 UTC+7, bắt đầu lúc 12:53:00. `TESTED` và `EXECUTED` trên RTX 2050 FP64, 256 lần lặp, 232,41 giây sinh đặc trưng và 72,03 giây phân tích. `VERIFIED` trong phạm vi mô phỏng đã đăng ký với 41/41 đầu vào, 27/27 tệp đầu ra, 256 khối × 6 cặp tái tạo CPU, 160 dòng kết quả và 220 chênh lệch. Mẫu RBF đăng ký đạt dung sai 10⁻⁸. **P35B-NUM-01** còn mở ở kiểm tra mở rộng 64 mô hình. Có 473/15.728.640 điểm vượt dung sai, tối đa 2,09 × 10⁻⁸. Không cờ nào đổi, sai khác AUROC trung bình tối đa 5,30 × 10⁻⁸. Giữ D6–D10, không huấn luyện KG, không mở T07 hay tập khóa. G3 chưa được chứng nhận. Dừng ở P3.5b, ưu tiên [chấm kép và phân xử G2](audit/G2-R2-20261218/REPORT.md).
+
+## 21/12/2026 · P3.5a-R hoàn tất · Độ bền khi đổi cơ chế xung
+
+[Báo cáo](../reports/P35AR-ROBUSTNESS-20261221.md) · [Thiết kế](../research_notes/M2-P35AR-20261221/design.md) · [Đăng ký](../reports/figures_c/p35ar_20261221/registration.json) · [Kết quả](../reports/figures_c/p35ar_20261221/analysis/metrics.csv) · [Manifest](../reports/figures_c/p35ar_20261221/analysis/manifest.json)
+
+**Kết quả.** F17_nocorr + RBF khớp từ dữ liệu train P3.5a tái hiện AUROC 0,9998 ở điểm mốc 23 ID bậc cao, drift đồng đều 40%, Δ = 0,40. Khi trộn 81 cấu hình, xung Gaussian trơn làm FPR của ngưỡng cũ tăng từ 5,01% lên 56,44%. Nếu drift đi cùng xung, AUROC nguồn chỉ còn 0,4662–0,6032 trên bốn miền ở 23 ID. Khớp lại bộ phân loại trên từng miền đưa AUROC lên 0,7835–0,7891. Với Gaussian trơn, TPR sau khớp lại là 44,31% tại FPR 5,08%. Đây là phân loại cấp khối trên mô phỏng, chưa đủ căn cứ chuyển sang KG.
+
+**Kiểm chứng.** Đăng ký lúc 12:32:38 UTC+7, bắt đầu lúc 12:33:03. `EXECUTED` trên RTX 2050 FP64 trong 95,98 giây cho bước sinh và trích đặc trưng, phân tích NumPy trên CPU 268,65 giây. 256 lần lặp, 128 học và 128 test mới, cỡ 13 và 23 lồng nhau. `VERIFIED` trên mô phỏng với 44/44 đầu vào, 27/27 tệp đầu ra, 256 khối tái tạo CPU, 288 dòng kết quả và 416 dòng chênh lệch. Không đổi D6–D10, không huấn luyện KG, không mở T07 hay tập khóa. G3 chưa được chứng nhận. Dừng tại P3.5a-R, ưu tiên [chấm kép và phân xử G2](audit/G2-R2-20261218/REPORT.md).
+
+## 21/12/2026 · P3.5a hoàn tất trên RTX 2050 · Nhận diện đa đặc trưng trên một cặp đánh giá
+
+[Báo cáo P3.5a](../reports/P35A-IDENTIFIABILITY-20261221.md) · [Thiết kế](../research_notes/M2-P35A-20261221/design.md) · [Đăng ký](../reports/figures_c/p35a_20261221/registration.json) · [Manifest](../reports/figures_c/p35a_20261221/analysis/manifest.json). `EXECUTED` trong **`976,07s`** (VRAM đỉnh `1.042,07 MB`, `126/123 regs`, `33,3% occ`, `cal = 0,618s`, `amp = 0,852s`) và phân tích FP64 song song (`1.701,43s`, `GpuRbfSession` khớp CPU `5,35e-12`). `VERIFIED` trong phạm vi mô phỏng tổng hợp: `44/44` SHA-256 raw chunk, `16/16` khối × `82` cấu hình × `18` đặc trưng (`max_f0 = 1,24e-14`, `max_fa = 2,13e-14`), khớp byte `.tobytes()` GPU–GPU, `16/16` tái mô phỏng gốc và **`98.304`** quyết định Wilson 95%. Tại `local uniform Δ = 0,40, 40%, 23 hub`: `F6_p34b` (`BestSingle` = `z_hub_minus_low` **`0,7119`**) nâng lên **`0,9376`** với `RBF_Kernel`; **`F17_nocorr`** (đặc trưng hình dạng, bỏ `corr_z_logsd`) đạt **`0,9947`** (`z_kurt_excess`, `raw = 0,0053`) và **`0,9998`** (`RBF_Kernel`, `TPR@5%FPR = 1,000`). `corr_z_logsd` chỉ đạt `0,5394`, không phải nguyên nhân chính. `Pooled_Unknown` (`F17_nocorr`): `0,9931–0,9964` (`local`), `0,9941–0,9977` (`interaction`); `Leave_Pattern_Out`: `0,9463–0,9949`. Lưu ý thận trọng: kurtosis cao xuất phát từ xung gai Bernoulli thưa (`p_marg = 0,03`) trong DGP tổng hợp, chưa khẳng định khả năng tách trên KG thật. Giữ nguyên D6–D10, **0** huấn luyện KG mới, không mở `T07` hay tập khóa, chưa chứng nhận G3; ưu tiên chấm kép/phân xử G2.
+
+## 21/12/2026 · P3.4b (Phương án C — 256 reps full) hoàn tất trên RTX 2050
+
+[Báo cáo P3.4b](../reports/P34B-ROLE48-20261220.md) · [Thiết kế](../research_notes/M2-P34B-20261220/design.md) · [Đăng ký](../reports/figures_c/p34b_20261220/registration.json) · [Manifest](../reports/figures_c/p34b_20261220/analysis/manifest.json). `EXECUTED` trong **`968,36s`** (~16,1 phút, VRAM đỉnh `1.054,66 MB`, `cal = 0,297s`, `amp = 0,477s` tại `batch = 32`). `VERIFIED` trong phạm vi mô phỏng: `86/86` SHA-256 raw chunk, `16/16` khối × `82` cấu hình khớp CPU (`max_ds = 0,00e+00`, `max_bf = 7,33e-15`), **khớp byte `.tobytes()` GPU–GPU** và **`294.912`** quyết định Wilson 95%. **`EB_adaptive = min(Q50, Q25 + 0,6745)`** giảm mạnh tự triệt tiêu so với `EB_med` ở `uniform Δ = 0,40` vùng `50%–75%` (`+6,90` đến `+25,93 pp`), giữ MSE hub thấp nhất khi có xung (`local: 3,15`, `interaction: 1,36`, `global: 5,30`), và ít lan sai nhất khi bậc thấp drift. Giới hạn âm: khi **không có xung (`none`)**, cả 4 phương pháp định tâm đều trượt dưới ở hub (`9–238/256` vs `1/256` của `EB_smyth`/`EB_group`), và thua `EB_smyth` ở biên độ nhỏ `Δ = 0,10` cũng như drift lan cực rộng `75%`. Biên giới nhận diện xung cục bộ–drift cắt ngang `0,50` tại `35%–45%`. Giữ nguyên D6–D10, **0** huấn luyện KG mới, không mở `T07` hay tập khóa, chưa chứng nhận G3.
+
+## 21/12/2026 · P3.4a tối ưu CUDA FP64 trên RTX 2050 hoàn tất (`2,41×` speedup, khớp từng bit)
+
+[Báo cáo P3.4a](../reports/P34A-CUDA-OPT-RTX2050-20261220.md) · [CUDA](../research_notes/M2-P34A-20261220/p34a.cu) · [Manifest](../reports/figures_c/p34a_20261220/manifest.json). Thay `compute_auroc_loc_par` $O(N^2)$ bằng Mann–Whitney tổng hạng song song (`ranksum_auroc`) và áp `__launch_bounds__(256, 2)` hạ thanh ghi từ `152` xuống `128 regs/thread` (nâng SM occupancy từ `16,7%` lên `33,3%`). **`V2_ranksum_regcap`** tăng tốc **`2,410×` trên T02** (`1.791,40 → 743,19 ms`, `4.134 blk/s`) và **`1,923×` trên T01** (`767,59 → 399,08 ms`, `7.698 blk/s`), nhanh hơn `V3_split3` (`2,351×` / `1,881×`). `6/6` kiểm thử hòa, **`EXACT_BIT_MATCH`** với `V0_p33` trên toàn bộ `3.072` khối (cả `T01` và `T02`) và giữa mọi batch `8/16/32/64`, `12/12` khối khớp CPU NumPy. Khuyến nghị dùng `V2_ranksum_regcap` tại `batch = 32` cho P3.4b. Giữ nguyên D6–D10, **0** huấn luyện KG mới, không mở `T07` hay tập khóa, chưa chứng nhận G3.
+
+## 20/12/2026 · Benchmark hiệu năng GPU RTX 2050 cho P3.3 hoàn tất
+
+[Báo cáo benchmark](../reports/GPUBENCH-P33-RTX2050-20261220.md) · [Dữ liệu JSON](../reports/figures_c/gpubench_p33_20261220/results.json) · [Manifest](../reports/figures_c/gpubench_p33_20261220/manifest.json). GPU đã bão hòa **100%** compute (`MEM = 1,0%`, `11,25–12,17 W`); tăng batch từ `8` lên `32/64` chỉ tăng thông lượng `0,9%–1,8%` trong khi `batch = 64` ở T02 bị cảnh vệ TDR chặn (`~1.713 ms`). **`batch = 16`** là tối ưu Pareto (`430,2 ms`/launch, `91,73 MB` buffer trực tiếp). Điểm nghẽn chính: **`55,0%`** thời gian nằm ở `compute_auroc_loc_par` bậc $O(N^2)$ và **`152` regs/thread** (`80 B` local frame) khóa SM occupancy ở `1 block/SM (16,67%)`. Khớp từng bit giữa mọi batch và `12/12` khối đối chiếu CPU. Giữ nguyên D6–D10, **0** huấn luyện KG mới, chưa chứng nhận G3.
+
+## 20/12/2026 · P3.3 hoàn tất trên RTX 2050 · Xác lập biên giới nhận diện xung–drift
+
+[Báo cáo P3.3](../reports/P33-ROLE48-20261220.md) · [Thiết kế](../research_notes/M2-P33-20261220/design.md) · [Đăng ký](../reports/figures_c/p33_20261220/registration.json) · [Manifest](../reports/figures_c/p33_20261220/analysis/manifest.json). `EXECUTED` trong `435,85s` (VRAM đỉnh `924,63 MB`, `0,502s`/launch sau song song hóa AUROC). `VERIFIED` trong phạm vi mô phỏng: `72/72` khối đối chiếu CPU/GPU (`reference.py`), `36/36` khối tái mô phỏng gốc và `221.184` quyết định Wilson 95% (`verify.py`). Từ một cặp đánh giá duy nhất, xung `global` tách hoàn toàn khỏi drift (`AUROC = 1,000`), xung `local`/`interaction` tách tốt khỏi `null` (`0,986–0,988`), drift thưa `10%` (`0,880–0,885`) và `drift_hub_only` (`0,986–0,988`), nhưng mất khả năng phân biệt ở vùng `25%–50%` (`0,582–0,691` rồi đảo chiều `0,192–0,326`). `EB_med` tăng số ô đạt D6 từ `8,74–11,75` lên `17,16–17,96 / 24`, giữ `0/128` trượt rõ, giảm `21,2%–56,2%` MSE hub và tăng độ nhạy drift thưa `10%` (`+3,86` đến `+5,96 pp`), đổi lại giảm `10,1–13,1 pp` độ nhạy ở drift lan rộng `50%`. `EB_bmed` tự triệt tiêu mạnh ở `d50`/`dhub` (`37,4%–44,8%`). Giữ nguyên D6–D10, **0** huấn luyện KG mới, không mở `T07` hay tập khóa, chưa chứng nhận G3.
+
+## 20/12/2026 · P3.2 hoàn tất trên RTX 2050 · Dừng biến thể giảm trọng số
+
+[Báo cáo P3.2](../reports/P32-ROLE48-20261220.md) · [Thiết kế](../research_notes/M2-P32-20261220/design.md) · [Đăng ký](../reports/figures_c/p32_20261220/registration.json) · [Manifest](../reports/figures_c/p32_20261220/analysis/manifest.json) · [Bảng kết quả](../reports/figures_c/p32_20261220/analysis/summary.csv)
+
+**Kết quả chính.** Với tần suất xung gốc, `EB_weight` giảm trung bình 0,52–2,20 ô đạt so với `EB_smyth` ở cả sáu tổ hợp cơ chế và cỡ nhóm. Cả hai đều đạt đủ 24 ô 0/128 lần trong từng tổ hợp. Ở 23 ID bậc cao, độ nhạy tại Δ = 0,25 tăng 0,21–4,74 điểm phần trăm nhưng cờ âm tăng 0,15–0,39 điểm phần trăm và MSE theo ID tăng. Khi **ép** xung toàn nhóm ở cả hai phía, tỷ lệ cờ âm bậc cao tăng từ 0,65% lên 85,11%. Với tần suất gốc, hai tỷ lệ tương ứng là 6,38% và 6,53%.
+
+**Kiểm chứng mô phỏng.** Đăng ký lúc 23:17:32 UTC+7, bắt đầu lúc 23:17:48. `EXECUTED` trong 166,26 giây. `VERIFIED` trong phạm vi 23/23 đầu vào, 31/31 tệp kết quả, 240 khối CPU/GPU lấy mẫu và 276.480 quyết định Wilson. Đã kiểm tra thêm toàn bộ 384 khối của lần lặp 0 ở điều kiện ép xung kép toàn nhóm, cỡ 23 ID.
+
+**Điểm dừng.** Không chọn `EB_weight` để chuyển sang KG. Giữ D6–D10, B1 Dev `CLEAR_FAIL`, ROLE48 dừng, G3 chưa được chứng nhận. Không huấn luyện KG mới, không mở T07 hay tập khóa. Scope C ưu tiên [chấm kép và phân xử G2](audit/G2-R2-20261218/REPORT.md). Chưa mở thí nghiệm tiếp theo.
+
+## 20/12/2026 · P3.0c và P3.1c hoàn tất trên GPU RTX 2050 (mô phỏng độc lập)
+
+[Báo cáo P3c](../reports/P3c-ROLE48-20261220.md) · [Thiết kế](../research_notes/M2-P3C-20261220/design.md) · [Đăng ký](../reports/figures_c/p3c_20261220/registration.json) · [Manifest](../reports/figures_c/p3c_20261220_analysis/manifest.json)
+
+**Trạng thái dự án.** [Scope C](SCOPE_C.md) ưu tiên hoàn tất G2. B1 Dev giữ `CLEAR_FAIL` (14/36 ô trong dải, 15 chưa kết luận, 7 trượt rõ). [ROLE48](../reports/ROLE48-independent-review-20261220.md) dừng theo D10 (4/24 đạt, 18 chưa kết luận, 2 trượt rõ). P3c là nghiên cứu tổng hợp riêng. Giữ nguyên [D6–D10](../research_notes/M2-B5-20261213/D6-D10.md), không huấn luyện KG mới, không mở T07 hay tập khóa. G3 chưa được chứng nhận.
+
+**Kiểm chứng.** `EXECUTED` trên CUDA FP64 trong 527,6 giây, VRAM đỉnh 977,1 MB. Manifest ghi 835.584 quyết định ô Wilson 95% và 12 đối chiếu CPU mỗi nghiên cứu. `VERIFIED` ở phạm vi đối chiếu SHA-256 (17/17 đầu vào, 54/54 tệp kết quả) và tổng hợp lại từ 34.816 dòng CSV × 24 ô. Không chạy lại GPU khi cập nhật tiến độ.
+
+**P3.0c · Xung cục bộ chỉ tái hiện một phần ROLE48.** Trong các lần có `T02A ≥ 60`, `graded_magnitude` và `hetero_local` cho trung bình 18,80–18,87 cờ ở khối cao nhất và 66,17–66,29 cờ ở năm khối cao nhất, gần mức 18 và 66 của ROLE48. Tuy nhiên, chỉ 8,69–9,27 khối có cờ so với 15. Trên toàn bộ 2.048 lần mỗi cơ chế, số lần cả T01A và T02B cùng trượt về phía dưới là 19 với `graded_magnitude`, 21 với `hetero_local` và 224 với `global_p02`. Cả tám cơ chế đều có [`full_footprint`](../reports/figures_c/p3c_20261220_analysis/p30c_trials.csv) bằng 0/2.048, cận trên 95% một phía 0,146% **cho từng cơ chế**.
+
+**P3.1c · Không trượt rõ vẫn có thể chưa đủ bằng chứng.** Đếm riêng số lần có ít nhất một ô trượt rõ (`any_fail`) và số lần đạt đủ 24 ô hiệu chuẩn (`all_ok`) trong 256 lần ghép cặp mỗi kịch bản. Hai cỡ nhóm [13 ID](../reports/figures_c/p3c_20261220_analysis/p31c_trials13.csv) và [23 ID](../reports/figures_c/p3c_20261220_analysis/p31c_trials23.csv) lồng nhau.
+
+| Kịch bản | ID bậc cao | `EB_smyth` trượt rõ | `EB_smyth` đạt đủ | `EB_group` trượt rõ | `EB_group` đạt đủ |
+|---|---:|---:|---:|---:|---:|
+| Phương sai tĩnh nhị phân | 13 | 0 | 0 | 0 | 1 |
+| Phương sai tĩnh nhị phân | 23 | 0 | 1 | 0 | 3 |
+| Phương sai tĩnh liên tục | 13 | 0 | 0 | 0 | 1 |
+| Phương sai tĩnh liên tục | 23 | 0 | 3 | 0 | 5 |
+| Phương sai trôi AR(1) | 13 | 1 | 0 | 0 | 0 |
+| Phương sai trôi AR(1) | 23 | 0 | 1 | 0 | 3 |
+| Mỗi kịch bản có xung | 13 | 0 | 0 | 0 | 0 |
+| Xung cục bộ hoặc tương tác ID–xung (mỗi kịch bản) | 23 | 0 | 0 | 0 | 0 |
+| Xung toàn nhóm | 23 | 0 | 0 | 1 | 0 |
+
+Ở nhóm 23 ID, MSE theo ID của `EB_smyth` thấp hơn `EB_group` 29,2%–50,4% ở hai kịch bản tĩnh và ba kịch bản có xung. Riêng AR(1), MSE tách đệm **tăng** từ 0,19 lên 0,45 điểm phần trăm bình phương. Trên sáu kịch bản, độ nhạy bậc cao tại Δ = 0,25 tăng 0,45–2,55 điểm phần trăm, AUROC giảm 0,0066–0,0432 và số ô đạt trung bình giảm 0,11–1,19. Tín hiệu cộng tổng hợp chưa kiểm tra khả năng định vị can thiệp trên KG theo D6.
+
+### Ưu tiên tại thời điểm kết thúc P3c (đề xuất mô phỏng đã thực hiện ở P3.2)
+
+1. **Hoàn tất Scope C.** Theo [sổ tay G2](audit/G2-R2-20261218/REPORT.md), hoàn thành chấm độc lập 54 đơn vị, đo đồng thuận trước phân xử, xử lý bất đồng và trình duyệt phụ lục ngưỡng. Trong lúc chờ, xử lý [P5-01 và P5-02](audit/M2-P5-20261220/REPORT.md) về kiểm tra mốc tham chiếu, đơn vị nền và đối tượng AUROC. Giữ kết luận Dev về A1/B1 trong báo cáo C.
+2. **Đề xuất mô phỏng riêng, chưa đăng ký hay thực thi.** Với 23 ID, ba phương pháp `EB_orig`, `EB_group` và `EB_smyth` chỉ gắn cờ 0,00%–0,01% khi hiệu chuẩn có xung và đánh giá sạch, nhưng gắn cờ 85,09%–90,44% khi đánh giá có xung. Đề xuất ghép cặp bốn điều kiện có/không xung ở mỗi phía, giữ cùng ID và nhiễu nền. So sánh hai đối chứng `EB_group`, `EB_smyth` với một biến thể giảm trọng số cặp bất thường chỉ từ sáu cặp hiệu chuẩn. Nhãn xung chỉ dùng để phân tích sau chấm. Kiểm tra cả nguy cơ tăng báo giả khi đánh giá có xung và mất độ nhạy với tín hiệu dương đã cài vào mô phỏng.
+3. **Điểm dừng.** Khóa trước công thức, seed mới, số lần lặp và cách tính bất định ghép cặp. Báo riêng `all_ok`, `any_fail`, số ô đạt, tỷ lệ gắn cờ trên đối chứng âm, độ nhạy và AUROC theo bậc ở cả hai cỡ nhóm. Nếu chỉ giảm MSE mà hiệu chuẩn còn bất định, giữ trạng thái dừng theo D10. Chưa có căn cứ tăng ngân sách KG hoặc mở lại sàng lọc.
+
+## 20/12/2026 · P3.0b và P3.1b hoàn tất trên mô phỏng độc lập
+
+[Báo cáo P3b](../reports/P3b-ROLE48-20261220.md) ghi nhận các trường hợp khớp hai ô đích và chênh A/B đều dồn 92 cờ vào bốn khối. EB co phương sai ID giảm khoảng 42% sai số bình phương theo ID so với EB nhóm nhưng chưa tăng số ô đạt. Giữ D6–D10, không huấn luyện KG mới.
+
+## 20/12/2026 · P3.0 và P3.1 hoàn tất trên mô phỏng độc lập
+
+[P3.0 và P3.1](../reports/P3-ROLE48-20261220.md) đã kiểm tra 171.264 quyết định theo ô. Với xung phụ thuộc bậc, 5/512 lần trượt đúng hai ô EB như ROLE48 nhưng chưa tái hiện đồng thời hai ô đích trượt và chênh lệch T02 degree A/B ít nhất 84 cờ. Với QR, cố định hiệu ứng ID thay vì sinh mới từng khối làm số lần có ô trượt tăng từ 42 lên 70 trong 96 lần ghép cặp. Chưa đủ căn cứ dự toán cỡ mẫu KG. Giữ nguyên D6–D10, không huấn luyện KG mới.
+
+## 20/12/2026 · P1/P2 HIER48 hoàn tất trên dữ liệu tổng hợp
+
+[HIER48](../reports/HIER48-20261220.md) đã chạy 888 lần lặp, kiểm tra 127.872 quyết định theo ô. Trong 288 lần dùng hồ sơ ROLE48, EB trượt rõ 8 lần và chưa tái hiện đồng thời hai ô trượt bậc cao. Hfull đạt đủ 24 ô trong 95 lần so với H0 cùng ngân sách hiệu chuẩn 94 lần và EB_var chỉ dùng sáu cặp 74 lần. Chưa đủ cơ sở chuyển mô hình sang KG. Không đổi D6–D10, không huấn luyện KG mới.
+
+## 20/12/2026 · QRVAR hoàn tất trên mô phỏng độc lập
+
+[QRVAR](../reports/QRVAR-20261220.md) đã kiểm tra 256 lần lặp, 98.304 khối tổng hợp và 18.432 quyết định theo ô. EB phương sai theo nhóm bậc có 0/256 bộ trượt rõ nhưng chỉ 3/256 bộ đạt đủ 24 ô. QR có 1/256 bộ trượt rõ và 0/256 bộ đạt đủ. Không huấn luyện KG mới, không thay đổi D6–D10, chưa mở lại sàng lọc.
+
+## 20/12/2026 · ROLE48 GPU Fresh hoàn tất
+
+[AMEND-2026-011](../amendments/AMEND-2026-011.yaml) thay lượt CPU bằng lượt GPU độc lập. [Đối chiếu](../reports/ROLE48-independent-review-20261220.md) xác nhận 384 khối GPU, 16.128 lượt huấn luyện và 6.594 mô hình khớp từng bit trên 157 khối CPU đã lưu. EB theo D6 đạt 4 ô, 18 ô chưa kết luận, 2 ô trượt rõ. Dừng theo D10.
+
+## 20/12/2026 · ROLE48 CPU — đăng ký ban đầu, đã dừng
+
+[AMEND-2026-010](../amendments/AMEND-2026-010.yaml) cho phép thử nghiệm âm độc lập Dev T01/T02. [Thiết kế](../research_notes/M2-ROLE48-20261220/design.json) và [đăng ký](../outputs/role48_dev_20261220_v1/registration.json) đã khóa trước khi chạy lúc 08:24:23 UTC+7. SHA-256 đăng ký là `46649f96e9aeea56e2fecd529d7ee04dd623deca93a81ae5b0a600311355782c`. 384 khối × 42 lượt học. Chỉ chấm sau manifest hoàn tất. Không đổi D6–D10 hoặc mở tập khóa. [Hướng dẫn](../research_notes/M2-ROLE48-20261220/README.md).
+
+## 20/12/2026 · B2.2 — kiểm tra độ nhạy của đề cương thử nghiệm âm
+
+[Mô phỏng thiết kế](../reports/B2-2-role-power-20261220.md) cho thấy đếm dấu có thể bỏ sót sai lệch chỉ xuất hiện ở một tổ hợp. Với giả định dịch chuyển 0,5 SD và tương quan 0,5, xác suất nhận diện đúng tổ hợp theo quy tắc đòi bằng chứng cả A và B là 22,16% ở 16 khối và 91,31% ở 48 khối. Chưa quyết định cỡ mẫu thực tế, chưa huấn luyện mới hay thay tiêu chí.
+
+## 20/12/2026 · B2.2 — tính lặp lại của chênh lệch theo vị trí
+
+[Kiểm tra hậu nghiệm](../reports/B2-2-role-audit-20261220.md) xác nhận 896 miền ngẫu nhiên khác nhau. A/B cùng hướng 21/24 đối chiếu. Có 831/50.000 hoán vị đạt mức đồng thuận này hoặc cao hơn. Chưa có ô riêng lẻ đủ bằng chứng lặp lại ở cả A và B. Đề cương kiểm tra độc lập chưa thực thi. Không thay đổi ngưỡng hay trạng thái B2.
+
+## 20/12/2026 · B2.2 — nhánh Dev độc lập với Scope C
+
+[Thử nghiệm T01/T02](../reports/B2-2-20261220.md) theo AMEND-2026-009 đã đối chiếu 128 khối và 896 lượt xoay. B2 EB có 3/24 ô đạt, 19 chưa kết luận, 2 trượt rõ. QR có 5/24 đạt và 19 chưa kết luận. Cả ba CSV tái lập từng byte. [Mô phỏng độc lập](../reports/B2-2-simulation-20261220.md) cho thấy thí điểm đúng vai trò có thể giảm sai lệch lặp lại, nhưng không bảo vệ trước dịch chuyển mới. Dừng ở bằng chứng âm trên KG. Không huấn luyện mới, không đổi B1, không mở T07 hoặc tập khóa. G2 và G3 vẫn chưa đóng.
+
+## 20/12/2026 · B2.0–B2.1 — phân tích thăm dò từ B1 Dev
+
+[Báo cáo](../reports/B2-0-1-20261220.md) và [bảng chênh lệch](../reports/figures_c/b20_21/cells.csv) giữ nguyên ngưỡng B1. Đã đối chiếu 192 khối, 220 hồ sơ bậc và 3.080 phân vị. Sáu ô hub trượt có sai lệch ngay trên nền. T02 random A bậc 3–5 giảm từ 3,42% trên nền xuống 0,625% khi đánh giá. Dấu hiệu lệch mẫu chưa lặp lại nhất quán ở B. Đề xuất xem xét hồi quy phân vị có điều chuẩn và kiểm tra vai trò của cặp đánh giá trong thiết kế độc lập. Chưa khớp B2, chưa mở thí nghiệm mới. B1 giữ CLEAR_FAIL, G2 và G3 chưa đóng.
+
+## 20/12/2026 · P5 — phản biện và diễn tập Scope C
+
+[Biên bản kiểm toán](audit/M2-P5-20261220/REPORT.md) đối chiếu 48 khối A1 và 192 khối B1. Tính từ vector lưu sẵn cho 23.040 lần căn chỉnh, 296.576 cờ khớp tuyệt đối và 252 ô tổng hợp B1 khớp cả quyết định. Có hai lưu ý khi dùng bộ kiểm tra P4 và mô tả đơn vị nền. Đã chuẩn bị [11 slide](../reports/defense/Scope_C.pptx), [18 câu phản biện](../reports/defense/QA.md) và [demo chỉ đọc](../reports/defense/DEMO.md). B1 vẫn CLEAR_FAIL, G2 chờ chấm kép, phân xử và phụ lục ngưỡng, G3 chưa được chứng nhận. Không chạy lại huấn luyện hay mở thử nghiệm mới.
+
+## 20/12/2026 · P4 — báo cáo khoa học Scope C trong lúc chờ G2
+
+Đã biên dịch [PDF 12 trang](../reports/scope_c/scope_c.pdf) từ [LaTeX](../reports/scope_c/scope_c.tex), cập nhật [bản Markdown](../reports/REPORT_C.md) và bổ sung sáu nguồn nghiên cứu, phần thảo luận, giới hạn và hướng kiểm tra tiếp theo. [Bộ đối chiếu](../reports/scope_c/check.py) đọc 30 tệp đầu vào, đối chiếu 48 khối A1, 192 khối B1, 36 ô hiệu chuẩn và 66 dòng phát hiện. Đây là kiểm tra báo cáo trên artifact đã lưu, không huấn luyện lại hoặc cấp chứng nhận mới. G2 còn chờ 54 đơn vị và phụ lục ngưỡng. B1 giữ CLEAR_FAIL, G3 chưa được chứng nhận.
+
+## 20/12/2026 · P3 — hoàn thành phân tích RQ1, RQ2 và cập nhật báo cáo C
+
+[Bản thảo](../reports/REPORT_C.md) · [HTML](../reports/report_c_detailed.html) · [Manifest P3](../reports/figures_c/p3/manifest.json). EXECUTED trên thống kê Dev đã lưu. RQ1 có 48/48 khối theo thứ tự nhiễu trung bình bậc 0–2 > 3–5 > ≥6. Chênh lệch ghép cặp thấp trừ hub là 0,1394, 0,2134 và 0,2218 tại T01, T02 và T05. RQ2 giữ nguyên 14 ô trong dải, 15 chưa kết luận và 7 trượt rõ. Đã bổ sung CI t mô tả theo khối, 3 hình PNG/SVG và 4 bảng CSV. Hai lần xuất có 10/10 hash trùng nhau. Không chạy huấn luyện mới, không thay đổi gate, G2 vẫn chờ phân xử.
+
+## 20/12/2026 · P2 — đã tái tính hiệu chuẩn B1 trên Dev, giữ CLEAR_FAIL
+
+[Phân tích P2](../reports/M2-P2-B1-20261220.md) · [Manifest](../outputs/m2_p2_20261220_v1/manifest.json). EXECUTED trên checkpoint Dev, khớp 192 khối, 20.160 fold hợp lệ của nhánh nền và đối chứng, 148.288 cờ và 36 tỷ lệ. Nền gộp che sai lệch theo bậc. Ở T01 degree, hub chiếm 4,39% nhóm nhưng đóng góp 13,49% đuôi trên. T05, hub chiếm 23,76% nhưng chỉ đóng góp 1,35–1,56%. T02 random/A còn có chênh lệch giữa hiệu chuẩn và đánh giá. Chưa tách được nguyên nhân nhân quả. Giữ 7 ô trượt, 15 chưa kết luận, 14 trong dải. Không huấn luyện lại, không mở chặng tiếp, không thay đổi G2/G3.
+
+## 18/12/2026 · P0 — đã chuẩn bị gói chấm độc lập G2 cho R2
+
+Đã kiểm tra đúng 54 đơn vị theo khóa lấy mẫu, gồm A 24, B-only 4, C 6, D 8, E 8 và F 4. [Sổ tay điều phối và phân xử](audit/G2-R2-20261218/REPORT.md) dẫn tới hai ZIP, phiếu đối chiếu F sau khóa, bảng mã nội bộ và sổ bất đồng. Chỉ giao ZIP A/B trước. Chưa gửi gói, chưa nhận nhãn R2, chưa phân xử hoặc khóa phụ lục ngưỡng. G2 vẫn ở trạng thái `SINGLE_RATER_SCORED_PENDING_DUAL_ADJUDICATION`.
+
+## 18/12/2026 · Scope C — ưu tiên phân xử G2, dừng B1 ở sàng lọc Dev
+
+Đối chiếu chỉ đọc tại `c67cf45` theo [Scope C](SCOPE_C.md) và AMEND-2026-008. Bằng chứng mới nhất trong kho đến 16/12. Không chạy lại pipeline hay cấp chứng nhận mới.
+
+| Hạng mục | Bằng chứng hiện có | Giới hạn kết luận |
+|---|---|---|
+| M1 · 4.18 và G1 | [Parity](../outputs/m1_s418_production_20261214/parity_report.json) PASS, 4.686 nút và 27.409 cạnh. [G1](../outputs/m1_certifications/m1_s418_production_20261214/02d9e00f2d73f8f05e4dbdfd37bdd0d291a315887f477a2272898280cc565f41/G1/g1_prod_v1/certificate.json) PASS, 10.783 mục được đánh giá. | VERIFIED theo hồ sơ của run này. G1 không xác nhận độ đúng và độ phủ của bộ ba. |
+| M1 · G2 | [Điểm owner_v1](../outputs/g2_annotation/submissions/g2_std_v1_owner_v1_20261216/g2_owner_v1_score_report.json) EXECUTED, một người chấm. Pool A có F1 thô 41,84%, F1 có trọng số 43,81%. | Chờ chấm kép và phụ lục ngưỡng. Chưa thể kết luận PASS hay FAIL chính thức. |
+| M2 · A1 | [Kết luận Dev](../reports/M2-B5-1-A1-Closure-Dev.md) ghi nhận trượt hiệu chuẩn và độ nhạy. | Dùng đối chứng học lại cùng KG để trả lời RQ1. |
+| M2 · B1 | [Sàng lọc Dev](../outputs/b1_dev_screen_20261215_v1/summary.json) EXECUTED, CLEAR_FAIL. [Bản vá M2-B1-001](audit/M2-B1-001-20261216/REPORT.md) IMPLEMENTED / TESTED. | Run cũ chưa VERIFIED toàn bộ. Panel NOT_EVALUATED, G3 chưa được chứng nhận. |
+
+### 1. M1 · Hoàn tất bằng chứng G2
+
+1. **Tách quyết định về ngưỡng khỏi việc chấm.** [Thiết kế chất lượng](audit/m1_acceptance_design_v3/quality.md) vẫn là đề xuất. Điểm owner_v1 đã được xem. Chủ dự án và reviewer cần ghi rõ căn cứ độc lập, mẫu được phép dùng để xác nhận, mẫu số, xử lý NA, độ phủ tối thiểu, ngưỡng và hash của phụ lục. Ghi nhận thời điểm phê duyệt thực tế. Nếu chưa chứng minh được tính độc lập, giữ kết quả mô tả và để G2 chờ quyết định.
+2. **Chấm độc lập đúng 54 đơn vị đã chọn** gồm 28 A/B, 6 C, 8 D, 8 E và 4 F. Người thứ hai dùng gói mù, chưa xem nhãn hoặc phân tích lỗi của owner_v1. Lưu bản nộp riêng, đối chiếu ID, hash và số lượng từng pool trước khi ghép. Không thay mẫu khó hoặc ghi đè bản đầu.
+3. **Phân xử có thể truy nguyên.** Ghi mức đồng thuận trước phân xử theo trường, số trường đủ điều kiện và NA. Lưu hai nhãn gốc, bằng chứng, lý do, người phân xử và nhãn cuối cho từng bất đồng. Đánh dấu rõ phần chỉ có một người chấm. Nếu còn thiếu quyết định, ghi số mục tồn và dừng chứng nhận.
+4. **Chấm lại theo phiên bản.** Bàn giao gold, nhật ký phân xử, hash đầu vào, chính sách và mã chấm. Báo Pool A thô và có trọng số kèm khoảng tin cậy, tách B-only và từng kiểm tra C–F. So sánh với owner_v1 trên cùng mẫu để phân biệt thay đổi do nhãn với thay đổi do pipeline. Chỉ xét gate khi hồ sơ đủ và quy trình được phê duyệt.
+
+#### Ưu tiên truy nguyên sau khi đã khóa nhãn độc lập
+
+Từ `pool_a_primary` trong JSON chấm điểm, so sánh `per_relation` của S412 và T10 trên cùng 80 bài. Đây là số đếm thô theo người chấm đầu tiên.
+
+| Dấu hiệu | Kiểm tra tiếp theo |
+|---|---|
+| `works_at` chiếm 92/167 FN (55,1%). TP giảm từ 51 xuống 33, chiếm 18/21 TP mất qua phép chiếu. | Đối chiếu từng ID với bằng chứng, điều kiện nhận vào T10 và lý do loại. Tách 74 FN đã có ở S412 khỏi phần mất thêm. |
+| `integrated_into` có 0 TP, 22 FN và 3 FP ở cả hai đầu. | Lần ngược từ gold đến span, ứng viên, hướng quan hệ và ánh xạ hai đầu. Số đếm bằng nhau chưa chứng minh các bản ghi giống nhau. |
+| `developed_by` chiếm 39/61 FP (63,9%) ở T10. | Kiểm tra cặp thực thể và quan hệ được văn bản khẳng định. Tách lỗi gán quan hệ khỏi lỗi sai một đầu thực thể. |
+
+Ngay cả khi khôi phục đúng 21 TP mất qua phép chiếu và giữ nguyên gold, recall chỉ tăng từ 82/249 lên 103/249 (41,37%). Vẫn còn 146 FN. Vì vậy cần truy nguyên phần thiếu trước phép chiếu. Đây là phép tính giới hạn cho riêng 21 trường hợp, không đề xuất nới bộ lọc. Kiểm tra riêng 7/8 ca phủ định bị loại sai ở Pool E, không ngoại suy tỷ lệ này ra toàn corpus.
+
+### 2. M2 · Trả lời hai câu hỏi nghiên cứu bằng dữ liệu hiện có
+
+**RQ1 — Nhiễu học lại theo bậc.** Từ [CSV A1](../outputs/m2_b51_a1_screening_20261213/neg_control_blocks.csv), lọc `invariant_retrain`, lấy trung bình đều `delta_mean` của 16 khối mỗi ô. Tỷ số giữa trung bình bậc 0–2 và bậc ≥6 lần lượt là 3,19 lần (T01), 3,96 lần (T02) và 3,58 lần (T05). Đây là mô tả sau căn chỉnh. Muốn lượng hóa mức cải thiện do căn chỉnh cần cặp trước/sau trên cùng thực thể, seed và fold. Nếu thiếu cặp, ghi rõ chưa đo được mức cải thiện.
+
+**RQ2 — Hiệu chuẩn khi KG tăng trưởng.** Đếm các khóa `cal/0..2` trong `summary.json` theo nhãn khoảng tin cậy đã có, loại `cal/-1` mô tả gộp. Mỗi hàng có 3 chuyển tiếp × 2 cơ chế × 2 replica.
+
+| Bậc | Trong dải 2–9% | Chưa kết luận | Trượt rõ |
+|---|---:|---:|---:|
+| 0–2 | 9 | 3 | 0 |
+| 3–5 | 4 | 7 | 1 |
+| ≥6 | 1 | 5 | 6 |
+| Tổng | 14 | 15 | 7 |
+
+Ở bậc ≥6, hai replica T01 thiên lệch bậc báo quá nhiều (17,31–18,27%), cả bốn ô T05 báo quá ít (0,13–0,39%). Gộp các mốc sẽ che hai sai lệch ngược chiều. AUROC cao phản ánh thứ tự xếp hạng, còn tỷ lệ vượt Q95 kiểm tra ngưỡng trên đối chứng âm. Độ nhạy ở liều 50% chưa cho biết khả năng phát hiện thay đổi nhỏ.
+
+**Kiểm tra theo khối.** Trong [blocks.json](../outputs/b1_dev_screen_20261215_v1/blocks.json), mỗi cặp `cal/2` ghi tỷ lệ và mẫu số. Với cơ chế thiên lệch bậc, T01 có 13 thực thể mỗi khối, tổng số lượt vượt ngưỡng ở A và B lần lượt là 36/208 và 38/208. T05 có 48 thực thể mỗi khối nhưng chỉ 2/768 và 3/768 lượt vượt ngưỡng. Tại T05, số khối không có lượt vượt nào là 14/16 và 13/16, với cơ chế ngẫu nhiên là 15/16 ở mỗi replica. Hiện tượng báo quá ít xuất hiện trên phần lớn khối. Các lượt lặp có thể dùng lại thực thể, nên giữ CI theo khối đã đăng ký.
+
+**Chẩn đoán tiếp theo trên artifact Dev có sẵn.** Đối chiếu từng khối theo mốc, cơ chế, replica và bậc. Nếu có đủ dữ liệu, đặt phân bố δ của đối chứng âm cạnh Q95 sau LTO, số thực thể đủ điều kiện và chẩn đoán căn chỉnh. Kiểm tra xem sai lệch đi cùng thay đổi của δ, Q95 hay thành phần nhóm. Ghi thiếu dữ liệu nếu không tách được các khả năng này. Không suy nguyên nhân từ ba mốc hoặc điều chỉnh ngưỡng theo kết quả.
+
+### 3. Điểm dừng và bàn giao
+
+- Cả 7 ô trượt thuộc nhánh hiệu chuẩn độc lập với `6_positive`. Bản vá thứ tự duyệt quan hệ không làm thay đổi quyết định dừng. Giữ số liệu nhánh can thiệp ở mức mô tả lịch sử. Không mở chặng 48 khối, B2, QA, W7/W8 hay chạy lại Production.
+- Có thể hoàn thiện [bản C](../reports/REPORT_C.md) với kết quả âm trên Dev trong lúc G2 chờ xử lý. Trước khi nộp, đối chiếu bảng và hình với artifact, ghi mẫu số, CI, chi phí, lệnh tái lập và giới hạn. Tách kết quả Dev khỏi chất lượng Production, tránh quy chênh lệch A1–B1 cho riêng cách ghép RNG.
+
 ## 16/12/2026 · G2 đơn người chấm (`owner_v1`) — EXECUTED / TESTED (`SINGLE_RATER_SCORED_PENDING_DUAL_ADJUDICATION`)
 
 - **Lưu trữ bất biến & kiểm toán (`INV-03` / `INV-04`):** Đã lưu bất biến gói `g2_std_v1_owner_v1_csv_only.zip` (`sha256 = 8bbfec628ea05b4d5952c455962f1dbed8d3c893f538ef15f44c2d702bf80d72`) vào [submission_manifest.json](../outputs/g2_annotation/submissions/g2_std_v1_owner_v1_20261216/submission_manifest.json), giữ nguyên mẫu trống `outputs/g2_annotation/g2_std_v1_owner_v1/` (0 lệch hash). Bộ chấm [score_g2_owner_v1.py](../scripts/score_g2_owner_v1.py) đạt `4 passed` (`pytest -W error`) và chạy 2 lượt trùng khớp `semantic_sha256 = ad57c995f800a5701a9330e0f6a7045c438405846e21621a64f2e5f7964f7fec`. Hồ sơ chi tiết tại [REPORT.md](audit/G2-OWNER-V1-20261216/REPORT.md) và [g2_owner_v1_score_report.json](../outputs/g2_annotation/submissions/g2_std_v1_owner_v1_20261216/g2_owner_v1_score_report.json).
