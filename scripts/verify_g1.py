@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import subprocess
 import sys
@@ -18,11 +19,23 @@ G1_TESTS = (
 )
 
 
+def _python_executable() -> str:
+    if importlib.util.find_spec("pytest") is not None:
+        return sys.executable
+    for candidate in (
+        ROOT / ".venv" / "Scripts" / "python.exe",
+        ROOT / ".venv" / "bin" / "python",
+    ):
+        if candidate.is_file():
+            return str(candidate)
+    return sys.executable
+
+
 def run_selected_tests() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / "g1.xml"
         command = [
-            sys.executable,
+            _python_executable(),
             "-m",
             "pytest",
             "-q",
