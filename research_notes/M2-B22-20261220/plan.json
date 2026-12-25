@@ -1,0 +1,44 @@
+{
+  "version": "dev-v1",
+  "pairs": {
+    "T01": "T02",
+    "T02": "T03"
+  },
+  "blocks": 16,
+  "replicas": [
+    "A",
+    "B"
+  ],
+  "families": [
+    "degree",
+    "random"
+  ],
+  "seeds": [
+    13,
+    37,
+    101
+  ],
+  "primary_pair": 6,
+  "rotation": "0..6 diagnostics only, keep 16 independent blocks",
+  "arms": [
+    "B1",
+    "equal_mass",
+    "QR",
+    "EB",
+    "EB_group"
+  ],
+  "primary": "EB",
+  "revision": "EB_group = same location and uncertainty, stratify pooled within-ID variance by original degree bucket via group fits; compare without promotion",
+  "qr": "five ID folds, log1p degree, hinge log(4), log(7), bucket indicators; log delta; ridge 0.001 except intercept, smoothed pinball width 0.01",
+  "epsilon": 0.000001,
+  "eb": "step3 pooled, loo_empirical",
+  "q": 0.95,
+  "cal": [
+    0.02,
+    0.09
+  ],
+  "ci": "B1 Wilson adjusted, t15=2.13144955; all 24 inside required, absent CI inconclusive; no pooling replicas",
+  "contrast": "equal_mass vs B1; pair6 vs mean 0-5; interaction; paired t across blocks",
+  "detection": "original positive branch pair6 only, fixed B1 SED ranking, 50% dose, far separate",
+  "stop": "no retuning from screening. no scale, internal, production, locked or panel inference"
+}

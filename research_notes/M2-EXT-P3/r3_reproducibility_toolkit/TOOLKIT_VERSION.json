@@ -1,0 +1,24 @@
+{
+  "toolkit_name": "m2_ext_p3_r3_reproducibility_toolkit",
+  "toolkit_version": "1.0.0",
+  "created_at_utc_plus_7": "2026-12-25T03:35:00+07:00",
+  "deadline_date": "2026-12-26",
+  "main_repo_head_at_build": "cf061293b92d2b5525f9273a83cc3cfa8afa4aaf",
+  "experiment_worktree_commit_pinned": "898a39948a77e935499d665918fecc09d5f3906a",
+  "protocol_manifest_sha256": "ca3308a2578ce364821839f06db05280b0a720799920ee5527f0195fb1b38921",
+  "full_plan_sha256": "1ae5f4bf9910c958657a8333edd34e6e5c6093e6e0ad0a7df8e032ed56d60e2d",
+  "protocol_md_sha256": "8bf3d42125ad902ecef581ae16db3b770eb1f418422381489d607ea20465ed65",
+  "roles_sha256": "f60c20b5f6f91e7daf0624967a07cb58a085b61bd80a33a3fd3619b2d54701eb",
+  "checkpoint_schema_version": "p3_phase2_v1",
+  "python_target": "3.12.10",
+  "core_dependencies": ["numpy>=2.0", "matplotlib>=3.8"],
+  "optional_dependencies_for_real_graphs": ["pyarrow==26.0.1 (via PYTHONPATH=.cache/p2-deps)"],
+  "safety_policy": {
+    "read_only_on_runs": true,
+    "no_overwrite_outputs": true,
+    "no_locked_test_access": true,
+    "no_gpu_required": true,
+    "no_r2_r3_pooling": true,
+    "no_self_certification_g2_g3": true
+  }
+}

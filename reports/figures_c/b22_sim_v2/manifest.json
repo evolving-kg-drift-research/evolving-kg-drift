@@ -1,0 +1,85 @@
+{
+  "experiment_id": "b22_sim_v2",
+  "protocol_version": "v1-draft",
+  "seed": 22022027,
+  "config": {
+    "mode": "independent synthetic revision only",
+    "seed": 22022027,
+    "simulations": 5,
+    "bank_blocks": 96,
+    "validation_blocks": 96,
+    "B": 6,
+    "band": [
+      0.02,
+      0.09
+    ],
+    "q": 0.95,
+    "arms": [
+      "paired_t",
+      "paired_bank",
+      "unpaired_bank"
+    ],
+    "primary": "paired_bank",
+    "scenarios": [
+      "normal",
+      "heterogeneous",
+      "skew_common",
+      "shift_stress",
+      "partial",
+      "unmatched"
+    ],
+    "matched_loading": [
+      1,
+      1,
+      1,
+      1,
+      0.5,
+      0
+    ],
+    "stress_shift_sd": -0.5,
+    "common_loading": 0.45,
+    "skew": 0.45,
+    "stop": "report each independent replication, not best seed. matched vs partial vs unmatched controls. No claims of a real control."
+  },
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "data_hash": "6e2e8bf775ce94cc945645641c49016900ebf820fe5f2fcea78cd09870eb1411",
+    "config_hash": "6e2e8bf775ce94cc945645641c49016900ebf820fe5f2fcea78cd09870eb1411",
+    "snapshot_hash": null,
+    "query_hash": null,
+    "entity_map_hash": null,
+    "relation_map_hash": null,
+    "files": {
+      "research_notes/M2-B22-20261220/paired.json": "536b2665b10b91840375588621fcafde152e1d3c29fd2c2877ee3707c40168f9",
+      "research_notes/M2-B22-20261220/paired.py": "747614afce5cfb78cbf19b5cfda54d7b0b7a866888343748a89cb4f29bebf12a",
+      "research_notes/M2-B22-20261220/simulate.py": "c60571b0544e39f3bdd67dfdeefc1eca17162eca2b8adbf65fd0974c9f118b8c",
+      "research_notes/M2-B22-20261220/simulation.json": "a470566556b9fdf29644a86e21d4730d69520a31a11f4bf2eae14cc79b27786c",
+      "docs/audit/M2-B20-21-20261220/analyze.py": "fbfa8b54bd8fadf059ce7b3188fe2c9ca5e0496a7e14bd9959ad042ec6d3c9f5",
+      "research_notes/M2-B5-20261213/measurement/step3/methods.py": "49f51a4e7d2e625402ab2ef58fd9860f266301e2e79258d23bc397e58cc8ba39"
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.18.1"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": null
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-19T20:50:44.566851+00:00",
+    "actor_or_runner": "paired.py"
+  },
+  "artifacts": {
+    "hashes": {
+      "cells.csv": "7219cb233d4cb44dff470a296d710f60e5409cf58a20a21609efa29c0f745c5c",
+      "counts.csv": "6ed45937c6efc3f3ee01a5281ba401a817021c6ceab858535671bdfe2e022947"
+    }
+  }
+}

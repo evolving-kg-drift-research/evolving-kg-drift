@@ -1,0 +1,13 @@
+{
+  "elapsed_seconds": 527.63,
+  "peak_vram_bytes": 977063116,
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 2050",
+    "compute_capability": "8.6",
+    "multiprocessors": 16,
+    "total_vram_bytes": 4294443008,
+    "nvrtc_version": "12.9"
+  },
+  "p30_reps": 2048,
+  "p31_reps": 256
+}

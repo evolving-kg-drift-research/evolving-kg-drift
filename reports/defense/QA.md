@@ -87,3 +87,20 @@ Giữ nguyên kỷ luật D6–D10 và Scope C. Chưa hoàn tất G2, chưa đá
 
 **26. Làm thế nào kiểm chứng nhanh tại chỗ mà không huấn luyện lại?**
 Chạy `python -B reports/scope_c/check.py` (đã vá P5-01), `python -B scripts/verify_p6_consistency.py` và `python -I -B reports/p6/demo.py --self-test` (kiểm tra 242/242 SHA-256 E3, 960 dòng replay, 57 quyết định và D6–D10).
+
+## Bổ sung phản biện P3 (R2 & R3) và kiểm toán sau R3 (25/12/2026)
+
+### 27. Tại sao có thể tin tưởng bản R3 chạy 3 worker không làm thay đổi số học so với R2 (1 worker)?
+Cả 168/168 mô hình trong `runs/p3_full168_r3` đã đối chiếu độc lập với `runs/p3_full168_r2` (`runs/p3_full168_r3_audit_20261225/manifest.json`, SHA-256 `5d9af182...08d9`): `E`, `R`, `loss_history` (67.200 giá trị), `final_loss`, `schedule_sha256` và `binding_sha256` trùng từng bit (`max_abs=0.0`, `diffs=0`), cùng 28/29 tệp `.npy` bên trong mỗi `.npz` trùng CRC32. `native.json` đạt `PASS` với sai khác `0.0` ở cả 3 seed `13/37/101`.
+
+### 28. Vì sao `checkpoint_sha256` của R3 khác R2 ở cả 168 tệp `.npz` dù mảng số học trùng bit?
+Kiểm tra trực tiếp toàn bộ 29 thành viên ZIP của cả 168 cặp `.npz` (`npz_member_crc_check.json`) xác nhận tên thành viên trùng `168/168`, `date_time` đều cố định `(1980,1,1,0,0,0)`, và **thành viên duy nhất khác CRC32 là `created_at_utc.npy`** (cùng 7 trường timing/envelope hash trong `.receipt.json`).
+
+### 29. Có được gộp R2 và R3 thành 8 block độc lập để hạ `p` của H1 xuống dưới `0,125` không?
+**Tuyệt đối không.** R2 và R3 dùng cùng đồ thị, cùng seed `13/37/101` và cùng lịch lấy mẫu `edge_keyed`. R3 chỉ xác nhận **tính tái lập tất định của pipeline**, không tăng cỡ mẫu thống kê (`n=4` block nên `p` chính xác tối thiểu vẫn là `2/16 = 0,125`).
+
+### 30. Vì sao không chạy R3 trên Kaggle T4×2?
+Mã P3 (`torch_p3.py`) khóa cứng `compute_capability == (8, 6)` (RTX 2050), `Python 3.12`, `PyTorch 2.9.1+cu128`, `CUDA 12.8` để khớp R2. Kernel chỉ launch `7 block × 64 thread` trên 1 GPU; T4 (SM 7.5, 40 SM, tỉ lệ FP64 1:64, 4 vCPU Kaggle) vừa không vượt qua guard vừa không nhanh hơn, lại phá tính tái lập R2–R3.
+
+### 31. Nếu mở nhánh W8/M3 trên dữ liệu M1 thật, giới hạn chính là gì?
+`s412/manifest.json` có `git.dirty_state: true` và mô hình `D15_append_only_no_supersede` (`0` RETRACT/SUPERSEDE/NEGATED/`valid_to`/`supersedes_version_id`), nên M3 trên dữ liệu thật chỉ sinh `RETAIN/ABSTAIN`. Trước khi benchmark W8 còn cần xử lý các lỗi `PROD-001`..`PROD-009` trong `prod_m2_m3_m4.py` / `run_w8_locked.py` và hoàn tất `G2-R2` (54 đơn vị chấm kép). Với `P35B-NUM-01`, ngoài `flags_changed=0` cũng cần công khai `reps_changed=1` trên kiểm tra CPU mở rộng.

@@ -1,0 +1,69 @@
+{
+  "experiment_id": "b22_precision_v1",
+  "protocol_version": "v1-draft",
+  "config": {
+    "seed": 20261220,
+    "simulations": 20000,
+    "p": 0.05,
+    "icc": [
+      0,
+      0.025,
+      0.1,
+      0.2
+    ],
+    "sizes": [
+      13,
+      23,
+      33,
+      60,
+      250,
+      516
+    ],
+    "blocks": [
+      16,
+      48,
+      96
+    ],
+    "band": [
+      0.02,
+      0.09
+    ]
+  },
+  "seed": 20261220,
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "snapshot_hash": null,
+    "entity_map_hash": null,
+    "relation_map_hash": null,
+    "query_hash": null,
+    "config_hash": "6dbead3b3571d8ae540201d2555b421cba01eddc36c435313d1fcf52a5b9d134",
+    "data_hash": "6dbead3b3571d8ae540201d2555b421cba01eddc36c435313d1fcf52a5b9d134",
+    "files": {
+      "research_notes/M2-B22-20261220/precision.py": "27c7fe319c25ec484750eb8c5660b2e47a97c0b43a54212b8e2087526c5cdd42",
+      "research_notes/M2-B5-20261213/measurement/step3/methods.py": "49f51a4e7d2e625402ab2ef58fd9860f266301e2e79258d23bc397e58cc8ba39",
+      "docs/audit/M2-B20-21-20261220/analyze.py": "fbfa8b54bd8fadf059ce7b3188fe2c9ca5e0496a7e14bd9959ad042ec6d3c9f5"
+    }
+  },
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "os": "Windows-11-10.0.26300-SP0"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": null
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-19T20:47:38.071087+00:00",
+    "actor_or_runner": "precision.py"
+  },
+  "artifacts": {
+    "hashes": {
+      "precision.csv": "ae90363e8817c8b4cb258dea825bdbd1af87e6d37318434e8cb438da38cb8d2f"
+    }
+  }
+}

@@ -256,4 +256,15 @@ Các báo cáo mô phỏng bổ sung phục vụ thăm dò phương pháp, khôn
 | P3.4b (`EB_adaptive`) | 294.912 quyết định | Giảm tự triệt tiêu ở `Δ=0,40` vùng 50–75%; trượt dưới khi không có xung | [P3.4b](P34B-ROLE48-20261220.md) |
 | P3.5a | 98.304 quyết định | `F17_nocorr + RBF`: AUROC 0,9998 (trên DGP xung Bernoulli thưa) | [P3.5a](P35A-IDENTIFIABILITY-20261221.md) |
 | P3.5a-R | 288 dòng kết quả | Xung Gaussian trơn đẩy FPR 5,01% → 56,44%; khớp lại theo miền: 0,7835–0,7891 | [P3.5a-R](P35AR-ROBUSTNESS-20261221.md) |
-| P3.5b | 160 dòng, 220 chênh lệch | 6 cặp + Gaussian trơn (từ nhị phân): FPR → 42,77%; `P35B-NUM-01` mở | [P3.5b](P35B-MULTIPAIR-20261221.md) |
+| P3.5b | 160 dòng, 220 chênh lệch | 6 cặp + Gaussian trơn (từ nhị phân): FPR → 42,77%; `P35B-NUM-01` mở (`over_tolerance=473`, `flags_changed=0`, `reps_changed=1`) | [P3.5b](P35B-MULTIPAIR-20261221.md) |
+
+## Bổ sung 25/12/2026 · M2-EXT-P3 (R2 & R3) và kiểm toán sau R3
+
+Phần bổ sung này giữ nguyên toàn bộ kết quả P6 (`22/12/2026`) phía trên. **Lưu ý:** `scope_c.pdf`, `scope_c.tex` và `Scope_C.pptx` vẫn phản ánh bản chụp `22/12/2026` (và `report_c_detailed.html` bản `20/12/2026`); cần kết xuất lại nếu nộp PDF/slide có tích hợp P3.
+
+- **Tái lập P3 R2 ↔ R3 (`EXECUTED` / `VERIFIED` phạm vi kỹ thuật, không phải chứng nhận G2/G3):** Cả hai lượt hoàn tất `168/168` mô hình (4 block × 3 cặp seed chồng lấn `13→37, 37→101, 101→13` × 2 KG `WN18RR_7320`/`FACT_822` × 7 nhánh, 400 epoch, FP64 `d=64`, `edge_keyed`, commit `898a3994...`). Bản R3 chạy 3 worker (`p3_standalone_v2`) đạt `6,110 giờ` trong lô (**`2,515×`** R2 `15,365 giờ`) và `6,402 giờ` tổng (**`3,25×`** R2), `0` lỗi `stderr`, `0` dòng dở. Gói kiểm toán chính thức [p3_full168_r3_audit_20261225](../runs/p3_full168_r3_audit_20261225/manifest.json) (`MANIFEST_SHA256=5d9af182...08d9`) xác nhận **`168/168` trùng bit `E`, `R`, `loss_history`, `final_loss`, `schedule_sha256`, `binding_sha256`** (`max_abs=0.0`, `diffs=0`) và 28/29 `.npy` trong `.npz` trùng CRC32 (chỉ khác `created_at_utc.npy`).
+- **Kết quả khoa học trên R2 = R3 (tái tính khớp `3,383e-13`):**
+  - **H1 (WN18RR eval):** chưa đủ bằng chứng — `v1` toàn fit `−0,036135` (`[−0,042694, −0,029576]`, giảm gộp `27,86%`), `v2` 5-fold `−0,036148` (`[−0,042748, −0,029547]`, giảm gộp `27,79%`), cùng bậc `31,7% / 17,6% / 21,2%`, `p = 0,125` (4 block, 16 hoán vị dấu). **Không gộp R2 và R3 thành 8 block độc lập.**
+  - **Simpson & quan hệ:** đổi thứ tự 2 đầu `4/4` block (`−0,007566 → +0,020393`), giảm đều `0/4`; khoảng cách quan hệ `L2` (`0,208390 → 0,204933` WN) và `1 − cos` (`0,398019 → 0,408697` WN) có hướng ngược nhau — phải báo tách bạch.
+  - **H3–H5 (WN18RR eval):** `M_eval` / `V_eval` của `init` (`0,993969/0,993636`), `neg` (`0,020804/0,024463`), `batch` (`0,001652/0,002296`).
+- **Kiểm toán mở & cổng trước W8:** Xem chi tiết `PROD-001`..`PROD-009` (trong `src/experiments/prod_m2_m3_m4.py` / `scripts/run_w8_locked.py`, **chưa chạy benchmark W8**), trạng thái `G2-R2` (`verify.py` PASS nhưng chưa phát/nộp 54 đơn vị), giới hạn `s412` (`dirty_state: true`, chỉ `RETAIN/ABSTAIN`) và các mục vệ sinh môi trường tại [POST_R3_SCIENTIFIC_AND_ENV_AUDIT_20261225.md](../docs/audit/POST_R3_SCIENTIFIC_AND_ENV_AUDIT_20261225.md) cùng [R3_REPRODUCIBILITY_REPORT.md](../R3_REPRODUCIBILITY_REPORT.md).

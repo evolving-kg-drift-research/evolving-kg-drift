@@ -1,0 +1,17 @@
+{
+  "scope": "supplementary, after registration",
+  "manifest": "41f02bd44cbcc6172973a1d72f13d94b73e34b5f3c8757421f507a03e83288b5",
+  "check_sha256": "a60ff18a0a8fbc96dac572a5573999175a69e67f698c2893b9db8e94eb71d6e0",
+  "csv_sha256": "b9a9f85012f1427199a6733e7fff0e61d70af658ba23d312cb9da3c0ffe293fe",
+  "models": 64,
+  "rows": 160,
+  "scores": 15728640,
+  "max_score_error": 2.093300821570665e-08,
+  "over_tolerance": 473,
+  "flags_changed": 0,
+  "reps_changed": 1,
+  "max_mean_auc_error": 5.2981906417670643e-08,
+  "max_pooled_auc_error": 1.6556845894299954e-09,
+  "seconds": 193.95374899997842,
+  "finished": "2026-12-21T06:04:12.524801+00:00"
+}

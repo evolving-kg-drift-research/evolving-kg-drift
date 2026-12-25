@@ -1,0 +1,26 @@
+{
+  "version": "role-matched synthetic pilot v3",
+  "seed": 22022028,
+  "replications": 5,
+  "bank_blocks": 96,
+  "validation_blocks": 96,
+  "B": 6,
+  "scenarios": [
+    "normal",
+    "heterogeneous",
+    "skew_common",
+    "shift_stress",
+    "new_shift"
+  ],
+  "arms": [
+    "role_matched",
+    "baseline"
+  ],
+  "band": [
+    0.02,
+    0.09
+  ],
+  "q": 0.95,
+  "primary": "role_matched",
+  "stress": "new_shift is outside support of the pilot. Do not change design after this check. Preserve all replicates."
+}

@@ -1,0 +1,9 @@
+config,variant,kernel_ms,single_launch_ms,blocks_per_sec,speedup_vs_v0,k1_ms,k2_ms,k3_ms,parity
+T01_13hub,V0_p33,767.59,191.9,4002.1,1.0,,,,BASELINE
+T01_13hub,V1_ranksum,602.02,150.5,5102.8,1.275,,,,EXACT_BIT_MATCH
+T01_13hub,V2_ranksum_regcap,399.08,99.77,7697.6,1.923,,,,EXACT_BIT_MATCH
+T01_13hub,V3_split3,408.12,102.03,7527.2,1.881,21.16,272.95,117.0,EXACT_BIT_MATCH
+T02_23hub,V0_p33,1791.4,447.85,1714.9,1.0,,,,BASELINE
+T02_23hub,V1_ranksum,935.6,233.9,3283.5,1.915,,,,EXACT_BIT_MATCH
+T02_23hub,V2_ranksum_regcap,743.19,185.8,4133.5,2.41,,,,EXACT_BIT_MATCH
+T02_23hub,V3_split3,762.02,190.51,4031.4,2.351,35.53,465.53,260.4,EXACT_BIT_MATCH

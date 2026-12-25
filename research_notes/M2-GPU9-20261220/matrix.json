@@ -1,0 +1,237 @@
+{
+  "epochs": 10,
+  "width": 1,
+  "oracle": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d",
+  "rows": [
+    {
+      "workers": 4,
+      "prefetch": 2,
+      "warm_s": 2.2403010000125505,
+      "runs": [
+        {
+          "seconds": 0.8800664999871515,
+          "cpu_s": 1.5625,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.8673511999950279,
+          "cpu_s": 1.59375,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.8782322000188287,
+          "cpu_s": 1.328125,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    },
+    {
+      "workers": 3,
+      "prefetch": 2,
+      "warm_s": 2.1740838999976404,
+      "runs": [
+        {
+          "seconds": 1.246745100012049,
+          "cpu_s": 1.515625,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 1.222611799981678,
+          "cpu_s": 1.578125,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.6148325000249315,
+          "cpu_s": 1.609375,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    },
+    {
+      "workers": 3,
+      "prefetch": 8,
+      "warm_s": 1.5592317999980878,
+      "runs": [
+        {
+          "seconds": 0.6242284000036307,
+          "cpu_s": 1.5,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.6415189999970607,
+          "cpu_s": 1.515625,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.598357799986843,
+          "cpu_s": 1.515625,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    },
+    {
+      "workers": 6,
+      "prefetch": 4,
+      "warm_s": 2.6781156999932136,
+      "runs": [
+        {
+          "seconds": 2.6268867000180762,
+          "cpu_s": 1.578125,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 1.0202388000034261,
+          "cpu_s": 1.46875,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.7065957999730017,
+          "cpu_s": 1.421875,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    },
+    {
+      "workers": 3,
+      "prefetch": 4,
+      "warm_s": 2.376401999994414,
+      "runs": [
+        {
+          "seconds": 0.9101397999911569,
+          "cpu_s": 1.625,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.8391275999892969,
+          "cpu_s": 1.65625,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.8504946999892127,
+          "cpu_s": 1.703125,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    },
+    {
+      "workers": 6,
+      "prefetch": 2,
+      "warm_s": 5.468322399974568,
+      "runs": [
+        {
+          "seconds": 0.6545761000015773,
+          "cpu_s": 1.609375,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.615518400009023,
+          "cpu_s": 1.59375,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.6312450999976136,
+          "cpu_s": 1.65625,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    },
+    {
+      "workers": 4,
+      "prefetch": 8,
+      "warm_s": 1.82276899999124,
+      "runs": [
+        {
+          "seconds": 0.6330769000051077,
+          "cpu_s": 1.46875,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.7803127999941353,
+          "cpu_s": 1.609375,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.6929356000036933,
+          "cpu_s": 1.5,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    },
+    {
+      "workers": 6,
+      "prefetch": 8,
+      "warm_s": 2.6917189999949187,
+      "runs": [
+        {
+          "seconds": 0.8946394000086002,
+          "cpu_s": 1.421875,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.8719160999753512,
+          "cpu_s": 1.46875,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 0.7350557000027038,
+          "cpu_s": 1.703125,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    },
+    {
+      "workers": 4,
+      "prefetch": 4,
+      "warm_s": 2.1598599999852013,
+      "runs": [
+        {
+          "seconds": 1.2693744999996852,
+          "cpu_s": 1.46875,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 1.2518637000175659,
+          "cpu_s": 1.546875,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        },
+        {
+          "seconds": 1.1139863000134937,
+          "cpu_s": 1.53125,
+          "sha": "de8ae6776b3c5ede2f9c0cfcbc50f50afb60b4af11848fb90a5f83e6edd1ad5d"
+        }
+      ]
+    }
+  ],
+  "pin": "3b0c42982ff0a12c992a95c0a79f3fd20e154f3442bf83aece618b1e66a32d0e",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "keys": [
+    [
+      "T01",
+      "degree",
+      "A",
+      0
+    ],
+    [
+      "T01",
+      "degree",
+      "A",
+      1
+    ]
+  ],
+  "plans": [
+    "01239eec2ed4abc473affa6e5e9183eaea3fa1c60f1f8468502ff9b3dca8911c",
+    "217e002550105844d83d8e672d65fee35c5b5bd29f771c5da7ef1fafce6b8ade"
+  ],
+  "finished": "2026-12-20T08:46:59.162630+00:00",
+  "affinity": 4010,
+  "priority": "Idle",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "source": {
+    "ahead9.py": "eac03a9897e3d4b227309480f26f204fb2f676531d754fd3084d0467cb7344c6",
+    "lab9.py": "51ad32a1c139c5618d78436be727910ad27de63e895188db364441a8306eeb9e",
+    "matrix9.py": "1625413ee68d6e91f5cb33cb035302e1f6007d0c33011fda04581c424c4fa198"
+  }
+}

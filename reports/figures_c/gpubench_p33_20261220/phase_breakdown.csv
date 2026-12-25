@@ -1,0 +1,5 @@
+phase,cumulative_ms,delta_ms,share_pct
+1_data_gen_philox,43.801,43.801,10.2
+2_eb_calibration_sort,149.757,105.956,24.68
+3_drift_eval_medians,193.016,43.259,10.08
+4_full_with_auroc,429.287,236.272,55.04

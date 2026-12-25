@@ -1,0 +1,50 @@
+{
+  "mode": "separate synthetic study only",
+  "authorization": "Duyệt mô phỏng độc lập, giữ nguyên tiêu chí và chưa huấn luyện KG mới",
+  "seed": 22022026,
+  "sizes": [
+    [
+      250,
+      33,
+      13
+    ],
+    [
+      516,
+      60,
+      23
+    ]
+  ],
+  "families": [
+    "random",
+    "degree"
+  ],
+  "replicas": [
+    "A",
+    "B"
+  ],
+  "scenarios": [
+    "normal",
+    "heterogeneous",
+    "skew_common",
+    "shift_stress"
+  ],
+  "arms": [
+    "EB",
+    "student",
+    "bank"
+  ],
+  "primary_revision": "bank",
+  "B": 6,
+  "bank_blocks": 96,
+  "development_blocks": 48,
+  "validation_blocks": 96,
+  "quantile": 0.95,
+  "band": [
+    0.02,
+    0.09
+  ],
+  "common_loading": 0.45,
+  "skew": 0.45,
+  "shift_sd": 0.5,
+  "stop": "all 24 validation CIs by scenario. Report stress separately. No retries or changes to fixed thresholds."
+}

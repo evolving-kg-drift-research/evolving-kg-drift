@@ -1,0 +1,191 @@
+{
+  "experiment_id": "gpu9-t01-micro",
+  "protocol_version": "v1-draft",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "data_hash": "965d86b4b4286e9b5858df16a4c83a11454dbe03b8dd2a56eaf107d90fbea588",
+    "snapshot_hash": "7860d34db5dcac6e98fb1f3eaccd9369fa1758eddb13045ff1a3236df50739c0",
+    "entity_map_hash": "3e75c487406a76dc207e96057807be7cc87818ab59231cf0f1f6c26730b9e19b",
+    "relation_map_hash": "6efd1ade71410080734980368df217d61d41dcc046061de5be51ff696171b15b",
+    "query_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "config_hash": "20762297d0a4f3d8d72f6e03f7c093335b25c4ef1acbe2aea756a86880766601",
+    "registration": "3b0c42982ff0a12c992a95c0a79f3fd20e154f3442bf83aece618b1e66a32d0e",
+    "code": {
+      "ahead9.py": "ecb973ba66324372c69fd1de8e1eb77195031419e6faaed9fa14825cb38cc9b2",
+      "batch9.py": "4140a352486dd1de6b05c1b4066b2a5560fabf77fd19ece2a5a87ee49ef4c082",
+      "confirm9.py": "8803e1be8c231dc6fcf30264d86b29095602fd39d599b041afe2ce819acfaeb3",
+      "lab9.py": "51ad32a1c139c5618d78436be727910ad27de63e895188db364441a8306eeb9e",
+      "matrix9.py": "1625413ee68d6e91f5cb33cb035302e1f6007d0c33011fda04581c424c4fa198",
+      "verify9.py": "94f251cf31762227b6ce2100e51ba19b77d0641ac9719abb4f25f0d292e1ad7c",
+      "backend.py": "0dde6f5b72781841bc431d7fd2f576d16f3a3595a9873fd96aae663d577a887c",
+      "gpu5.py": "0539c054410fa1a730b3cabdc953d23d9d6cec08be1959f634ac577eb6d12850",
+      "gpu6.py": "cd1d18bb5de54dc83c7c40a0d1e86ae60b56c3a45d33a30193d5b9a02b88b13b",
+      "gpu7.py": "f1d465ac0b8ed6a879ad45b715c3c73f01bf43b5bac615c1b307620e9f18e8cc",
+      "gpu73.py": "adefd5476ae9aaca1de997911b85b6f17acd55daba3b1b92a86a542c3820d0a2"
+    }
+  },
+  "seed": null,
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "config": {
+    "matrix": {
+      "epochs": 10,
+      "width": 1,
+      "keys": [
+        [
+          "T01",
+          "degree",
+          "A",
+          0
+        ],
+        [
+          "T01",
+          "degree",
+          "A",
+          1
+        ]
+      ],
+      "affinity": 4010,
+      "priority": "Idle"
+    },
+    "confirm": {
+      "epochs": 50,
+      "width": 10,
+      "keys": [
+        [
+          "T01",
+          "degree",
+          "A",
+          0
+        ],
+        [
+          "T01",
+          "degree",
+          "A",
+          1
+        ]
+      ],
+      "affinity": 4010,
+      "priority": "Idle"
+    },
+    "ahead": {
+      "workers": 3,
+      "prefetch": 2,
+      "epochs": 10,
+      "width": 1,
+      "keys": [
+        [
+          "T01",
+          "degree",
+          "A",
+          0
+        ],
+        [
+          "T01",
+          "degree",
+          "A",
+          1
+        ]
+      ],
+      "affinity": 4010,
+      "priority": "Idle"
+    },
+    "batch": {
+      "epochs": 1,
+      "width": 1,
+      "warmups": 2,
+      "keys": [
+        [
+          "T01",
+          "degree",
+          "A",
+          0
+        ],
+        [
+          "T01",
+          "degree",
+          "A",
+          1
+        ]
+      ],
+      "affinity": 4010,
+      "priority": "Idle"
+    },
+    "matrix_cells": [
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "seeds": [
+      13,
+      37,
+      101
+    ],
+    "sizes": [
+      21,
+      42
+    ]
+  },
+  "environment": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cuda": "NVRTC 12.9.86"
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12450H",
+    "ram": "16 GB",
+    "gpu": "NVIDIA GeForce RTX 2050"
+  },
+  "artifacts": {
+    "hashes": {
+      "matrix.json": "dc0542bd69db2a8452d8f28cfeb7b4bb4c258ade767cc1018e00a82c3ac9a5b1",
+      "confirm.json": "b6bb29b1ea82c37f4f61cec3b8bbcd8313dbc35d6fa3f670db9c41ffa024d677",
+      "ahead.json": "cd68bf9355c2cb8d7d78a5d8396384acb4bfe44d7cf3b4a55eb312179b6f3074",
+      "batch.json": "418beb1f7d44d9afd13265d5505ca4d813dda877ae65e9cdcd8804f516dd6b89"
+    }
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-20T08:53:41.287801+00:00",
+    "actor_or_runner": "GPU.9 isolated benchmarks"
+  }
+}

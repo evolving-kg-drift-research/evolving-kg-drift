@@ -1,0 +1,17 @@
+scene,size,method,reps,all_ok,any_fail,inside_mean,invalid_cells,hub_fpr,hub_mse_pp2
+none,13,EB_smyth,256,0,0,13.9414,0,0.060178,1.0507
+none,13,EB_adaptive,256,0,11,17.0039,0,0.029453,4.2334
+none,23,EB_smyth,256,0,0,14.1172,0,0.059312,0.8814
+none,23,EB_adaptive,256,0,17,17.2266,0,0.028173,4.7736
+local,13,EB_smyth,256,0,1,10.6836,0,0.060644,1.1405
+local,13,EB_adaptive,256,0,0,15.7188,0,0.052624,0.0894
+local,23,EB_smyth,256,0,0,11.1289,0,0.059734,0.9505
+local,23,EB_adaptive,256,1,0,16.3477,0,0.051521,0.0339
+interaction,13,EB_smyth,256,0,2,11.2344,0,0.061464,1.316
+interaction,13,EB_adaptive,256,0,0,15.5781,0,0.051984,0.0412
+interaction,23,EB_smyth,256,0,1,11.6445,0,0.06067,1.1394
+interaction,23,EB_adaptive,256,0,1,16.0625,0,0.050772,0.0031
+global,13,EB_smyth,256,0,2,8.6523,0,0.064688,2.1745
+global,13,EB_adaptive,256,0,0,17.5938,0,0.054287,0.2128
+global,23,EB_smyth,256,0,2,9.2812,0,0.063784,1.9058
+global,23,EB_adaptive,256,0,0,17.9492,0,0.05315,0.1165

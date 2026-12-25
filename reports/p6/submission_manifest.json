@@ -14,15 +14,15 @@
     "amendments/AMEND-2026-008.yaml": "8cf1a7dd25e72eca39d99dd9705ecf8e195d4248750cfb7f1ff5a1028a80e024"
   },
   "bundle_hashes": {
-    "reports/REPORT_C.md": "f0a6dc54074c9f6dc2ea4b0c7271e3fb4c1ddf36e6afdef3e5ec293fe7e571b9",
+    "reports/REPORT_C.md": "6f9a83ea8b99536d19f6e6cf4107fd2cbbacc1d7d1ab0fea07bbe7489b1b012e",
     "reports/scope_c/scope_c.tex": "18d9be557bbf9c092d5a7c09733c58156ff277797217f79b53e22a40b1509851",
     "reports/scope_c/scope_c.pdf": "125642db44d7fc5d5a5a46abd526290cb4f799229183694a7cb9aa0a4bf046e3",
     "reports/scope_c/tables.tex": "8d615dc25643d2b16a067ac793be1078511581769b6ab5a5d297d59973afc474",
     "reports/scope_c/e3_tables.tex": "cd8200612524be9c618a9e84cd0cb2f32032ae1aab01449f5b8130de776ac021",
     "reports/scope_c/sources.json": "3a9018b228811208fce0d47810f89ed163d3008751add3020b604ddfbf17581c",
-    "reports/scope_c/check.py": "86b71462c2abf1ae719632c0439e60956ebb503189825b082f1cc8c3c4795828",
+    "reports/scope_c/check.py": "0bad0c5561763bb78e52b1484dacdfc43784be85c480d464141a44d2cdfc1ac2",
     "reports/defense/Scope_C.pptx": "29a2b3b2a677997e6b3f962b80fee0bcdae321e3cc86221a815cdcf87914235b",
-    "reports/defense/QA.md": "25e15398a924b8b1617a350aaad88370cfae05412aa87f08dc941dc2e43be059",
+    "reports/defense/QA.md": "a159bff8fe336f2cfaaba4c17015db57a18ad56f75dfe823a54193c9027ce2f6",
     "reports/defense/DEMO.md": "cabac2121f1cccaada92108486259a29e33c30c8b2a74298a01874092cede34a",
     "reports/p6/demo.py": "e07ec835c4b4bfcce0709642bb048e1e4f031a7bae1d7904b2386f34d1e55d45",
     "reports/figures_c/p6/e3_noise_4graphs.png": "a296698f32787b110262020c2d518f160676542a842c8b55475927990938f09d",

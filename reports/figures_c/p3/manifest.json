@@ -1,0 +1,62 @@
+{
+  "experiment_id": "M2-P3-20261220",
+  "protocol_version": "v1-draft",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "snapshot_hash": "aa2c25c7f95ef190f2eb6eba7c7cec66637203d4a20080ce1db0665cc2d2e04e",
+    "entity_map_hash": "42e07f56409a76810fa223a8485d4ae21f9ce9cee8ff55ad6fa3272a23504d2c",
+    "relation_map_hash": "9f7b9865a386d0d6b466c120b794c1c87650550f892af93885e2268af6b43e72",
+    "query_hash": null,
+    "files": {
+      "outputs/m2_b51_a1_screening_20261213/manifest.json": "e97d5d235d7114761e63a6c2a2d531274357f6a600c5f2363869072ded285294",
+      "outputs/m2_b51_a1_screening_20261213/neg_control_blocks.csv": "1c292293c2ebde70b1cdcef9ea46071e0fb202766bb3aeeb2a2482f8d1bf3706",
+      "outputs/m2_b51_a1_closure_20261213/manifest.json": "ac274c0bc1c4ecb1169ac83436d592d0e60cb1d5ec7b5511cf7ea2fb2f41dbee",
+      "outputs/m2_b51_a1_closure_20261213/gate2_detection_cis.csv": "d7131eb45e90d84f1085364aca14a58fed4e5b08447c2775cc14341f4d011f51",
+      "outputs/m2_p2_20261220_v1/manifest.json": "e37a007a5064c59abedb6a16ef19453b56df49f5df1432d8fa8ac5e311ec85cc",
+      "outputs/m2_p2_20261220_v1/blocks.csv": "90b930674e1aba4225965f80da0d8fbccddb97c68ad91485f39a0cb8b8cdb9b3",
+      "outputs/b1_dev_screen_20261215_v1/manifest.json": "ceb736596b8c835b3e28fbaaa97d58f0936cc00870b8d98e073413a4cc7ea996",
+      "outputs/b1_dev_screen_20261215_v1/summary.json": "81884b8f639a984f6c31611523b9bf64a2dc7f43f9e9bea97dcd14296ab7bec6"
+    },
+    "data_hash": "162fb8ae908d235d314d17fc7a12140a8e7cd4f4ec75bd4a5a25c7a231f2eb46",
+    "config_hash": "1f53f34c5343783fd8e10fda00951e2bdcc0619807d65598167179428012b779"
+  },
+  "seed": null,
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "environment": {
+    "python": "3.12.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.3.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": null
+  },
+  "artifacts": {
+    "hashes": {
+      "rq1.csv": "72b2bf7ea0c44f99c8ed23080696e6418af104773d3a2ec669f1f469df7c5c95",
+      "rq1_noise.png": "dbe6261a1368250cae41e28dc0c22542cf5fe6f46f63dda4994d737a7c4da530",
+      "rq1_noise.svg": "7102b98b06867d2e10001f367ef86491f0ea38b3d2781dc930f72a5648370c2d",
+      "rq2_calibration.csv": "0274af9d6f8f1f5ddd0ad0b448f5f7eda280192972feb4ee0f46b5ba7aa4ccd6",
+      "rq2_calibration.png": "8787dcd5e4762fe5fe68255f7d31b2cbe883328a8bd6ab9767028ba93e973b21",
+      "rq2_calibration.svg": "46204f9f3ea62d751b415360800e1dd320f4ce2ff491797e2b70f0309779df6b",
+      "rq2_contrasts.csv": "0a60eea99979d5fdb18e09cf467c895d36e9ebe0f9259636b9208869c343c1d1",
+      "rq2_detection.csv": "9240e17530157c9f14f09c60b3f173d5a0bb2449f88135d4f82c30ffb031f32a",
+      "rq2_hub.png": "38672d2bbd7de4ebf9ea2e1abbf6dbc34ee76f761f8eccd22051c181249a26e7",
+      "rq2_hub.svg": "37227e326e537e1b1d8fb31abe901668a8f58df2212aa1a0303b28e855ea75a0"
+    }
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-19T19:19:09.155334+00:00",
+    "actor_or_runner": "scripts/report_c_p3.py"
+  }
+}

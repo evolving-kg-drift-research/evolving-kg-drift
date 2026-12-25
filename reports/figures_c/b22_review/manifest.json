@@ -1,0 +1,55 @@
+{
+  "experiment_id": "b22_review",
+  "protocol_version": "v1-draft",
+  "config": {
+    "mode": "descriptive comparison",
+    "inputs": [
+      "reports/figures_c/b22_dev_v1/cells.csv",
+      "reports/figures_c/b22_sim_v3/cells.csv"
+    ]
+  },
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "files": {
+      "reports/figures_c/b22_dev_v1/cells.csv": "656b5087ea94c019e4e02d7eab5717233d28dcb697ed31357947fcb3fee09be8",
+      "reports/figures_c/b22_sim_v3/cells.csv": "dd97a8b60aa45b1a0ae7a028e6656979c4f183f7b2bf928fc657862f5cb17c2a",
+      "research_notes/M2-B22-20261220/figure.py": "d2aca1e0e5509df8c20850ab51756ca8e4a95b74e7e94e74106c3ddd4e762545"
+    },
+    "config_hash": "5fb0feec3a8aba88f380c63cba4ae9691a730c9c154ff0907182a1954228f949",
+    "data_hash": "dd14afcf63e52c201c9e1c55515ab5feb95ee5343c65c0120208f0c7d1a5b457",
+    "snapshot_hash": "39b0c48a8f62cdca04e7bc5cafc7fa8eae598ed954a16a1d6c66daa3e1fdd579",
+    "query_hash": null,
+    "entity_map_hash": "42e07f56409a76810fa223a8485d4ae21f9ce9cee8ff55ad6fa3272a23504d2c",
+    "relation_map_hash": "9f7b9865a386d0d6b466c120b794c1c87650550f892af93885e2268af6b43e72",
+    "cache_sha256": null
+  },
+  "seed": null,
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.16",
+    "matplotlib": "3.11.2",
+    "numpy": "2.3.5"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": null
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-19T20:55:32.538868+00:00",
+    "actor_or_runner": "figure.py"
+  },
+  "artifacts": {
+    "hashes": {
+      "comparison.png": "22b76140d86c71a97251ec77184e69974454c0c5312ecaa239e9cecc9f026a51"
+    }
+  }
+}

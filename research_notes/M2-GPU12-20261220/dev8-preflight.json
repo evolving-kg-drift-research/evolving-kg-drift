@@ -1,0 +1,73 @@
+{
+  "code": {
+    "device.py": "0bff11417d832d68aefe86ce53cdd3ec981182986dbf4e17a1cbfafbffee4d40",
+    "representative.py": "bdacecfce9df81755ce8e7d9c00206a050a7358a4c96e90f0ebc01beb9e0cb5e",
+    "resident7.py": "06a89cd10f8dce5af59af063f896bf5d7468f26f1d9483dd3be41ba491e8a546",
+    "role48_gpu.py": "0ab2bb1eb5f7afc85a3cf8367126e4d86b4a19ac75954784dc9f6c8357ae5f93",
+    "sampling7.py": "aeaa149e67792dd9642056d9f36d83c31ad72e02e257f6916b134b41fe1ce56a",
+    "transe.cu": "94add7341ca16a6faf2572d315c5328a736cdaf02f36401b204b0d666b7dfbc5",
+    "verify_gpu8.py": "80c55521c76c05b9997fdf9cc5e8c24e5685aa6897f1759c8e05981351002e39"
+  },
+  "fresh_preflight": {
+    "T01_degree_A_0_final_sha256": "3cc367a25df111b01aedcd6a37453c9119b280ea472434306223ae8a260a6204",
+    "T01_degree_A_0_vram": {
+      "capacity": 14884864,
+      "loss_dtoh": 2,
+      "pinned_capacity": 2461200,
+      "slot_h2d": 80,
+      "weight_dtoh": 4,
+      "weight_h2d": 4
+    },
+    "T01_degree_A_0_wall_s": 25.496172000013757,
+    "T02_degree_A_0_final_sha256": "d51158ec10ea9b70b5a628ec1c0a89ea299ccf999e6b28d88eaf28a0446eb8e6",
+    "T02_degree_A_0_vram": {
+      "capacity": 23550976,
+      "loss_dtoh": 2,
+      "pinned_capacity": 3670800,
+      "slot_h2d": 80,
+      "weight_dtoh": 4,
+      "weight_h2d": 4
+    },
+    "T02_degree_A_0_wall_s": 38.85067399998661,
+    "blocks": [
+      "T01_degree_A_0",
+      "T02_degree_A_0"
+    ],
+    "pin": "9d02b6c09d0e274a834189f8a7eb8f823c343d3d586533d1b84f4d573bf5dbb8"
+  },
+  "git": [
+    "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    true
+  ],
+  "guards_verified": [
+    "refuse_locked_cpu_run",
+    "refuse_preflight_in_outputs",
+    "refuse_overwrite_existing",
+    "refuse_mismatched_pin"
+  ],
+  "handoff_preflight": {
+    "boundary_index": 1,
+    "carried_block": "T01_degree_A_0",
+    "carried_npz_sha256": "fcb9e44c3173b903a656ffad9f2c74053ef012e8778f60d1a342ce5f1d6bda8a",
+    "gpu_block": "T01_degree_B_0",
+    "gpu_final_sha256": "5bf423521b6ad68a1fca2db51327853a8b6eb14daca6f11fe90f5f7162761899",
+    "gpu_vram": {
+      "capacity": 14884864,
+      "loss_dtoh": 2,
+      "pinned_capacity": 2461200,
+      "slot_h2d": 80,
+      "weight_dtoh": 4,
+      "weight_h2d": 4
+    },
+    "gpu_wall_s": 22.68375660001766,
+    "pin": "3b40a3a52463a33b5e973822c35685c80dbb9d853f8fc3afa6fe5ba408c87844"
+  },
+  "mode": "gpu8_preflight",
+  "numpy": "2.2.6",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "schedule_digest": "31ed975770dcbf7a7257105da57384d6d541c6d59f40b49fac0cb031e6b91981",
+  "schedules_matched": 384,
+  "source_registration_sha256": "46649f96e9aeea56e2fecd529d7ee04dd623deca93a81ae5b0a600311355782c",
+  "timestamp": "2026-12-20T07:27:10.888286+00:00"
+}

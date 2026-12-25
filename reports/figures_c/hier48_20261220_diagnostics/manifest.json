@@ -1,0 +1,54 @@
+{
+  "experiment_id": "hier48_20261220_diagnostics",
+  "protocol_version": "v1-draft",
+  "seed": 202612204819,
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "config_hash": "b47a8794279d03eeca902e3d69a91b89e709b5ae6f60d78caa46ba0d8dc45d3b",
+    "data_hash": "ee40d387c477401eb46c0b83df18467467b9ac79d304cae68784f9a45271ba6e",
+    "snapshot_hash": null,
+    "entity_map_hash": null,
+    "relation_map_hash": null,
+    "query_hash": null,
+    "simulation": true,
+    "hashes": {
+      "research_notes\\M2-HIER48-20261220\\study.py": "d82e72af660e3f5a2538adf08e926c3cd42d7eab546a146a8e6f9d13f25ad1ba",
+      "research_notes\\M2-HIER48-20261220\\design.md": "8f87819b3072a2c69490e2ed8dd7f8559428e7d9b7ef664d457402e28846a11e",
+      "research_notes\\M2-QRVAR-20261220\\simulate.py": "9b9cb43f25f7e4f2aca654b6c93abf36d2f43bb494069c04b0e5740b73f38f67",
+      "research_notes\\M2-B22-20261220\\models.py": "685a56b775663f15251d7fbfa8c878baf1912069d9965bf8356aa787ab6f5ad1",
+      "research_notes\\M2-B22-20261220\\plan.json": "361e8c7bc42fec4206c43bdd59bc7bf739995fe683372a114d6f25ac2cdf46fa",
+      "research_notes\\M2-B5-20261213\\measurement\\step3\\methods.py": "49f51a4e7d2e625402ab2ef58fd9860f266301e2e79258d23bc397e58cc8ba39",
+      "configs\\protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+      "research_notes\\M2-B5-20261213\\D6-D10.md": "30c86f504f03645b9376b33405bc98944f6cc789878bac084f2eb573191c03fe",
+      "research_notes\\M2-ROLE48-deep-20261220\\mechanisms.csv": "514a3ee680f0a13c918532f94d20957ce32d4b31f7a11ea54cb784e44dad5d64"
+    },
+    "analysis": "ea8842a28111d76d303809a29a6f01bee56dfcee68778a6b35635ff881b3a649",
+    "source_manifest": "3b36d3fbedb5f811ce2bfcdd0fb2ce9a3b069b9332815a0e85a5bff5a66fa3ec",
+    "script": "0ac17c7dd8fd8c48557317564253a21512d573deb50e71dbf44d60c636a7c00e",
+    "verifier": "9f6b5ee2495cbb297ee8aa3e0ba77680e7a40308896f14093a0ad91379e2299b"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "os": "Windows-11-10.0.26300-SP0",
+    "matplotlib": "3.11.2"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": 16890519552
+  },
+  "artifacts": {
+    "hashes": {
+      "reports\\figures_c\\hier48_20261220_diagnostics\\diagnostics.json": "5d96a855ffcb3edabc3c77c7451b87cd2c7d75b3a2f64be96812d2b961c3e812",
+      "reports\\figures_c\\hier48_20261220_diagnostics\\results.png": "57b10ab3a2287ca2f2b8568ea0986c240afdf8a6aec33b7b315406027327fcf7"
+    }
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-20T12:52:15.517136+00:00",
+    "actor_or_runner": "HIER48"
+  }
+}

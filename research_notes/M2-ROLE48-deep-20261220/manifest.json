@@ -1,0 +1,101 @@
+{
+  "experiment_id": "ROLE48-GPU-Fresh-deep-review",
+  "protocol_version": "v1-draft",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "code": {
+      "amendments/AMEND-2026-008.yaml": "8cf1a7dd25e72eca39d99dd9705ecf8e195d4248750cfb7f1ff5a1028a80e024",
+      "amendments/AMEND-2026-010.yaml": "d2130807d92cf9e962d66cebe0adedc8254e01332454dac3a9af4b8882a81879",
+      "configs/kge.yaml": "eff3ba360b8bfd21e98effee29a1ac9dcddf313fd2e955e64922977a0db7a5c2",
+      "configs/protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+      "research_notes/M2-B22-20261220/models.py": "685a56b775663f15251d7fbfa8c878baf1912069d9965bf8356aa787ab6f5ad1",
+      "research_notes/M2-B22-20261220/plan.json": "361e8c7bc42fec4206c43bdd59bc7bf739995fe683372a114d6f25ac2cdf46fa",
+      "research_notes/M2-B22-20261220/source.py": "5cc512e14c63df04b437ffa46d989ae2dfe7ba0668a580ed5cd9d064a73c58e9",
+      "research_notes/M2-B5-20261213/D6-D10.md": "30c86f504f03645b9376b33405bc98944f6cc789878bac084f2eb573191c03fe",
+      "research_notes/M2-B5-20261213/measurement/b1_contract.py": "9e5d158a918a84cb0b70e9c5ce0d03f92ce699799762acde1f95de9b2d0cb7c4",
+      "research_notes/M2-B5-20261213/measurement/planning/controls.py": "9431c6c75e7adb7f4ef241dcf02ec122b9b90e2175a4cc8f6c7100c4c3340e38",
+      "research_notes/M2-B5-20261213/measurement/run_a1_screening.py": "cf39978215d16e8f1e70c00841cf61b048195288ae12668017c8da79081161ae",
+      "research_notes/M2-B5-20261213/measurement/run_b1.py": "40348d0034d3cf6963e14a42d87a3c761f13887eec137d54c05394a5a5cac612",
+      "research_notes/M2-B5-20261213/measurement/step3/methods.py": "49f51a4e7d2e625402ab2ef58fd9860f266301e2e79258d23bc397e58cc8ba39",
+      "research_notes/M2-B5-20261213/measurement/verify_a1_screening.py": "3ca5ce89054362346a6611cec4f0db900cff8a7dab3bef5157eeacb24bfea07b",
+      "research_notes/M2-B5-20261213/measurement/verify_b1.py": "066729202e7855d36e2edd0bc854607d7858eaea3e325f202fc42fb60b558bb0",
+      "research_notes/M2-GPU12-20261220/device.py": "0bff11417d832d68aefe86ce53cdd3ec981182986dbf4e17a1cbfafbffee4d40",
+      "research_notes/M2-GPU12-20261220/representative.py": "bdacecfce9df81755ce8e7d9c00206a050a7358a4c96e90f0ebc01beb9e0cb5e",
+      "research_notes/M2-GPU12-20261220/resident7.py": "06a89cd10f8dce5af59af063f896bf5d7468f26f1d9483dd3be41ba491e8a546",
+      "research_notes/M2-GPU12-20261220/role48_gpu.py": "0ab2bb1eb5f7afc85a3cf8367126e4d86b4a19ac75954784dc9f6c8357ae5f93",
+      "research_notes/M2-GPU12-20261220/sampling7.py": "aeaa149e67792dd9642056d9f36d83c31ad72e02e257f6916b134b41fe1ce56a",
+      "research_notes/M2-GPU12-20261220/transe.cu": "94add7341ca16a6faf2572d315c5328a736cdaf02f36401b204b0d666b7dfbc5",
+      "research_notes/M2-ROLE48-20261220/design.json": "02588785b78ec5fa58f39f467b32144c0a1de11c4d7f56d71df6f6172979eb21",
+      "research_notes/M2-ROLE48-20261220/run.py": "21e17a0ea88574d73cc01e8723798239c7b0b708abce028d87ff8666af954af8",
+      "src/drift/crossfit.py": "9c30e73e549ebb0a25a0aeea0fa092784ddf33451bd59a9df00452044eb9dbbd",
+      "src/kg_pipeline/hashing.py": "6145d9d74d3a17bf20d8e35f2eccb6f982f7f4dd936036f8b88441270eb7259b",
+      "src/kge/math_utils.py": "8cc3d76add670a69cf464918f7ca95d32fb88136be0c2fbb770b2a6809efc485",
+      "src/kge/model.py": "d7da25763b14c717e777e9396df88ed626071c20f4385b5574338546bdf60308"
+    },
+    "config_hash": "29b08bfc478240406bcf622e618c8d52ce1d8e2918598156dd5633def2aa6ec7",
+    "data_hash": "965d86b4b4286e9b5858df16a4c83a11454dbe03b8dd2a56eaf107d90fbea588",
+    "entity_map_hash": "3e75c487406a76dc207e96057807be7cc87818ab59231cf0f1f6c26730b9e19b",
+    "environment": {
+      "backend": "cuda_gpu72_resident_overlapped",
+      "cuda": "NVRTC 12.9.86",
+      "driver_api": 13050,
+      "epochs": 400,
+      "gpu_device": "NVIDIA GeForce RTX 2050",
+      "numpy": "2.2.6",
+      "os": "Windows-11-10.0.26300-SP0",
+      "prefetch": 2,
+      "pyarrow": "26.0.1",
+      "python": "3.12.10",
+      "sampler_workers": 3,
+      "window_width": 10
+    },
+    "query_hash": null,
+    "relation_map_hash": "6efd1ade71410080734980368df217d61d41dcc046061de5be51ff696171b15b",
+    "snapshot_files": {
+      "T01": "aa0d929dab0eaf08782dbb27ba4cd24b38c3fd86c001870ee9e693d4fd59825a",
+      "T02": "0574461422ccba059c7571a9937a209faff5c6fe41fe2c1271ba1af06877381d",
+      "T03": "4f9fe8a53a9fe79849aa4a249b2b9773b675d73d4599de6a56cf8726d015738b"
+    },
+    "snapshot_hash": "7860d34db5dcac6e98fb1f3eaccd9369fa1758eddb13045ff1a3236df50739c0",
+    "training_manifest": "a52da7ee53b827a5758f1691631af3b6be2257bd42b40133d7af2bd7723af092",
+    "analysis_manifest": "e66da2f1bbed9530b83cb3b50e322e7c1e43c6556baaaab2f1330d161e988ed4",
+    "audit_source": {
+      "research_notes\\M2-ROLE48-deep-20261220\\rebuild.py": "dbf136eee11c3f1e01ce51f83867f668fc48525876344dfdaf7ddc2fe3b5a49c",
+      "research_notes\\M2-ROLE48-deep-20261220\\audit.py": "3c62c8c93ea334fe995647e79c82e049b891374bae077cb55d70846d8a9a645b",
+      "research_notes\\M2-GPU12-20261220\\gpu73.py": "adefd5476ae9aaca1de997911b85b6f17acd55daba3b1b92a86a542c3820d0a2",
+      "research_notes\\M2-GPU9-20261220\\lab9.py": "51ad32a1c139c5618d78436be727910ad27de63e895188db364441a8306eeb9e"
+    },
+    "audit_hash": "722d44bc5ca43be99d8497536a11c888e56cab619f11b5e63245db257bd399c4"
+  },
+  "seed": 4820261220,
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.2.6"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": "16 GB"
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-20T12:11:14.973566+00:00",
+    "actor_or_runner": "rebuild.py and audit.py"
+  },
+  "artifacts": {
+    "hashes": {
+      "cells_rechecked.csv": "8e085e881e08d82cad6ea3c89fa28c028a5d972196fb88bae827ab8b83e5e735",
+      "mechanisms.csv": "514a3ee680f0a13c918532f94d20957ce32d4b31f7a11ea54cb784e44dad5d64",
+      "verified.json": "049574e7ebb23dd8e73cbe1ac067d49bb5f34c91b4a192be37ac9ce1f27f6a5d",
+      "reconstructed.npz": "b3a00adacc19b7932b1553c1d84dca03ae0ae0315a2898f2122c4f155e515c7f"
+    }
+  }
+}

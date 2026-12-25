@@ -1,0 +1,20 @@
+# P3.5b · Giá trị của nhiều cặp đánh giá khi drift và xung đồng thời xuất hiện
+
+21/12/2026 · Thiết kế đăng ký trước lượt chính. Mô phỏng Dev độc lập. Không huấn luyện KG, không truy cập T07, tập khóa hoặc QA. Giữ nguyên D6–D10, không kiểm tra gate hay tính lại Wilson theo ID. Phạm vi chỉ là khả năng phân biệt ở cấp khối.
+
+## Câu hỏi và kiểm soát
+
+Thêm cặp đánh giá có cải thiện việc tìm drift bền qua các lần học lại khi mỗi cặp đều có xung mới? Dùng mốc K = 1 trên chính lượt mới. So sánh K = 2, 3, 6 với 1 và đo lợi ích biên 3−2, 6−3. Không tìm K tốt nhất theo kết quả. Không sử dụng thông tin nhất quán theo ID để phân loại.
+
+- 256 lần lặp ghép cặp, seed mới 20352617 cho ID, lịch và Philox. Seed thử 913517. Batch 16, RTX 2050 CUDA C++ FP64. Mỗi lần gồm 8 ngữ cảnh ROLE48 × 48 khối. Nhóm bậc cao 13 nằm trong 23 ID. 128 lần đầu học, 128 lần cuối kiểm tra độc lập. Mỗi nửa có 49.152 khối cho mỗi cỡ và mỗi lớp. Không gộp hai cỡ hoặc coi K cặp là K khối độc lập.
+- Mỗi khối có đúng sáu cặp hiệu chuẩn sạch, cố định khi tăng K. Giữ nền local và EB_smyth như thiết kế P3.5a-R. Giữ hiệu ứng ID, mức khối, luật phương sai, cấu hình drift, ID bị tác động và độ dịch chuyển giữa sáu cặp. Với mỗi j=6..11, lấy mới nhiễu chung, nhiễu riêng, tâm, độ rộng cung và biên độ xung. Các cặp độc lập có điều kiện trên nền và can thiệp chung. Cùng hiện thực xung và nhiễu cho hai lớp âm (xung đơn thuần) và dương (xung + drift). Cùng luồng cơ sở giữa các miền và cỡ để ghép cặp. K dùng đúng K cặp đầu. Không loại xung yếu hay cung rỗng.
+- Philox theo khóa của P3.5a-R cho ngữ cảnh, lần lặp và khối. Tách cặp đánh giá bằng chỉ số j cho nhiễu riêng và Student, j+1 cho thành phần chung, tâm và cung, j−6 cho hệ số biên độ (stream 61). Giữ nguyên bộ đếm hiệu chuẩn 0..5 và khóa chọn ID. Cặp đầu tương thích P3.5a-R với cùng seed.
+- Bốn miền theo [thiết kế P3.5a-R](../M2-P35AR-20261221/design.md). matched là cung nhị phân Beta(1,5 và 2,5). smooth là Gaussian theo khoảng cách vòng σ=0,15 với biên độ nửa chuẩn. graded là cung với ba mức biên độ. t5 thay nhiễu riêng cả ở hiệu chuẩn và đánh giá bằng Student-t₅ chuẩn hóa phương sai 1, giữ xung cung. Chỉ dùng bài toán mixed, xung ép ở mọi cặp đánh giá, không suy ra tần suất xung thật.
+- Chính là pooled81, một cấu hình mỗi khối từ lịch cân bằng theo nửa của P3.5a-R (606–607 khối/cấu hình/nửa). Chín tỷ lệ × ba biên độ × ba mẫu, giữ ID và liều cho cả sáu cặp. Đối chiếu với uniform40, tỷ lệ 40%, Δ = 0,40. Không dùng liều hoặc mẫu làm đầu vào.
+
+## Phân loại và báo cáo
+
+- Mỗi cặp tạo độc lập 18 đặc trưng P3.5a. Lấy trung bình số học từng đặc trưng F17_nocorr qua K cặp trước khi chuẩn hóa, bỏ corr_z_logsd. Mỗi khối chỉ đóng góp một vector mỗi lớp. Không lấy trung bình hai lớp, không đọc chéo hai hàng cùng khối. Bộ phân loại Nyström RBF ridge của P3.5a (256 mốc, γ = 1/17, λ = 0,01). Chỉ tập train quyết định trung bình, độ lệch chuẩn, mốc, trọng số và ngưỡng Q95 lớp âm (nội suy tuyến tính, cờ khi lớn hơn).
+- Chính là in_domain, học riêng theo K, miền, cỡ và bài toán drift. Đối chiếu transfer, áp dụng nguyên mô hình đã học trên matched cùng K sang ba miền khác. Đối chiếu frozen1, áp dụng nguyên mô hình và ngưỡng K=1 cùng miền cho trung bình K>1, để tách tác động thay đầu vào khỏi khớp lại. Không huấn luyện KG hay tinh chỉnh theo test.
+- Chỉ tiêu chính là chênh lệch AUROC theo lần lặp giữa các K ở pooled81. Tính hòa 1/2. Báo cả AUROC gộp, TPR và FPR ngoài mẫu ở ngưỡng train, MCSE ghép cặp = SD mẫu của chênh lệch trên 128 lần test / √128. MCSE có điều kiện trên tập học. Báo theo miền và cỡ, không gộp. Không chọn cấu hình để thay đổi D6.
+- Từ chối chạy khi sai mã đăng ký / đầu vào hoặc đã có thư mục lượt chạy. Trước lượt chính đối chiếu GPU theo byte trên hai batch và CPU trên seed thử. Sau chạy kiểm tra từng SHA-256, lịch, tính hữu hạn, tính riêng của luồng đánh giá và đối chiếu NumPy ít nhất một khối mỗi cỡ mỗi chunk trên đủ sáu cặp (sai số đặc trưng tuyệt đối ≤ 1e−10). Đối chiếu với mã P3.5a-R ở cặp đầu. Kiểm tra AUROC bằng hai cách, so RBF với NumPy trên mẫu đã định (sai số điểm ≤ 1e−8). Nếu sai dừng, giữ nguyên hồ sơ. Không tự mở P3.5c.

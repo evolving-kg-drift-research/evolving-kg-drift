@@ -1,0 +1,107 @@
+{
+  "experiment_id": "b22_dev_v1",
+  "protocol_version": "v1-draft",
+  "config": {
+    "version": "dev-v1",
+    "pairs": {
+      "T01": "T02",
+      "T02": "T03"
+    },
+    "blocks": 16,
+    "replicas": [
+      "A",
+      "B"
+    ],
+    "families": [
+      "degree",
+      "random"
+    ],
+    "seeds": [
+      13,
+      37,
+      101
+    ],
+    "primary_pair": 6,
+    "rotation": "0..6 diagnostics only, keep 16 independent blocks",
+    "arms": [
+      "B1",
+      "equal_mass",
+      "QR",
+      "EB",
+      "EB_group"
+    ],
+    "primary": "EB",
+    "revision": "EB_group = same location and uncertainty, stratify pooled within-ID variance by original degree bucket via group fits; compare without promotion",
+    "qr": "five ID folds, log1p degree, hinge log(4), log(7), bucket indicators; log delta; ridge 0.001 except intercept, smoothed pinball width 0.01",
+    "epsilon": 1e-06,
+    "eb": "step3 pooled, loo_empirical",
+    "q": 0.95,
+    "cal": [
+      0.02,
+      0.09
+    ],
+    "ci": "B1 Wilson adjusted, t15=2.13144955; all 24 inside required, absent CI inconclusive; no pooling replicas",
+    "contrast": "equal_mass vs B1; pair6 vs mean 0-5; interaction; paired t across blocks",
+    "detection": "original positive branch pair6 only, fixed B1 SED ranking, 50% dose, far separate",
+    "stop": "no retuning from screening. no scale, internal, production, locked or panel inference"
+  },
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "files": {
+      "outputs/b1_dev_screen_20261215_v1/blocks.json": "81174a273ec757240df64dc577f425067a1ea3219fdd6c1c86eb3cf50fb52157",
+      "outputs/b1_dev_screen_20261215_v1/manifest.json": "ceb736596b8c835b3e28fbaaa97d58f0936cc00870b8d98e073413a4cc7ea996",
+      "outputs/b1_dev_screen_20261215_v1/summary.json": "81884b8f639a984f6c31611523b9bf64a2dc7f43f9e9bea97dcd14296ab7bec6",
+      "outputs/m1_prod_dryrun_20261210/snapshots/T01/snapshot_edges.parquet": "aa0d929dab0eaf08782dbb27ba4cd24b38c3fd86c001870ee9e693d4fd59825a",
+      "outputs/m1_prod_dryrun_20261210/snapshots/T02/snapshot_edges.parquet": "0574461422ccba059c7571a9937a209faff5c6fe41fe2c1271ba1af06877381d",
+      "research_notes/M2-B22-20261220/models.py": "685a56b775663f15251d7fbfa8c878baf1912069d9965bf8356aa787ab6f5ad1",
+      "research_notes/M2-B22-20261220/source.py": "5cc512e14c63df04b437ffa46d989ae2dfe7ba0668a580ed5cd9d064a73c58e9",
+      "research_notes/M2-B22-20261220/test_models.py": "932a5e84dabcf8f30621c0f53d4703dcc6b958474aa12c33bdf589ddf70edf80",
+      "research_notes/M2-B22-20261220/trial.py": "d419d107052c75cfa23dc086ca51caa056d697361f5153d1edaa9480db6cb396",
+      "research_notes/M2-B22-20261220/plan.json": "361e8c7bc42fec4206c43bdd59bc7bf739995fe683372a114d6f25ac2cdf46fa",
+      "amendments/AMEND-2026-009.yaml": "02d8d4bcec5a16c28ad4843aad516c40986ae2dce7dfcafc4fd86b8a1ddf91e1",
+      "research_notes/M2-B5-20261213/measurement/step3/methods.py": "49f51a4e7d2e625402ab2ef58fd9860f266301e2e79258d23bc397e58cc8ba39",
+      "docs/audit/M2-B20-21-20261220/analyze.py": "fbfa8b54bd8fadf059ce7b3188fe2c9ca5e0496a7e14bd9959ad042ec6d3c9f5",
+      "reports/defense/demo.py": "460985aa78e9716c859bd7b616ce4200b6db87d2f3f80337f779d888d82ef5a3",
+      "reports/defense/verify_vectors.py": "c8568b1e797fa6ffb4a9cd031887f74d7f3ee4db567a8fda893b2c87b294f3a8",
+      "reports/scope_c/sources.json": "3a9018b228811208fce0d47810f89ed163d3008751add3020b604ddfbf17581c"
+    },
+    "config_hash": "dea4779afddd774c5738cef9d8b281f9b5d14cc3e5807bcdc2d01b01ad9034cc",
+    "data_hash": "bfb7401fb15c9cfb462c38ab24211fcb1c584fc048baa2a86195909863077756",
+    "snapshot_hash": "39b0c48a8f62cdca04e7bc5cafc7fa8eae598ed954a16a1d6c66daa3e1fdd579",
+    "query_hash": null,
+    "entity_map_hash": "42e07f56409a76810fa223a8485d4ae21f9ce9cee8ff55ad6fa3272a23504d2c",
+    "relation_map_hash": "9f7b9865a386d0d6b466c120b794c1c87650550f892af93885e2268af6b43e72",
+    "cache_sha256": "790c6b46e690cab2d2262a444506ca8499e041535e72fc7ec689a6d86016f286"
+  },
+  "seed": null,
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "os": "Windows-11-10.0.26300-SP0",
+    "pyarrow": "26.0.1"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": null
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-19T20:46:00.386321+00:00",
+    "actor_or_runner": "trial.py"
+  },
+  "artifacts": {
+    "hashes": {
+      "blocks.csv": "a7c3d58f0e4e264a8f914d6a82ee14d611b563452dcf9cdfcda400077de10552",
+      "cells.csv": "656b5087ea94c019e4e02d7eab5717233d28dcb697ed31357947fcb3fee09be8",
+      "effects.csv": "5c1d4af24cd6992b93dbb176ad3d521382f4290be8a4b1f15e2e37c3d64fe259"
+    }
+  }
+}

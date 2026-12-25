@@ -1,0 +1,93 @@
+{
+  "experiment_id": "gpu73-8contexts-cross-python",
+  "protocol_version": "v1-draft",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "registration": "46649f96e9aeea56e2fecd529d7ee04dd623deca93a81ae5b0a600311355782c",
+    "data_hash": "965d86b4b4286e9b5858df16a4c83a11454dbe03b8dd2a56eaf107d90fbea588",
+    "snapshot_hash": "9d26a94ff472fbdfb2ef80a6dc2beadd7e929df08bcc1d7bbc66e6a56060f31f",
+    "config_hash": "c0fe5e93f302c9502cf3c663d0228b8bba0179bc0fcb184dc68ada15aae2da3b",
+    "code": {
+      "backend.py": "0dde6f5b72781841bc431d7fd2f576d16f3a3595a9873fd96aae663d577a887c",
+      "device.py": "0bff11417d832d68aefe86ce53cdd3ec981182986dbf4e17a1cbfafbffee4d40",
+      "gpu5.py": "0539c054410fa1a730b3cabdc953d23d9d6cec08be1959f634ac577eb6d12850",
+      "gpu6.py": "cd1d18bb5de54dc83c7c40a0d1e86ae60b56c3a45d33a30193d5b9a02b88b13b",
+      "gpu73.py": "adefd5476ae9aaca1de997911b85b6f17acd55daba3b1b92a86a542c3820d0a2",
+      "paired.py": "eed2962231b10a1e793134c8ac328e6176435c76a1da5c593c1257e54445d1d3",
+      "representative.py": "bdacecfce9df81755ce8e7d9c00206a050a7358a4c96e90f0ebc01beb9e0cb5e",
+      "resident7.py": "06a89cd10f8dce5af59af063f896bf5d7468f26f1d9483dd3be41ba491e8a546",
+      "sampling7.py": "aeaa149e67792dd9642056d9f36d83c31ad72e02e257f6916b134b41fe1ce56a",
+      "transe.cu": "94add7341ca16a6faf2572d315c5328a736cdaf02f36401b204b0d666b7dfbc5"
+    }
+  },
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "contexts": [
+    "T01_degree_A_0",
+    "T01_degree_B_0",
+    "T01_random_A_0",
+    "T01_random_B_0",
+    "T02_degree_A_0",
+    "T02_degree_B_0",
+    "T02_random_A_0",
+    "T02_random_B_0"
+  ],
+  "python_versions": {
+    "primary": "3.12.10",
+    "secondary": "3.12.14",
+    "archived_role48": "3.12.16"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.2.6",
+    "pyarrow": "26.0.1",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cuda": "NVRTC 12.9.86",
+    "driver": "621.14"
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12450H",
+    "ram": "16 GB",
+    "gpu": "RTX 2050"
+  },
+  "artifacts": {
+    "hashes": {
+      "dev73-cuda.json": "8ff43d749cb1af36153c93f8ed9e239809ea352f945eb352c8afef1d325bb49d",
+      "dev73-py31210.json": "99296e115f6d16d98a18ee56fe1611f148d8f1026291dd01d067266feceef04b",
+      "dev73-py31214.json": "98cb1788ef719cd6daec79dd8cf9abdd2f9d3bdf756e8444277fc141c6192578",
+      "dev7-cuda.json": "1181a2c4ae849780dc20b5ae1d5531c394b71aecf60b29dad02826ed257592b3",
+      "verify_gpu73.py": "d0bb09d1749430e6e7255307b4fe5dd564e4781bcc7dc685bffd3bcb7a62710f"
+    }
+  },
+  "block_final_sha256": {
+    "T01_degree_A_0": "3cc367a25df111b01aedcd6a37453c9119b280ea472434306223ae8a260a6204",
+    "T01_degree_B_0": "5bf423521b6ad68a1fca2db51327853a8b6eb14daca6f11fe90f5f7162761899",
+    "T01_random_A_0": "a37d82197e662ba51b99b35dd4a8d4a92e418fc7ac01b062d3898b368aa219a2",
+    "T01_random_B_0": "e642ce00126c310995ad4f73109c1593809212acd88f126389027e87a389a0aa",
+    "T02_degree_A_0": "d51158ec10ea9b70b5a628ec1c0a89ea299ccf999e6b28d88eaf28a0446eb8e6",
+    "T02_degree_B_0": "59a79117ae0784d889669fd955ce9bbd6552ff9dc4633aebef3e6f80b8316b67",
+    "T02_random_A_0": "55a54c0dce807767787814585acf7a34ad39d40f51b239cbe1ddc16c7ce93b93",
+    "T02_random_B_0": "6c5f98dd20c2cfff1c28c2d51b869a09ee047d7d045248b012d1952b00f2a7b5"
+  },
+  "block_loss_sha256": {
+    "T01_degree_A_0": "9760e5122c407f77f723487ef31288e3bd930482c1af199661f3ff3ebe9614ff",
+    "T01_degree_B_0": "d773b19b2b15261c4fe793b47e0ab7eb17d7f8e7be91c48e369f593d8c69ee7f",
+    "T01_random_A_0": "de14cab1fb569b3f7c84c1121cdcddd25271a7dcd0f25f54819bcd6bfdf17418",
+    "T01_random_B_0": "611b1acd5835526e9a53a87eaaf6744ec3abb3d23f9faa301086858f65270b34",
+    "T02_degree_A_0": "80413ab69f3b8d0dbed74312a7d19eed0df9da8a183364666f13cd39fdd8a66d",
+    "T02_degree_B_0": "6f83a23a83f74839483ebea15c1c73652886fd3d5af10a655d77645a7cbad132",
+    "T02_random_A_0": "d303d23bdbbec3b26c4942721f3120f5a6af6a58bf4cfe0c1522fcaea69f4af1",
+    "T02_random_B_0": "b5095ebc451248300ba05ae63706d0cd7c1056184a0f924069234a55f3f705cc"
+  },
+  "access": {
+    "actor_or_runner": "gpu73.py",
+    "state": "dev",
+    "timestamp": "2026-12-20T07:04:49.593328+00:00"
+  }
+}

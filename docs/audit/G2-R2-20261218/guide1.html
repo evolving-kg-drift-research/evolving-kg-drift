@@ -1,0 +1,29 @@
+<h1>G2 · Người chấm thứ hai · Lượt 1</h1>
+<p><b>28 bài toàn văn · G2-R2-20261218.</b> Đọc độc lập để tìm tất cả quan hệ được khẳng định trong từng bài. Không có chỉ tiêu về số bộ ba hay số bài trống.</p>
+<h2>Chuẩn bị</h2>
+<ol><li>Giải nén, giữ nguyên bản gốc. Mở <a href="01_AB.html">28 bài</a> bằng trình duyệt. Bấm mã để đọc hoặc tìm bằng Ctrl+F. Không cần mạng.</li>
+<li>Mở hai CSV bằng chức năng nhập dữ liệu văn bản, chọn UTF-8, dấu phẩy, dấu nháy kép bao trường. Đặt <b>mọi cột là văn bản</b> để giữ mã, ngày và dấu câu. Lưu bản làm việc riêng dưới tên tệp gốc, dạng CSV UTF-8. Đóng rồi mở lại để kiểm tra tiếng Việt.</li>
+<li>Chỉ dùng nội dung gói này. Không xem dự đoán, bản chấm khác, báo cáo hay dữ liệu mới hơn. Nếu đã tiếp xúc đáp án, báo điều phối viên trước khi tiếp tục. Không tải bài lên dịch vụ AI.</li></ol>
+<h2>Đọc và ghi từng bài</h2>
+<ol><li>Đọc hết bài, kể cả tiêu đề. Gạch ra hai tên riêng, động từ và mệnh đề xác định ai làm gì. Kiểm tra chủ thể của câu phủ định, điều kiện, tin đồn và kế hoạch. “Đang đàm phán mua” riêng lẻ chưa chứng minh việc mua đã xảy ra. Nếu bài cũng xác nhận một sự kiện khác, xét riêng sự kiện đó.</li>
+<li>Trong <code>01_AB_gold_triples.csv</code>, thêm một dòng cho mỗi bộ ba khác nhau. Chép mã R2 từ tiêu đề vào <code>pack_item_id</code>. Điền <code>subject</code>, <code>subject_type</code>, <code>relation_id</code>, <code>object</code>, <code>object_type</code> theo chiều bảng. Dùng tên ngắn gọn có trong bài, giữ phiên bản sản phẩm. Chỉ giải đại từ khi ngữ cảnh xác định rõ. Không thêm công ty mẹ hay quan hệ suy đoán từ kiến thức ngoài.</li>
+<li><code>evidence_quote</code> là một đoạn nguyên văn liên tục đủ chứng minh bộ ba. Chép cả câu trước nếu cần giải đại từ. Giữ dấu và khoảng trắng, không ghép hai đoạn rời, không chèn dấu ba chấm. Nếu lặp cùng chủ thể, quan hệ và đối tượng trong bài, giữ một dòng có bằng chứng rõ nhất, ghi thông tin khác ở <code>ghi_chu</code>.</li>
+<li>Chỉ ghi <code>valid_from</code> và <code>valid_to</code> khi bài xác định thời điểm bắt đầu hoặc kết thúc hiệu lực. Dùng YYYY, YYYY-MM hoặc YYYY-MM-DD đúng độ chính xác. Không lấy ngày đăng làm ngày hiệu lực. Không tự điền năm cho “hôm qua” hay “ngày 5/6”. Để trống mốc thiếu và chép cách diễn đạt gốc vào ghi chú nếu cần.</li>
+<li>Quay về <code>01_AB_trang_thai_bai.csv</code> đúng mã. Điền <code>co_moc_thoi_gian(Y/N)</code> bằng Y nếu có mốc cho sự kiện/trạng thái, N nếu không. Có thể có mốc tương đối dù chưa điền được ngày ISO. Chỉ đánh <code>khong_co_quan_he(Y)</code> bằng Y khi đã đọc hết và không có bộ ba hợp lệ, khi đó không thêm dòng gold. Có bộ ba thì để ô này trống. Cuối cùng đánh <code>da_xong(Y)</code> bằng Y.</li></ol>
+<h2>Bảng tra tám quan hệ</h2>
+<p>Trong bảng, nhóm M gồm <code>AI_Model</code> (mô hình), <code>Product</code> (sản phẩm) hoặc <code>Software</code> (phần mềm). Điền đúng một tên loại tiếng Anh, không ghi M. Các loại khác là Organization (tổ chức), Person (người), Platform (nền tảng).</p>
+<table><tr><th>relation_id</th><th>Chủ thể</th><th>Đối tượng</th><th>Kiểm tra chiều</th></tr>
+<tr><td>acquired_by</td><td>Organization hoặc Product</td><td>Organization</td><td>Bên được mua → bên mua</td></tr>
+<tr><td>based_on</td><td>M</td><td>AI_Model hoặc Software</td><td>Thứ xây dựng sau → nền tảng kỹ thuật được dùng làm cơ sở</td></tr>
+<tr><td>developed_by</td><td>M</td><td>Organization</td><td>Thứ được phát triển → bên phát triển</td></tr>
+<tr><td>integrated_into</td><td>M</td><td>Product, Software hoặc Platform</td><td>Thành phần → nơi được tích hợp</td></tr>
+<tr><td>invested_in</td><td>Person hoặc Organization</td><td>Organization</td><td>Nhà đầu tư → bên nhận vốn</td></tr>
+<tr><td>partners_with</td><td>Organization</td><td>Organization</td><td>Hai bên hợp tác, ghi một lần</td></tr>
+<tr><td>released_by</td><td>M</td><td>Organization</td><td>Thứ được phát hành → bên phát hành</td></tr>
+<tr><td>works_at</td><td>Person</td><td>Organization</td><td>Người → nơi làm việc, gồm vai trò CEO</td></tr></table>
+<p>Không dùng is_CEO_of, version_of, succeeded_by. Phát hành và phát triển cần căn cứ riêng. Không tự đổi loại thực thể để khớp bảng.</p>
+<h3>Ví dụ giả định, không nộp</h3>
+<p>“Tháng 4/2024, công ty Lam phát hành phần mềm Sao.” Ghi Sao · Software · released_by · Lam · Organization. Chép cả câu vào evidence_quote và ghi 2024-04 ở valid_from cho lần phát hành, để trống valid_to. Câu này chưa xác định ai phát triển Sao.</p>
+<h2>Trước khi nộp</h2>
+<p>Kiểm đủ 28 mã trạng thái, mỗi mã đúng một lần. Mỗi bài hoàn tất có ít nhất một dòng gold hoặc đánh dấu không có quan hệ. Nếu thiếu văn bản, mơ hồ về quy tắc hoặc chưa quyết định được, ghi <b>CHO_XU_LY</b> kèm lý do, giữ ô chưa quyết định trống và báo mã cho điều phối viên. Không biến ca đang chờ thành bài âm.</p>
+<p>Gửi riêng hai CSV cho điều phối viên kèm mã người chấm, phiên bản gói, ngày giờ có múi giờ và xác nhận chấm độc lập. Chờ xác nhận đã khóa lượt 1 mới nhận lượt 2. Sau khi nộp, mọi đính chính phải thành phiên bản mới.</p>

@@ -1,0 +1,39 @@
+{
+  "mode": "independent synthetic revision only",
+  "seed": 22022027,
+  "simulations": 5,
+  "bank_blocks": 96,
+  "validation_blocks": 96,
+  "B": 6,
+  "band": [
+    0.02,
+    0.09
+  ],
+  "q": 0.95,
+  "arms": [
+    "paired_t",
+    "paired_bank",
+    "unpaired_bank"
+  ],
+  "primary": "paired_bank",
+  "scenarios": [
+    "normal",
+    "heterogeneous",
+    "skew_common",
+    "shift_stress",
+    "partial",
+    "unmatched"
+  ],
+  "matched_loading": [
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    0
+  ],
+  "stress_shift_sd": -0.5,
+  "common_loading": 0.45,
+  "skew": 0.45,
+  "stop": "report each independent replication, not best seed. matched vs partial vs unmatched controls. No claims of a real control."
+}

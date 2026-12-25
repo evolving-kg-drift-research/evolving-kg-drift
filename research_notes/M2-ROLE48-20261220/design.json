@@ -1,0 +1,37 @@
+{
+  "version": "ROLE48-DEV-1",
+  "scope": "fresh RNG and topologies on previously observed Dev graphs only",
+  "pairs": {
+    "T01": "T02",
+    "T02": "T03"
+  },
+  "families": [
+    "degree",
+    "random"
+  ],
+  "replicas": [
+    "A",
+    "B"
+  ],
+  "blocks": 48,
+  "positions": 7,
+  "primary_eval": 6,
+  "seeds": [
+    13,
+    37,
+    101
+  ],
+  "dimension": 64,
+  "epochs": 400,
+  "margin": 2,
+  "lr": 0.01,
+  "folds": 5,
+  "trains": 16128,
+  "domains": "sha256_json([version,left,family,replica,block,cal|eval,j]); order by independent digest per job",
+  "primary": "replicated position effect per left x family. Six endpoints: original-bucket means of delta and EB flag rates. Standardize each by RMS over all 48 x 7 centered values within replica and endpoint. Equal weights. Statistic: average pair6 minus mean of six others. Degenerate scale => inconclusive. Permute one common held index per block for all six endpoints. Inclusive tails +1. Max directional p over A/B; Bonferroni over 4 contexts x 2 directions at .05. No change of primary.",
+  "permutations": 50000,
+  "permutation_seed": 4820261220,
+  "secondary": "24 sign agreement permutation, endpoint effects and paired t47 CIs; EB-log pooled loo_empirical eps 1e-6 primary calibration, B1, equal_mass, QR and EB_group descriptive; all frozen per B22 models.py. Average rotated effect of equal_mass - B1 and interaction with position; retain block unit.",
+  "calibration": "primary position 6 only. Original 3 buckets, D6 2-9% adjusted Wilson 95% t47 2.01174051, per replica. No pass with missing CI. No positive or panel certification.",
+  "stop": "384 complete blocks or technical failure; no peeking, no resampling, no change of scoring, no further stage."
+}

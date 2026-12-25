@@ -1,0 +1,73 @@
+{
+  "toolkit_name": "m2_ext_p3_r3_reproducibility_toolkit",
+  "toolkit_version": "1.0.0",
+  "generated_at_utc": "2026-12-24T20:47:20.191736+00:00",
+  "verification_tier": "TESTED (synthetic fixtures 27/27 PASS); R3 real execution PENDING",
+  "file_count": 16,
+  "files": {
+    "config.example.json": {
+      "sha256": "4e776409a65e7720f369d9f050a0510a5d40f5141e329c1c06dee015497824df",
+      "size_bytes": 1413
+    },
+    "fixtures/generate_fixtures.py": {
+      "sha256": "4d5664f6b1c130a3353a85a8607e4b3241f5bcd9c1e33c1896d7063e05ba66c3",
+      "size_bytes": 15045
+    },
+    "G2_EVIDENCE_AUDIT.md": {
+      "sha256": "a15eca93bd8bebcb15e61213056d494e261574b59a70c49c42dbaf951bcc868c",
+      "size_bytes": 7816
+    },
+    "INDEPENDENT_REVIEWER_REPORT_R2.md": {
+      "sha256": "dc632dddc688c753b75c0fae3f5e9c5a6bfa721bbea139a042af43685e112fb8",
+      "size_bytes": 18969
+    },
+    "post_analysis.py": {
+      "sha256": "cfa212c7a020282ba2aba4c302194838d8381fc4c55ad0e57ce23b23fa1af85b",
+      "size_bytes": 48002
+    },
+    "protocol_matrix.json": {
+      "sha256": "9489c82ea8ff6eed7c98324dfe2ef680b92f7721411014547beb6f4342751b1f",
+      "size_bytes": 7982
+    },
+    "PROTOCOL_VERIFICATION_MATRIX.md": {
+      "sha256": "344e2889c089b92108183ecabf94ca9eff8ea0bc530b1ed80621a3cd36c705dc",
+      "size_bytes": 6720
+    },
+    "R3_REPRODUCIBILITY_REPORT_TEMPLATE.md": {
+      "sha256": "0cef736828c20468309cb8869ab6f6b9e79d09346eeaf3e8be2d503ff5d84719",
+      "size_bytes": 8716
+    },
+    "README.md": {
+      "sha256": "08a276c4e24113d6e892a4bf45f4e74cb593fd56d8e1d907606e4c26555b11e4",
+      "size_bytes": 6438
+    },
+    "report_builder.py": {
+      "sha256": "eb0b98a30587f307a069123c8c8168840749fd1dfc5f9670c08fed994a802762",
+      "size_bytes": 10824
+    },
+    "TEST_RESULTS.md": {
+      "sha256": "f187cd7755bf328491dc5c86cce29073eff87427802c4829e6dd63614f16bdb9",
+      "size_bytes": 5049
+    },
+    "test_toolkit.py": {
+      "sha256": "ce568a2452d436899c1a163c5c06757366f13082b3af7f868b4eaa2d868e6089",
+      "size_bytes": 21124
+    },
+    "toolkit_common.py": {
+      "sha256": "237a8609783fa135c8c542c5f5a51ccf007cb997ee0fc3832b160eedee07a02a",
+      "size_bytes": 16671
+    },
+    "TOOLKIT_VERSION.json": {
+      "sha256": "86df59c03b676d7b237216eea2c3a732d18c05df44551836e7787c50acad53eb",
+      "size_bytes": 1158
+    },
+    "verify_r2_r3.py": {
+      "sha256": "3eada6d2fe0e7333845ba275f892cccd26206e22fd99fe4221102feb011f6409",
+      "size_bytes": 74360
+    },
+    "visualize.py": {
+      "sha256": "7a096a577c2f03eaa757b9e33f065720e63876a9e724c8583faaad12adbf85af",
+      "size_bytes": 17406
+    }
+  }
+}

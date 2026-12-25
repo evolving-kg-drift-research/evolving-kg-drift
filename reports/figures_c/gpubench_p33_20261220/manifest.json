@@ -1,0 +1,42 @@
+{
+  "experiment_id": "gpubench_p33_20261220",
+  "protocol_version": "v1-draft",
+  "seed": 20339991,
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "data_hash": "7ed14fb6c0fae6e4f746da8e171cd57646bf6ecdea6230508e661c0e6fd272b4",
+    "snapshot_hash": null,
+    "query_hash": null,
+    "entity_map_hash": null,
+    "relation_map_hash": null,
+    "config_hash": "e4fb41a81ee8fb7686139ee1144e963ddb5350f5f9bdd50b8244e219c6647dca"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.2.6",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cuda": "nvrtc-12.9-sm_8.6"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "gpu": "NVIDIA GeForce RTX 2050",
+    "ram": 16890519552
+  },
+  "artifacts": {
+    "hashes": {
+      "research_notes/M2-GPUBENCH-20261220/bench_phases.cu": "ce4378bb65211776f37ccadf04fb56dca15de8d3cae27bbabf48816cd9cbea70",
+      "research_notes/M2-GPUBENCH-20261220/benchmark.py": "b3038ad8db1f0d3dc43521f38e46bae3e1f4679a4262bb02c8eaa03bc44b2019",
+      "reports/figures_c/gpubench_p33_20261220/batch_sweep.csv": "41ac920e0d0ed3d1e73392a8c44b31146fa754605c4ee1e945825f1b84f54819",
+      "reports/figures_c/gpubench_p33_20261220/phase_breakdown.csv": "d07d8b914972c1b623c64db4401ce16c40f8c444a9d7913f02735b081e295210",
+      "reports/figures_c/gpubench_p33_20261220/results.json": "a6b111a0b8366c5070fb978d818a795c3ed1c70901ac596f33f32acba55055bc"
+    }
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-20T16:54:00.395163+00:00",
+    "actor_or_runner": "GPUBENCH-RTX2050"
+  }
+}

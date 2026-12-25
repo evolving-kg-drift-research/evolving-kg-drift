@@ -1,0 +1,40 @@
+{
+  "experiment_id": "gpu8-role48-migration-preflight",
+  "protocol_version": "v1-draft",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "source_registration": "46649f96e9aeea56e2fecd529d7ee04dd623deca93a81ae5b0a600311355782c",
+    "schedule_digest": "31ed975770dcbf7a7257105da57384d6d541c6d59f40b49fac0cb031e6b91981",
+    "code": {
+      "device.py": "0bff11417d832d68aefe86ce53cdd3ec981182986dbf4e17a1cbfafbffee4d40",
+      "representative.py": "bdacecfce9df81755ce8e7d9c00206a050a7358a4c96e90f0ebc01beb9e0cb5e",
+      "resident7.py": "06a89cd10f8dce5af59af063f896bf5d7468f26f1d9483dd3be41ba491e8a546",
+      "role48_gpu.py": "0ab2bb1eb5f7afc85a3cf8367126e4d86b4a19ac75954784dc9f6c8357ae5f93",
+      "sampling7.py": "aeaa149e67792dd9642056d9f36d83c31ad72e02e257f6916b134b41fe1ce56a",
+      "transe.cu": "94add7341ca16a6faf2572d315c5328a736cdaf02f36401b204b0d666b7dfbc5",
+      "verify_gpu8.py": "80c55521c76c05b9997fdf9cc5e8c24e5685aa6897f1759c8e05981351002e39"
+    }
+  },
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.2.6",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cuda": "NVRTC 12.9.86",
+    "driver": "621.14"
+  },
+  "artifacts": {
+    "hashes": {
+      "dev8-preflight.json": "8150c2e979c0455d62aea518e53f7bf19fa760f6902f52b19a296c76decf4c01",
+      "verify_gpu8.py": "80c55521c76c05b9997fdf9cc5e8c24e5685aa6897f1759c8e05981351002e39",
+      "role48_gpu.py": "0ab2bb1eb5f7afc85a3cf8367126e4d86b4a19ac75954784dc9f6c8357ae5f93"
+    }
+  },
+  "access": {
+    "actor_or_runner": "verify_gpu8.py",
+    "state": "dev",
+    "timestamp": "2026-12-20T07:27:10.888286+00:00"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "experiment_id": "b22_sim_v1",
+  "protocol_version": "v1-draft",
+  "seed": 22022026,
+  "config": {
+    "mode": "separate synthetic study only",
+    "authorization": "Duy\u1ec7t m\u00f4 ph\u1ecfng \u0111\u1ed9c l\u1eadp, gi\u1eef nguy\u00ean ti\u00eau ch\u00ed v\u00e0 ch\u01b0a hu\u1ea5n luy\u1ec7n KG m\u1edbi",
+    "seed": 22022026,
+    "sizes": [
+      [
+        250,
+        33,
+        13
+      ],
+      [
+        516,
+        60,
+        23
+      ]
+    ],
+    "families": [
+      "random",
+      "degree"
+    ],
+    "replicas": [
+      "A",
+      "B"
+    ],
+    "scenarios": [
+      "normal",
+      "heterogeneous",
+      "skew_common",
+      "shift_stress"
+    ],
+    "arms": [
+      "EB",
+      "student",
+      "bank"
+    ],
+    "primary_revision": "bank",
+    "B": 6,
+    "bank_blocks": 96,
+    "development_blocks": 48,
+    "validation_blocks": 96,
+    "quantile": 0.95,
+    "band": [
+      0.02,
+      0.09
+    ],
+    "common_loading": 0.45,
+    "skew": 0.45,
+    "shift_sd": 0.5,
+    "stop": "all 24 validation CIs by scenario. Report stress separately. No retries or changes to fixed thresholds."
+  },
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "data_hash": "a470566556b9fdf29644a86e21d4730d69520a31a11f4bf2eae14cc79b27786c",
+    "config_hash": "a470566556b9fdf29644a86e21d4730d69520a31a11f4bf2eae14cc79b27786c",
+    "snapshot_hash": null,
+    "query_hash": null,
+    "entity_map_hash": null,
+    "relation_map_hash": null,
+    "files": {
+      "research_notes/M2-B22-20261220/simulation.json": "a470566556b9fdf29644a86e21d4730d69520a31a11f4bf2eae14cc79b27786c",
+      "research_notes/M2-B22-20261220/simulate.py": "c60571b0544e39f3bdd67dfdeefc1eca17162eca2b8adbf65fd0974c9f118b8c",
+      "research_notes/M2-B22-20261220/source.py": "5cc512e14c63df04b437ffa46d989ae2dfe7ba0668a580ed5cd9d064a73c58e9",
+      "research_notes/M2-B22-20261220/models.py": "685a56b775663f15251d7fbfa8c878baf1912069d9965bf8356aa787ab6f5ad1",
+      "docs/audit/M2-B20-21-20261220/analyze.py": "fbfa8b54bd8fadf059ce7b3188fe2c9ca5e0496a7e14bd9959ad042ec6d3c9f5",
+      "research_notes/M2-B5-20261213/measurement/step3/methods.py": "49f51a4e7d2e625402ab2ef58fd9860f266301e2e79258d23bc397e58cc8ba39"
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.18.1"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": null
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-19T20:49:34.696153+00:00",
+    "actor_or_runner": "simulate.py"
+  },
+  "artifacts": {
+    "hashes": {
+      "blocks.csv": "811139ca4bfa4ff44be49fc28b4f5ae19c4ed6f4168528e978d4c001410ef6b7",
+      "cells.csv": "9b04ceed8c15e1bc36b2efcc56cf46dc0ea608674de44bb085ddf981dc7fb792"
+    }
+  }
+}

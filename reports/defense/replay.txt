@@ -1,0 +1,15 @@
+P4 SHA256 OK (30 paths)
+B1 SHA256 OK (387 files)
+Archived G1 PASS 10783 nodes 4686 edges 27409
+A1 T01 ordered=16/16 ratio=3.187 diff=0.1394 [0.1363,0.1426]
+A1 T02 ordered=16/16 ratio=3.963 diff=0.2134 [0.2107,0.2162]
+A1 T05 ordered=16/16 ratio=3.581 diff=0.2218 [0.2203,0.2232]
+T01/degree/A/cal/2 36/208 17.308% [10.59%,27.01%]
+T01/degree/B/cal/2 38/208 18.269% [11.09%,28.61%]
+T02/random/A/cal/1 6/960 0.625% [0.21%,1.85%]
+T05/degree/A/cal/2 2/768 0.260% [0.06%,1.04%]
+T05/degree/B/cal/2 3/768 0.391% [0.12%,1.24%]
+T05/random/A/cal/2 1/768 0.130% [0.02%,0.83%]
+T05/random/B/cal/2 1/768 0.130% [0.02%,0.83%]
+B1 252 cells matched. Calibration {'INSIDE': 14, 'INCONCLUSIVE': 15, 'CLEAR_FAIL': 7}. STOP CLEAR_FAIL
+SELF-TEST OK. Rejected in-memory edit T01/degree/A/cal/2

@@ -1,0 +1,152 @@
+{
+  "schema_version": "r3_protocol_traceability_v1",
+  "protocol_manifest_sha256": "ca3308a2578ce364821839f06db05280b0a720799920ee5527f0195fb1b38921",
+  "protocol_md_sha256": "8bf3d42125ad902ecef581ae16db3b770eb1f418422381489d607ea20465ed65",
+  "plan_sha256": "1ae5f4bf9910c958657a8333edd34e6e5c6093e6e0ad0a7df8e032ed56d60e2d",
+  "items": [
+    {
+      "req_id": "PR-01",
+      "protocol_ref": "r3 manifest & §4.4",
+      "requirement": "Exact 168 unique model IDs (4 blocks x 3 pairs x 7 arms x 2 KG); no missing, duplicate, extra, or orphan files",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.models_168",
+      "failure_status": "FAIL/INCOMPLETE",
+      "covered_by_tests": ["test_missing_model_id", "test_duplicate_model_id", "test_extra_orphan_file"]
+    },
+    {
+      "req_id": "PR-02",
+      "protocol_ref": "r3 §4.4 / runner_p3.py",
+      "requirement": "Valid p3_phase2_v1 NPZ + sibling receipt JSON with matching receipt_body_sha256, binding_sha256, checkpoint_sha256, checkpoint_size_bytes, payload_sha256",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.models_168",
+      "failure_status": "FAIL/NOT_VERIFIED",
+      "covered_by_tests": ["test_missing_receipt", "test_bad_hash", "test_missing_required_field"]
+    },
+    {
+      "req_id": "PR-03",
+      "protocol_ref": "r3 §§4.4, 6",
+      "requirement": "4 committed blocks (commit_block_0..3.json COMPLETED) bound to receipt_body_sha256 and 24 batch manifests (400 epochs each)",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.commit_blocks, *.batch_manifests, *.report",
+      "failure_status": "INCOMPLETE/FAIL",
+      "covered_by_tests": ["test_incomplete_r3_blocks", "test_identical_pass"]
+    },
+    {
+      "req_id": "PR-04",
+      "protocol_ref": "r3 manifest / r2 §4.2",
+      "requirement": "Pinned git_commit (898a399...), dirty_state=false, manifest_sha256, plan_sha256, protocol_sha256, code_hashes, run_pin",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.registration, *.git_preflight, *.worktree_pins, *.code_hashes_vs_worktree",
+      "failure_status": "FAIL/NOT_VERIFIED",
+      "covered_by_tests": ["test_manifest_mismatch"]
+    },
+    {
+      "req_id": "PR-05",
+      "protocol_ref": "r3 §§4.1-4.2, 5 / r2 §5.1",
+      "requirement": "Data leakage guards: roles_sha256 (f60c...), outcome_arrays_read=false, fit/cal/eval counts exact, WN18RR_1170 excluded from 168 matrix",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.registration, *.models_168",
+      "failure_status": "FAIL",
+      "covered_by_tests": ["test_wn18rr_1170_rejected"]
+    },
+    {
+      "req_id": "PR-06",
+      "protocol_ref": "r3 §6 / r2 §4.2",
+      "requirement": "Native slot_indexed parity PASS on seeds [13,37,101] with all 12 max_abs_diff == 0.0 and native_sha256 matching registration; main matrix strictly edge_keyed",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.native_parity, *.models_168",
+      "failure_status": "FAIL",
+      "covered_by_tests": ["test_native_parity_fail"]
+    },
+    {
+      "req_id": "PR-07",
+      "protocol_ref": "r3 §6 / WDDM guard",
+      "requirement": "All CUDA launch times strictly in (0, 1.5) s; no NaN/Inf in E, R, loss_history, final_loss, or metrics.jsonl",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.batch_manifests, *.models_168, *.metrics_jsonl",
+      "failure_status": "FAIL",
+      "covered_by_tests": ["test_nan_inf_detected"]
+    },
+    {
+      "req_id": "PR-08",
+      "protocol_ref": "R3_EXECUTION_GUIDE P3-04",
+      "requirement": "Segment metrics.jsonl by epoch==1 (separate completed vs interrupted/resume attempts; never divide total line count or trust resumed flag); match NPZ loss_history exactly",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.metrics_jsonl",
+      "failure_status": "FAIL/INCOMPLETE",
+      "covered_by_tests": ["test_resume_metrics_segmented_properly", "test_truncated_metrics_incomplete_fail"]
+    },
+    {
+      "req_id": "PR-09",
+      "protocol_ref": "r2 §4.2 / numerical repro",
+      "requirement": "Pair R2 and R3 strictly by model_id (order-independent); bitwise compare E, R, loss_history, final_loss, entity_ids order, shapes, dtypes, params, schedule_sha256; zero epsilon lowering; separate volatile timestamps",
+      "module": "verify_r2_r3.py",
+      "check_id": "COMPARE.pairwise_168",
+      "failure_status": "FAIL/INCOMPLETE/NOT_VERIFIED",
+      "covered_by_tests": ["test_identical_pass", "test_volatile_metadata_diff_still_pass", "test_one_element_diff", "test_dtype_mismatch", "test_shape_mismatch", "test_file_order_independent_pairing"]
+    },
+    {
+      "req_id": "PR-10",
+      "protocol_ref": "r2 §4.2 / schema honesty",
+      "requirement": "Do not fabricate PASS for unpersisted fields (raw internal RNG state bytes -> NOT_VERIFIED schema limitation; missing required field -> NOT_VERIFIED blocking PASS)",
+      "module": "verify_r2_r3.py",
+      "check_id": "*.raw_rng_state_snapshot, COMPARE.pairwise_168",
+      "failure_status": "NOT_VERIFIED",
+      "covered_by_tests": ["test_missing_required_field"]
+    },
+    {
+      "req_id": "PR-11",
+      "protocol_ref": "r3 §2.1 / P3-08",
+      "requirement": "Separate Procrustes v1 (full-fit) and v2 (5-fold mean on fit); validate rank_fraction>=0.90 and orthogonality_error<=1e-6; compute H1 Edge-Control, fixed-G0 gap, descriptive t CI, 4^4 bootstrap, exact p (min 0.125 at n=4)",
+      "module": "post_analysis.py",
+      "check_id": "h1_summary (v1 vs v2)",
+      "failure_status": "RuntimeError",
+      "covered_by_tests": ["test_post_analysis_procrustes_v1_v2_and_stats"]
+    },
+    {
+      "req_id": "PR-12",
+      "protocol_ref": "r3 §2.1",
+      "requirement": "Degree tiers 0-2, 3-5, 6+ separated into fixed_G0 vs post_rewire; Simpson Kitagawa decomposition reporting both 0-2>6+ and strict monotonicity; transition groups d=u/d>u",
+      "module": "post_analysis.py",
+      "check_id": "h1_same_tier_by_block, h1_simpson_by_block, h1_transitions_by_block",
+      "failure_status": "AssertionError",
+      "covered_by_tests": ["test_post_analysis_kitagawa_and_delta_r"]
+    },
+    {
+      "req_id": "PR-13",
+      "protocol_ref": "r2 §§2.3-2.6",
+      "requirement": "H3-H5 72 single-factor checkpoints: M_ratio, V_marginal_ratio, Gamma_int (NOT variance shares); strict 1-factor isolation assertion",
+      "module": "post_analysis.py",
+      "check_id": "h3_h5_pair_metrics, h3_h5_summary, h3_h5_contrasts",
+      "failure_status": "RuntimeError",
+      "covered_by_tests": ["test_post_analysis_factor_isolation_and_non_pooling"]
+    },
+    {
+      "req_id": "PR-14",
+      "protocol_ref": "r3 §2.1 / r2 §2.1",
+      "requirement": "FACT_822 exploratory only (no causal H1 threshold, no pooling with WN18RR_7320); FACT 6+/one isolated; Delta_r split L2 vs 1-cosine",
+      "module": "post_analysis.py",
+      "check_id": "fact_6plus_one_by_relation, delta_r_by_pair",
+      "failure_status": "ValueError",
+      "covered_by_tests": ["test_post_analysis_kitagawa_and_delta_r"]
+    },
+    {
+      "req_id": "PR-15",
+      "protocol_ref": "Safety & non-pooling",
+      "requirement": "Never pool R2 and R3 into n=8; never write to R1/R2/R3/runs/locked_test; never overwrite prior outputs; separate verify/analyze/visualize/report modes; dry-run support",
+      "module": "toolkit_common.py, verify_r2_r3.py, post_analysis.py, visualize.py, report_builder.py",
+      "check_id": "check_safe_output_dir",
+      "failure_status": "ValueError/FileExistsError",
+      "covered_by_tests": ["test_safety_guards_and_no_overwrite", "test_pending_visualize_and_report"]
+    },
+    {
+      "req_id": "PR-16",
+      "protocol_ref": "G2 / Scope C",
+      "requirement": "Audit G2 54 dual-adjudication units, pre-adjudication agreement, adjudication log, and threshold annex; zero self-certification of G2/G3",
+      "module": "G2_EVIDENCE_AUDIT.md",
+      "check_id": "manual_audit_matrix",
+      "failure_status": "BLOCKED",
+      "covered_by_tests": []
+    }
+  ]
+}

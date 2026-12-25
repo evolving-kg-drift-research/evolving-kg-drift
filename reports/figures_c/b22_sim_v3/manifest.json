@@ -1,0 +1,71 @@
+{
+  "experiment_id": "b22_sim_v3",
+  "protocol_version": "v1-draft",
+  "seed": 22022028,
+  "config": {
+    "version": "role-matched synthetic pilot v3",
+    "seed": 22022028,
+    "replications": 5,
+    "bank_blocks": 96,
+    "validation_blocks": 96,
+    "B": 6,
+    "scenarios": [
+      "normal",
+      "heterogeneous",
+      "skew_common",
+      "shift_stress",
+      "new_shift"
+    ],
+    "arms": [
+      "role_matched",
+      "baseline"
+    ],
+    "band": [
+      0.02,
+      0.09
+    ],
+    "q": 0.95,
+    "primary": "role_matched",
+    "stress": "new_shift is outside support of the pilot. Do not change design after this check. Preserve all replicates."
+  },
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "data_hash": "d75ff21cb419cf454618e0c527d67d544719f262bf7757b836df4233ee061c1a",
+    "config_hash": "d75ff21cb419cf454618e0c527d67d544719f262bf7757b836df4233ee061c1a",
+    "snapshot_hash": null,
+    "query_hash": null,
+    "entity_map_hash": null,
+    "relation_map_hash": null,
+    "files": {
+      "research_notes/M2-B22-20261220/pilot.json": "66c932e19586ec1184241514772370c4afc21aa388def211b3c82982c9510981",
+      "research_notes/M2-B22-20261220/pilot.py": "d5297ea04f499da43601a8169f67a0ba04f72e2182ce58c83b002577aa7e9071",
+      "research_notes/M2-B22-20261220/simulate.py": "c60571b0544e39f3bdd67dfdeefc1eca17162eca2b8adbf65fd0974c9f118b8c",
+      "research_notes/M2-B22-20261220/simulation.json": "a470566556b9fdf29644a86e21d4730d69520a31a11f4bf2eae14cc79b27786c",
+      "docs/audit/M2-B20-21-20261220/analyze.py": "fbfa8b54bd8fadf059ce7b3188fe2c9ca5e0496a7e14bd9959ad042ec6d3c9f5",
+      "research_notes/M2-B5-20261213/measurement/step3/methods.py": "49f51a4e7d2e625402ab2ef58fd9860f266301e2e79258d23bc397e58cc8ba39"
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.16",
+    "numpy": "2.3.5"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": null
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-19T20:51:51.612235+00:00",
+    "actor_or_runner": "pilot.py"
+  },
+  "artifacts": {
+    "hashes": {
+      "cells.csv": "dd97a8b60aa45b1a0ae7a028e6656979c4f183f7b2bf928fc657862f5cb17c2a",
+      "counts.csv": "7eb905933c1ee3dfb9ebb0a4da59affe4bf8dbfc663d43255d955393be776c7f"
+    }
+  }
+}

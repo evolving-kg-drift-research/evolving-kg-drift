@@ -1,0 +1,103 @@
+{
+  "experiment_id": "p32_20261220",
+  "protocol_version": "v1-draft",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "seed": 20325217,
+  "inputs": {
+    "config_hash": "a9c16275ac7b10fb0f31b6050f9aa1c5bbba28c6899ddc4f0425ba81ac61c522",
+    "data_hash": "514a3ee680f0a13c918532f94d20957ce32d4b31f7a11ea54cb784e44dad5d64",
+    "snapshot_hash": null,
+    "query_hash": null,
+    "entity_map_hash": null,
+    "relation_map_hash": null,
+    "hashes": {
+      "research_notes/M2-P3C-20261220/design.md": "a78b971925d99960bd32f274b0230447e60f6f43566bf7b8a912353baaf34afa",
+      "research_notes/M2-P3C-20261220/kernels.cu": "7ed14fb6c0fae6e4f746da8e171cd57646bf6ecdea6230508e661c0e6fd272b4",
+      "research_notes/M2-P3C-20261220/gpu_engine.py": "86c2faaf11578a0beaa9e6aa19060bab79e42e02f107e5bc1da40d3875de0c8f",
+      "research_notes/M2-P3C-20261220/experiment.py": "5f9f93f795f70de7929140af5f00d24fa1a62a09da2ab918cd821958a9204eec",
+      "research_notes/M2-P3SHOCK-20261220/p3sim.py": "2493f28578e84360b9ea4d5297e62811ef942d573f92761ce7c7300e25da57d4",
+      "research_notes/M2-P3SHOCK-20261220/design.md": "a3c4a7369f4cccba1a7246f8be96c4907fc72905d906e305dba471fcf456f49f",
+      "research_notes/M2-P3SHOCK-20261220/test_p3.py": "54f86244277f2bcbf2942751d289bce0e2c3acdca575eb05e3fab2a3e7acf453",
+      "research_notes/M2-HIER48-20261220/study.py": "d82e72af660e3f5a2538adf08e926c3cd42d7eab546a146a8e6f9d13f25ad1ba",
+      "research_notes/M2-HIER48-20261220/design.md": "8f87819b3072a2c69490e2ed8dd7f8559428e7d9b7ef664d457402e28846a11e",
+      "research_notes/M2-QRVAR-20261220/simulate.py": "9b9cb43f25f7e4f2aca654b6c93abf36d2f43bb494069c04b0e5740b73f38f67",
+      "research_notes/M2-B22-20261220/models.py": "685a56b775663f15251d7fbfa8c878baf1912069d9965bf8356aa787ab6f5ad1",
+      "research_notes/M2-B22-20261220/plan.json": "361e8c7bc42fec4206c43bdd59bc7bf739995fe683372a114d6f25ac2cdf46fa",
+      "research_notes/M2-B5-20261213/measurement/step3/methods.py": "49f51a4e7d2e625402ab2ef58fd9860f266301e2e79258d23bc397e58cc8ba39",
+      "configs/protocol_v1.yaml": "fafd8f347accdbc9f9c1a7a4d0553c297d8f34e5d9e0491d97af0eb9e7b6cf8b",
+      "research_notes/M2-B5-20261213/D6-D10.md": "30c86f504f03645b9376b33405bc98944f6cc789878bac084f2eb573191c03fe",
+      "research_notes/M2-ROLE48-deep-20261220/mechanisms.csv": "514a3ee680f0a13c918532f94d20957ce32d4b31f7a11ea54cb784e44dad5d64",
+      "research_notes/M2-P3C-20261220/results.py": "8f0f142bf0f4604d17aebed5f00854a961e0efbd500390373a27a348dc3c5390",
+      "configs/schemas/experiment_manifest.schema.yaml": "af16bd4a14ebe912d6284dfb5e874e8a07931385675f29c3faa744eca25e4686",
+      "research_notes/M2-P32-20261220/design.md": "a0c154312a63b071721579928fae5bf2c86838ff0d8d71a6c62e9794054e3858",
+      "research_notes/M2-P32-20261220/p32.cu": "2165a13c97e4e03203bb2cdc0ce704869e4efd37fc72e577ba0db6af67c970a5",
+      "research_notes/M2-P32-20261220/run.py": "512255e14f8e754d3bc5483c84eda1021fb41aee0bb505ff694ed56e6f45c99e",
+      "research_notes/M2-P32-20261220/reference.py": "ebea3aab93f2018a319e19724e307acb733941e8a1fedd1df3a2d0607984b1a7",
+      "research_notes/M2-P32-20261220/verify.py": "a9b495e8b877a98b6ed4418cae23c9fd46499c51a12a3b9bffdbd2264a6bbaa9"
+    }
+  },
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.2.6",
+    "cuda": "12.9",
+    "driver": "621.14"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": 16890519552,
+    "gpu": "NVIDIA GeForce RTX 2050",
+    "peak_vram": 899468492,
+    "elapsed_seconds": 166.2623373999959
+  },
+  "artifacts": {
+    "hashes": {
+      "reports/figures_c/p32_20261220/analysis/effects.csv": "54a6fa49f2d9c2fd36c87950151a462a61d74bd23a8ce7db9098938e50fa5c41",
+      "reports/figures_c/p32_20261220/analysis/summary.csv": "8b3a23b23e7a7989b1c725ec00443d48d4ada88e93b090d894d1c794f587fab0",
+      "reports/figures_c/p32_20261220/analysis/trials.csv": "6eb4577fa01c9f3b61f07ff31408e60e16c994c68825cdba62e7e8c94e915777",
+      "reports/figures_c/p32_20261220/raw/end.json": "4dae0fcba93f155aa4472c928716958e69bf5f1e0657a5c9024f1ae83ce24b9e",
+      "reports/figures_c/p32_20261220/raw/global_000.npz": "bbd402193061ef1e8e43899613926456456c1df001a48459537960d0d554e75e",
+      "reports/figures_c/p32_20261220/raw/global_016.npz": "cbc8383e30ed1fc602791a4727e5bd3d18ddac16109b303ff88436785aa08beb",
+      "reports/figures_c/p32_20261220/raw/global_032.npz": "d4c207ae3d531551d865f241d9d586fcf142ef8d61a005360ce6dee21fa01701",
+      "reports/figures_c/p32_20261220/raw/global_048.npz": "d195f2078a0943811851c7cde0ed67f58372a014edce90d41ff08a5898624ba3",
+      "reports/figures_c/p32_20261220/raw/global_064.npz": "7b7dcdb8e8e898ba7d764aee7e7ee6b957045e42e77a1704360e187d0359555e",
+      "reports/figures_c/p32_20261220/raw/global_080.npz": "e3a4a1f9e51adfc37e8b440f26d4177cc4512346ca70a25daeea8166c6b22372",
+      "reports/figures_c/p32_20261220/raw/global_096.npz": "a886d25f1b4d303173166a4c7c3460f1acb0dc3daf61321d16662c70c391380a",
+      "reports/figures_c/p32_20261220/raw/global_112.npz": "80fd12740c589ef97bbbff49f8f71d9b16a5086029c153354d201912d2588e6b",
+      "reports/figures_c/p32_20261220/raw/interaction_000.npz": "999af586f7a2818943c3dd369e24b5b0e8a6137a12dfa30ec8fb45dc4fd22048",
+      "reports/figures_c/p32_20261220/raw/interaction_016.npz": "74414b4831dd83e48a516992e34b0065de06181ca54fd52b12327cc7903debfe",
+      "reports/figures_c/p32_20261220/raw/interaction_032.npz": "9ec8c128d97fe5aaeb560e5ce56aff5c4d6d890b8b3b4659284630b5657ce502",
+      "reports/figures_c/p32_20261220/raw/interaction_048.npz": "3b97860baa643a9670d90c0052fe7030d2c1c09f3132b428b93e04094cb7f3f1",
+      "reports/figures_c/p32_20261220/raw/interaction_064.npz": "622e29c2be8a516be26e437e1cef33d4663bac7b78040e3cdad9f6c3c05bf89f",
+      "reports/figures_c/p32_20261220/raw/interaction_080.npz": "e45af2e5c38ba70a21aeae76fd191b6262c86c26eedc4f372e3f6ff4437cd0f6",
+      "reports/figures_c/p32_20261220/raw/interaction_096.npz": "bd72eefd8d2ce6d627d08a0f3bb4f0b3a54f7ce8686b1c899562cdeb747bf534",
+      "reports/figures_c/p32_20261220/raw/interaction_112.npz": "80196384f9117c5df945b8fa0e9e1974bb48d8a33f091b81ccd36f1a377a0495",
+      "reports/figures_c/p32_20261220/raw/local_000.npz": "a10f2471d820eeb97b12c9e1e6688aed23900f7c050a7c7402e744341009e7f1",
+      "reports/figures_c/p32_20261220/raw/local_016.npz": "bbc695c437f590e5ce3009a15e134d5db69579dba6102fb5f00180629a5d8e97",
+      "reports/figures_c/p32_20261220/raw/local_032.npz": "7b0d93b031131786cf2f45cf545c6bd0ea9c2b43117ea103f0aa5dcd58df36ee",
+      "reports/figures_c/p32_20261220/raw/local_048.npz": "e6fea1e70177f45227b6938101451b48da355576a7721d67e403d4e1c3363c74",
+      "reports/figures_c/p32_20261220/raw/local_064.npz": "c11ae9aa7d17acf403634a0b205de9cb5f9b37efbaf420d882d5bab0ef4e374c",
+      "reports/figures_c/p32_20261220/raw/local_080.npz": "cedee6b024657c3feff53cc03aa0c98fc86665d5e9269b53be919a36d096a2c9",
+      "reports/figures_c/p32_20261220/raw/local_096.npz": "3bb7832b4890bbb37bf3b1d19debe9c87117df58febfe4f20ac742e36a399e37",
+      "reports/figures_c/p32_20261220/raw/local_112.npz": "72ebf7577578121301c0bc63f82c7ec7e812598bed12513dc0ce81c5aefe229d",
+      "reports/figures_c/p32_20261220/raw/receipts.jsonl": "75323a067860e91291b6fd2a9b6c2ef64ee2bc3299bde437efee26dc03173580",
+      "reports/figures_c/p32_20261220/raw/start.json": "9625fefab297529ec3f12b964772313cbc6bb467873ba937c68c1ba9e6048163",
+      "reports/figures_c/p32_20261220/registration.json": "a9c16275ac7b10fb0f31b6050f9aa1c5bbba28c6899ddc4f0425ba81ac61c522"
+    }
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-20T16:21:36.356292+00:00",
+    "actor_or_runner": "P3.2-RTX2050"
+  },
+  "verification": {
+    "cpu_blocks": 240,
+    "cell_decisions": 276480,
+    "kg_trainings": 0,
+    "d6_d10_unchanged": true,
+    "synthetic_only": true
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "experiment_id": "gpu6-T01-degree-A-0",
+  "protocol_version": "v1-draft",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "data_hash": "965d86b4b4286e9b5858df16a4c83a11454dbe03b8dd2a56eaf107d90fbea588",
+    "snapshot_hash": "eddf51c06dd2f54c5b13576fba939cb67e4c7fcd41efae129564b7b7cd272840",
+    "entity_map_hash": "3ccbc1c736cf5d7cdc5ca21442b0942f9b606920ecb38ac32648b8c5461f2243",
+    "relation_map_hash": "1fe3dc6d7c8582e6bf8022685bbf35e8452dacce69fb172e28b6c96d12e68091",
+    "config_hash": "3f6ac145c276326e58bf726b6e42f4bd4a05ea44bf825bc045725cf4fc86c635",
+    "query_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "plan": "01239eec2ed4abc473affa6e5e9183eaea3fa1c60f1f8468502ff9b3dca8911c",
+    "code": {
+      "backend.py": "0dde6f5b72781841bc431d7fd2f576d16f3a3595a9873fd96aae663d577a887c",
+      "device.py": "0bff11417d832d68aefe86ce53cdd3ec981182986dbf4e17a1cbfafbffee4d40",
+      "gpu5.py": "0539c054410fa1a730b3cabdc953d23d9d6cec08be1959f634ac577eb6d12850",
+      "gpu6.py": "cd1d18bb5de54dc83c7c40a0d1e86ae60b56c3a45d33a30193d5b9a02b88b13b",
+      "paired.py": "eed2962231b10a1e793134c8ac328e6176435c76a1da5c593c1257e54445d1d3",
+      "representative.py": "bdacecfce9df81755ce8e7d9c00206a050a7358a4c96e90f0ebc01beb9e0cb5e",
+      "transe.cu": "94add7341ca16a6faf2572d315c5328a736cdaf02f36401b204b0d666b7dfbc5"
+    },
+    "registration": "46649f96e9aeea56e2fecd529d7ee04dd623deca93a81ae5b0a600311355782c",
+    "receipt": "7853d5c57757cba2438fd0bdd7c9070c0579551142d63b7fa44b2dfd22c0aaf2",
+    "arrays": "fcb9e44c3173b903a656ffad9f2c74053ef012e8778f60d1a342ce5f1d6bda8a"
+  },
+  "seed": null,
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "environment": {
+    "python": "3.12.16",
+    "os": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.2.6",
+    "numba": "0.61.2",
+    "cuda": "NVRTC 12.9.86",
+    "driver": "621.14"
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12450H",
+    "ram": "16 GB",
+    "gpu": "RTX 2050"
+  },
+  "artifacts": {
+    "hashes": {
+      "verify_gpu5.py": "42b67b2b82a5918c40d60be80a81b9a02d63b6f048aae9f1d651d398d6582b27",
+      "verify_gpu6.py": "535269394c973c5769e25e7c1a87becdd9ac67236bfa351f00080adc0c3de00f",
+      "dev6-numba.json": "906e846bd6777bf2b5b7f9173bbe997cda277093673a586d8e5f95f0fb5a85b8",
+      "dev6-cuda.json": "a4d8218194dc6ef82921fdfabf1d33ab0697bc530a7c21295a470d3fee5f0ecd"
+    }
+  },
+  "access": {
+    "actor_or_runner": "gpu6.py",
+    "state": "dev",
+    "timestamp": "2026-12-20T02:43:09.229039+00:00"
+  },
+  "trace_sha256": "c1dff44f1f66b23707f1f34f2600f270527987eeb2366d825c0058dcf1e45dec",
+  "historical_seconds": 100.965655
+}

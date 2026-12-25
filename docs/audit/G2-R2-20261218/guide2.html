@@ -1,0 +1,23 @@
+<h1>G2 · Người chấm thứ hai · Lượt 2</h1>
+<p><b>G2-R2-20261218 · 26 mục.</b> Chỉ bắt đầu sau khi điều phối viên đã khóa 28 bài lượt 1. Không sửa lại lượt 1. Bạn cần đánh giá ứng viên ở C/D, quyết định ở E và các nguồn ở F. Không xem kết quả, nhãn, ghi chú của người khác hoặc tra bài trên mạng.</p>
+<p>Giải nén, giữ bản gốc. Mở HTML theo liên kết dưới đây và nhập CSV cùng tên vào phần mềm bảng tính, UTF-8, dấu phẩy, mọi cột dạng văn bản. Tìm đúng item_id. Giữ nguyên mã, thông tin hệ thống, trích dẫn và thứ tự cột. Chỉ điền ô đánh giá và ghi_chu. Mỗi mục có một dòng. Ghi lý do ngắn, câu hoặc cụm từ quyết định, nhất là khi đánh 0, NA hoặc có nhiều cách hiểu.</p>
+<h2><a href="02_C_released_by_g07.html">C · 6 mục</a> và <a href="03_D_out_of_frame.html">D · 8 mục</a></h2>
+<p>Đọc bộ ba theo chiều chủ thể → quan hệ → đối tượng. Đọc toàn bài trước, sau đó quay lại đoạn Quote. Xét riêng bốn cột sau, không sao chép một kết luận sang các cột còn lại.</p>
+<table><tr><th>Cột</th><th>1</th><th>0</th></tr>
+<tr><td>supported</td><td>Toàn bài xác nhận đúng quan hệ, đúng chiều giữa hai bên.</td><td>Bài bác bỏ, chỉ nêu khả năng, hoặc không xác nhận bộ ba.</td></tr>
+<tr><td>entity_link_correct</td><td>Cả hai tên khớp đúng thực thể theo ngữ cảnh, kể cả phiên bản.</td><td>Ít nhất một đầu bị gán sai. Ghi rõ đầu nào, ví dụ nhầm sản phẩm với công ty.</td></tr>
+<tr><td>temporal_correct</td><td>Căn cứ thời gian phù hợp và các mốc hiệu lực không mâu thuẫn với văn bản.</td><td>Có mâu thuẫn rõ về thời điểm quan sát hoặc mốc hiệu lực được gán sai.</td></tr>
+<tr><td>span_semantically_supports</td><td>Chính đoạn Quote trực tiếp chứng minh bộ ba.</td><td>Đoạn trích thiếu căn cứ, sai sự kiện hoặc chỉ nêu tên.</td></tr></table>
+<p><b>Thời gian.</b> Xem evidence_time_basis, evidence_observed_at, URL và văn bản có sẵn. Với publisher_declared_published_at, căn cứ là thời điểm công bố do báo khai báo. So cùng múi giờ nếu đủ thông tin. Ngày xảy ra sự kiện có thể sớm hơn ngày công bố. Không dùng ngày tải dữ liệu để suy ngày công bố. None hoặc ô trống là chưa có giá trị. Nếu không đủ căn cứ xác định sau khi xem cả metadata, dùng NA riêng cho temporal_correct và ghi phần thiếu. Không chọn 1 chỉ vì timestamp có sẵn. Nếu một trường rõ sai, ghi 0 cùng lý do.</p>
+<p><b>Ví dụ giả định.</b> Bài xác nhận “Hãng Lam phát hành Sao”, còn Quote chỉ ghi “Sao có ba phiên bản”. Khi đó supported = 1 và span_semantically_supports = 0. Đánh giá thực thể và thời gian riêng.</p>
+<h2><a href="04_E_non_accepted.html">E · 8 quyết định không chấp nhận</a></h2>
+<p>Đọc claim, xác định hai bên, hướng quan hệ và sự kiện cụ thể. Tìm câu khẳng định hoặc phủ định trong bài. Đối chiếu với decision_type và reason. Điền <b>rejection_correct = 1 khi quyết định không chấp nhận là đúng, 0 khi hệ thống đã loại sai</b>. Ghi căn cứ, kể cả khi đồng ý với kết quả nhưng thấy lý do chưa phù hợp.</p>
+<ul><li>NON_ASSERTED_HEDGED — kiểm tra dự tính, điều kiện, tin đồn và đoạn xác nhận khác.</li>
+<li>NON_ASSERTED_NEGATED — xác định chính xác cụm bị phủ định. “Không tiết lộ giá mua” không phủ định việc mua. “Chưa mua” chưa xác nhận hoàn tất.</li>
+<li>PENDING_REVIEW hoặc QUARANTINED — xem lý do giữ lại và bằng chứng còn thiếu. Trạng thái tự nó không chứng minh quyết định đúng. Nếu cần dữ liệu ngoài gói để kết luận, báo điều phối.</li></ul>
+<h2><a href="05_F_source_copy.html">F · 4 nhóm nguồn</a></h2>
+<p>Mỗi dòng CSV đại diện một nhóm. So sánh trích đoạn của các báo khác nhau. Nhìn tên nguồn, URL, thời điểm, chuỗi chi tiết hiếm, cách sắp xếp và dấu hiệu dẫn lại. Ghi cặp nguồn và căn cứ trong ghi_chu. Một URL lặp, cùng chủ đề, cùng thông cáo hay cùng một câu phát biểu riêng lẻ chưa đủ để kết luận hai báo chép nhau. Không suy chiều sao chép chỉ từ thứ tự thời gian.</p>
+<ul><li>INDEPENDENT — có căn cứ các báo đưa tin độc lập.</li><li>COPIED — có căn cứ sao chép hoặc diễn đạt lại trực tiếp giữa các báo, không có phần độc lập riêng trong nhóm.</li><li>MIXED — nhóm có cả phần sao chép liên báo và phần đưa tin độc lập. Không dùng MIXED để biểu thị phân vân.</li></ul>
+<p>Chỉ điền copy_label và ghi_chu. Sau khi khóa nhãn, điều phối viên sẽ cung cấp phiếu đối chiếu dự đoán riêng cho bốn mã này. Giữ nguyên nhãn ban đầu.</p>
+<h2>Kiểm tra và bàn giao</h2>
+<p>Kiểm tra đủ 6 + 8 + 8 + 4 dòng. Với ca không thể kết luận ngoài trường hợp NA quy định trên, để trống ô đó, ghi CHO_XU_LY, nêu rõ thiếu gì và báo mã. Không tự đoán, thêm lựa chọn hoặc bỏ dòng. Lưu bốn CSV tên gốc dưới dạng CSV UTF-8, mở lại kiểm tra. Nộp cho điều phối viên kèm mã người chấm, phiên bản, thời gian có múi giờ và xác nhận độc lập. Không trao đổi nhãn trước khi có xác nhận khóa.</p>

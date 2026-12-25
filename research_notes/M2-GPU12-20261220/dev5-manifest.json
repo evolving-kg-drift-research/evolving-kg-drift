@@ -1,0 +1,58 @@
+{
+  "experiment_id": "gpu5-dev-t01-t02-replay-1",
+  "protocol_version": "v1-draft",
+  "git": {
+    "commit": "c67cf45506764fc2a6d5036a80546eeeaca71dc7",
+    "dirty_state": true
+  },
+  "inputs": {
+    "data_hash": "965d86b4b4286e9b5858df16a4c83a11454dbe03b8dd2a56eaf107d90fbea588",
+    "snapshot_hash": "d5386b25eaac710e62e31c660419b6463032df790a51f19c8e43db45977d3968",
+    "entity_map_hash": "2261526f057482f297c8b04ac3be6957d919238cb0e12b5c28157390ec826b34",
+    "relation_map_hash": "8b9d0f802c75f13edff51a61631ef02a7390aed185c8bfdea3d753ca2589748d",
+    "query_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "config_hash": "4c227d2bb9c81db291c180faac30bc0e6c6e2df25f3dc34ebc3505778089fed3",
+    "code": {
+      "gpu5.py": "0539c054410fa1a730b3cabdc953d23d9d6cec08be1959f634ac577eb6d12850",
+      "representative.py": "bdacecfce9df81755ce8e7d9c00206a050a7358a4c96e90f0ebc01beb9e0cb5e",
+      "backend.py": "0dde6f5b72781841bc431d7fd2f576d16f3a3595a9873fd96aae663d577a887c",
+      "paired.py": "eed2962231b10a1e793134c8ac328e6176435c76a1da5c593c1257e54445d1d3",
+      "device.py": "0bff11417d832d68aefe86ce53cdd3ec981182986dbf4e17a1cbfafbffee4d40",
+      "transe.cu": "94add7341ca16a6faf2572d315c5328a736cdaf02f36401b204b0d666b7dfbc5"
+    },
+    "registration": "46649f96e9aeea56e2fecd529d7ee04dd623deca93a81ae5b0a600311355782c"
+  },
+  "seed": null,
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "environment": {
+    "python": "3.12.16",
+    "os": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.2.6",
+    "numba": "0.61.2",
+    "cuda": "NVRTC 12.9.86",
+    "driver": "621.14"
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12450H",
+    "gpu": "RTX 2050",
+    "ram": "16 GB"
+  },
+  "artifacts": {
+    "hashes": {
+      "dev5-python.json": "787817f6ae5c062a20dbdc2e63f439c009c9a3650a47f43bcaf25da096420234",
+      "dev5-numba.json": "62982a7232c36124b44166a79ab38e1ba996625460a11a90e8bf89dfb9731124",
+      "dev5-cuda.json": "bd652b42200db0e5a5f4f211eae6e8a3f11983f788cfad11c74ea7ef76174dc2",
+      "verify_gpu5.py": "42b67b2b82a5918c40d60be80a81b9a02d63b6f048aae9f1d651d398d6582b27"
+    }
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-20T02:38:39.072482+00:00",
+    "actor_or_runner": "gpu5.py"
+  },
+  "trace_sha256": "7c2d34411736a9203f0e4e6f0cd78818d0e7d7fd190e15e9cc2eadee71f0846d"
+}
