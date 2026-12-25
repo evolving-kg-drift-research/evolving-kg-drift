@@ -45,6 +45,7 @@ from drift.crossfit import (
     entity_scores,
     entity_scores_knn,
     matched_sample_null_median,
+    merged_groups,
     rouss_qn_scale,
     stratified_folds,
     symmetrized_pseudo_drift,
@@ -60,6 +61,11 @@ from evaluation.n1_panel import (
 from kge.adapter import load_snapshots_from_run
 from kge.contract import SnapshotDataset
 from kge.model import TransEConfig, TransEModel
+from kg_pipeline.canonical_m1_adapter import (
+    load_canonical_s418_cutoffs,
+    load_canonical_s418_snapshots,
+    validate_and_resolve_s412_fact_versions,
+)
 from kg_pipeline.hashing import sha256_file, sha256_json, utc_now_iso
 from paths.bounded_paths import (
     BoundedPathFeature,
@@ -82,23 +88,23 @@ def _clean_json(val: Any) -> Any:
     if isinstance(val, (np.floating, float)):
         f = float(val)
         return None if not math.isfinite(f) else f
-    if isinstance(val, (np.integer, int)):
-        return int(val)
     if isinstance(val, (np.bool_, bool)):
         return bool(val)
+    if isinstance(val, (np.integer, int)):
+        return int(val)
     return val
 
 
-def _git_commit() -> str:
+def _git_commit(repo_root: Path | None = None) -> str:
     try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo_root, text=True).strip()
     except Exception:
         return "UNKNOWN"
 
 
-def _git_dirty_state() -> bool:
+def _git_dirty_state(repo_root: Path | None = None) -> bool:
     try:
-        out = subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()
+        out = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo_root, text=True).strip()
         return bool(out)
     except Exception:
         return True
@@ -172,6 +178,71 @@ def _load_snapshots_from_dir(base_dir: Path, *, verify_sha256_sidecars: bool = F
     return datasets
 
 
+def _validate_production_cert(
+    cpath: Path,
+    *,
+    repo_root: Path,
+    m1_layout: str,
+    allow_descriptive_g2: bool,
+) -> tuple[dict[str, Any], bool | str, str, str, str | None]:
+    """Fail-closed validation of a production M1 gate certificate.
+
+    Returns (cert, scientific_certification, access_state, cert_status, amendment_id).
+    Never maps PASS_WITH_DESCRIPTIVE_G2 to scientific_certification=True.
+    """
+    if not cpath.is_file():
+        raise PermissionError(f"Missing M1 production certificate: {cpath}")
+    cert = json.loads(cpath.read_text(encoding="utf-8"))
+    semantic = {k: v for k, v in cert.items() if k not in ("evaluated_at_utc", "certificate_sha256")}
+    if (
+        cert.get("mode") != "production"
+        or cert.get("blockers")
+        or cert.get("certificate_sha256") != sha256_json(semantic)
+    ):
+        raise PermissionError(
+            f"Fail-closed: certificate at {cpath} failed integrity/mode/blocker check "
+            f"(status={cert.get('status')}, mode={cert.get('mode')})"
+        )
+
+    status = str(cert.get("status") or "")
+    if status == "PASS_READY_FOR_W7_FREEZE" and cert.get("scientific_certified") is True:
+        return cert, True, "locked", status, (str(cert["amendment_id"]) if cert.get("amendment_id") else None)
+
+    if status == "PASS_WITH_DESCRIPTIVE_G2":
+        if not allow_descriptive_g2:
+            raise PermissionError(
+                f"Fail-closed: {cpath} is PASS_WITH_DESCRIPTIVE_G2; requires allow_descriptive_g2=True."
+            )
+        if m1_layout != "canonical_s418" or cert.get("m1_layout") != "canonical_s418":
+            raise PermissionError(
+                f"Fail-closed: PASS_WITH_DESCRIPTIVE_G2 requires m1_layout='canonical_s418' "
+                f"(arg={m1_layout!r}, cert={cert.get('m1_layout')!r})."
+            )
+        if cert.get("amendment_id") != "AMEND-2026-013":
+            raise PermissionError(
+                f"Fail-closed: PASS_WITH_DESCRIPTIVE_G2 requires amendment_id='AMEND-2026-013' "
+                f"(got={cert.get('amendment_id')!r})."
+            )
+        if cert.get("g1_status") != "PASS":
+            raise PermissionError(f"Fail-closed: PASS_WITH_DESCRIPTIVE_G2 requires g1_status='PASS' (got={cert.get('g1_status')!r}).")
+        if cert.get("scientific_certified") is not False:
+            raise PermissionError("Fail-closed: PASS_WITH_DESCRIPTIVE_G2 must declare scientific_certified=False.")
+        am_path = repo_root / "amendments" / "AMEND-2026-013.yaml"
+        if not am_path.is_file():
+            raise PermissionError(f"Fail-closed: missing amendment file: {am_path}")
+        am_doc = yaml.safe_load(am_path.read_text(encoding="utf-8")) or {}
+        if am_doc.get("amendment_id") != "AMEND-2026-013" or am_doc.get("status") != "APPROVED":
+            raise PermissionError(
+                f"Fail-closed: AMEND-2026-013 is not APPROVED (status={am_doc.get('status')!r})."
+            )
+        return cert, "DESCRIPTIVE_G2_NO_THRESHOLD", "locked_descriptive_g2", status, "AMEND-2026-013"
+
+    raise PermissionError(
+        f"Fail-closed: certificate at {cpath} is not a valid PRODUCTION PASS certificate "
+        f"(status={cert.get('status')}, certified={cert.get('scientific_certified')})"
+    )
+
+
 def load_snapshots_for_mode(
     *,
     mode: str,
@@ -179,8 +250,13 @@ def load_snapshots_for_mode(
     run_id: str | None = None,
     dryrun_dir: Path | None = None,
     cert_path: Path | None = None,
+    m1_layout: str = "legacy",
+    allow_descriptive_g2: bool = False,
 ) -> tuple[dict[str, SnapshotDataset], Path | None, bool]:
     """Triple loader returning (snapshots_by_id, fact_versions_path, scientific_certified)."""
+    if m1_layout not in ("legacy", "canonical_s418"):
+        raise ValueError(f"Unsupported m1_layout: {m1_layout!r}")
+
     if mode == "production":
         if not run_id:
             raise ValueError("mode='production' requires --run-id")
@@ -192,29 +268,26 @@ def load_snapshots_for_mode(
         if dryrun_dir is None:
             raise ValueError("mode='production_certified' requires --dryrun-dir (M1 production dir)")
         cpath = cert_path or (dryrun_dir / "m1_gate_readiness_production.json")
-        if not cpath.is_file():
-            raise PermissionError(f"Missing B1b-GateCert production certificate: {cpath}")
-        cert = json.loads(cpath.read_text(encoding="utf-8"))
-        semantic = {k: v for k, v in cert.items() if k not in ("evaluated_at_utc", "certificate_sha256")}
-        if (
-            cert.get("status") != "PASS_READY_FOR_W7_FREEZE"
-            or cert.get("scientific_certified") is not True
-            or cert.get("mode") != "production"
-            or cert.get("blockers")
-            or cert.get("certificate_sha256") != sha256_json(semantic)
-        ):
-            raise PermissionError(
-                f"Fail-closed: certificate at {cpath} is not a valid PRODUCTION PASS certificate "
-                f"(status={cert.get('status')}, certified={cert.get('scientific_certified')})"
-            )
-        datasets = _load_snapshots_from_dir(dryrun_dir, verify_sha256_sidecars=True)
+        _, cert_label, _, _, _ = _validate_production_cert(
+            cpath,
+            repo_root=repo_root,
+            m1_layout=m1_layout,
+            allow_descriptive_g2=allow_descriptive_g2,
+        )
+        if m1_layout == "canonical_s418":
+            datasets = load_canonical_s418_snapshots(dryrun_dir, verify_hashes=True)
+        else:
+            datasets = _load_snapshots_from_dir(dryrun_dir, verify_sha256_sidecars=True)
         fv_path = dryrun_dir / "fact_versions.parquet"
-        return datasets, (fv_path if fv_path.is_file() else None), True
+        return datasets, (fv_path if fv_path.is_file() else None), (cert_label is True)
 
     if mode == "dev_dryrun":
         if dryrun_dir is None:
             raise ValueError("mode='dev_dryrun' requires --dryrun-dir")
-        datasets = _load_snapshots_from_dir(dryrun_dir, verify_sha256_sidecars=False)
+        if m1_layout == "canonical_s418":
+            datasets = load_canonical_s418_snapshots(dryrun_dir, verify_hashes=False)
+        else:
+            datasets = _load_snapshots_from_dir(dryrun_dir, verify_sha256_sidecars=False)
         fv_path = dryrun_dir / "fact_versions.parquet"
         return datasets, (fv_path if fv_path.is_file() else None), False
 
@@ -326,24 +399,45 @@ def _entity_scores_qn(
     eps: float,
     mad_threshold: float = 1e-12,
 ) -> np.ndarray:
-    """LTO SED+ using Rousseeuw & Croux (1993) Q_n scale inside each bucket."""
+    """LTO SED+ using Rousseeuw & Croux (1993) Q_n scale with merged_groups matching entity_scores."""
     n = len(delta)
     avail = np.isfinite(delta) & np.isfinite(null_value)
+    counts = {int(b): int(np.sum((buckets == b) & avail)) for b in np.unique(buckets)}
+    groups = merged_groups(counts, support)
     sed_qn = np.full(n, np.nan, dtype=np.float64)
     for i in range(n):
         if not avail[i]:
             continue
-        others = np.where((buckets == buckets[i]) & avail & (np.arange(n) != i))[0]
-        if len(others) < min(support, max(5, int(np.sum(avail)) - 1)):
-            others = np.where(avail & (np.arange(n) != i))[0]
-        if len(others) < 2:
+        group_i = groups[int(buckets[i])]
+        members = [j for j in range(n) if avail[j] and groups[int(buckets[j])] == group_i and j != i]
+        if len(members) < support:
             continue
-        ref = null_value[others]
+        ref = null_value[members]
         med = float(np.median(ref))
         qn = rouss_qn_scale(ref)
         if np.isfinite(qn) and qn >= mad_threshold:
             sed_qn[i] = max(0.0, float(delta[i]) - med) / (qn + eps)
     return sed_qn
+
+
+def _check_output_dir_clean(out_dir: Path) -> None:
+    """Fail closed if target immutable output artifacts already exist in out_dir."""
+    if not out_dir.exists():
+        return
+    fixed = ("m2_entity_drift.parquet", "m4_qa_panel.parquet", "prod_m2_m3_m4_manifest.json")
+    existing = [name for name in fixed if (out_dir / name).exists()]
+    existing.extend(sorted(p.name for p in out_dir.glob("m4_qa_panel_E*.parquet")))
+    if existing:
+        raise FileExistsError(
+            f"Fail-closed: refusing to overwrite existing output artifacts in {out_dir}: {existing}"
+        )
+
+
+def _resolve_repo_path(repo_root: Path, path: Path) -> Path:
+    if path.is_absolute():
+        return path
+    candidate = repo_root / path
+    return candidate if candidate.exists() else path
 
 
 def run_m2_backbone_and_drift(
@@ -367,10 +461,14 @@ def run_m2_backbone_and_drift(
     mad_epsilon: float = 1e-4,
     mad_threshold: float = 1e-12,
     run_positive_control: bool = True,
+    pos_ctrl_injected_fraction: float = 0.10,
+    pos_ctrl_seed: int = 101,
 ) -> dict[str, Any]:
     """Run M2 with parallel trajectory TransE-L2 training + full Primary/Sensitivity + stratified Controls."""
     if tuple(seeds) != SEEDS_DEFAULT or tuple(pairs) != PAIRS_DEFAULT or k_folds != 5:
         raise ValueError("M2 design requires 13,37,101, the three registered pairs and five folds")
+    if not (0.0 < pos_ctrl_injected_fraction <= 1.0):
+        raise ValueError(f"pos_ctrl_injected_fraction must be in (0, 1], got {pos_ctrl_injected_fraction!r}")
     sids = sorted(datasets)
     ckpts = tuple(sorted(set(epoch_checkpoints) | {epochs})) if epoch_checkpoints else (epochs,)
 
@@ -540,38 +638,54 @@ def run_m2_backbone_and_drift(
                 pos_target_indices.add((len(sids) - 1) // 2)
             if do_pos_ctrl and i in pos_target_indices and len(ents) >= 20:
                 ranked_ents = sorted(ents, key=lambda e: hashlib.sha256(f"pos-ctrl|{tid}|{e}".encode()).hexdigest())
-                n_inj = max(2, int(round(0.10 * len(ents))))
+                n_inj = max(2, int(round(pos_ctrl_injected_fraction * len(ents))))
                 injected = set(ranked_ents[:n_inj])
                 b_triples = sorted((t.subject_id, t.relation_id, t.object_id) for t in datasets[b].triples)
+                b_triples_set = set(b_triples)
                 rewired_triples: list[tuple[str, str, str]] = []
                 rewired_set: set[tuple[str, str, str]] = set()
                 touched_non_injected: set[str] = set()
+                collisions_unrewired = 0
+                rewired_edges = 0
                 pool = sorted(ents_by_sid[b])
-                rng_rw = random.Random(101)
+                rng_rw = random.Random(pos_ctrl_seed)
                 for h, r, t_ent in b_triples:
+                    forbidden = b_triples_set | rewired_set
                     if h in injected:
-                        if t_ent not in injected:
-                            touched_non_injected.add(t_ent)
                         chosen = t_ent
+                        rewired = False
                         for _ in range(16):
                             cand = rng_rw.choice(pool)
-                            if cand != h and (h, r, cand) not in rewired_set:
+                            if cand != h and (h, r, cand) not in forbidden:
                                 chosen = cand
+                                rewired = True
                                 break
-                        if chosen not in injected:
-                            touched_non_injected.add(chosen)
+                        if rewired:
+                            rewired_edges += 1
+                            if t_ent not in injected:
+                                touched_non_injected.add(t_ent)
+                            if chosen not in injected:
+                                touched_non_injected.add(chosen)
+                        else:
+                            collisions_unrewired += 1
                         nt = (h, r, chosen)
                     elif t_ent in injected:
-                        if h not in injected:
-                            touched_non_injected.add(h)
                         chosen = h
+                        rewired = False
                         for _ in range(16):
                             cand = rng_rw.choice(pool)
-                            if cand != t_ent and (cand, r, t_ent) not in rewired_set:
+                            if cand != t_ent and (cand, r, t_ent) not in forbidden:
                                 chosen = cand
+                                rewired = True
                                 break
-                        if chosen not in injected:
-                            touched_non_injected.add(chosen)
+                        if rewired:
+                            rewired_edges += 1
+                            if h not in injected:
+                                touched_non_injected.add(h)
+                            if chosen not in injected:
+                                touched_non_injected.add(chosen)
+                        else:
+                            collisions_unrewired += 1
                         nt = (chosen, r, t_ent)
                     else:
                         nt = (h, r, t_ent)
@@ -607,6 +721,12 @@ def run_m2_backbone_and_drift(
 
                 pc_entry = {
                     "transition": tid,
+                    "injected_fraction": float(pos_ctrl_injected_fraction),
+                    "rewire_seed": int(pos_ctrl_seed),
+                    "original_edge_count": int(len(b_triples)),
+                    "rewired_edge_count": int(len(rewired_triples)),
+                    "rewired_edges": int(rewired_edges),
+                    "collisions_unrewired": int(collisions_unrewired),
                     "pooled": _strat_stats(np.ones(len(ents), dtype=bool)),
                     "deg_ge_3_S3": _strat_stats(deg_arr >= 3),
                     "by_bucket": {
@@ -644,6 +764,9 @@ def _score_model_on_candidates(
     gold_tail: str,
     candidates: list[str],
     other_true_tails: set[str],
+    *,
+    ent_mat: np.ndarray | None = None,
+    rel_mat: np.ndarray | None = None,
 ) -> float:
     """Exact mid-rank reciprocal rank on an explicit candidate universe with OOV/OOU=0.0 and OOV cands=-inf."""
     if gold_tail not in candidates:
@@ -652,16 +775,16 @@ def _score_model_on_candidates(
     r2i = model.relation_to_id
     if head not in e2i or gold_tail not in e2i or any(r not in r2i for r in rels):
         return 0.0
-    ent_mat = np.asarray(model.entity_embeddings, dtype=np.float64)
-    rel_mat = np.asarray(model.relation_embeddings, dtype=np.float64)
-    q_vec = ent_mat[e2i[head]].copy()
+    ent_arr = np.asarray(model.entity_embeddings, dtype=np.float64) if ent_mat is None else ent_mat
+    rel_arr = np.asarray(model.relation_embeddings, dtype=np.float64) if rel_mat is None else rel_mat
+    q_vec = ent_arr[e2i[head]].copy()
     for r in rels:
-        q_vec = q_vec + rel_mat[r2i[r]]
+        q_vec = q_vec + rel_arr[r2i[r]]
     cand_idx = np.array([e2i.get(c, -1) for c in candidates], dtype=np.int64)
     scores = np.full(len(candidates), float("-inf"), dtype=np.float64)
     valid_m = cand_idx >= 0
     if np.any(valid_m):
-        scores[valid_m] = -np.linalg.norm(ent_mat[cand_idx[valid_m]] - q_vec, axis=1)
+        scores[valid_m] = -np.linalg.norm(ent_arr[cand_idx[valid_m]] - q_vec, axis=1)
     gold_idx = candidates.index(gold_tail)
     gold_score = float(scores[gold_idx])
     if not np.isfinite(gold_score):
@@ -681,8 +804,20 @@ def _score_arm_a_oov_aware(
     gold_tail: str,
     candidates: list[str],
     other_true_tails: set[str],
+    *,
+    ent_mat: np.ndarray | None = None,
+    rel_mat: np.ndarray | None = None,
 ) -> float:
-    return _score_model_on_candidates(model_t1, head, rels, gold_tail, candidates, other_true_tails)
+    return _score_model_on_candidates(
+        model_t1,
+        head,
+        rels,
+        gold_tail,
+        candidates,
+        other_true_tails,
+        ent_mat=ent_mat,
+        rel_mat=rel_mat,
+    )
 
 
 def _score_arm_c_for_query(
@@ -698,6 +833,8 @@ def _score_arm_c_for_query(
     adjacency_bundle: tuple[dict[str, list[tuple[str, str]]], set[tuple[str, str]]] | None = None,
     head_path_cache: dict[str, dict[str, BoundedPathFeature]] | None = None,
     return_scores: bool = False,
+    ent_mat: np.ndarray | None = None,
+    rel_mat: np.ndarray | None = None,
 ) -> tuple[float, bool] | tuple[float, bool, np.ndarray]:
     """Leakage-free Arm C scoring via single-source bounded BFS from head (never inspects gold_tail)."""
     del path_cache  # Legacy pair-cache superseded by leakage-free single-source head_path_cache
@@ -706,16 +843,16 @@ def _score_arm_c_for_query(
     if head not in e2i or gold_tail not in e2i or any(r not in r2i for r in rels):
         empty_scores = np.full(len(candidates), float("-inf"), dtype=np.float64)
         return (0.0, True, empty_scores) if return_scores else (0.0, True)
-    ent_mat = np.asarray(model_t.entity_embeddings, dtype=np.float64)
-    rel_mat = np.asarray(model_t.relation_embeddings, dtype=np.float64)
-    q_vec = ent_mat[e2i[head]].copy()
+    ent_arr = np.asarray(model_t.entity_embeddings, dtype=np.float64) if ent_mat is None else ent_mat
+    rel_arr = np.asarray(model_t.relation_embeddings, dtype=np.float64) if rel_mat is None else rel_mat
+    q_vec = ent_arr[e2i[head]].copy()
     for r in rels:
-        q_vec = q_vec + rel_mat[r2i[r]]
+        q_vec = q_vec + rel_arr[r2i[r]]
     cand_idx = np.array([e2i.get(c, -1) for c in candidates], dtype=np.int64)
     arm_b_arr = np.full(len(candidates), float("-inf"), dtype=np.float64)
     valid_m = cand_idx >= 0
     if np.any(valid_m):
-        arm_b_arr[valid_m] = -np.linalg.norm(ent_mat[cand_idx[valid_m]] - q_vec, axis=1)
+        arm_b_arr[valid_m] = -np.linalg.norm(ent_arr[cand_idx[valid_m]] - q_vec, axis=1)
 
     if head_path_cache is not None and head in head_path_cache:
         path_feats = head_path_cache[head]
@@ -825,6 +962,25 @@ def run_m3_auditor(
             if obj and obj != subj:
                 fv_by_entity[obj].append(entry)
 
+    parsed_cutoffs: dict[str, datetime] = {}
+    if cutoffs_by_snapshot is not None:
+        if not cutoffs_by_snapshot and (not drift_df.empty or fv_by_entity):
+            raise ValueError("INV-01 fail-closed: cutoffs_by_snapshot is empty.")
+        for snap_id, raw_cutoff in sorted(cutoffs_by_snapshot.items()):
+            dt = _parse_iso_dt_safe(raw_cutoff)
+            if dt is None:
+                raise ValueError(
+                    f"INV-01 fail-closed: unparseable cutoff for snapshot {snap_id!r}: {raw_cutoff!r}"
+                )
+            parsed_cutoffs[str(snap_id)] = dt
+        if not drift_df.empty and "transition" in drift_df.columns:
+            for tid_val in sorted(str(t) for t in drift_df["transition"].dropna().unique()):
+                snap_b = tid_val.split("->")[-1] if "->" in tid_val else tid_val
+                if snap_b not in parsed_cutoffs:
+                    raise ValueError(
+                        f"INV-01 fail-closed: missing cutoff for target snapshot {snap_b!r} (transition={tid_val!r})"
+                    )
+
     high_drift = drift_df[(drift_df["available"]) & (drift_df["sed_plus"] >= sed_threshold)].copy()
     if not high_drift.empty:
         high_drift = high_drift.sort_values(
@@ -835,11 +991,11 @@ def run_m3_auditor(
 
     label_counts: Counter[str] = Counter()
     records_validated = 0
-    for idx, row in high_drift.iterrows():
+    for idx, row in zip(high_drift.index.tolist(), high_drift.to_dict("records")):
         eid = str(row["entity_id"])
         tid = str(row["transition"])
         snap_b = tid.split("->")[-1] if "->" in tid else tid
-        cutoff_b_dt = _parse_iso_dt_safe(cutoffs_by_snapshot.get(snap_b)) if cutoffs_by_snapshot else None
+        cutoff_b_dt = parsed_cutoffs[snap_b] if cutoffs_by_snapshot is not None else None
 
         replace_ids: list[str] = []
         decay_ids: list[str] = []
@@ -880,7 +1036,7 @@ def run_m3_auditor(
     return {
         "high_drift_entity_transitions": int(len(drift_df[(drift_df["available"]) & (drift_df["sed_plus"] >= sed_threshold)])),
         "audited_and_validated": records_validated,
-        "inv01_cutoff_enforced": bool(cutoffs_by_snapshot),
+        "inv01_cutoff_enforced": bool(parsed_cutoffs),
         "label_distribution": dict(label_counts),
     }
 
@@ -903,9 +1059,17 @@ def run_m4_eval_and_stats(
     seen_at_t1 = sorted(datasets[t1_sid].entities)
     seen_at_t1_set = set(seen_at_t1)
 
-    drift_map: dict[tuple[str, str], dict[str, Any]] = {}
-    for _, row in drift_df.iterrows():
-        drift_map[(str(row["transition"]), str(row["entity_id"]))] = row.to_dict()
+    drift_map: dict[tuple[str, str], dict[str, Any]] = {
+        (str(rec["transition"]), str(rec["entity_id"])): rec
+        for rec in drift_df.to_dict("records")
+    }
+    model_arrays: dict[tuple[str, int], tuple[np.ndarray, np.ndarray]] = {
+        key: (
+            np.asarray(mdl.entity_embeddings, dtype=np.float64),
+            np.asarray(mdl.relation_embeddings, dtype=np.float64),
+        )
+        for key, mdl in models.items()
+    }
 
     panel_rows: list[dict[str, Any]] = []
     excluded_missing_support = 0
@@ -974,8 +1138,8 @@ def run_m4_eval_and_stats(
             # Open-World (ents_b): Arm B and Arm A on identical ents_b universe
             rr_b_open_seeds = [
                 reciprocal_rank_path(
-                    np.asarray(models[(b, s)].entity_embeddings, dtype=np.float64),
-                    np.asarray(models[(b, s)].relation_embeddings, dtype=np.float64),
+                    model_arrays[(b, s)][0],
+                    model_arrays[(b, s)][1],
                     models[(b, s)].entity_to_id,
                     models[(b, s)].relation_to_id,
                     h,
@@ -986,17 +1150,44 @@ def run_m4_eval_and_stats(
                 for s in seeds
             ]
             rr_a_open_seeds = [
-                _score_arm_a_oov_aware(models[(t1_sid, s)], h, rels, gold, ents_b, others)
+                _score_arm_a_oov_aware(
+                    models[(t1_sid, s)],
+                    h,
+                    rels,
+                    gold,
+                    ents_b,
+                    others,
+                    ent_mat=model_arrays[(t1_sid, s)][0],
+                    rel_mat=model_arrays[(t1_sid, s)][1],
+                )
                 for s in seeds
             ]
 
             # Primary H2 Seen-at-T1: BOTH Arm A and Arm B ranked on identical cand_seen_t1 = E(T_b) ∩ E(T_1)
             rr_a_seen_seeds = [
-                _score_model_on_candidates(models[(t1_sid, s)], h, rels, gold, cand_seen_t1, others_seen)
+                _score_model_on_candidates(
+                    models[(t1_sid, s)],
+                    h,
+                    rels,
+                    gold,
+                    cand_seen_t1,
+                    others_seen,
+                    ent_mat=model_arrays[(t1_sid, s)][0],
+                    rel_mat=model_arrays[(t1_sid, s)][1],
+                )
                 for s in seeds
             ]
             rr_b_seen_seeds = [
-                _score_model_on_candidates(models[(b, s)], h, rels, gold, cand_seen_t1, others_seen)
+                _score_model_on_candidates(
+                    models[(b, s)],
+                    h,
+                    rels,
+                    gold,
+                    cand_seen_t1,
+                    others_seen,
+                    ent_mat=model_arrays[(b, s)][0],
+                    rel_mat=model_arrays[(b, s)][1],
+                )
                 for s in seeds
             ]
 
@@ -1013,6 +1204,8 @@ def run_m4_eval_and_stats(
                     others,
                     adjacency_bundle=adj_b,
                     head_path_cache=head_path_cache,
+                    ent_mat=model_arrays[(b, s)][0],
+                    rel_mat=model_arrays[(b, s)][1],
                 )
                 rr_c_seeds.append(rr_c)
                 arm_c_total_evals += 1
@@ -1023,6 +1216,8 @@ def run_m4_eval_and_stats(
                 arr = np.asarray(vals, dtype=np.float64)
                 return float(np.nanmedian(arr)) if np.any(np.isfinite(arr)) else float("nan")
 
+            rr_a_open_med = float(np.median(rr_a_open_seeds))
+            rr_b_open_med = float(np.median(rr_b_open_seeds))
             panel_rows.append({
                 "query_id": qid,
                 "transition": tid,
@@ -1039,11 +1234,12 @@ def run_m4_eval_and_stats(
                 "sed_plus_l2_median": _safe_med(l2s),
                 "control_log_degree": float(np.mean([math.log1p(deg_b[e]) for e in supp])),
                 "min_support_deg_a": int(min(deg_a[e] for e in supp)),
-                "rr_arm_a": float(np.median(rr_a_seen_seeds)),
+                "rr_arm_a": rr_a_open_med,
                 "rr_arm_a_seen_t1": float(np.median(rr_a_seen_seeds)),
                 "rr_arm_b_seen_t1": float(np.median(rr_b_seen_seeds)),
-                "rr_arm_a_open": float(np.median(rr_a_open_seeds)),
-                "rr_arm_b": float(np.median(rr_b_open_seeds)),
+                "rr_arm_a_open": rr_a_open_med,
+                "rr_arm_b_open": rr_b_open_med,
+                "rr_arm_b": rr_b_open_med,
                 "rr_arm_c": float(np.median(rr_c_seeds)),
                 "gold_in_seen_t1": gold in cand_seen_t1_set and h in cand_seen_t1_set,
             })
@@ -1189,6 +1385,10 @@ def run_m4_eval_and_stats(
     return {
         "panel_df": panel_df,
         "panel_obs": int(len(panel_df)),
+        "panel_universe_note": (
+            "rr_arm_a, rr_arm_b, rr_arm_a_open, rr_arm_b_open, rr_arm_c share Open-World E(T_b); "
+            "rr_arm_a_seen_t1 and rr_arm_b_seen_t1 share E(T_b) ∩ E(T_1) (primary H2)."
+        ),
         "panel_by_hop": by_hop_counts,
         "excluded_missing_support": excluded_missing_support,
         "H1_primary_sed_plus": h1_res,
@@ -1215,11 +1415,25 @@ def run_prod_m2_m3_m4(
     workers: int | None = None,
     wcb_draws_override: int | None = None,
     max_queries_per_head_override: int | None = None,
+    m1_layout: str = "legacy",
+    allow_descriptive_g2: bool = False,
+    s412_dir: Path | None = None,
 ) -> dict[str, Any]:
     t0 = time.monotonic()
+    _check_output_dir_clean(out_dir)
+    if m1_layout == "canonical_s418" and s412_dir is None:
+        if mode == "production_certified":
+            raise PermissionError(
+                "Fail-closed: mode='production_certified' with m1_layout='canonical_s418' requires s412_dir "
+                "(cannot silently omit fact_versions.parquet)."
+            )
+        raise ValueError(
+            "Fail-closed: m1_layout='canonical_s418' requires s412_dir (cannot silently omit fact_versions.parquet)."
+        )
+    resolved_cfg_path = _resolve_repo_path(repo_root, config_path)
     out_dir.mkdir(parents=True, exist_ok=True)
-    cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    cfg_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    cfg = yaml.safe_load(resolved_cfg_path.read_text(encoding="utf-8"))
+    cfg_hash = hashlib.sha256(resolved_cfg_path.read_bytes()).hexdigest()
 
     proto_path = repo_root / "configs" / "protocol_v1.yaml"
     proto_version = "v1-draft"
@@ -1227,10 +1441,40 @@ def run_prod_m2_m3_m4(
         proto_version = str((yaml.safe_load(proto_path.read_text(encoding="utf-8")) or {}).get("protocol_version") or "v1-draft")
 
     datasets, fv_path, certified = load_snapshots_for_mode(
-        mode=mode, repo_root=repo_root, run_id=run_id, dryrun_dir=dryrun_dir, cert_path=cert_path
+        mode=mode,
+        repo_root=repo_root,
+        run_id=run_id,
+        dryrun_dir=dryrun_dir,
+        cert_path=cert_path,
+        m1_layout=m1_layout,
+        allow_descriptive_g2=allow_descriptive_g2,
     )
+    fv_provenance: dict[str, Any] | None = None
+    if s412_dir is not None:
+        if m1_layout != "canonical_s418" or dryrun_dir is None:
+            raise ValueError("s412_dir requires m1_layout='canonical_s418' and dryrun_dir (M1 S418 dir)")
+        fv_provenance = validate_and_resolve_s412_fact_versions(dryrun_dir, s412_dir)
+        fv_path = Path(fv_provenance["fact_versions_path"])
+    cert_label: bool | str = certified
+    access_state = "locked" if certified else "dev"
+    cert_status: str | None = None
+    amendment_id: str | None = None
+    if mode == "production_certified" and dryrun_dir is not None:
+        cpath = cert_path or (dryrun_dir / "m1_gate_readiness_production.json")
+        _, cert_label, access_state, cert_status, amendment_id = _validate_production_cert(
+            cpath,
+            repo_root=repo_root,
+            m1_layout=m1_layout,
+            allow_descriptive_g2=allow_descriptive_g2,
+        )
+
     source_base_dir = (repo_root / "runs" / run_id) if (mode == "production" and run_id) else dryrun_dir
-    cutoffs_by_snap = _load_cutoffs_by_snapshot(source_base_dir)
+    if m1_layout == "canonical_s418" and dryrun_dir is not None:
+        cutoffs_by_snap = load_canonical_s418_cutoffs(dryrun_dir)
+    else:
+        cutoffs_by_snap = _load_cutoffs_by_snapshot(source_base_dir)
+    if fv_path is not None and not cutoffs_by_snap and mode == "production_certified":
+        raise ValueError("INV-01 fail-closed: missing snapshot cutoffs for production_certified M3 auditor.")
 
     epochs = epochs_override if epochs_override is not None else int(cfg["backbone"]["main_epochs"])
     wcb_draws = wcb_draws_override if wcb_draws_override is not None else int(cfg["m4_evaluation_and_stats"]["wcb_draws"])
@@ -1240,6 +1484,9 @@ def run_prod_m2_m3_m4(
         if max_queries_per_head_override is not None
         else int(cfg["m4_evaluation_and_stats"]["max_queries_per_head"])
     )
+    pos_cfg = (cfg.get("controls") or {}).get("positive") or {}
+    pos_ctrl_injected_fraction = float(pos_cfg.get("injected_fraction", 0.10))
+    pos_ctrl_seed = int(pos_cfg.get("rewire_seed", 101))
 
     m2 = run_m2_backbone_and_drift(
         datasets,
@@ -1260,6 +1507,8 @@ def run_prod_m2_m3_m4(
         support_minimum=int(cfg["null_and_drift"]["support_minimum"]),
         mad_epsilon=float(cfg["null_and_drift"]["mad_epsilon"]),
         mad_threshold=float(cfg["null_and_drift"]["mad_threshold"]),
+        pos_ctrl_injected_fraction=pos_ctrl_injected_fraction,
+        pos_ctrl_seed=pos_ctrl_seed,
     )
     drift_out = out_dir / "m2_entity_drift.parquet"
     m2["drift_df"].to_parquet(drift_out, index=False)
@@ -1336,16 +1585,21 @@ def run_prod_m2_m3_m4(
     )
     data_hash = sha256_file(fv_path) if (fv_path is not None and fv_path.is_file()) else snap_hash
     elapsed_sec = round(time.monotonic() - t0, 3)
+    git_commit = _git_commit(repo_root)
+    git_dirty = _git_dirty_state(repo_root)
 
     manifest = _clean_json({
         "schema_version": "experiment_manifest_v1",
         "experiment_id": f"prod_m2_m3_m4_{mode}_{out_dir.name}",
         "protocol_version": proto_version,
         "mode": mode,
-        "scientific_certification": certified,
+        "m1_layout": m1_layout,
+        "certificate_status": cert_status,
+        "amendment_id": amendment_id,
+        "scientific_certification": cert_label,
         "generated_at_utc": utc_now_iso(),
-        "git_commit": _git_commit(),
-        "git": {"commit": _git_commit(), "dirty_state": _git_dirty_state()},
+        "git_commit": git_commit,
+        "git": {"commit": git_commit, "dirty_state": git_dirty},
         "inputs": {
             "data_hash": data_hash,
             "snapshot_hash": snap_hash,
@@ -1363,11 +1617,11 @@ def run_prod_m2_m3_m4(
         },
         "artifacts": {"hashes": artifact_hashes},
         "access": {
-            "state": "locked" if certified else "dev",
+            "state": access_state,
             "timestamp": utc_now_iso(),
             "actor_or_runner": "prod_m2_m3_m4",
         },
-        "config_path": str(config_path),
+        "config_path": str(resolved_cfg_path),
         "config_sha256": cfg_hash,
         "epochs_used": epochs,
         "sensitivity_epochs": list(sensitivity_epochs) if sensitivity_epochs else [epochs],
@@ -1378,6 +1632,7 @@ def run_prod_m2_m3_m4(
         "m2_positive_control": m2["positive_control"],
         "m2_positive_control_by_transition": m2["positive_control_by_transition"],
         "m3_semantic_auditor": m3,
+        "m3_fact_versions_provenance": fv_provenance,
         "m4_summary": {k: v for k, v in m4.items() if k != "panel_df"},
         "m4_sensitivity_by_epoch": m4_by_epoch,
     })

@@ -55,6 +55,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--m1-dir", type=Path, required=True)
     ap.add_argument("--m2-m4-dir", type=Path, required=True)
+    ap.add_argument("--m1-layout", choices=["legacy", "canonical_s418"], default="legacy")
     ap.add_argument("--out-yaml", type=Path, default=Path("outputs/w7_freeze_draft_20261211.yaml"))
     args = ap.parse_args()
 
@@ -68,35 +69,100 @@ def main() -> None:
     protocol_path = ROOT / "configs/protocol_v1.yaml"
     protocol = yaml.safe_load(protocol_path.read_text(encoding="utf-8"))
     sources_lock = json.loads((ROOT / "data/manifests/sources.lock.json").read_text(encoding="utf-8"))
-    m1_manifest_path = args.m1_dir / "stage_4_10_to_4_18_manifest.json"
     m24_manifest_path = args.m2_m4_dir / "prod_m2_m3_m4_manifest.json"
-    fv_path = args.m1_dir / "fact_versions.parquet"
     panel_path = args.m2_m4_dir / "m4_qa_panel.parquet"
     drift_path = args.m2_m4_dir / "m2_entity_drift.parquet"
 
+    if args.m1_layout == "canonical_s418":
+        m1_manifest_path = args.m1_dir / "manifest.json"
+        dm_path = args.m1_dir / "canonical_dataset_manifest.json"
+        if not m1_manifest_path.is_file():
+            raise FileNotFoundError(f"Missing canonical M1 manifest: {m1_manifest_path}")
+        if not dm_path.is_file():
+            raise FileNotFoundError(f"Missing canonical_dataset_manifest.json: {dm_path}")
+        m1_data = json.loads(m1_manifest_path.read_text(encoding="utf-8"))
+        dm_data = json.loads(dm_path.read_text(encoding="utf-8"))
+        bindings = m1_data.get("bindings") or {}
+        inputs = m1_data.get("inputs") or {}
+        if bindings.get("dataset_sha256"):
+            snap_manifest_hash = str(bindings["dataset_sha256"])
+            snap_hash_source = "manifest.json:bindings.dataset_sha256"
+        elif inputs.get("snapshot_hash"):
+            snap_manifest_hash = str(inputs["snapshot_hash"])
+            snap_hash_source = "manifest.json:inputs.snapshot_hash"
+        else:
+            snap_manifest_hash = _sha256_file(dm_path)
+            snap_hash_source = "canonical_dataset_manifest.json:sha256"
+
+        if bindings.get("s417_manifest_sha256"):
+            data_hash = str(bindings["s417_manifest_sha256"])
+            data_hash_source = "manifest.json:bindings.s417_manifest_sha256"
+        elif dm_data.get("s417_manifest_sha256"):
+            data_hash = str(dm_data["s417_manifest_sha256"])
+            data_hash_source = "canonical_dataset_manifest.json:s417_manifest_sha256"
+        else:
+            data_hash = _sha256_file(m1_manifest_path)
+            data_hash_source = "manifest.json:sha256"
+    else:
+        m1_manifest_path = args.m1_dir / "stage_4_10_to_4_18_manifest.json"
+        fv_path = args.m1_dir / "fact_versions.parquet"
+        m1_data = json.loads(m1_manifest_path.read_text(encoding="utf-8"))
+        snap_manifest_hash = str(m1_data.get("boundary_sha256", "MISSING"))
+        snap_hash_source = "stage_4_10_to_4_18_manifest.json:boundary_sha256"
+        data_hash = _sha256_file(fv_path) if fv_path.is_file() else "MISSING"
+        data_hash_source = "fact_versions.parquet:sha256"
+
     commit, dirty = _git_info()
-    m1_data = json.loads(m1_manifest_path.read_text(encoding="utf-8"))
     m24_data = json.loads(m24_manifest_path.read_text(encoding="utf-8"))
+
+    stats_path = ROOT / "configs/statistics.yaml"
+    stats_wcb: dict[str, Any] = {}
+    if stats_path.is_file():
+        stats_doc = yaml.safe_load(stats_path.read_text(encoding="utf-8")) or {}
+        if isinstance(stats_doc.get("wcb"), dict):
+            stats_wcb = stats_doc["wcb"]
+
+    def _as_int(val: Any) -> int | None:
+        return val if isinstance(val, int) and not isinstance(val, bool) else None
+
+    m24_seed = _as_int(m24_data.get("seed"))
+    stats_seed = _as_int(stats_wcb.get("seed"))
+    if m24_seed is not None and stats_seed is not None and m24_seed != stats_seed:
+        raise ValueError(f"wcb.seed mismatch: prod_manifest={m24_seed} vs statistics.yaml={stats_seed}")
+    wcb_seed = m24_seed if m24_seed is not None else stats_seed
+    if wcb_seed is None:
+        raise ValueError("Cannot determine frozen integer wcb.seed from prod_m2_m3_m4_manifest.json or configs/statistics.yaml")
+
+    m24_draws = _as_int(m24_data.get("wcb_draws_used"))
+    stats_draws = _as_int(stats_wcb.get("draws"))
+    if m24_draws is not None and stats_draws is not None and m24_draws != stats_draws:
+        raise ValueError(f"wcb.draws mismatch: prod_manifest={m24_draws} vs statistics.yaml={stats_draws}")
+    wcb_draws = m24_draws if m24_draws is not None else stats_draws
+    if wcb_draws is None:
+        raise ValueError("Cannot determine frozen integer wcb.draws from prod_m2_m3_m4_manifest.json or configs/statistics.yaml")
 
     draft = {
         "protocol_version": str(protocol.get("protocol_version", "v1-draft")),
         "protocol_sha256": _sha256_file(protocol_path),
         "git_commit": commit,
         "dirty_state": dirty,
+        "m1_layout": args.m1_layout,
         "source_hashes": {
             "proposal_sha256": protocol.get("sources", {}).get("proposal_sha256") or sources_lock.get("proposal_sha256"),
             "execution_plan_sha256": protocol.get("sources", {}).get("execution_plan_sha256") or sources_lock.get("execution_plan_sha256"),
             "patch_sha256": protocol.get("sources", {}).get("patch_sha256") or sources_lock.get("patch_sha256"),
         },
-        "data_hash": _sha256_file(fv_path) if fv_path.is_file() else "MISSING",
-        "snapshot_manifest_hash": str(m1_data.get("boundary_sha256", "MISSING")),
+        "data_hash": data_hash,
+        "data_hash_source": data_hash_source,
+        "snapshot_manifest_hash": snap_manifest_hash,
+        "snapshot_manifest_hash_source": snap_hash_source,
         "query_hash": _sha256_file(panel_path) if panel_path.is_file() else "MISSING",
         "candidate_universe_hashes": {
-            "primary": hashlib.sha256(f"seen_at_t1|{m1_data.get('boundary_sha256')}".encode()).hexdigest(),
-            "secondary": hashlib.sha256(f"open_world|{m1_data.get('boundary_sha256')}".encode()).hexdigest(),
+            "primary": hashlib.sha256(f"seen_at_t1|{snap_manifest_hash}".encode()).hexdigest(),
+            "secondary": hashlib.sha256(f"open_world|{snap_manifest_hash}".encode()).hexdigest(),
         },
         "pseudo_hash": _sha256_file(drift_path) if drift_path.is_file() else "MISSING",
-        "wcb": {"seed": 101, "draws": int(m24_data.get("wcb_draws_used", 9999))},
+        "wcb": {"seed": wcb_seed, "draws": wcb_draws},
         "locked_access_state": "UNTOUCHED_BEFORE_W8",
         "dry_run": {
             "completed": True,
