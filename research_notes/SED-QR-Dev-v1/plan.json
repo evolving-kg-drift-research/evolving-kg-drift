@@ -1,0 +1,48 @@
+{
+  "version": "SED-QR-Dev-v1",
+  "role": "Exploratory Dev only after W8, no gate certification",
+  "dev": "m1_prod_dryrun_20261210",
+  "pairs": [
+    "T01->T02",
+    "T02->T03"
+  ],
+  "families": [
+    "random",
+    "degree"
+  ],
+  "replicas": [
+    "A",
+    "B"
+  ],
+  "blocks": 16,
+  "epochs": 400,
+  "dim": 64,
+  "seeds": [
+    13,
+    37,
+    101
+  ],
+  "alignment": "B1 centered 5fold, cap 1.5",
+  "cal": "6 independent base/growth/rewire triples, domains independent of evaluation",
+  "eval": "base/growth/rewire/swap50, shared within block",
+  "rewire": "W8-style, 10% by salted hash, full intensity, all persistent IDs, unchanged ID mapping. FPR excludes all targets and touched endpoints",
+  "methods": [
+    "B1 SED+ >=2",
+    "B1 delta>Q95",
+    "delta>QR95 growth",
+    "delta>max(QR95 growth,QR95 untouched)"
+  ],
+  "qr": "B22 predegree, 5fold omit all ID rows, equal observation weights, h=.01, ridge=.001, log(delta+1e-6)",
+  "primary": "M3 rewire, low and all, TPR lower>=.50 FPR upper<=.10 in every cell. No post hoc selection.",
+  "groups": [
+    "0-2",
+    "3-5",
+    "6+",
+    "all",
+    "1",
+    "2"
+  ],
+  "secondary": "D6 50% swaps, growth false alarms 2-9% each bucket. 25%, single-edge and panel outside 128-block pilot.",
+  "ci": "Per-cell mean of block rates with defined denominator. B1 KG Wilson for 16 constant nonzero denominators, else percentile paired block bootstrap 19999 draws seeded 25012026 stratified within each transition/family/replica. Empty blocks missing not zero. Omit undefined resamples, disclose. Aggregate equal-weight 8 cell means with same stratified bootstrap. Degenerate samples or missing cells have no confirmatory CI. Pointwise 95%, exploratory only.",
+  "backend": "CPython3.11, zig 0.13 cc -O3 -mavx2 -ffp-contract=off -shared -fPIC, exact B1 parity fixture mandatory"
+}

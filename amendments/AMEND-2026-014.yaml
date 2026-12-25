@@ -1,0 +1,12 @@
+amendment_id: AMEND-2026-014
+date: "2026-12-25"
+status: APPROVED
+approved_by: project_owner_via_chat
+decision_id: sedqr_dev128_20261225
+scope: separate_exploratory_M2_Dev_only
+reason: "W8 G3 sensitivity below 50% at both controls. Test dual calibration on Dev only."
+evidence: reports/W8-LOCKED-S418-20261225.md
+design: research_notes/SED-QR-Dev-v1/plan.json
+regression_test: research_notes/SED-QR-Dev-v1/test_sedqr.py
+authorized: "128 fresh Dev blocks comparing M0 through M3 with degree-stratified TPR, FPR and 95% intervals"
+excluded: [W8_changes, locked_test_access, protocol_v1_changes, QA, H1, additional_blocks, gate_certification]
