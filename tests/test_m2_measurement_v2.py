@@ -180,8 +180,30 @@ def test_undefined_cosine_raises_instead_of_fabricating_zero(estimand: str) -> N
         saved_displacement_v2([0, 0], [0, 0], [[1, 0], [0, 1]], [0, 0], [0, 0], estimand, 1e-12)
 
 
-def test_current_candidate_reports_remaining_registration_without_execution() -> None:
-    _, _, readiness, _ = inspect_registration(ROOT, DEFAULT_CONFIG)
+def test_inactive_candidate_rejects_frozen_protocol() -> None:
+    from scripts.inspect_m2_reuse import source_readiness
+
+    parent = yaml.safe_load((ROOT / "configs/m2_data_3_1_candidate_v2.yaml").read_bytes())
+    assert parent["status"] == "CANDIDATE_NOT_ACTIVE"
+    assert source_readiness(ROOT, parent)["ready"] is True
+    with pytest.raises(ValueError, match=r"^Bound input hash mismatch: configs/protocol_v1\.yaml$"):
+        inspect_registration(ROOT, DEFAULT_CONFIG)
+
+
+def test_candidate_reports_remaining_registration_without_execution(tmp_path: Path) -> None:
+    relative, cfg = registered_fixture(tmp_path)
+    parent_path = tmp_path / cfg["parent_config"]["path"]
+    parent = yaml.safe_load(parent_path.read_bytes())
+    protocol_path = tmp_path / parent["source_baseline"]["protocol_path"]
+    protocol = yaml.safe_load(protocol_path.read_bytes())
+    del protocol["drift"]["measurement_v2"]
+    protocol_path.write_text(yaml.safe_dump(protocol), encoding="utf-8")
+    parent["bindings"][parent["source_baseline"]["protocol_path"]] = hashlib.sha256(protocol_path.read_bytes()).hexdigest()
+    parent_path.write_text(yaml.safe_dump(parent), encoding="utf-8")
+    candidate = yaml.safe_load((ROOT / DEFAULT_CONFIG).read_bytes())
+    candidate["parent_config"] = {"path": cfg["parent_config"]["path"], "sha256": hashlib.sha256(parent_path.read_bytes()).hexdigest()}
+    (tmp_path / relative).write_text(yaml.safe_dump(candidate), encoding="utf-8")
+    _, _, readiness, _ = inspect_registration(tmp_path, relative)
     assert readiness["status"] == "BLOCKED"
     assert readiness["source_readiness"]["ready"] is True
     assert {"PROTOCOL_MEASUREMENT_V2_UNREGISTERED", "RUNNER_STAGE_NOT_REGISTERED"}.issubset(readiness["execution_blockers"])

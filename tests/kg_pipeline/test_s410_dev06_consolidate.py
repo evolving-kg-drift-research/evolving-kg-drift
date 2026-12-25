@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import sys
+import tempfile
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -134,12 +135,14 @@ def test_five_r12_claims_are_excluded_at_dev_t1() -> None:
         assert row["eligible_dev_t1"] is False, key
 
 
-def test_two_fresh_runs_in_new_directories_are_byte_identical(tmp_path: Path) -> None:
-    first, second = tmp_path / "run_a", tmp_path / "run_b"
-    dev06.consolidate(first)
-    dev06.consolidate(second)
-    digest_a = sha256(first / dev06.PARQUET_NAME)
-    digest_b = sha256(second / dev06.PARQUET_NAME)
+def test_two_fresh_runs_in_new_directories_are_byte_identical() -> None:
+    # DEV-06 records repo-relative output paths even when pytest's basetemp is external.
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix=".pytest-dev06-") as scratch:
+        first, second = Path(scratch) / "run_a", Path(scratch) / "run_b"
+        dev06.consolidate(first)
+        dev06.consolidate(second)
+        digest_a = sha256(first / dev06.PARQUET_NAME)
+        digest_b = sha256(second / dev06.PARQUET_NAME)
     assert digest_a == digest_b
     assert digest_a == sha256(TABLE)
 

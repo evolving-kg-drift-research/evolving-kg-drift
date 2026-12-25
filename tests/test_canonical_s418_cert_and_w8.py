@@ -73,7 +73,7 @@ def _sample_r2_identity(i: int) -> tuple[str, str, str]:
     return "F", f"logical_fact_id_v2__{i:04x}", f"05_F_{i:03d}"
 
 
-def _make_canonical_m1_fixture(base: Path) -> dict[str, str]:
+def _make_canonical_m1_fixture(base: Path, *, stable_tail: bool = False) -> dict[str, str]:
     """Create a tiny synthetic canonical_s418 layout with T01..T10 snapshots and valid root hash chain."""
     m1_dir = base / "m1_canon"
     m1_dir.mkdir(parents=True, exist_ok=True)
@@ -99,7 +99,7 @@ def _make_canonical_m1_fixture(base: Path) -> dict[str, str]:
                 "edge_id": f"e_{sid}_2",
                 "subject_id": "ent_b",
                 "relation_id": "rel_2",
-                "object_id": f"ent_c_{idx}",
+                "object_id": "ent_c" if stable_tail else f"ent_c_{idx}",
                 "snapshot_id": sid,
             },
         ]
@@ -845,7 +845,8 @@ class TestW8AndPipelineDescriptiveG2(unittest.TestCase):
                     s412_dir=s412_dir,
                 )
             self.assertEqual(manifest["scientific_certification"], "DESCRIPTIVE_G2_NO_THRESHOLD")
-            self.assertEqual(manifest["access"]["state"], "locked_descriptive_g2")
+            self.assertEqual(manifest["access"]["state"], "locked")
+            self.assertEqual(manifest["access"]["designation"], "locked_descriptive_g2")
             self.assertEqual(manifest["certificate_status"], "PASS_WITH_DESCRIPTIVE_G2")
             self.assertEqual(manifest["amendment_id"], "AMEND-2026-013")
             self.assertEqual(manifest["m1_layout"], "canonical_s418")
@@ -924,7 +925,14 @@ class TestW8AndPipelineDescriptiveG2(unittest.TestCase):
 
             fake_proc = mock.Mock(returncode=0, stdout="OK", stderr="")
             out_dir = base / "w8_out"
+            config = base / "configs/prod_m2_m3_m4_v1.yaml"
+            config.write_bytes((ROOT / "configs/prod_m2_m3_m4_v1.yaml").read_bytes())
+            ctx["m1_dir"] = Path(_make_canonical_m1_fixture(base, stable_tail=True)["m1_dir"])
             s412_dir = _make_s412_fixture(base, ctx["m1_dir"], s412_dirty=True)
+            lock = build_w7_freeze_manifest.canonical_panel_lock(ctx["m1_dir"])
+            lock.update(m1_manifest_sha256=sha256_file(ctx["m1_dir"] / "manifest.json"),
+                        runner_config_sha256=sha256_file(config))
+            ctx["freeze"].write_text(yaml.safe_dump(lock), encoding="utf-8")
             with (
                 mock.patch.object(run_w8_locked.subprocess, "check_output", side_effect=_fake_co),
                 mock.patch.object(run_w8_locked.subprocess, "run", return_value=fake_proc) as mock_sub_run,
@@ -949,6 +957,12 @@ class TestW8AndPipelineDescriptiveG2(unittest.TestCase):
                     ],
                 ),
             ):
+                ctx["freeze"].write_text(yaml.safe_dump({**lock, "query_hash": "0" * 64}), encoding="utf-8")
+                with self.assertRaisesRegex(PermissionError, "query_hash differs from W7"):
+                    run_w8_locked.main()
+                mock_run.assert_not_called()
+                self.assertFalse(out_dir.exists())
+                ctx["freeze"].write_text(yaml.safe_dump(lock), encoding="utf-8")
                 rc = run_w8_locked.main()
             self.assertEqual(rc, 0)
             called_cmd = mock_sub_run.call_args.args[0]
@@ -959,6 +973,9 @@ class TestW8AndPipelineDescriptiveG2(unittest.TestCase):
             self.assertEqual(mock_run.call_args.kwargs["s412_dir"], s412_dir)
             log_row = json.loads((out_dir / "w8_access_log.jsonl").read_text(encoding="utf-8").strip())
             self.assertEqual(log_row["freeze_tag"], "protocol-v1-frozen")
+            self.assertEqual(log_row["resolved_config"]["backbone"]["sensitivity_epochs"], [400])
+            self.assertEqual(log_row["resolved_config_sha256"], sha256_json(log_row["resolved_config"]))
+            self.assertEqual(log_row["query_hash"], lock["query_hash"])
             self.assertEqual(log_row["m1_layout"], "canonical_s418")
             self.assertIs(log_row["allow_descriptive_g2"], True)
             self.assertEqual(log_row["cert_status"], "PASS_WITH_DESCRIPTIVE_G2")
@@ -972,7 +989,8 @@ class TestBuildW7CanonicalLayout(unittest.TestCase):
     def _make_base(self, base: Path, *, manifest_doc: dict[str, object], stats_doc: dict[str, object] | None = None) -> tuple[dict[str, str], Path, Path]:
         (base / "configs").mkdir(parents=True, exist_ok=True)
         (base / "configs" / "protocol_v1.yaml").write_text(
-            yaml.safe_dump({"protocol_version": "v1.0-frozen", "sources": {"proposal_sha256": "p" * 64}}),
+            yaml.safe_dump({"protocol_version": "v1.0-frozen", "sources": {"proposal_sha256": "p" * 64},
+                            "snapshots": {"m4_primary_panel_rule": "eligible_paths(hops=(2,3), cap_per_head=5, salt='prod-m4-v1')"}}),
             encoding="utf-8",
         )
         if stats_doc is not None:
@@ -982,7 +1000,8 @@ class TestBuildW7CanonicalLayout(unittest.TestCase):
             json.dumps({"proposal_sha256": "p" * 64, "execution_plan_sha256": "e" * 64, "patch_sha256": "t" * 64}),
             encoding="utf-8",
         )
-        info = _make_canonical_m1_fixture(base)
+        info = _make_canonical_m1_fixture(base, stable_tail=True)
+        (base / "configs/prod_m2_m3_m4_v1.yaml").write_bytes((ROOT / "configs/prod_m2_m3_m4_v1.yaml").read_bytes())
         m24 = base / "m24"
         m24.mkdir(parents=True, exist_ok=True)
         (m24 / "prod_m2_m3_m4_manifest.json").write_text(json.dumps(manifest_doc), encoding="utf-8")
@@ -1022,6 +1041,9 @@ class TestBuildW7CanonicalLayout(unittest.TestCase):
             self.assertEqual(doc["snapshot_manifest_hash_source"], "manifest.json:bindings.dataset_sha256")
             self.assertEqual(doc["data_hash_source"], "manifest.json:bindings.s417_manifest_sha256")
             self.assertEqual(doc["wcb"], {"seed": 37, "draws": 9999})
+            self.assertEqual(doc["query_hash"], sha256_json(["ent_a|rel_1|ent_b|rel_2|ent_c"]))
+            self.assertEqual(doc["dry_run"]["panel_parquet_sha256"], sha256_file(m24 / "m4_qa_panel.parquet"))
+            self.assertEqual(doc["primary_panel"]["query_transition_count"], 9)
             self.assertEqual(doc["unresolved_config_placeholders"], {})
 
     def test_build_w7_rejects_missing_or_mismatched_wcb(self) -> None:

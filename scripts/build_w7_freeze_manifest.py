@@ -51,6 +51,44 @@ def _git_info() -> tuple[str, bool]:
         return "UNKNOWN", True
 
 
+def canonical_panel_lock(m1_dir: Path) -> dict[str, Any]:
+    """AMEND-2026-013 inventory before any drift, support or ranking outcomes."""
+    from evaluation.n1_panel import cap_per_head, eligible_paths
+    from kg_pipeline.canonical_m1_adapter import load_canonical_s418_snapshots
+    from kg_pipeline.hashing import sha256_json
+
+    snapshots = load_canonical_s418_snapshots(m1_dir)
+    ids = sorted(snapshots)
+    seen = set(snapshots[ids[0]].entities)
+    primary, secondary = {}, {}
+    rows = []
+    for a, b in zip(ids, ids[1:]):
+        tid = f"{a}->{b}"
+        targets = set(snapshots[b].entities)
+        primary[tid] = sorted(seen & targets)
+        secondary[tid] = sorted(targets)
+        triples = sorted((t.subject_id, t.relation_id, t.object_id) for t in snapshots[a].triples)
+        paths = eligible_paths(triples, snapshots[a].entities, hops=(2, 3))
+        for hop in (2, 3):
+            for path in cap_per_head(paths[hop], 5, salt="prod-m4-v1"):
+                if path[0] in targets and path[-1] in targets:
+                    rows.append((tid, "|".join(path)))
+    if not rows or len(rows) != len(set(rows)):
+        raise ValueError("Missing or duplicate canonical query-transition pairs")
+    qids = sorted({qid for _, qid in rows})
+    return {
+        "query_hash": sha256_json(qids),
+        "primary_panel": {
+            "rule": "eligible_paths(hops=(2,3), cap_per_head=5, salt='prod-m4-v1')",
+            "unique_ids": len(qids),
+            "query_transition_count": len(rows),
+            "query_transition_sha256": sha256_json(sorted(rows)),
+            "stage": "target_endpoints_present_before_complete_support",
+        },
+        "candidate_universe_hashes": {"primary": sha256_json(primary), "secondary": sha256_json(secondary)},
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--m1-dir", type=Path, required=True)
@@ -171,6 +209,20 @@ def main() -> None:
         },
         "unresolved_config_placeholders": placeholders_by_file,
     }
+
+    if args.m1_layout == "canonical_s418":
+        if not panel_path.is_file() or not drift_path.is_file():
+            raise FileNotFoundError("W7 requires both Dev Parquet artifacts")
+        draft["dry_run"].update(
+            panel_parquet_sha256=draft["query_hash"], git=m24_data.get("git"),
+            epochs=m24_data.get("epochs_used"), query_hash=m24_data.get("inputs", {}).get("query_hash"),
+        )
+        draft.update(canonical_panel_lock(args.m1_dir))
+        if draft["primary_panel"]["rule"] != protocol["snapshots"]["m4_primary_panel_rule"]:
+            raise ValueError("W7 panel rule differs from the frozen protocol")
+        draft["m1_manifest_sha256"] = _sha256_file(m1_manifest_path)
+        draft["runner_config_sha256"] = _sha256_file(ROOT / "configs/prod_m2_m3_m4_v1.yaml")
+        draft["pseudo_hash_source"] = "Dev m2_entity_drift.parquet including pseudo_drift_sym_sed"
 
     args.out_yaml.parent.mkdir(parents=True, exist_ok=True)
     args.out_yaml.write_text(yaml.safe_dump(draft, sort_keys=False, allow_unicode=True), encoding="utf-8")

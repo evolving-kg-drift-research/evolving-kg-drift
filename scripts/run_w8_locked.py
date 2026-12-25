@@ -22,6 +22,7 @@ import yaml
 
 from kg_pipeline.canonical_m1_adapter import validate_and_resolve_s412_fact_versions
 from kg_pipeline.hashing import sha256_file, sha256_json, utc_now_iso
+from scripts.build_w7_freeze_manifest import canonical_panel_lock
 from src.experiments.prod_m2_m3_m4 import _check_output_dir_clean, _resolve_repo_path, run_prod_m2_m3_m4
 
 
@@ -186,6 +187,25 @@ def main() -> int:
     )
     _check_output_dir_clean(args.out_dir)
 
+    sens_eps = tuple(int(x.strip()) for x in args.sensitivity_epochs.split(",") if x.strip())
+    resolved = yaml.safe_load(config_path.read_bytes())
+    resolved["backbone"]["sensitivity_epochs"] = list(sens_eps)
+    resolved["workers"] = args.workers
+    if args.m1_layout == "canonical_s418":
+        frozen = yaml.safe_load(freeze_manifest_path.read_bytes())
+        actual = canonical_panel_lock(args.m1_dir)
+        actual["m1_manifest_sha256"] = sha256_file(args.m1_dir / "manifest.json")
+        actual["runner_config_sha256"] = sha256_file(config_path)
+        for key, expected in actual.items():
+            if frozen.get(key) != expected:
+                raise PermissionError(f"W8 BLOCKED: {key} differs from W7")
+        if args.allow_descriptive_g2:
+            if sens_eps != (400,) or resolved["backbone"]["main_epochs"] != 400:
+                raise PermissionError("W8 BLOCKED: AMEND-2026-013 permits only epoch 400")
+            resolved["amendment_id"] = prereq["amendment_id"]
+        prereq.update(actual)
+    prereq.update(resolved_config=resolved, resolved_config_sha256=sha256_json(resolved))
+
     args.out_dir.mkdir(parents=True, exist_ok=True)
     access_log = args.out_dir / "w8_access_log.jsonl"
     with access_log.open("a", encoding="utf-8") as fh:
@@ -202,7 +222,6 @@ def main() -> int:
             + "\n"
         )
 
-    sens_eps = tuple(int(x.strip()) for x in args.sensitivity_epochs.split(",") if x.strip())
     manifest = run_prod_m2_m3_m4(
         mode="production_certified",
         repo_root=args.repo_root,

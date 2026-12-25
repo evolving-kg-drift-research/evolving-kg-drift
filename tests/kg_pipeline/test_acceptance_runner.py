@@ -37,7 +37,11 @@ def test_readiness_reports_candidate_without_activating_current_schema():
     report = readiness(root)
     assert report["status"] == "BLOCKED"
     assert report["candidate_table_count"] == 25
-    assert report["runtime_schema"]["status"] == "BLOCKED"
+    assert report["candidate_activation"] == "NOT_APPROVED_NOT_APPLIED"
+    assert report["runtime_schema"]["schema_version"] == "2.0.0"
+    assert report["runtime_schema"]["status"] == "PASS"
+    assert report["runtime_schema"]["physical_contract_status"] == "PASS"
+    assert len(report["runtime_schema"]["tables"]) == 23
     assert all(c["status"] == "PASS" for c in report["candidate_hash_checks"])
     assert before == (root / "config/schema.yaml").read_bytes()
 

@@ -907,7 +907,7 @@ def test_gold_fixture_jaccard_excludes_both_failed_pairs(tmp_path) -> None:
     assert report["determinism"]["mean_jaccard"] is None
 
 
-def test_gold_preflight_reads_live_33_dev_ledger_read_only(monkeypatch, capsys) -> None:
+def test_gold_preflight_reads_manifest_bound_33_dev_ledger_read_only(tmp_path, monkeypatch, capsys) -> None:
     from pathlib import Path
     import sys
 
@@ -920,6 +920,27 @@ def test_gold_preflight_reads_live_33_dev_ledger_read_only(monkeypatch, capsys) 
         pytest.skip("live dev pilot manifest not present")
 
     monkeypatch.setattr(sys, "argv", ["x1_run_pilot.py", "gold-preflight"])
+    # The live ledger can contain subsequent Gold attempts. A Dev-only preflight must reject them.
+    manifest_path = live_dir / "experiment_manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    hashes = manifest["artifacts"]["hashes"]
+    bound = {name for name in hashes if name.startswith("attempts/")}
+    live = {p.relative_to(live_dir).as_posix() for p in live_dir.glob("attempts/*/reservation.json")}
+    if live - bound:
+        with pytest.raises(SystemExit) as stopped:
+            x1_run_pilot.main()
+        assert stopped.value.code == 2
+        assert "X1_GOLD_LEDGER_MANIFEST_MISMATCH" in capsys.readouterr().err
+    # Replay the original manifest and its exact attempt files off-line, without editing history.
+    replay = tmp_path / live_dir.name
+    for name in sorted(bound | {"experiment_manifest.json", "model_probe_31/report.json"}):
+        target = replay / name
+        assert target.resolve().is_relative_to(replay.resolve())
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((live_dir / name).read_bytes())
+        if name in hashes:
+            assert sha256_file(target) == hashes[name]
+    monkeypatch.setattr(x1_run_pilot, "PILOT", tmp_path)
     assert x1_run_pilot.main() == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["mode"] == "OFFLINE_GOLD_PREFLIGHT"

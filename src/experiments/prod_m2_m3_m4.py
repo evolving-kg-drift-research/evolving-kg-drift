@@ -235,7 +235,7 @@ def _validate_production_cert(
             raise PermissionError(
                 f"Fail-closed: AMEND-2026-013 is not APPROVED (status={am_doc.get('status')!r})."
             )
-        return cert, "DESCRIPTIVE_G2_NO_THRESHOLD", "locked_descriptive_g2", status, "AMEND-2026-013"
+        return cert, "DESCRIPTIVE_G2_NO_THRESHOLD", "locked", status, "AMEND-2026-013"
 
     raise PermissionError(
         f"Fail-closed: certificate at {cpath} is not a valid PRODUCTION PASS certificate "
@@ -1618,6 +1618,7 @@ def run_prod_m2_m3_m4(
         "artifacts": {"hashes": artifact_hashes},
         "access": {
             "state": access_state,
+            **({"designation": "locked_descriptive_g2"} if cert_status == "PASS_WITH_DESCRIPTIVE_G2" else {}),
             "timestamp": utc_now_iso(),
             "actor_or_runner": "prod_m2_m3_m4",
         },
