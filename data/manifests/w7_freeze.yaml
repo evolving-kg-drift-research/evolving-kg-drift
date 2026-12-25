@@ -1,0 +1,42 @@
+protocol_version: v1.0-frozen
+protocol_sha256: b6381d3ddbfb4e7a3f034d8036e0507cf6d48540d701869fc1d0741ddad04f84
+git_commit: 49dc9f607afc0484b38977e49aee0158c9e0a7e9
+dirty_state: false
+m1_layout: canonical_s418
+source_hashes:
+  proposal_sha256: d9e6d74b84fabdff880698eb6a5774bed8445897539b3713ba1e0594a446ea6f
+  execution_plan_sha256: 667aa4601afdb888dd079670336a45611531fa34d8d8b283a1773d06d4ff7949
+  patch_sha256: 509046466a6f81b9dc2119ab8fdd56d50fbb1019a0e83e5c46000a126bfcd3fe
+data_hash: 519094e6929656a937f55ba0807403fd16787736d1fe95f57cdcdf04fb5d12e4
+data_hash_source: manifest.json:bindings.s417_manifest_sha256
+snapshot_manifest_hash: 1dd4f1ed9f8b2db475766b7505942b824e83e9c95dbb1d53f2655b74824cc831
+snapshot_manifest_hash_source: manifest.json:bindings.dataset_sha256
+query_hash: af8b4fa3172121c601dadbe48bf793da00c3d0d2f45833bf988e015dab367dfc
+candidate_universe_hashes:
+  primary: decb53eabec9884841e34b9e382f690e2bc19af6752ef5780f789902610eeeb2
+  secondary: 419aaf032faa03e45d23187212be36c0913c170c2e9ae514a2d4c871664c5a6e
+pseudo_hash: 4ee0b42083f1f54015edcc20b15ab4b31dc9a342a41c3bc909fcd3dc1e5ef2c5
+wcb:
+  seed: 101
+  draws: 9999
+locked_access_state: UNTOUCHED_BEFORE_W8
+dry_run:
+  completed: true
+  run_id: m2_m3_m4_s418_w7_dryrun_20261225_v2
+  manifest_sha256: c13654d8808c3cb5fcc199b39e72776b7ac8156e66fcabc1d8be4fe58ddbbe68
+  panel_parquet_sha256: cb1273533839b0cc2ed828fedf72dc04d4bc3a7dff6c87e5d4d660f94b93d8c0
+  git:
+    commit: 49dc9f607afc0484b38977e49aee0158c9e0a7e9
+    dirty_state: false
+  epochs: 20
+  query_hash: 032aa4d0dbd0b5fa402b80ab1be2c9d81abaea786f87661b9301986d45d88386
+unresolved_config_placeholders: {}
+primary_panel:
+  rule: eligible_paths(hops=(2,3), cap_per_head=5, salt='prod-m4-v1')
+  unique_ids: 25535
+  query_transition_count: 65844
+  query_transition_sha256: 27620b472e5aa17c138bf5cdc266d5db019ddce70be53f5bd24172d6937e4914
+  stage: target_endpoints_present_before_complete_support
+m1_manifest_sha256: 5f13695e17f75a4f47d35206a4b9524676044befe80bccd7e112bd02fcb7cc72
+runner_config_sha256: 8978922030175df1eab77e5c4ad8c973d6c8699d33bbddd78dad25ea9ea64b19
+pseudo_hash_source: Dev m2_entity_drift.parquet including pseudo_drift_sym_sed
