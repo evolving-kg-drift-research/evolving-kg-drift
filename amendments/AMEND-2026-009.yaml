@@ -1,0 +1,19 @@
+amendment_id: AMEND-2026-009
+date: "2026-12-20"
+status: APPROVED
+approved_by: project_owner_via_chat
+scope: pre_W7_separate_Dev_exploration_only
+decision_id: b22_dev_20261220
+prior_scope: AMEND-2026-008
+authorization: "Duyệt thử B2 theo D6 trên Dev T01/T02, dùng hồi quy phân vị loại ID làm đối chứng"
+reason: "Investigate B1 CLEAR_FAIL by separating pooling from growth-pair variation."
+constraints:
+  - "T01->T02 and T02->T03 only. Preserve D6-D10. No T05, T07, locked data or QA scores."
+  - "Separate from Scope C and production. No selection on internal test, no gate change."
+  - "EB-log outside LTO only for the D6 Dev candidate. QR control excludes target ID."
+protocol_v1_modified: false
+source_lock_modified: false
+old_run_retained: true
+evidence:
+  - reports/B2-0-1-20261220.md
+  - research_notes/M2-B5-20261213/D6-D10.md

@@ -18,3 +18,5 @@ amendments/AMEND-2026-002.yaml -text
 docs/audit/S410-DEV-04/arm1_r2_seed20261129_8d5778a0/request_log.jsonl -text
 docs/audit/S410-DEV-04B/arm1_r2_seed20261129_8d5778a0/scope_lock.json -text
 docs/audit/S410-DEV-05/arm1_r2_seed20261129_8d5778a0/claim_trace.csv -text
+# S410-DEV-03 raw wire responses are hashed over exact bytes (including CRLF); disable text/EOL conversion.
+docs/audit/S410-DEV-03/arm1_r2_seed20261129_8d5778a0/raw_responses/*.bin binary -eol

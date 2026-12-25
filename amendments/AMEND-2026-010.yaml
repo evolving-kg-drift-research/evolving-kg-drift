@@ -1,0 +1,20 @@
+amendment_id: AMEND-2026-010
+date: "2026-12-20"
+status: APPROVED
+approved_by: project_owner_via_chat
+scope: pre_W7_independent_negative_Dev_T01_T02
+prior_scope: AMEND-2026-009
+decision_id: role48_dev_20261220
+authorization: "Tôi phê duyệt phương án 48 khối. Tiến hành đăng ký thiết kế thực nghiệm độc lập và chạy 16.128 lượt huấn luyện KG trên Dev T01/T02, giữ nguyên tiêu chí D6–D10. Phân tích chuyên sâu kết quả thực nghiệm."
+reason: "Independent check of position effects and growth calibration after exploratory B2.2."
+constraints:
+  - "48 fresh blocks per transition x family x replica. Seven negative pairs, three seeds. No positive arm."
+  - "T01 and T02 left Dev snapshots only. T03 counts for growth only. No panel, RR, T05, T07, locked or production."
+  - "Retain D6-D10, no adaptive extension, gate waiver, threshold changes or promotion."
+protocol_v1_modified: false
+source_lock_modified: false
+old_run_retained: true
+evidence:
+  - reports/B2-2-role-power-20261220.md
+  - reports/B2-2-role-audit-20261220.md
+  - research_notes/M2-B5-20261213/D6-D10.md

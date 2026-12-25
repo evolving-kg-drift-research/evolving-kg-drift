@@ -1,0 +1,94 @@
+amendment_id: AMEND-2026-013
+date: "2026-12-25"
+status: APPROVED
+approved_by: project_owner_via_chat
+scope: post_scope_c_m2_m4_production_and_w8_locked
+supersedes_amendment: AMEND-2026-008
+decision_id: amend_2026_013_post_scope_c_w8_approval_20261225
+reason: >
+  Owner requested reopening CORE M2, M4, and M3 (bounded_paths + rule_baseline auditor)
+  for W8 locked execution on m1_s418_production_20261214/ ahead of the 2026-12-26/27 deadline,
+  while retaining strict scientific honesty regarding G2 (descriptive dual-adjudicated 54 units,
+  no numeric pass/fail threshold) and G3 (disclosing prior B1/E3 calibration failures).
+active:
+  - M1_canonical_s418_readonly_G1_PASS
+  - M1_G2_R2_54_dual_adjudicated_descriptive
+  - M2_protocol_v1_transE_L2_centered_procrustes_LTO_SED_plus
+  - M3_bounded_paths_pcra_exact_b_fallback_and_rule_baseline_auditor
+  - M4_recurring_QA_panel_H1_H2_H3a_WCB_pseudo_drift
+excluded:
+  - M3_QLoRA
+  - M2_B2_empirical_bayes
+  - cloud_kaggle_upload_of_locked_data
+  - sensitivity_epochs_300_and_500
+locked_execution_parameters:
+  infrastructure: local_cpu_after_p3_r3_completion
+  m1_source_dir: outputs/m1_s418_production_20261214
+  m1_layout: canonical_s418
+  dimension: 64
+  seeds: [13, 37, 101]
+  main_epochs: 400
+  sensitivity_epochs: [400]
+  alignment: centered_orthogonal_procrustes_5fold_crossfit
+  support_minimum: 50
+  mad_epsilon: 1.0e-4
+  wcb_seed: 101
+  wcb_draws: 9999
+  m3_path_feature: pcra_score
+  m3_max_hops: 3
+  m3_exact_b_fallback: true
+  m3_auditor_mode: rule_baseline
+  m3_fact_versions:
+    path: outputs/m1_s412_production_20261214/fact_versions.parquet
+    access_mode: read_only_double_hash_pinned
+    s418_binding_facts_sha256: "866c4d797c2f8b78904a253e50451e58672991c81c26680ff5a2c9ed04fe8ab3"
+    s418_binding_s412_manifest_sha256: "2c45a3b8ea47fae56553bc3b3719eb14cba6fc440e10c4c576ca52420e724f1b"
+    corroboration_model: D15_append_only_no_supersede
+    s412_dirty_state: true
+    s418_dirty_state_required: false
+    expected_rows: 10783
+    real_data_label_limit: "RETAIN_OR_ABSTAIN_ONLY_NO_REPLACE_DECAY (0 RETRACT, 0 SUPERSEDE, 0 NEGATED, 0 valid_to/supersedes_version_id)"
+  qa_feasibility_panel:
+    candidate_ids_hash: "19cfc18aea19cc36bf58c927f8b98bcb8c58ca3bf6e0a56dce70594a4c686272"
+    artifact_ref: "outputs/m1_certifications/m1_s418_production_20261214/02d9e00f2d73f8f05e4dbdfd37bdd0d291a315887f477a2272898280cc565f41/W3_QA_CANDIDATES/w3_prod_v1"
+    use: feasibility_only
+    next_stage_authorized: false
+    secondary_sensitivity_policy: "Optional post-W8 diagnostic only if spare time remains."
+  m4_primary_panel_rule: "eligible_paths(hops=(2,3), cap_per_head=5, salt='prod-m4-v1')"
+  m4_primary_panel_hash_policy: "Realized query_hash is locked at W7; kept strictly separate from qa_feasibility_panel.frozen_ids."
+pre_w8_go_no_go_gates:
+  gate_1_p3_r3: "runs/p3_full168_r3/ completed and R2-R3 reproducibility checks executed."
+  gate_2_g2_r2: "54/54 G2-R2 units complete with OPEN==0 before 2026-12-26T12:00:00+07:00."
+  gate_3_runtime_benchmark:
+    run_only_after: "p3_full168_r3 completion (WSL2, zero contention with R3)"
+    probe: "1 snapshot x 1 epoch of prod_m2_m3_m4.py (pure Python)"
+    go_no_go_rule: "Open W8 only if projected_w8_hours <= remaining_hours_to_deadline - 2.0"
+    buffer_hours_minimum: 2.0
+    buffer_purpose: "verification and final report completion"
+g2_policy:
+  mode: descriptive_dual_adjudicated_54
+  certificate_status_required: PASS_WITH_DESCRIPTIVE_G2
+  scientific_certified_flag: false
+  owner_v1_prior_exposure_disclosed: true
+  numeric_pass_fail_thresholds: ABSENT_DESCRIPTIVE_ONLY
+  blind_delivery_sequence:
+    - "01_R2_AB_28.zip delivered first"
+    - "02_R2_CDEF_26.zip only after A/B lock"
+    - "03_F_AFTER_LOCK.csv only after F lock"
+  hard_fallback_deadline: "2026-12-26T12:00:00+07:00"
+  hard_fallback_action: "If 54/54 G2-R2 submissions and adjudication (OPEN==0) are incomplete at deadline, keep W8 BLOCKED and submit Scope C + R2-R3 honestly."
+g3_honesty_disclosure:
+  prior_dev_b1_status: "CLEAR_FAIL (7/36 calibration cells failed in outputs/b1_dev_screen_20261215_v1/)"
+  prior_dev_e3_status: "4 CLEAR_FAIL cells on RELATION, 5 INCONCLUSIVE"
+  prior_p3_r2_status: "H1 inconclusive (27.86% pooled reduction v1 < 50%, exact p=0.125)"
+  waiver_granted: false
+  reporting_rule: "Report realized W8 G3 diagnostics faithfully; if calibration/G3 fails on production, report FAIL/INCONCLUSIVE explicitly without claiming G3 PASS."
+constraints:
+  - "Do not modify outputs/m1_s418_production_20261214/ or earlier R1/R2/R3 runs."
+  - "Do not interfere with active P3 R3 run (runs/p3_full168_r3/)."
+  - "Do not access data/locked_test/ until protocol-v1-frozen tag and W8 access log are written."
+  - "Do not set scientific_certified=true for descriptive G2 without approved numeric thresholds."
+  - "Clean git working tree and verified W1 + W7 tags required before W8 execution."
+protocol_v1_modified: false
+source_lock_modified: false
+old_amendment_retained: AMEND-2026-008

@@ -1,0 +1,25 @@
+amendment_id: AMEND-2026-011
+date: "2026-12-20"
+status: APPROVED
+approved_by: project_owner_via_chat
+scope: pre_W7_independent_negative_Dev_T01_T02_gpu_fresh
+prior_scope: AMEND-2026-010
+decision_id: role48_gpu_fresh_20261220
+selected_option: B_fresh
+authorization: "Tôi phê duyệt phương án B — Fresh theo AMEND-2026-011. Tiến hành chuẩn bị pipeline phân tích GPU, dừng ROLE48 CPU an toàn tại ranh giới khối, bảo toàn archive gốc, đăng ký và chạy lại toàn bộ 384 khối, 16.128 lượt huấn luyện bằng GPU.7.2, giữ nguyên D6–D10 và kiểm chứng độc lập toàn bộ kết quả. Tôi hoàn toàn phê duyệt: Tôi phê duyệt phương án B — GPU Fresh theo AMEND-2026-011. Dừng ROLE48 CPU an toàn tại ranh giới khối, bảo toàn archive gốc, đăng ký và chạy lại đủ 384 khối bằng GPU.7.2, giữ nguyên D6–D10 và kiểm chứng độc lập kết quả."
+reason: "Migrate ROLE48 execution backend to verified bit-exact GPU.7.2 resident overlapped CUDA (fresh 384-block run) for single-backend homogeneity, faster completion, and clean reproducibility while preserving the stopped CPU archive read-only."
+constraints:
+  - "Preserve outputs/role48_dev_20261220_v1 immutably (read-only) for independent cross-archive verification."
+  - "Retain all 384 locked block schedules, seeds [13, 37, 101], 400 epochs, FP64, d=64, margin=2.0, lr=0.01, batch_size=1."
+  - "Retain D6-D10 criteria unchanged. No panel, RR, T05, T07, locked test, or production access."
+  - "Register fresh outputs/role48_dev_20261220_gpu_fresh_v1/registration.json and pin its SHA-256 in decisions/decision_log.jsonl BEFORE executing."
+  - "Analyze completed GPU archive via dedicated analysis_gpu.py reusing exact statistical formulas and criteria from locked analysis.py."
+protocol_v1_modified: false
+source_lock_modified: false
+old_run_retained: true
+evidence:
+  - research_notes/M2-GPU12-20261220/GPU7.md
+  - research_notes/M2-GPU12-20261220/GPU73_GPU8.md
+  - research_notes/M2-GPU12-20261220/dev7-manifest.json
+  - research_notes/M2-GPU12-20261220/dev73-manifest.json
+  - research_notes/M2-GPU12-20261220/dev8-manifest.json

@@ -1,0 +1,23 @@
+amendment_id: AMEND-2026-012
+date: "2026-12-21"
+status: APPROVED
+approved_by: project_owner_via_chat
+decision_id: m2_ext_10_20261221
+scope: independent_external_Dev_E0_to_E3
+reason: "Check A1 on public graphs outside the news ontology. Address EXT-001 to EXT-005 before screening."
+authorization:
+  - "Tôi phê duyệt kế hoạch đối chứng với mức tăng trưởng 10%. Tiến hành lần lượt E0–E3 trên WN18RR và LKGE FACT, RELATION, giữ nguyên D6–D10 và báo cáo kết quả từng giai đoạn."
+  - "Tiến hành khắc phục cả 5 vấn đề EXT-001 đến EXT-005, tối ưu hiệu năng trên RTX 2050, giữ nguyên công thức và D6–D10. Kiểm thử kỹ và benchmark lại thời gian trước khi chạy đối chứng chính thức."
+design: docs/M2_EXTERNAL_BENCHMARK_PLAN.md
+design_sha256: 4f1099049ac29112facb0834827ad6a00ce29de0b3db91a337394aa3c8e5573f
+d6_d10_sha256: 30c86f504f03645b9376b33405bc98944f6cc789878bac084f2eb573191c03fe
+archives:
+  - https://raw.githubusercontent.com/TimDettmers/ConvE/f3c0eb286025410fa5b4c04696c918264163d0ca/WN18RR.tar.gz
+  - https://raw.githubusercontent.com/nju-websoft/LKGE/5a74daefb72cf9718f604b0f29d277dbc638a20d/dataset.zip
+constraints:
+  - "Train only. WN18RR, FACT S1, RELATION S1. LKGE cumulative S5 only for the technical pilot."
+  - "A1 independent RNG, d64 FP64, seeds 13/37/101, 400 epochs, margin 2, LR 0.01, batch SGD 1."
+  - "16 blocks per graph. Synthetic delta V,E each ceil(10%). Hamilton allocation, ties by ascending relation ID. Random and degree disconnected growth. Same-relation tail swaps at ceil(d/2), exactly four targets per original bucket."
+  - "Stop on infeasible design. Separate pilot RNG. Report each stage. No automatic promotion, E4, QA, internal holdout, production or locked data."
+protocol_v1_modified: false
+source_lock_modified: false
