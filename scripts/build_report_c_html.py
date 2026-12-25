@@ -1415,7 +1415,7 @@ def build_html(
 
   <main>
     <header class="hero">
-      <div class="eyebrow">Báo cáo tiến độ Phạm vi C · Cập nhật 16/12/2026</div>
+      <div class="eyebrow">Báo cáo tiến độ Phạm vi C · Cập nhật 20/12/2026</div>
       <h1>Độ trôi biểu diễn và nhiễu huấn luyện lại trên Đồ thị Tri thức Tiến hóa</h1>
       <div class="subtitle">An Empirical Study of Representation Drift and Retraining Noise in Evolving Knowledge Graphs</div>
       <p class="lede">
@@ -1500,7 +1500,7 @@ def build_html(
     </details>
 
     <section id="sec1">
-      <h2>1. Dự án đang ở đâu? (16/12/2026)</h2>
+      <h2>1. Dự án đang ở đâu? (20/12/2026)</h2>
       <p>
         Từ ngày 15/12/2026, dự án chốt chạy theo <strong>Phạm vi C</strong> (<code>AMEND-2026-008</code>, <code>docs/SCOPE_C.md</code>),
         tập trung giải quyết hai phần gốc là chất lượng dữ liệu (<strong>M1</strong>) và tính hợp lệ của phép đo độ trôi (<strong>M2</strong>).
@@ -1802,7 +1802,7 @@ def build_html(
       <div class="callout warn">
         <strong>Trạng thái và 4 lỗ hổng lộ rõ từ G2 (chưa cấp chứng nhận PASS):</strong>
         Kết quả trên mới có một người chấm (<code>owner_v1</code>), còn thiếu <strong>người chấm thứ 2 cho 54 đơn vị phân xử kép</strong>
-        (28 bài A/B + 26 mục C–F; gói trống <code>g2_std_v1_owner_v2.zip</code> đã tạo nhưng chưa có bài nộp) và chưa khóa phụ lục ngưỡng số G2 trong <code>decisions/decision_log.jsonl</code>.
+        (28 bài A/B và 26 mục C–F, đã chuẩn bị gói chấm mù R2) và chưa khóa phụ lục ngưỡng số G2 trong <code>decisions/decision_log.jsonl</code>.
         Bốn điểm yếu cụ thể đã lộ rõ:
         (1) 21 bộ ba đúng trong Pool A đã qua Stage 4.12 nhưng bị quy tắc chiếu <code>3B-1</code> lọc mất;
         (2) 18/20 bài trong nhóm hệ thống tưởng không có mệnh đề nào (<code>s2_zero_claim</code>) thực chất vẫn chứa 45 bộ ba chuẩn bị bỏ sót;
@@ -1820,7 +1820,7 @@ def build_html(
       </p>
       <ul>
         <li><strong>Xoay căn chỉnh &amp; tính khoảng cách:</strong> Vì mỗi lần học không gian vector có thể xoay theo một hướng khác, hệ thống xoay các không gian về cùng hệ trục bằng <em>Centered Orthogonal Procrustes</em> chéo 5 phần trên các thực thể cũ bền vững (ngưỡng G3: <code>orth ≤ 10⁻⁶</code>, <code>rank ≥ 0,90</code>, <code>gap ≤ 0,65</code>, <code>hold_rel_frob ≤ 1,50</code>), rồi lấy trung vị khoảng cách <code>1 − cosine</code> qua 3 seed thành <code>δ</code>.</li>
-        <li><strong>Chuẩn hóa theo nhóm bậc (LTO) &amp; gắn cờ:</strong> Loại chính thực thể đang xét khỏi tập tham chiếu cùng nhóm bậc (gộp nhóm liền kề nếu ít hơn 50 thực thể), tính phần vượt trung vị nền <code>r = δ − median</code>, điểm chuẩn hóa <code>SED⁺ = max(0, r) / (1,4826 × MAD + 10⁻⁴)</code> với <code>MAD ≥ 10⁻¹²</code>, và gắn cờ trôi khi <code>δ &gt; Q95</code>.</li>
+        <li><strong>Chuẩn hóa theo nhóm bậc (LTO) &amp; gắn cờ:</strong> Loại chính thực thể đang xét khỏi tập tham chiếu cùng nhóm bậc (gộp nhóm liền kề nếu sau khi loại đích còn dưới 50 ID), tính phần vượt trung vị nền <code>r = δ − median</code>, điểm chuẩn hóa <code>SED⁺ = max(0, r) / (1,4826 × MAD + 10⁻⁴)</code> với <code>MAD ≥ 10⁻¹²</code>, và gắn cờ trôi khi <code>δ &gt; Q95</code>.</li>
         <li><strong>Điểm khác biệt giữa A1 và B1:</strong> <strong>A1</strong> để hai lần học dùng luồng ngẫu nhiên độc lập và lấy 6 cặp khác seed <em>trong cùng một mốc thời gian</em> (<code>within6</code>) làm nền nhiễu. <strong>B1</strong> ghép cùng khởi tạo theo mã thực thể và cùng luồng rút mẫu (<code>ID + slot</code>) cho từng cặp so sánh, đồng thời tạo 6 đồ thị <em>tăng trưởng rời độc lập</em> làm nền hiệu chuẩn (15 đồ thị × 3 seed = 45 lượt/khối × 192 khối = 8.640 lượt).</li>
       </ul>
 
@@ -1937,17 +1937,28 @@ def build_html(
       </div>
 
       <p>
-        Khi đồ thị giữ nguyên, thực thể bậc 0–2 chỉ có 1–2 cạnh ràng buộc nên vector tự do xoay hơn và dịch chuyển trung bình cao hơn nhóm Hub từ
+        Khi đồ thị giữ nguyên, nhóm bậc 0–2 có dịch chuyển trung bình cao hơn nhóm hub từ
         <strong>3,19× đến 3,96×</strong> (T01: 3,19×; T05: 3,58×; T02: 3,96×). Khi thêm phần đồ thị rời mà không sửa cạnh cũ,
-        vector quan hệ dùng chung và không gian mẫu âm đổi theo làm <code>δ_mean</code> của nhóm Hub tăng từ <strong>2,11× đến 3,42×</strong> ở hai mốc nhỏ
+        <code>δ_mean</code> của nhóm hub tăng từ <strong>2,11× đến 3,42×</strong> ở hai mốc nhỏ
         (T01: <code>0,0638 → 0,1832</code> với tăng trưởng ngẫu nhiên và <code>0,2182</code> với thiên lệch bậc; T02: <code>0,0720 → 0,1518</code> và <code>0,2024</code>).
         Sang T05 (1.422 nút), mức tăng này thu hẹp còn <strong>1,19×–1,24×</strong> (<code>0,0859 → 0,1026</code> và <code>0,1063</code>).
         Vì nền <code>within6</code> của A1 không chứa phần dịch chuyển do tăng trưởng này, A1 bị lệch ngưỡng ngay trên đối chứng âm.
       </p>
+      <h3>RQ1 · Mức chênh lệch có ổn định qua các khối?</h3>
+      <p>Trong cả <strong>48/48 khối</strong> giữ nguyên KG, khoảng cách trung bình giảm theo thứ tự bậc 0–2, 3–5, ≥6. So sánh từng cặp trong cùng khối cho phép giữ lại biến thiên chung giữa các nhóm.</p>
+      <figure>
+        <img src="data:image/png;base64,{img_to_b64(FIG_DIR / 'p3/rq1_noise.png')}" alt="Phân bố 16 trung bình khối theo bậc trên từng đồ thị A1">
+        <figcaption><strong>Hình 5b.</strong> Chấm nhỏ biểu diễn trung bình của các thực thể trong một khối. Khoảng tin cậy phản ánh biến thiên khi học lại trên từng đồ thị Dev cố định.</figcaption>
+      </figure>
+      <div class="table-wrap"><table><thead><tr><th>KG</th><th>Chênh lệch 0–2 trừ ≥6</th><th>CI 95%</th><th>Trung vị</th><th>IQR</th></tr></thead>
+      <tbody><tr><td>T01</td><td>0,1394</td><td>0,1363–0,1426</td><td>0,1386</td><td>0,0094</td></tr>
+      <tr><td>T02</td><td>0,2134</td><td>0,2107–0,2162</td><td>0,2116</td><td>0,0059</td></tr>
+      <tr><td>T05</td><td>0,2218</td><td>0,2203–0,2232</td><td>0,2216</td><td>0,0040</td></tr></tbody></table></div>
+      <p>CI 95% mô tả dùng phân phối t với 15 bậc tự do trên 16 chênh lệch theo khối. IQR là Q3 − Q1. T02 có tỷ số hai trung bình lớn nhất, T05 có chênh lệch tuyệt đối lớn nhất. Ba đồ thị chưa cho phép tách tác động của bậc khỏi thành phần thực thể và cấu trúc lân cận.</p>
     </section>
 
     <section id="sec6">
-      <h2>6. Câu hỏi 2: B1 bắt thay đổi tốt hơn hẳn A1, nhưng vẫn trượt hiệu chuẩn ở 7 ô</h2>
+      <h2>6. RQ2 · Độ nhạy và hiệu chuẩn khi đồ thị tăng trưởng</h2>
 
       <h3>6.1. Hiệu chuẩn trên đối chứng âm (tỷ lệ báo nhầm phải nằm trong dải 2% – 9%)</h3>
       <figure>
@@ -1978,10 +1989,10 @@ def build_html(
       <div class="callout danger">
         <strong>Vì sao B1 vẫn trượt hiệu chuẩn ở 7 ô (<code>CLEAR_FAIL</code>):</strong>
         Ở nhóm <code>Bậc 0–2</code>, B1 không có ô nào trượt (9/12 ô đạt <code>INSIDE</code> trong khoảng 4,19%–5,48%; 3 ô ở <code>T02→T03</code> là <code>INCONCLUSIVE</code>: 2,18%, 2,94%, 7,06%).
-        Bảy ô trượt đến từ hai nguyên nhân riêng:
+        Bảy ô trượt có hai mẫu hình cần phân biệt.
         <ul>
           <li><strong>Gộp nhóm Hub quá ít thực thể dưới ngưỡng <code>support = 50</code> (6/7 ô):</strong> <code>T01</code> (13 Hub) và <code>T05</code> (48 Hub) đều dưới 50 nên LTO buộc phải gộp với nhóm liền kề. Tại <code>T05</code> (48 Hub gộp với 154 nút bậc 3–5), ngưỡng chung cao hơn mức dịch chuyển nền của Hub nên tỷ lệ báo tụt còn <strong>0,13%–0,39%</strong> trên cả 4 tổ hợp. Tại <code>T01/degree</code> (13 Hub), tăng trưởng thiên lệch bậc đẩy tỷ lệ báo của Hub vượt ngưỡng chung lên <strong>17,31%–18,27%</strong> ở cả Rep A và Rep B.</li>
-          <li><strong>Biến thiên giữa hai lần lặp replica tại <code>T02</code> (ô thứ 7 — <code>T02/random/A</code> bậc 3–5 = 0,63%):</strong> Nhóm bậc 3–5 tại <code>T02</code> có <strong>60 thực thể (≥ 50)</strong>, không bị gộp. Tuy nhiên trên cả 6 tổ hợp của <code>T02→T03</code>, Rep A đều thấp hơn Rep B (ví dụ <code>degree/Hub</code>: 4,89% so với 15,49%; <code>random/Bậc 3–5</code>: 0,63% so với 2,19%), cho thấy biến thiên giữa các lần sinh nền tăng trưởng theo replica ở <code>T02</code> cũng làm hiệu chuẩn dao động.</li>
+          <li><strong>Biến thiên giữa hai lần lặp replica tại <code>T02</code> (ô thứ 7 — <code>T02/random/A</code> bậc 3–5 = 0,63%):</strong> Tại <code>T02</code>, 23 hub cần thêm ID tham chiếu nên dùng chung nền với 60 thực thể bậc 3–5. Trên cả 6 tổ hợp của <code>T02→T03</code>, Rep A đều thấp hơn Rep B (ví dụ <code>degree/Hub</code>: 4,89% so với 15,49%; <code>random/Bậc 3–5</code>: 0,63% so với 2,19%), cho thấy cần kiểm tra biến thiên giữa các replica trước khi suy rộng kết quả.</li>
         </ul>
       </div>
 
@@ -2012,6 +2023,23 @@ def build_html(
           </tbody>
         </table>
       </div>
+      <h3>RQ2 · Vì sao tỷ lệ gộp che khuất sai lệch ở hub?</h3>
+      <figure>
+        <img src="data:image/png;base64,{img_to_b64(FIG_DIR / 'p3/rq2_calibration.png')}" alt="36 khoảng tin cậy hiệu chuẩn. Sáu trong bảy ô trượt thuộc nhóm hub.">
+        <figcaption><strong>Hình 6b.</strong> Giữ nguyên CI Wilson có điều chỉnh phương sai theo khối của B1. Hình tròn chỉ 14 ô trong dải, hình vuông chỉ 15 ô chưa kết luận và dấu nhân chỉ 7 ô trượt rõ.</figcaption>
+      </figure>
+      <p>Để còn ít nhất 50 ID khác sau khi loại ID đích, T01 gộp cả ba bậc. T02 và T05 gộp hub với bậc 3–5. Trong sáu cặp hiệu chuẩn, tỷ trọng hub ở phần vượt P95 của nhóm gộp trước khi loại đích thay đổi mạnh.</p>
+      <ul>
+        <li><strong>T01 thiên lệch bậc.</strong> Hub chiếm 4,39% số ID nhưng đóng góp 13,49% đuôi trên. Tỷ lệ báo gộp là 6,11%, riêng hub là 17,79%.</li>
+        <li><strong>T05.</strong> Hub chiếm 23,76% số ID nhưng chỉ đóng góp 1,35–1,56% đuôi trên. Tỷ lệ báo gộp là 4,38–4,95%, riêng hub là 0,13–0,33%.</li>
+        <li><strong>T02 ngẫu nhiên.</strong> Bậc 3–5 ở A chỉ có 6/960 lượt vượt ngưỡng. Ngay cả nền gộp cũng chỉ báo 1,81%. Ở B, CI vẫn giao dải. Việc gộp nhóm chưa giải thích đầy đủ sai lệch này.</li>
+      </ul>
+      <figure>
+        <img src="data:image/png;base64,{img_to_b64(FIG_DIR / 'p3/rq2_hub.png')}" alt="Ba chênh lệch ghép cặp theo từng replica, gồm ngưỡng, tỷ lệ báo và ảnh hưởng phép xoay">
+        <figcaption><strong>Hình 6c.</strong> Từ trái sang phải là P95 riêng hub trước LTO trừ trung bình Q95 áp dụng, tỷ lệ báo hub trừ tỷ lệ của nhóm gộp có chứa hub và khoảng cách sau trừ trước xoay trên cùng fold đã căn tâm. CI t theo 16 khối là mô tả hậu nghiệm, không điều chỉnh đa so sánh. P95 riêng chỉ dùng chẩn đoán.</figcaption>
+      </figure>
+      <p>Ở T01 thiên lệch bậc, P95 hub cao hơn ngưỡng áp dụng trong 32/32 khối. Ở T05, P95 hub thấp hơn ngưỡng trong 64/64 khối. Các tỷ lệ gộp ở trên là trung bình của 32 khối mỗi họ. Không gộp replica khi xét gate. Kiểm tra lại 20.160 fold của bảy cặp nền và đối chứng cho thấy hạng đầy đủ, gap tối đa 0,0921 và residual ngoài fold tối đa 0,5839. Chưa tách được ảnh hưởng riêng của phép xoay, cách ghép RNG và tăng trưởng.</p>
+      <p><strong>Giới hạn kết luận.</strong> B1 ở T05 thiên lệch bậc, replica B, đạt độ nhạy gộp quan sát 100% nhưng thiếu CI hợp lệ. Ô này vẫn chưa kết luận. AUROC hub 0,932–0,994 ở liều 50% chưa đảm bảo kiểm soát tỷ lệ báo nền hay phát hiện thay đổi nhỏ. Bảy ô trượt đều tái hiện độc lập với nhánh can thiệp bị lỗi. Dừng ở CLEAR_FAIL trên Dev.</p>
     </section>
 
     <section id="sec7">
