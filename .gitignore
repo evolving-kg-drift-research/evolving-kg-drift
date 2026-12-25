@@ -103,3 +103,13 @@ htmlcov/
 !.env.example
 /.serena/
 /Microsoft/
+
+# Local python dependency cache (never commit)
+.cache/
+
+# Heavy raw binary experiment dumps inside reports/figures_c/ (>5 GB, >100 MB/file)
+reports/figures_c/**/raw/
+reports/figures_c/**/*.npz
+reports/figures_c/**/*.npy
+reports/figures_c/**/*.pt
+reports/figures_c/**/*.parquet
