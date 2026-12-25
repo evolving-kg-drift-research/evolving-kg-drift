@@ -1,4 +1,8 @@
-# Trạng thái sau W8 · 25/12/2026 20:02 UTC+7
+# Trạng thái sau SED⁺-QR Dev · 25/12/2026
+
+[Thí điểm M2](reports/sedqr_dev128_20261225_v1/README.md) đã chạy và đối chiếu artifact 128 khối. Trên nhánh nối lại cạnh, M3 đạt độ nhạy 98,86% [98,54–99,17] và FPR 5,75% [5,11–6,43] ở bậc 0–2. Toàn bộ đạt 98,96% [98,67–99,23] và 5,80% [5,19–6,46]. Trung bình chia đều tám tổ hợp, CI 95% từng chỉ số. Tiêu chí chính đạt 8/8, đối chứng tăng trưởng CLEAR_FAIL với 4/24 ô trượt rõ, 20/24 chưa kết luận. Chưa đạt đầy đủ điều kiện Dev, không sửa G3.
+
+## Trạng thái sau W8 · 25/12/2026 20:02 UTC+7
 
 **W7 PASS, W8 đã chạy một lần và đã kiểm chứng artifact. G3 FAIL về độ nhạy.** [Báo cáo và giới hạn](reports/W8-LOCKED-S418-20261225.md) · [Manifest W7](data/manifests/w7_freeze.yaml) · [Manifest W8](outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json). Git sạch khi chạy tại `3fed57b`, hai tag chỉ ở local. G2 mô tả, không chứng nhận khoa học. H1 chưa đủ bằng chứng (p = 0,6599). H2 chính B − A = −0,05270 trên Seen-at-T1, H2 phụ = +0,08966 trên tập mở. H3a C − B = +0,07581. Không tự mở giai đoạn tiếp theo.
 

@@ -1,4 +1,8 @@
-# Bàn giao sau W8 · 25/12/2026 20:02 UTC+7
+# Bàn giao sau SED⁺-QR Dev · 25/12/2026
+
+Đã hoàn tất 128/128 khối và 8.448 lượt huấn luyện theo [AMEND-2026-014](amendments/AMEND-2026-014.yaml). [Báo cáo](reports/sedqr_dev128_20261225_v1/README.md) · [Tra cứu theo tổ hợp](reports/sedqr_dev128_20261225_v1/ket-qua.html). Không chạy lại. M3 đạt yêu cầu chính ở cả 8 tổ hợp nối lại cạnh nhưng trượt hiệu chuẩn đối chứng tăng trưởng. Ở nhánh đổi đuôi 50%, độ nhạy bậc 2 có CI 95% từ 43,74% đến 61,58%. Chưa đưa M3 vào production. Kết luận W8 giữ nguyên.
+
+## Bàn giao sau W8 · 25/12/2026 20:02 UTC+7
 
 **Đã kết thúc W8. Không chạy lại các lệnh cũ bên dưới.** [Báo cáo nghiệm thu](reports/W8-LOCKED-S418-20261225.md) · [Manifest W8](outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json). Hai tag local cùng ở `3fed57b`, chưa push. W7 PASS, G2 mô tả, **G3 FAIL** vì độ nhạy 27,42% và 29,58% dưới ngưỡng 50%. H1 chưa đủ bằng chứng. Giữ nguyên đầu ra và nhật ký.
 

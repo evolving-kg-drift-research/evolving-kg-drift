@@ -1,5 +1,12 @@
 # Tiến độ pipeline
 
+## 25/12/2026 · SED⁺-QR hai phân bố · Dev độc lập
+
+[Quyết định 014](../amendments/AMEND-2026-014.yaml) · [Kết quả M0–M3](../reports/sedqr_dev128_20261225_v1/README.md) · [Bảng chi tiết 648 dòng](../reports/sedqr_dev128_20261225_v1/ket-qua.html)
+
+- **IMPLEMENTED / TESTED** tại `19d22e7` và `07a3475`. Ruff sạch, 45 kiểm thử liên quan đạt. **EXECUTED** 128 khối mới, 8.448 lượt huấn luyện, 3 seed. **VERIFIED trong phạm vi artifact** gồm 388 tệp theo manifest, 9.216 dòng đếm, 648 ước lượng, 90 chênh lệch ghép cặp. Huấn luyện có Git sạch, manifest chấm ghi dirty vì có CSV mới.
+- M3 qua tiêu chí chính nối lại cạnh cho bậc 0–2 và toàn bộ trong 8/8 tổ hợp. Trên toàn bộ, chênh lệch M3 trừ M2 là −45,08 điểm phần trăm FPR và −0,51 điểm độ nhạy. M3 trượt hiệu chuẩn tăng trưởng 2–9%. Độ nhạy bậc 2 khi đổi đuôi 50% là 52,70% [43,74–61,58]. Không chứng nhận G3, không chuyển giai đoạn hay thay đổi W7/W8.
+
 ## 25/12/2026 · 20:02 UTC+7 · W7 PASS, W8 kết thúc, G3 FAIL
 
 [Nghiệm thu và hash](../reports/W8-LOCKED-S418-20261225.md) · [W7](../data/manifests/w7_freeze.yaml) · [Log W8](../outputs/w8_locked_s418_20261225/w8_access_log.jsonl) · [Manifest W8](../outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json)
