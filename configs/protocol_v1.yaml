@@ -1,7 +1,7 @@
 # Single scientific protocol contract.
 # Pilot-dependent values intentionally remain placeholders until their registered freeze deadlines.
 
-protocol_version: "v1-draft"
+protocol_version: "v1.0-frozen"
 
 sources:
   proposal_sha256: "d9e6d74b84fabdff880698eb6a5774bed8445897539b3713ba1e0594a446ea6f"
@@ -20,15 +20,16 @@ snapshots:
   target: 10
   selection_algorithm: OUTCOME_BLIND_EVENT_BALANCED_V1
   qa_feasibility_panel:
-    candidate_ids_hash: TO_BE_FROZEN_END_W3
+    candidate_ids_hash: "19cfc18aea19cc36bf58c927f8b98bcb8c58ca3bf6e0a56dce70594a4c686272"
     use: feasibility_only
     cannot_optimize_tiebreak: true
-    frozen_ids: TO_BE_FROZEN_W4
+    frozen_ids: "w3_prod_v1_feasibility_only_not_primary_panel"
+  m4_primary_panel_rule: "eligible_paths(hops=(2,3), cap_per_head=5, salt='prod-m4-v1')"
 
 kge:
   model: TransE
   norm: 2
-  dimension: TO_BE_FROZEN_W2
+  dimension: 64
   seeds: [13, 37, 101]
 
 alignment:
@@ -42,15 +43,15 @@ alignment:
     - MRR
     - QA_outcomes
     - H1_coefficient
-  fit_count: TO_BE_FROZEN_W3
-  holdout_count: TO_BE_FROZEN_W3
+  fit_count: "4_of_5_folds_stratified_persistent_entities"
+  holdout_count: "1_of_5_folds_stratified_persistent_entities"
   split: deterministic_hash_disjoint
 
 drift:
   raw_metric: one_minus_cosine_after_alignment
   null_definition: same_snapshot_cross_seed_conditional
-  bucket_merge_policy: TO_BE_FROZEN_W4
-  mad_epsilon: TO_BE_FROZEN_W4
+  bucket_merge_policy: "adjacent_merge_until_support_ge_50_lto"
+  mad_epsilon: 1.0e-4
   standardization: positive_part_median_MAD
   report_signed_raw_excess: true
   query_aggregator_primary: median_unique_support_entities
@@ -60,7 +61,7 @@ h1:
   population: recurring_nonOOV_complete_support
   outcome: Updated_KGE_RR_level
   fixed_effects: [query, transition]
-  controls: TO_BE_FROZEN_W5
+  controls: "query_FE_and_transition_FE_only_degree_sensitivity"
 
 h2:
   primary_population: Seen_at_T1
@@ -75,11 +76,11 @@ h3a:
   primary_population: fixed_B_eligible_population
   no_path_handling: exact_B_ranking_fallback
   secondary_subset: path_eligible_diagnostic
-  path_features: TO_BE_FROZEN_W5
+  path_features: "pcra_score_max_hops_3_exact_b_fallback"
 
 statistics:
   primary_model: RR_level_two_way_FE
-  primary_inference: transition_cluster_WCB_TO_BE_FROZEN_W7
+  primary_inference: transition_cluster_WCB_webb6_restricted
   falsification: same_snapshot_pseudo_drift
   sensitivity:
     - LOTO

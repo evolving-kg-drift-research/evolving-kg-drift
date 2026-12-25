@@ -1,10 +1,10 @@
 primary_model: RR_level_two_way_FE
-primary_inference: transition_cluster_WCB_TO_BE_FROZEN_W7
+primary_inference: transition_cluster_WCB_webb6_restricted
 falsification: same_snapshot_pseudo_drift
 
 wcb:
-  seed: TO_BE_FROZEN_W7
-  draws: TO_BE_FROZEN_W7
+  seed: 101
+  draws: 9999
 
 sensitivity:
   - LOTO

@@ -1,6 +1,6 @@
 model: TransE
 norm: 2
-dimension: TO_BE_FROZEN_W2
+dimension: 64
 seeds: [13, 37, 101]
 
 dimension_search_space: [32, 64]
