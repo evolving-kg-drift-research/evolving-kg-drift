@@ -1,4 +1,10 @@
-# Trạng thái hiện hành · 25/12/2026 14:12 UTC+7
+# Trạng thái sau W8 · 25/12/2026 20:02 UTC+7
+
+**W7 PASS, W8 đã chạy một lần và đã kiểm chứng artifact. G3 FAIL về độ nhạy.** [Báo cáo và giới hạn](reports/W8-LOCKED-S418-20261225.md) · [Manifest W7](data/manifests/w7_freeze.yaml) · [Manifest W8](outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json). Git sạch khi chạy tại `3fed57b`, hai tag chỉ ở local. G2 mô tả, không chứng nhận khoa học. H1 chưa đủ bằng chứng (p = 0,6599). H2 chính B − A = −0,05270 trên Seen-at-T1, H2 phụ = +0,08966 trên tập mở. H3a C − B = +0,07581. Không tự mở giai đoạn tiếp theo.
+
+## Lịch sử trước W7 · 25/12/2026 14:12 UTC+7
+
+Các bước khởi chạy bên dưới là bản ghi lịch sử. Không lặp lại W8.
 
 **ĐÃ TẠM DỪNG SẠCH ĐỂ TẮT MÁY — `AMEND-2026-013.yaml` ĐÃ KÝ (`APPROVED`), chứng chỉ G2 mô tả ĐÃ CẤP (`PASS_WITH_DESCRIPTIVE_G2`, `scientific_certified=False`, `blockers=0`), git sạch tại `a150963` (chưa push).** Đã hủy gọn `task-531` (W7 `dev_dryrun`, mới chạy `~3 ph`), không còn tiến trình dự án nào trong WSL2, chưa gắn tag W1/W7, chưa chạm `data/locked_test/`, chưa chạy W8. Không gộp R2/R3 thành mẫu độc lập. Xem [R3_REPRODUCIBILITY_REPORT.md](R3_REPRODUCIBILITY_REPORT.md), [POST_R3_SCIENTIFIC_AND_ENV_AUDIT_20261225.md](docs/audit/POST_R3_SCIENTIFIC_AND_ENV_AUDIT_20261225.md) và [HANDOFF.md](HANDOFF.md).
 

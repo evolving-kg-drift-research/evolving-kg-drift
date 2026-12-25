@@ -1,4 +1,10 @@
-# Bàn giao hiện hành · 25/12/2026 14:12 UTC+7
+# Bàn giao sau W8 · 25/12/2026 20:02 UTC+7
+
+**Đã kết thúc W8. Không chạy lại các lệnh cũ bên dưới.** [Báo cáo nghiệm thu](reports/W8-LOCKED-S418-20261225.md) · [Manifest W8](outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json). Hai tag local cùng ở `3fed57b`, chưa push. W7 PASS, G2 mô tả, **G3 FAIL** vì độ nhạy 27,42% và 29,58% dưới ngưỡng 50%. H1 chưa đủ bằng chứng. Giữ nguyên đầu ra và nhật ký.
+
+Việc ngoài đợt chạy này còn gồm tái xuất PDF/PPTX/HTML, sao lưu R1/R2/R3 ngoài C: và khép lại P3-08. Giữ công khai P35B-NUM-01 (`reps_changed=1`). Không gộp R2 và R3 thành mẫu độc lập.
+
+## Lịch sử trước khi khởi động lại · 25/12/2026 14:12 UTC+7
 
 **ĐÃ TẠM DỪNG SẠCH — BẠN CÓ THỂ TẮT MÁY AN TOÀN.** `AMEND-2026-013.yaml` đã ký (`APPROVED`), chứng chỉ G2 mô tả đã cấp (`PASS_WITH_DESCRIPTIVE_G2`, `scientific_certified=False`, `blockers=0`), toàn bộ code/docs/configs (`v1.0-frozen`) đã commit local sạch (tới `a150963`, chưa push). Đã hủy `task-531` (W7 `dev_dryrun`, mới chạy `~3 ph`), không còn tiến trình Python dự án trong WSL2, `outputs/m2_m3_m4_s418_w7_dryrun_20261225` rỗng (`0` tệp), chưa gắn tag W1/W7, chưa chạm `data/locked_test/`, chưa chạy W8. **Tuyệt đối không chạy lại R3, không xóa/sửa R1, R2, R3, `p3-wsl-e744` (`898a3994...`), `p3_standalone_v2`, `outputs/m1_s418_production_20261214/` hay `outputs/m1_s412_production_20261214/`.**
 

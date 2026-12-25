@@ -1,5 +1,13 @@
 # Tiến độ pipeline
 
+## 25/12/2026 · 20:02 UTC+7 · W7 PASS, W8 kết thúc, G3 FAIL
+
+[Nghiệm thu và hash](../reports/W8-LOCKED-S418-20261225.md) · [W7](../data/manifests/w7_freeze.yaml) · [Log W8](../outputs/w8_locked_s418_20261225/w8_access_log.jsonl) · [Manifest W8](../outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json)
+
+- **IMPLEMENTED / TESTED** tại `49dc9f6`. Tách kiểm thử ST-04 theo phê duyệt của chủ dự án, giữ nguyên ứng viên lịch sử bị chặn. Kiểm thử W7 và W8 khóa query cap 5 tách khỏi Parquet Dev cap 1. Ruff đạt, pytest 1.421 test và 12 subtest đạt, 0 bỏ qua trong cả ba lượt đầy đủ cuối.
+- **W7 PASS**. Giữ lần Dev ở `1aec025` ghi nhận junction `runs` trong WSL. Lần `_v2` ở `49dc9f6` sạch, hai Parquet trùng từng byte với lần đầu. Đã kiểm W1 và W7 nghiêm ngặt, gắn hai tag local `v0.1-source-lock` và `protocol-v1-frozen` tại `3fed57b`. Không push.
+- **W8 EXECUTED / VERIFIED trong phạm vi artifact**. Từ 18:57 đến 20:02, một sự kiện truy cập, 21.787 dòng drift và 65.844 dòng QA khớp khóa. Tính lại SED+ và 5 phép kiểm thống kê khớp. G2 mô tả, M3 có 507 RETAIN. G3 trượt độ nhạy T06/T10 (27,42% và 29,58%). H1 chưa đủ bằng chứng. Không tự cấp chứng nhận G4/G5 hoặc chạy lại W8.
+
 ## 25/12/2026 · M2-EXT-P3 (R2 & R3 hoàn tất 168/168 trùng bit), G2-R2 đóng sổ, ký AMEND-2026-013 & tạm dừng sạch trước W7 dry-run
 
 [Báo cáo tái lập R2–R3](../R3_REPRODUCIBILITY_REPORT.md) · [Benchmark Stage A](../R3_BENCHMARK_RESULTS.md) · [Gói kiểm toán R3 chính thức](../runs/p3_full168_r3_audit_20261225/manifest.json) · [Kiểm toán sau R3 (PROD-001..009 & tồn đọng)](audit/POST_R3_SCIENTIFIC_AND_ENV_AUDIT_20261225.md)
