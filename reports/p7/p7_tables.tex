@@ -1,0 +1,172 @@
+\newcommand{\tblControl}{\begin{evidence}{lrrrr}
+\textbf{Đích} & \textbf{Bậc} & \textbf{TPR} & \textbf{FPR không chạm} & \textbf{Mọi nút ngoài đích} \\\midrule
+T06 & 0–2 & 38/213 (17,84\%) & 8/1.369 (0,58\%) & 223/1.958 (11,39\%) \\
+T06 & $\geq$3 & 30/35 (85,71\%) & 16/125 (12,80\%) & 61/271 (22,51\%) \\
+T06 & Gộp & 68/248 (27,42\%) & 24/1.494 (1,61\%) & 284/2.229 (12,74\%) \\
+T10 & 0–2 & 79/366 (21,58\%) & 28/2.506 (1,12\%) & 422/3.349 (12,60\%) \\
+T10 & $\geq$3 & 47/60 (78,33\%) & 52/253 (20,55\%) & 113/481 (23,49\%) \\
+T10 & Gộp & 126/426 (29,58\%) & 80/2.759 (2,90\%) & 535/3.830 (13,97\%) \\
+\end{evidence}}
+\newcommand{\tblNegControl}{\begin{evidence}{lrrr}
+\textbf{Chuyển tiếp} & \textbf{Báo giả trôi} & \textbf{Thực thể} & \textbf{Tỷ lệ} \\\midrule
+T01 $\to$ T02 & 57 & 494 & 11,54\% \\
+T02 $\to$ T03 & 22 & 1.016 & 2,17\% \\
+T03 $\to$ T04 & 20 & 1.490 & 1,34\% \\
+T04 $\to$ T05 & 18 & 1.975 & 0,91\% \\
+T05 $\to$ T06 & 22 & 2.477 & 0,89\% \\
+T06 $\to$ T07 & 53 & 2.932 & 1,81\% \\
+T07 $\to$ T08 & 54 & 3.357 & 1,61\% \\
+T08 $\to$ T09 & 95 & 3.790 & 2,51\% \\
+T09 $\to$ T10 & 117 & 4.256 & 2,75\% \\
+Gộp 9 chuyển tiếp & 458 & 21.787 & 2,10\% \\
+\end{evidence}}
+\newcommand{\tblMain}{\begin{evidence}{lrrrrr}
+\textbf{Biến hoặc mẫu} & \textbf{Dòng} & \textbf{ID} & \textbf{Hệ số} & \textbf{SE} & \textbf{p WCB} \\\midrule
+SED$^{+}$ chính & 56.462 & 16.153 & +0,01445 & 0,03008 & 0,6599 \\
+Giả trôi SED$^{+}$ & 56.462 & 16.153 & +0,01421 & 0,01865 & 0,4232 \\
+r có dấu & 56.462 & 16.153 & $-$0,43692 & 0,10171 & 0,0064 \\
+\end{evidence}}
+\newcommand{\tblVariation}{\begin{evidence}{lrrrr}
+\textbf{Tổng hợp} & \textbf{Dòng bằng 0} & \textbf{Tỷ lệ} & \textbf{ID biến thiên} & \textbf{Tỷ lệ ID} \\\midrule
+SED$^{+}$ trung vị & 52.589 & 93,14\% & 1.964 & 12,16\% \\
+SED$^{+}$ trung bình & 39.870 & 70,61\% & 6.775 & 41,94\% \\
+SED$^{+}$ cực đại & 39.870 & 70,61\% & 6.775 & 41,94\% \\
+r trung vị & 0 & 0,00\% & 16.153 & 100,00\% \\
+\end{evidence}}
+\newcommand{\tblPost}{\begin{evidence}{lrrrrr}
+\textbf{Biến hoặc mẫu} & \textbf{Dòng} & \textbf{ID} & \textbf{Hệ số} & \textbf{SE} & \textbf{p WCB} \\\midrule
+r và bậc đích & 56.462 & 16.153 & $-$0,42376 & 0,09972 & 0,0067 \\
+Giả trôi có dấu & 56.462 & 16.153 & $-$0,51386 & 0,15023 & 0,0065 \\
+r trên Seen-at-T1 & 7.922 & 2.038 & $-$0,77567 & 0,16836 & 0,0169 \\
+\end{evidence}}
+\newcommand{\tblSummary}{\begin{evidence}{lr}
+\textbf{Đại lượng} & \textbf{Giá trị} \\\midrule
+Khoảng p của 12 nhánh còn lại & 0,2963 đến 0,8447 \\
+Tương quan sau khi khử hai hiệu ứng & 0,7950 \\
+Lượt bỏ một chuyển tiếp có hệ số âm & 9/9 \\
+\end{evidence}}
+\newcommand{\tblSensitivity}{\begin{evidence}{lrrrrr}
+\textbf{Biến hoặc mẫu} & \textbf{Dòng} & \textbf{ID} & \textbf{Hệ số} & \textbf{SE} & \textbf{p WCB} \\\midrule
+sed\_plus\_mean & 56.462 & 16.153 & $-$0,00954 & 0,01318 & 0,4979 \\
+sed\_plus\_max & 56.462 & 16.153 & $-$0,00323 & 0,00415 & 0,4715 \\
+signed\_excess\_median & 56.462 & 16.153 & $-$0,43692 & 0,10171 & 0,0064 \\
+sed\_plus\_knn\_median & 56.462 & 16.153 & +0,03440 & 0,03342 & 0,3591 \\
+sed\_plus\_matched\_n3\_median & 56.462 & 16.153 & +0,02116 & 0,03383 & 0,5653 \\
+sed\_plus\_qn\_median & 56.462 & 16.153 & +0,01077 & 0,02367 & 0,6709 \\
+sed\_plus\_affine\_median & 56.462 & 16.153 & +0,01227 & 0,03453 & 0,7246 \\
+sed\_plus\_l2\_median & 56.462 & 16.153 & +0,03118 & 0,05024 & 0,5809 \\
+control\_log\_degree & 56.462 & 16.153 & +0,01043 & 0,03057 & 0,7509 \\
+deg\_ge\_3\_S3 & 6.780 & 2.110 & +0,00320 & 0,01823 & 0,8447 \\
+hop2\_only & 29.186 & 7.636 & +0,00696 & 0,03323 & 0,8420 \\
+hop3\_only & 27.276 & 8.517 & +0,03614 & 0,02878 & 0,2963 \\
+seen\_t1\_outcome & 7.922 & 2.038 & $-$0,03434 & 0,03079 & 0,3386 \\
+\end{evidence}}
+\newcommand{\tblLoto}{\begin{evidence}{lrrrrr}
+\textbf{Bỏ chuyển tiếp} & \textbf{Dòng} & \textbf{ID} & \textbf{Hệ số} & \textbf{SE} & \textbf{p WCB} \\\midrule
+T01 $\to$ T02 & 55.760 & 16.020 & $-$0,41742 & 0,10572 & 0,0142 \\
+T02 $\to$ T03 & 54.193 & 15.729 & $-$0,44738 & 0,10648 & 0,0118 \\
+T03 $\to$ T04 & 52.316 & 15.308 & $-$0,49528 & 0,08452 & 0,0037 \\
+T04 $\to$ T05 & 50.718 & 15.140 & $-$0,36386 & 0,10223 & 0,0109 \\
+T05 $\to$ T06 & 49.152 & 15.286 & $-$0,42723 & 0,13691 & 0,0117 \\
+T06 $\to$ T07 & 46.802 & 15.071 & $-$0,44471 & 0,11112 & 0,0143 \\
+T07 $\to$ T08 & 45.480 & 15.090 & $-$0,45713 & 0,11118 & 0,0200 \\
+T08 $\to$ T09 & 41.693 & 12.637 & $-$0,48362 & 0,11308 & 0,0198 \\
+T09 $\to$ T10 & 43.514 & 13.028 & $-$0,40475 & 0,11260 & 0,0227 \\
+\end{evidence}}
+\newcommand{\tblNoise}{\begin{evidence}{lrrrr}
+\textbf{Đồ thị} & \textbf{Bậc 0–2} & \textbf{Bậc 3–5} & \textbf{Bậc $\geq$6} & \textbf{Khối giảm dần} \\\midrule
+WN18RR & 0,37942 & 0,40453 & 0,39525 & 0/16 \\
+FACT S1 & 0,11808 & 0,01462 & 0,00992 & 16/16 \\
+RELATION S1 & 0,09218 & 0,00675 & 0,00160 & 16/16 \\
+\end{evidence}}
+\newcommand{\tblExternal}{\begin{evidence}{lrrrr}
+\textbf{Đồ thị} & \textbf{Học lại Q95} & \textbf{Học lại SED$^{+}$} & \textbf{Ngẫu nhiên Q95} & \textbf{Theo bậc Q95} \\\midrule
+WN18RR & 5,44\% & 0,24\% & 5,71\% & 6,41\% \\
+FACT S1 & 5,14\% & 30,45\% & 5,86\% & 6,01\% \\
+RELATION S1 & 5,08\% & 20,72\% & 16,60\% & 15,33\% \\
+\end{evidence}}
+\newcommand{\tblSpillover}{\begin{evidence}{lrrrrr}
+\textbf{KG / nhánh} & \textbf{Xa chung} & \textbf{Xa khác} & \textbf{SED$^{+}$ $\geq$ 2} & \textbf{$\delta$ > Q95} & \textbf{TPR@5} \\\midrule
+WN18RR random & 5,964\% & 1,313\% & 18/192 & 82/192 & 86/192 \\
+WN18RR degree & 6,888\% & 2,312\% & 48/192 & 111/192 & 102/192 \\
+FACT S1 random & 4,349\% & 11,334\% & 192/192 & 155/192 & 116/192 \\
+FACT S1 degree & 4,562\% & 11,869\% & 190/192 & 137/192 & 105/192 \\
+RELATION S1 random & 25,322\% & 21,563\% & 192/192 & 164/192 & 148/192 \\
+RELATION S1 degree & 20,622\% & 22,119\% & 192/192 & 160/192 & 149/192 \\
+\end{evidence}}
+\newcommand{\tblRules}{\begin{evidence}{lrrrrr}
+\textbf{Quy tắc} & \textbf{Nối TPR} & \textbf{Nối FPR} & \textbf{Tăng trưởng} & \textbf{Đổi TPR} & \textbf{Đổi FPR} \\\midrule
+QR-M0 & 99,41\% & 46,89\% & 4,31\% & 87,24\% & 11,82\% \\
+QR-M1 & 99,47\% & 49,79\% & 5,59\% & 89,84\% & 13,39\% \\
+QR-M2 & 99,47\% & 50,87\% & 5,81\% & 87,76\% & 13,91\% \\
+QR-M3 & 98,96\% & 5,80\% & 0,04\% & 71,81\% & 2,34\% \\
+\end{evidence}}
+\newcommand{\tblDevPaired}{\begin{evidence}{lrrr}
+\textbf{Chế độ QR-M0 (nút không chạm)} & \textbf{TB 128 khối} & \textbf{Lượt nút–khối} & \textbf{Số khối tăng} \\\midrule
+Tăng trưởng thuần túy & 4,24574\% & 38.877 & — \\
+Nối lại cạnh (không chạm) & 46,89040\% & 38.877 & — \\
+Chênh lệch (nối lại $-$ tăng trưởng) & +42,64466 đpt & 38.877 & 128/128 \\
+\end{evidence}}
+\newcommand{\tblIntervals}{\begin{evidence}{lrrr}
+\textbf{QR-M3} & \textbf{Ước lượng} & \textbf{CI 95\%} & \textbf{Khối có mẫu} \\\midrule
+Nối cạnh, độ nhạy & 98,96\% & 98,67\% đến 99,23\% & 128 \\
+Nối cạnh, báo sai & 5,80\% & 5,19\% đến 6,46\% & 128 \\
+Tăng trưởng, tỷ lệ báo & 0,04\% & 0,01\% đến 0,08\% & 128 \\
+Đổi đuôi, độ nhạy bậc 2 & 52,70\% & 43,74\% đến 61,58\% & 89 \\
+\end{evidence}}
+\newcommand{\tblDifference}{\begin{evidence}{lrr}
+\textbf{QR-M3 trừ QR-M2} & \textbf{Độ nhạy} & \textbf{FPR} \\\midrule
+Nối lại cạnh & $-$0,51 & $-$45,08 \\
+Đổi đuôi 50\% & $-$15,95 & $-$11,57 \\
+\end{evidence}}
+\newcommand{\tblPopulation}{\begin{evidence}{lrrrrr}
+\textbf{Thực thể T01} & \textbf{Thực thể T10} & \textbf{Tỷ số} & \textbf{Ngoài T1} & \textbf{Tổng lượt cạnh} & \textbf{Bộ ba T10} \\\midrule
+494 & 4.686 & 9,49$\times$ & 86,49\% & 27.409 & 4.978 \\
+\end{evidence}}
+\newcommand{\tblHtwo}{\begin{evidence}{lrrrrr}
+\textbf{Mẫu và ứng viên} & \textbf{Dòng} & \textbf{RR của A} & \textbf{RR của B} & \textbf{B $-$ A} & \textbf{p WCB} \\\midrule
+Đã biết, giao T1 & 8.898 & 0,21818 & 0,16548 & $-$0,05270 & 0,0054 \\
+Đã biết, mở & 8.898 & 0,21818 & 0,09774 & $-$0,12044 & — \\
+Ngoài T1, mở & 56.946 & 0,00000 & 0,12249 & +0,12249 & — \\
+Toàn bộ, mở & 65.844 & 0,02948 & 0,11914 & +0,08966 & 0,0006 \\
+\end{evidence}}
+\newcommand{\tblChanges}{\begin{evidence}{lrrr}
+\textbf{So sánh RR} & \textbf{Tăng} & \textbf{Giữ nguyên} & \textbf{Giảm} \\\midrule
+A khi mở rộng & 0 & 8.898 & 0 \\
+B khi mở rộng & 0 & 660 & 8.238 \\
+\end{evidence}}
+\newcommand{\tblHtwoDecomp}{\begin{evidence}{lrrr}
+\textbf{Nhóm (B $-$ A, Seen-at-T1)} & \textbf{Số dòng} & \textbf{Tỷ lệ} & \textbf{$\Delta$RR TB trong nhóm} \\\midrule
+B tốt hơn A (B > A) & 4.930 & 55,41\% & +0,08297 \\
+A tốt hơn B (A > B) & 3.353 & 37,68\% & $-$0,26185 \\
+Hòa (B = A) & 615 & 6,91\% & 0,00000 \\
+Tổng hợp có trọng số & 8.898 & 100,00\% & $-$0,05270 \\
+\end{evidence}}
+\newcommand{\tblHthree}{\begin{evidence}{lrrrr}
+\textbf{RR của B} & \textbf{RR của C} & \textbf{C $-$ B} & \textbf{p WCB} & \textbf{Đường đi còn nguyên} \\\midrule
+0,11914 & 0,19495 & +0,07581 & 0,0001 & 65.844/65.844 \\
+\end{evidence}}
+\newcommand{\tblRanks}{\begin{evidence}{lrrr}
+\textbf{So sánh RR} & \textbf{Tăng} & \textbf{Giữ nguyên} & \textbf{Giảm} \\\midrule
+C so với B & 46.968 & 15.437 & 3.439 \\
+\end{evidence}}
+\newcommand{\tblHthreeStruct}{\begin{evidence}{lr}
+\textbf{Đại lượng cấu trúc H3a} & \textbf{Giá trị} \\\midrule
+Dòng đường đi $\times$ chuyển tiếp & 65.844 \\
+Tổ hợp (chuyển tiếp, đầu, chuỗi quan hệ) & 35.308 \\
+Tổ hợp trên kèm đáp án phân biệt & 65.668 \\
+Dòng trùng đích nhưng khác đường trung gian & 350 \\
+Dòng có đúng 1 đáp án hợp lệ & 5.094 (7,74\%) \\
+Dòng có >1 đáp án hợp lệ & 60.750 (92,26\%) \\
+Số đáp án hợp lệ cực đại trên một dòng & 123 \\
+Gold thuộc tập đáp án hợp lệ & 65.844/65.844 \\
+Dòng có nối tắt trực tiếp mới tại đích ($\Delta$RR C $-$ B) & 53 ($-$0,09153) \\
+\end{evidence}}
+\newcommand{\tblProtocolMatrix}{\begin{evidence}[7.8pt]{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}}
+\textbf{Mục giao thức} & \textbf{Trạng thái} & \textbf{Bằng chứng} & \textbf{Ghi chú} \\\midrule
+LOTO & EXECUTED & m4\_\allowbreak{}summary.\allowbreak{}H1\_\allowbreak{}LOTO (9/9 lượt bỏ mốc) & Đã chạy cho SED$^{+}$ chính (W8) và r hậu nghiệm (Bảng B1) \\
+delta\_\allowbreak{}RR\_\allowbreak{}stable\_\allowbreak{}subset & NOT\_\allowbreak{}FOUND & Chưa có trong prod\_\allowbreak{}m2\_\allowbreak{}m3\_\allowbreak{}m4.\allowbreak{}py và H1\_\allowbreak{}sensitivity & Khoảng trống quản trị còn mở; chưa thấy amendment miễn trừ \\
+mean\_\allowbreak{}max\_\allowbreak{}query\_\allowbreak{}drift & EXECUTED & m4\_\allowbreak{}summary.\allowbreak{}H1\_\allowbreak{}sensitivity.\allowbreak{}sed\_\allowbreak{}plus\_\allowbreak{}mean, sed\_\allowbreak{}plus\_\allowbreak{}max & p WCB lần lượt 0,4979 và 0,4715 (Bảng A1) \\
+signed\_\allowbreak{}raw\_\allowbreak{}excess & EXECUTED & m4\_\allowbreak{}summary.\allowbreak{}H1\_\allowbreak{}sensitivity.\allowbreak{}signed\_\allowbreak{}excess\_\allowbreak{}median & Hệ số $-$0,43692, p WCB 0,0064 (Bảng 4, A1) \\
+one\_\allowbreak{}pre\_\allowbreak{}specified\_\allowbreak{}covariance & PARTIAL\_\allowbreak{}UNCONFIRMED & m4\_\allowbreak{}summary.\allowbreak{}H1\_\allowbreak{}sensitivity.\allowbreak{}control\_\allowbreak{}log\_\allowbreak{}degree & Ánh xạ sang log(1 + bậc đích) nhưng chưa có amendment đăng ký chính thức (RV-06 nêu biến bất ổn nền) \\
+\end{evidence}}

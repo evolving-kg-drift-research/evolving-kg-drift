@@ -1,0 +1,184 @@
+{
+  "schema_version": "experiment_manifest_v1",
+  "experiment_id": "p7_post_w8_synthesis_20261226_v4",
+  "protocol_version": "v1.0-frozen",
+  "git": {
+    "commit": "009bfa820ba33e6ae637f74aa552e65ae0bb5579",
+    "dirty_state": true,
+    "note": "Untracked P7 v4 submission files (fixed E3 LF/CRLF test fixture and HEAD/index audit, complete 67-source + 128 Dev128 NPZ inventory in DEMO_P7.md, fixed E3 far-spillover diff wording, synced Slide 1 version/date with PDF and Slide 15 P35B page ref to 16, documented REPORT_C.md 9f047fa4 trace limitation with independent Simpson recomputation), canonical 39/28 fail-closed verifier (P7-R01 preserved), and regression tests."
+  },
+  "inputs": {
+    "data_hash": "866c4d797c2f8b78904a253e50451e58672991c81c26680ff5a2c9ed04fe8ab3",
+    "snapshot_hash": "be4494e0ed8974ccf2e26a62fec806668fd1de94d064b71984f8dc6a2a47bf1f",
+    "query_hash": "af8b4fa3172121c601dadbe48bf793da00c3d0d2f45833bf988e015dab367dfc",
+    "entity_map_hash": "5e00514bd80f77ae7c2d4bbe95b2fe3b2437d59c9a6780a812983409a94d6096",
+    "relation_map_hash": "a3f2ed64048db4766dbfdb415387d3f20d4d939edb0d02413f61d20c585ac31f",
+    "config_hash": "8978922030175df1eab77e5c4ad8c973d6c8699d33bbddd78dad25ea9ea64b19"
+  },
+  "inputs_origin": "Frozen W8 run identifiers and resolved configuration from outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json. Additional analysis inputs are indexed in sources_sha256 and historical_sha256.",
+  "seed": 101,
+  "training_seeds": [
+    13,
+    37,
+    101
+  ],
+  "environment": {
+    "python": "3.11.9",
+    "os": "Windows-10-10.0.26300-SP0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "pdf": "XeLaTeX",
+    "slides": "PowerPoint Open XML"
+  },
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "ram": "16890519552 bytes"
+  },
+  "artifacts": {
+    "hashes": {
+      "reports/p7/REPORT_P7.md": "4c4af355e1761645986b0b2f3d7cdaf24561acd9a287a7e57c0f4047e04a0dd6",
+      "reports/p7/report_p7.tex": "6cc9581ed8fdac8b8c52282b843212f0c8dccd89c4b04118543a71d9916b094e",
+      "reports/p7/p7_tables.tex": "cb63292fc3e21fa6e56dfc8db986eaf284877878e472e35ffca04ab8bcbe831a",
+      "reports/p7/report_p7.pdf": "6a9c53aacadbf5a89b3ba9a96539783419e3c4feb87a32bfee0d4b677ab952fc",
+      "reports/p7/Defense_P7.pptx": "71c6e4175889b02b8ffa424b93ea5798abad6b82e7844d8094edbb43556f63f1",
+      "reports/p7/QA_P7.md": "e2277db636dfbf473f9ac78e96a4f223c5954fb28fd89b783641a3de582c2879",
+      "reports/p7/DEMO_P7.md": "b3abff37c8747e85c86b2cd52f805da2d1f001d3003af3232ee139d43695dd68",
+      "scripts/verify_p7_consistency.py": "bfc65377534b441efba823f85a17552d2be2a65e818bf5d8739f50a2b38c8347"
+    }
+  },
+  "access": {
+    "state": "dev",
+    "timestamp": "2026-12-26T06:16:49.765589+00:00",
+    "actor_or_runner": "Codex P7 reporting from existing artifacts, no new locked access"
+  },
+  "historical_sha256": {
+    "reports/REPORT_C.md": "6f9a83ea8b99536d19f6e6cf4107fd2cbbacc1d7d1ab0fea07bbe7489b1b012e",
+    "reports/scope_c/scope_c.tex": "18d9be557bbf9c092d5a7c09733c58156ff277797217f79b53e22a40b1509851",
+    "reports/scope_c/scope_c.pdf": "125642db44d7fc5d5a5a46abd526290cb4f799229183694a7cb9aa0a4bf046e3",
+    "reports/scope_c/tables.tex": "8d615dc25643d2b16a067ac793be1078511581769b6ab5a5d297d59973afc474",
+    "reports/scope_c/e3_tables.tex": "cd8200612524be9c618a9e84cd0cb2f32032ae1aab01449f5b8130de776ac021",
+    "reports/scope_c/sources.json": "3a9018b228811208fce0d47810f89ed163d3008751add3020b604ddfbf17581c",
+    "reports/scope_c/check.py": "0bad0c5561763bb78e52b1484dacdfc43784be85c480d464141a44d2cdfc1ac2",
+    "reports/defense/Scope_C.pptx": "29a2b3b2a677997e6b3f962b80fee0bcdae321e3cc86221a815cdcf87914235b",
+    "reports/defense/QA.md": "a159bff8fe336f2cfaaba4c17015db57a18ad56f75dfe823a54193c9027ce2f6",
+    "reports/defense/DEMO.md": "cabac2121f1cccaada92108486259a29e33c30c8b2a74298a01874092cede34a",
+    "reports/p6/demo.py": "e07ec835c4b4bfcce0709642bb048e1e4f031a7bae1d7904b2386f34d1e55d45",
+    "reports/figures_c/p6/e3_noise_4graphs.png": "a296698f32787b110262020c2d518f160676542a842c8b55475927990938f09d",
+    "reports/figures_c/p6/e3_calibration_comparison.png": "a611f5e1a210662c746b74b9b831a8972df267950cc43c42fe5d6aa2dae6d55c",
+    "reports/figures_c/p6/e3_mechanism_decomp.png": "cc0e9743bd897607077998a439bd39557a0939bbc26a6021a8274d4416fb7c29",
+    "tests/test_scope_c_check_refs.py": "6fccaee4c525248f773ce6bed295ff09762a749ef2d51830d2006cdd9964e9d9",
+    "scripts/build_p6_assets.py": "00e0f0b00fc1a9edb42fbc49eb7f80675688d87d242897a23defe855c9fe42cb",
+    "scripts/update_scope_c_slides.py": "df9c9d7c83970264c83f8939186317defb0ce34c2551dfaa1f42248e77c3789f",
+    "scripts/verify_p6_consistency.py": "e8ae86cc601832448cbbba7390b42b88ac0630690feca1e61b4021040b0bd5fd",
+    "data/manifests/w7_freeze.yaml": "2ccfa8d7c11eab21ac0c1b50f1e64bb765db1aba865907affad4899e717c16e1",
+    "outputs/w8_locked_s418_20261225/w8_access_log.jsonl": "682d9938398635d4043f5733aca0199685c89fddf2375063b37fd1d9dd6192e3",
+    "outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json": "b0032c107cf0d1ca26cee4971d3e5474e858a99085d99bdfcd5e65b8a93039f0",
+    "outputs/w8_locked_s418_20261225/m2_entity_drift.parquet": "e64271300b5ad8bf4f4c69803cd3b3cfc2be1b10479c9f6c18592b49a39008ab",
+    "outputs/w8_locked_s418_20261225/m4_qa_panel.parquet": "3d6f41f8d1da8b6afd6f2a370d70676c9158deb0778412d9dbb204ee9878fef1",
+    "outputs/w8_locked_s418_20261225_audit/SHA256SUMS": "f418717ba713b2cbd90c188495a5321adafd8ba98371eaf239f4e5c2fee2d28e"
+  },
+  "sources_sha256": {
+    "reports/p6/submission_manifest.json": "1892f4689d743fbf9ef9165e149c0c2a7b3059311070fb6af4b0691469051bff",
+    "reports/W8-LOCKED-S418-20261225.md": "513a50c908aebc501cd0a472cff4ee65fd4865339fa404188310fd71bf7217f9",
+    "configs/protocol_v1.yaml": "b6381d3ddbfb4e7a3f034d8036e0507cf6d48540d701869fc1d0741ddad04f84",
+    "configs/prod_m2_m3_m4_v1.yaml": "8978922030175df1eab77e5c4ad8c973d6c8699d33bbddd78dad25ea9ea64b19",
+    "configs/statistics.yaml": "eca3d13b87669f69959f70c7593aeaaabd32d5cb10d41342d4c14d98e371b0b7",
+    "data/manifests/sources.lock.json": "39468ef48f316460d1623eee762dd2ef955ab8a02800f1f554350e0d8f1ce38e",
+    "outputs/m1_s418_production_20261214/parity_report.json": "a1fd256e821e524d98425b6b6fc60eeefd4e34179c1aafb421a06b5d4aa384eb",
+    "outputs/g2_annotation/G2-R2-20261218_closed_v1_20261225/m1_s418_descriptive_g2_cert.json": "6038e2b16a6632a58873ba4cccaec7139ccf630a2a8ebf276c6ac44f5218ecfd",
+    "outputs/g2_annotation/G2-R2-20261218_closed_v1_20261225/PROVENANCE_ADDENDUM.json": "22c85e8f91b984b5257a745d43bf6b2d59273b058a9608c8aec6cfb876b45b0a",
+    "outputs/g2_annotation/G2-R2-20261218_closed_v1_20261225/REGISTER_54.csv": "6b5a53438ba25af38c15b369acaa778718da74b1fd505ecef950ef584a61db8c",
+    "outputs/g2_annotation/G2-R2-20261218_closed_v1_20261225/ADJUDICATION.csv": "ef7fa50f2d305df3a461b89e24be1ad6b2d654f492f4e4c4dab45de20510cd94",
+    "outputs/w8_locked_s418_20261225/m2_entity_drift.parquet": "e64271300b5ad8bf4f4c69803cd3b3cfc2be1b10479c9f6c18592b49a39008ab",
+    "outputs/w8_locked_s418_20261225/m4_qa_panel.parquet": "3d6f41f8d1da8b6afd6f2a370d70676c9158deb0778412d9dbb204ee9878fef1",
+    "outputs/ext_20261221_v1/analysis_e3/rows.json": "d1e973db4bc61d9ceb79a4726910eb858649e569d27cd052879bb54fc36ca85e",
+    "outputs/ext_20261221_v1/analysis_e3/summary.json": "e2c184ee05788478f14a11f3189a0e36a6bd62d3b63b086a8d1963a9aadc3d7d",
+    "outputs/ext_20261221_v1/e3_status.json": "d4e0652b53f3463dc4c9a00676a97a7e01fda1d62fd1f5105d6179ff4e018b20",
+    "outputs/m2_b51_a1_screening_20261213/manifest.json": "e97d5d235d7114761e63a6c2a2d531274357f6a600c5f2363869072ded285294",
+    "outputs/b1_dev_screen_20261215_v1/manifest.json": "ceb736596b8c835b3e28fbaaa97d58f0936cc00870b8d98e073413a4cc7ea996",
+    "outputs/role48_dev_20261220_gpu_fresh_v1/manifest.json": "a52da7ee53b827a5758f1691631af3b6be2257bd42b40133d7af2bd7723af092",
+    "reports/sedqr_dev128_20261225_v1/estimates.csv": "592eb9a49a801a4de4794aeddca1c6bd4edd8885bbe737eb07a0f826dcb0b861",
+    "reports/sedqr_dev128_20261225_v1/paired.csv": "293d17d6ee99049400f576eb5d4aa24294ae40a8e7c746d1f79d547aed34e5cc",
+    "reports/sedqr_dev128_20261225_v1/blocks.csv": "4425da27ed80a10aba21618943aa986b436b4b0bf8af4a49e37caa8df9f04bf3",
+    "reports/sedqr_dev128_20261225_v1/manifest.json": "e3d9a075b9537603ac862a3a3bd2cb14f1fa2da107da35cbfc8b2fa7352932da",
+    "reports/sedqr_dev128_20261225_v1/README.md": "cbec9cede5bd03b603ce1395d1c746d3c3c01efac9b0eb38047cf256cae7d935",
+    "outputs/sedqr_dev128_20261225_v1/manifest.json": "e59c75fd2cc1ed24c8e1c83338f0acf3e3623d812419c4ed51edb39ff1c3eeca",
+    "runs/p3_full168_r3_audit_20261225/audit.log": "51866e65590686cbcdcf80c65807317692042b817a09949e7eafaedabd30e28f",
+    "reports/figures_c/p35b_20261221/extended_cpu/receipt.json": "77e2bc6a53366dd6919ebcf0e99889bce94cfe60447363afbcb62ee77e42a6e9",
+    "reports/M2-EXT-E3-20261222.md": "93708961d5dc8e2c0d0a94f3b38ea92e836c84ce8c7f7b954d8802570327064f",
+    "src/statistics/two_way_fixed_effects.py": "5732b246642d6ab8d8ec4a52c738cfa2d850c9199b7125a19a09f8768fc9f3b7",
+    "src/experiments/prod_m2_m3_m4.py": "7960e4a14bcd366e432f53462ac9b352572dc0a42a7ea18cdbc01df779a90f2e",
+    "src/drift/crossfit.py": "9c30e73e549ebb0a25a0aeea0fa092784ddf33451bd59a9df00452044eb9dbbd",
+    "src/paths/bounded_paths.py": "abb54460a7ae85d61f4a65b06be156f4f158ae0c5b43a9c8429bd11714c5451c",
+    "src/evaluation/n1_panel.py": "da7adb9b9e72661db525c319be8556dcd0fe8b6059c048f7415548363f01e364",
+    "amendments/AMEND-2026-013.yaml": "3e2dd5fd44a0d0f36677a6f9a9ed3456755a33b726fad7c74bc84026b66d4050",
+    "amendments/AMEND-2026-014.yaml": "29b4c4d06ed5ed0b3ea0999b79fde7d220372737c0a0a59a54308b04dcd12fa2",
+    "outputs/m1_s418_production_20261214/canonical/T01/snapshot_edges.parquet": "2b418cdb733c477a9b69b73d9dc6e04cf8a157373dd9ad963ec36cf3337b5b2d",
+    "outputs/m1_s418_production_20261214/canonical/T02/snapshot_edges.parquet": "7bbe87d49d3e86bfc172a16193fddcda360d95a394fd29e584fa0b9a289e659b",
+    "outputs/m1_s418_production_20261214/canonical/T03/snapshot_edges.parquet": "8b390216f59c7cff6f60f5deed2369b91a078483067e82b25e4f921c441f94f8",
+    "outputs/m1_s418_production_20261214/canonical/T04/snapshot_edges.parquet": "c60a93fb02972f01a21f9226912116e00d9f470b041444c5d0a76fdba9629394",
+    "outputs/m1_s418_production_20261214/canonical/T05/snapshot_edges.parquet": "f423dc3977fde609babafe5927cf784bc83e2b697b5e6e97b080d6945397eb78",
+    "outputs/m1_s418_production_20261214/canonical/T06/snapshot_edges.parquet": "51707fa563ae6ae8c459af185f4f37b04c44f163d48a12310e3624866c43364c",
+    "outputs/m1_s418_production_20261214/canonical/T07/snapshot_edges.parquet": "ac5ea16c44f2d8517941dd2198f1a076e0a26bd40c553e47f00cf081fdeebcdc",
+    "outputs/m1_s418_production_20261214/canonical/T08/snapshot_edges.parquet": "17d4b29ae91741577eb6d4fe535179a1415568ead0352c26c25f79fc0913c76f",
+    "outputs/m1_s418_production_20261214/canonical/T09/snapshot_edges.parquet": "e78545780bc7455826b38d06f991b961520b4fa1091d0382ad85540eb5b5b46e",
+    "outputs/m1_s418_production_20261214/canonical/T10/snapshot_edges.parquet": "503aed8e07ec316fa20ab82372c182338c72d58db1650c850054fc714f8b6161"
+  },
+  "slides": 17,
+  "pages": 16,
+  "tables": 23,
+  "questions": 45,
+  "scientific_certified": false,
+  "interpretation": {
+    "G2": "PASS_WITH_DESCRIPTIVE_G2",
+    "G3": "FAIL",
+    "H1": "inconclusive",
+    "signed_pseudo_drift": "post hoc",
+    "SED+ QR": "Dev exploratory",
+    "P3-08": "open"
+  },
+  "verification_scope": "SHA-256 integrity (LF-normalized P7 text, authenticated CRLF/LF pairs for historical P6 and M2-EXT-E3, 128 pinned Dev128 NPZ hashes via manifest), canonical 39-Git/28-local fail-closed lineage check at git.commit (independent of index/HEAD/dirty_state), reconstruction of 23 evidence tables (103 data rows) from stored artifacts, Markdown and LaTeX table parity, strict metadata/schema checks against experiment_manifest_v1 and locked W8 inputs, protocol sensitivity matrix truth check, PDF Unicode check (0 Ethiopic chars, Vietnamese NFC keywords), QA sequential count (45), PPTX integrity (17 slides, 11 tables, 5 charts, 5 embedded workbooks, 17 notes). No training, no new W8 execution, no gate recertification, no diagnostics_20261222/blocks.json, no dependency on diagnostics_20261222/manifest.json (uncommitted REPORT_C.md 9f047fa4 draft).",
+  "verification_command": "python -B scripts/verify_p7_consistency.py",
+  "pptx_tables": 11,
+  "pptx_charts": 5,
+  "pptx_workbooks": 5,
+  "pptx_notes": 17,
+  "table_rows": 103,
+  "protocol_sensitivity_matrix": [
+    {
+      "item": "LOTO",
+      "status": "EXECUTED",
+      "evidence_path": "outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json",
+      "evidence_key": "m4_summary.H1_LOTO (9/9 lượt bỏ mốc)",
+      "note": "Đã chạy cho SED⁺ chính (W8) và r hậu nghiệm (Bảng B1)"
+    },
+    {
+      "item": "delta_RR_stable_subset",
+      "status": "NOT_FOUND",
+      "evidence_path": "",
+      "evidence_key": "Chưa có trong prod_m2_m3_m4.py và H1_sensitivity",
+      "note": "Khoảng trống quản trị còn mở; chưa thấy amendment miễn trừ"
+    },
+    {
+      "item": "mean_max_query_drift",
+      "status": "EXECUTED",
+      "evidence_path": "outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json",
+      "evidence_key": "m4_summary.H1_sensitivity.sed_plus_mean, sed_plus_max",
+      "note": "p WCB lần lượt 0,4979 và 0,4715 (Bảng A1)"
+    },
+    {
+      "item": "signed_raw_excess",
+      "status": "EXECUTED",
+      "evidence_path": "outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json",
+      "evidence_key": "m4_summary.H1_sensitivity.signed_excess_median",
+      "note": "Hệ số −0,43692, p WCB 0,0064 (Bảng 4, A1)"
+    },
+    {
+      "item": "one_pre_specified_covariance",
+      "status": "PARTIAL_UNCONFIRMED",
+      "evidence_path": "outputs/w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json",
+      "evidence_key": "m4_summary.H1_sensitivity.control_log_degree",
+      "note": "Ánh xạ sang log(1 + bậc đích) nhưng chưa có amendment đăng ký chính thức (RV-06 nêu biến bất ổn nền)"
+    }
+  ]
+}

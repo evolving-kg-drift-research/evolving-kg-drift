@@ -1,0 +1,332 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,top=19mm,bottom=19mm,headheight=16pt]{geometry}
+\usepackage{fontspec,graphicx,amsmath,amssymb,booktabs,array,xcolor,fancyhdr,hyperref}
+\linespread{1.02}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\definecolor{ink}{HTML}{102F48}
+\definecolor{lagoon}{HTML}{006B68}
+\definecolor{brick}{HTML}{B94E29}
+\definecolor{fog}{HTML}{465E71}
+\hypersetup{pdftitle={Độ trôi biểu diễn và nhiễu huấn luyện lại trên đồ thị tri thức tiến hóa},pdfauthor={HUCE},colorlinks=true,linkcolor=lagoon}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{lagoon}\textbf{HUCE}\enspace / \enspace MLOps+}
+\fancyhead[R]{\sffamily\small\color{fog}Độ trôi biểu diễn trên đồ thị tri thức}
+\fancyfoot[L]{\sffamily\small\color{fog}P7 v4\enspace / \enspace 26.12.2026}
+\fancyfoot[R]{\sffamily\bfseries\color{lagoon}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\newenvironment{evidence}[2][9.2pt]{\par\noindent\begingroup\sffamily\fontsize{#1}{11.5}\selectfont\setlength\tabcolsep{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#2@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\partpage}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{pg\thepage}{\sffamily\bfseries\small\color{lagoon}#1\par}\vspace{2pt}{\sffamily\bfseries\raggedright\fontsize{20}{24}\selectfont #2\par}}
+\newcommand{\lead}[1]{{\large\color{lagoon}\bfseries #1\par}}
+\newcommand{\sub}[1]{\par\vspace{2pt}{\sffamily\bfseries\large #1\par}\nopagebreak}
+\newcommand{\note}[1]{\vfill{\small\color{fog}#1\par}}
+\newcommand{\captionline}[1]{\par{\sffamily\small\bfseries\color{lagoon}#1\par}\nopagebreak}
+\input{p7_tables.tex}
+\begin{document}\color{ink}\raggedbottom
+\thispagestyle{empty}
+{\sffamily\bfseries HUCE \quad / \quad KHOA CÔNG NGHỆ THÔNG TIN\hfill MLOps+}\par
+\vspace{18mm}
+{\sffamily\bfseries\color{lagoon}BÁO CÁO NGHIÊN CỨU \quad P7 v4 \quad / \quad 26.12.2026\par}
+\vspace{5mm}
+{\sffamily\fontsize{29}{35}\selectfont\bfseries\raggedright Độ trôi biểu diễn và nhiễu\\huấn luyện lại trên đồ thị\\tri thức tiến hóa\par}
+\vspace{5mm}\textcolor{lagoon}{\rule{48mm}{2pt}}\par
+\vspace{8mm}
+{\sffamily\Large\bfseries Tóm tắt\par}
+
+Một thực thể có thể dịch chuyển trong không gian nhúng ngay cả khi đồ thị không đổi. Nghiên cứu ước lượng nhiễu học lại từ ba seed, căn chỉnh ngoài mẫu và kiểm tra khả năng tách thay đổi theo thời gian khỏi nhiễu trên đồ thị tin tức tích lũy.
+
+Trong lượt W8 đã khóa, SED$^{+}$ phát hiện 27,42\% và 29,58\% mục tiêu can thiệp. Hai kết quả đều dưới ngưỡng 50\%. Phép đo chính chưa cho thấy liên hệ rõ với thứ hạng đáp án. Phần vượt nền có dấu liên hệ âm với mức RR, nhưng đối chứng giả trôi cũng cho kết quả tương tự.
+
+Thí nghiệm Dev giảm báo sai khi nối lại cạnh nhưng trượt hiệu chuẩn khi chỉ tăng trưởng. Trong hỏi đáp đa bước, mô hình học lại có lợi thế về độ bao phủ. Bổ sung đặc trưng đường đi giúp xếp hạng trên đồ thị còn giữ nguyên đường truy vấn.
+
+\vfill{\sffamily\bfseries\color{lagoon}NỘI DUNG}\par
+Độ nhạy theo bậc và đối chứng ngoài\dotfill 2–4\par
+Kiểm định trên lượt khóa và giả trôi có dấu\dotfill 5–6\par
+Thí nghiệm SED$^{+}$-QR trên 128 khối Dev\dotfill 7–8\par
+Đánh đổi khi xếp hạng truy vấn đa bước\dotfill 9–10\par
+Tái lập, thảo luận, kết luận và phụ lục\dotfill 11–16\par
+\partpage{01 / PHƯƠNG PHÁP}{Độ trôi nào vượt quá nhiễu học lại?}
+\lead{Khi cùng một đồ thị cho ra hai bộ vector khác nhau, khoảng cách giữa hai lần học chưa đủ để xác định thực thể nào đã thay đổi.}
+\sub{Thiết kế so sánh}
+Trên đồ thị tri thức (KG) xây từ tin tức, mỗi cạnh nối hai thực thể bằng một quan hệ có hướng. Với TransE, vector đầu cộng vector quan hệ xấp xỉ vector đuôi [1]. Nghiên cứu giữ nguyên TransE-L2, 64 chiều, 400 epoch và các seed 13, 37, 101. Câu hỏi là độ tin cậy của phép đo khi phải học lại mô hình.
+
+Một phép quay hệ tọa độ có thể giữ nguyên khoảng cách giữa các vector. Theo cách tiếp cận căn chỉnh trực giao [2], mã \texttt{src/drift/crossfit.py} trừ tâm riêng trên tập khớp (fit), căn chỉnh holdout đã trừ tâm $B_c Q$ với $A_c$ rồi chuẩn hóa đơn vị khi tính centered cosine. Với vector đơn vị, $1 - \cos$ bằng nửa khoảng cách Euclid bình phương. Mỗi lượt dùng bốn phần thực thể tồn tại ở cả hai mốc để khớp và đánh giá phần thứ năm. Bậc trước chuyển tiếp quyết định phân tầng. Kết quả QA và độ trôi không tham gia chọn neo.
+
+\sub{Từ vector đến điểm phát hiện}
+Với một thực thể e, $\delta$ là trung vị của ba khoảng cách 1 trừ cosine sau căn chỉnh giữa hai mốc cùng seed. Mỗi mốc có ba cặp seed khác nhau. Trung vị sáu khoảng cách cùng mốc cho một giá trị nền của mỗi thực thể. Khi chấm e, loại e khỏi nhóm bậc tham chiếu, gộp nhóm kề nếu cần để còn ít nhất 50 thực thể.
+
+\[r_e=\delta_{\mathrm{time},e}-m_{-e},\qquad \mathrm{SED}^{+}_e=\frac{\max(0,r_e)}{1{,}4826\,\mathrm{MAD}_{-e}+10^{-4}}\]
+m là trung vị nhóm sau loại đích. MAD là trung vị độ lệch tuyệt đối quanh m. Phần vượt nền r giữ dấu và đơn vị khoảng cách. SED$^{+}$ chỉ giữ phần dương rồi chuẩn hóa. Ngưỡng phát hiện là 2; khi hợp lệ, SED$^{+}$ $\geq$ 2 tương đương $\delta \geq m_{-e} + 2(1{,}4826\,\mathrm{MAD}_{-e} + 0{,}0001)$. Điểm 0 có nghĩa $\delta$ không vượt m, kể cả khi vector đã dịch chuyển.
+
+\sub{Ba nguồn bằng chứng}
+W8 là lượt khóa trên 10 ảnh chụp dữ liệu s418 từ ngày 15/04/2025 đến 30/08/2026. E3 dùng đồ thị ngoài có tăng trưởng mô phỏng. Thí điểm 128 khối sau W8 dùng lại các mốc Dev với mô phỏng mới. Hai nghiên cứu Dev giúp khảo sát giới hạn của phép đo và giữ nguyên quyết định trên W8.
+
+\note{Giao thức v1, AMEND-2026-013 và AMEND-2026-014. Xem phụ lục C để truy nguyên bảng số liệu.}
+\partpage{01 / ĐỘ NHẠY THEO BẬC}{SED$^{+}$ bỏ sót phần lớn mục tiêu ở bậc thấp}
+\lead{Trong hai đối chứng dương, độ nhạy gộp chỉ đạt 27,42\% và 29,58\%. Cả hai đều dưới mức tối thiểu 50\% nên G3 FAIL.}
+\sub{Đối chứng dương của lượt khóa W8}
+Ở hai chuyển tiếp kết thúc tại T06 và T10, bộ kiểm tra chọn xấp xỉ 10\% thực thể tồn tại ở cả hai mốc và nối lại cạnh. Tỷ lệ phát hiện đúng (TPR) tính trên các mục tiêu. Tỷ lệ báo sai (FPR) chính tính trên các nút ngoài mục tiêu không chạm cạnh bị sửa. Cột cuối mở rộng mẫu số cho cả các đầu mút khác của cạnh bị sửa.
+
+\captionline{Bảng 1. Số lượt báo trên số thực thể của từng nhóm khi SED$^{+}$ $\geq$ 2}
+\tblControl{}
+\captionline{Bảng 1b. Đối chứng âm: tỷ lệ báo giả trôi (pseudo\_drift\_sym\_sed $\geq$ 2) qua 9 chuyển tiếp}
+\tblNegControl{}
+\captionline{Hình 1. Độ nhạy theo bậc, thang 0–100\%}
+{\small\sffamily
+\makebox[35mm][l]{T06 nhóm 0–2}\textcolor{brick}{\rule{17.84mm}{6pt}}\enspace 17,84\%\par
+\makebox[35mm][l]{T06 nhóm $\geq$3}\textcolor{lagoon}{\rule{85.71mm}{6pt}}\enspace 85,71\%\par
+\makebox[35mm][l]{T10 nhóm 0–2}\textcolor{brick}{\rule{21.58mm}{6pt}}\enspace 21,58\%\par
+\makebox[35mm][l]{T10 nhóm $\geq$3}\textcolor{lagoon}{\rule{78.33mm}{6pt}}\enspace 78,33\%\par
+}
+\sub{Vì sao kết quả gộp thấp?}
+Có 213/248 và 366/426 mục tiêu ở bậc 0–2. Nhóm này chiếm gần 86\% ở cả hai mốc, nên độ nhạy thấp của nhóm chi phối trung bình gộp. Nhóm bậc $\geq$3 đạt độ nhạy cao hơn nhưng FPR trên nút không chạm lên tới 12,80\% và 20,55\%, vượt mức 10\% dùng làm đối chiếu.
+
+Trên dữ liệu gốc, trung vị nhiễu nhóm 0–2 gấp 4,66 và 4,98 lần nhóm $\geq$6 tại hai chuyển tiếp. Nhóm $\geq$6 hẹp hơn nhóm $\geq$3 trong bảng. Bảng 1b tách riêng \textbf{đối chứng âm} cùng mốc khỏi FPR đối chứng dương (không áp đặt ngưỡng FPR đối chứng dương lên đối chứng âm). Cực đại tại T01 $\to$ T02 (57/494 = 11,54\%) khác rõ rệt 8 chuyển tiếp còn lại (0,89\%–2,75\%); cơ chế khác biệt \textbf{chưa kiểm định}.
+
+\note{W8, mục m2\_positive\_control\_by\_transition và m2\_entity\_drift.parquet. Cả 9 chuyển tiếp có đủ 5 phần căn chỉnh hợp lệ cho từng phép so sánh. Điều đó chỉ xác nhận bước căn chỉnh.}
+\partpage{01 / ĐỐI CHỨNG NGOÀI}{Nhiễu theo bậc còn phụ thuộc đồ thị}
+\lead{FACT và RELATION có nhiễu giảm dần theo bậc trong cả 16 khối. WN18RR không có khối nào giữ trọn thứ tự này.}
+\sub{Kiểm tra khả năng khái quát}
+E3 dùng 864 lượt học trên ba đồ thị ngoài, mỗi đồ thị có 16 khối. Các nhánh tăng trưởng bổ sung riêng 10\% nút và cạnh bằng cách lấy mẫu ngẫu nhiên hoặc theo bậc. Đây là các thay đổi do mô phỏng. Trên bộ Dev tin tức nội bộ, cả 48 khối học lại có nhiễu giảm dần theo bậc.
+
+\captionline{Bảng 2. Khoảng cách cosine trung bình khi học lại cùng KG}
+\tblNoise{}
+Trên WN18RR, phân tích hậu nghiệm tách $d=u$ và $d>u$; toàn bộ giảm 0/16 khối, mỗi tầng giảm 16/16 khối. Khoảng cách $\delta$ học lại bậc $\geq$6 của WN18RR gấp 246,63 lần RELATION S1 (0,39524891 so với 0,00160258). Thành phần nhóm bậc có thể đảo thứ tự khi gộp.
+
+\sub{Học lại, tăng trưởng và lan truyền xa trên E3}
+\captionline{Bảng 3. Tỷ lệ báo trên toàn bộ thực thể, trung bình đều 16 khối}
+\tblExternal{}
+Hai cột đầu đối chiếu cờ $\delta$ > Q95 với ngưỡng SED$^{+}$ $\geq$ 2. Khi chỉ học lại (tách biệt tăng trưởng), Q95 quanh 5\% (WN 5,4402\%, FACT 5,1441\%, REL 5,0797\%) còn SED$^{+}$ đạt 0,2393\%, 30,4545\%, 20,7190\%. Khi tăng trưởng, Q95 trên RELATION vượt 15\%.
+
+\captionline{Bảng 3b. Lan truyền xa ($\delta > \mathrm{Q95}$) và đích phát hiện trên 192 lượt mỗi nhánh}
+\tblSpillover{}
+Cột xa báo TB đều 16 khối (\texttt{shared\_relation\_far}, \texttt{far\_isolated}, ngoài 2 bước trên KG gốc). Chênh lệch hai tỷ lệ đổi dấu theo KG/nhánh nên không suy cơ chế hay ý nghĩa thống kê. WN18RR random đạt 18/192 = 9,375\% (SED$^{+}$ $\geq$ 2), 82/192 ($\delta >$ Q95), 86/192 (TPR@5 mô tả cùng mẫu, loại \texttt{direct\_target}/\texttt{direct\_head}, FPR thực $\leq$ 5\% do hòa).
+
+\sub{Kết quả theo tiêu chí đã đăng ký}
+Trong 57 ô chính gồm hiệu chuẩn, độ nhạy và diện tích dưới đường cong ROC, 48 đạt, 4 trượt rõ và 5 chưa kết luận. FACT đạt 19/19, WN18RR đạt 16/19 và RELATION đạt 13/19. Bốn ô trượt đều thuộc hiệu chuẩn tăng trưởng của RELATION ở bậc 3–5 và $\geq$6.
+
+\note{E3 theo giao thức riêng (rows.json bucket=$-$1, M2-EXT-E3-20261222.md:114–136, REPORT\_C.md:105–111,184–188). Kết quả ngoài không thay thế G3.}
+\partpage{02 / W8 VÀ H1}{Điểm trôi liên hệ thế nào với thứ hạng?}
+\lead{H1 chưa đủ bằng chứng về liên hệ giữa SED$^{+}$ và mức nghịch đảo thứ hạng của mô hình học lại. Phần vượt nền có dấu cho kết quả khác.}
+\sub{Đơn vị phân tích}
+Mỗi dòng ứng với một truy vấn đường đi và một chuyển tiếp. RR là nghịch đảo thứ hạng của đáp án, lấy trung vị qua ba seed trước khi tổng hợp. H1 dùng truy vấn lặp, đủ thực thể hỗ trợ và nằm trong từ vựng ở đích. Biến giải thích chính là trung vị SED$^{+}$ trên các thực thể phân biệt dọc đường đi.
+
+\[\mathrm{RR}^{B}_{qt}=\alpha_q+\lambda_t+\beta\,\mathrm{median}_{e\in S_q}\left(\mathrm{SED}^{+}_{et}\right)+\varepsilon_{qt}\]
+Hiệu ứng cố định truy vấn hấp thụ khác biệt bất biến giữa các truy vấn. Hiệu ứng chuyển tiếp hấp thụ dịch chuyển chung theo mốc. Biến phụ thuộc là mức RR của B. Sai số chuẩn (SE) phân cụm theo 9 chuyển tiếp. Kiểm định wild cluster bootstrap (WCB) dùng giả thuyết hệ số bằng 0, trọng số Webb sáu điểm, 9.999 lượt và seed 101.
+
+\captionline{Bảng 4. Kết quả trong manifest W8, cùng mẫu truy vấn lặp}
+\tblMain{}
+\captionline{Bảng 5. Mức biến thiên trước khi khử hiệu ứng cố định}
+\tblVariation{}
+\sub{Thông tin mất đi khi cắt phần âm}
+Chỉ 12,16\% ID có trung vị SED$^{+}$ thay đổi theo thời gian. Trung bình và cực đại tăng tỷ lệ này lên 41,94\%, nhưng vẫn cho p = 0,4979 và 0,4715. Việc lấy trung vị chưa giải thích được toàn bộ kết quả H1. Hồi quy dùng điểm liên tục, không chọn mẫu bằng ngưỡng phát hiện 2.
+
+Hệ số của r mang đơn vị khoảng cách gốc. So với SED$^{+}$, cách tính r đồng thời giữ phần âm và bỏ chuẩn hóa theo MAD. Không thể suy ra tác dụng riêng của từng thay đổi từ chênh lệch hai hệ số.
+
+\note{W8, mục m4\_summary. Dòng r thuộc phân tích độ nhạy. Phụ lục A chứa đủ 13 nhánh.}
+\partpage{02 / ĐỐI CHỨNG HẬU NGHIỆM}{Giả trôi có dấu cũng liên hệ âm với RR}
+\lead{Tính ổn định qua các mẫu con chưa đủ để quy liên hệ âm cho độ trôi theo thời gian.}
+\sub{Cách tạo đối chứng có dấu}
+Gọi $\nu$(a) và $\nu$(b) là trung vị ba khoảng cách khác seed tại từng mốc. Gọi $\nu$(6) là trung vị của cả sáu khoảng cách, M là phép lấy trung vị trên nhóm bậc đã loại e. Mọi khoảng cách dùng cùng quy tắc căn chỉnh ngoài mẫu.
+
+\[\begin{aligned}r(e)&=\delta_{\mathrm{time}}(e)-M_{-e}(\nu_6),\\ r_{\mathrm{pseudo}}(e)&=\frac{\nu_a(e)+\nu_b(e)}{2}-\frac{M_{-e}(\nu_a)+M_{-e}(\nu_b)}{2}.\end{aligned}\]
+Đối chứng lấy trung bình hai chiều của phần vượt nền từ các cặp cùng snapshot. Hai biểu thức cùng phụ thuộc nhóm tham chiếu. Trung vị sáu cặp nhìn chung khác trung bình hai trung vị. Đại số không buộc r và giả trôi cùng dấu hay ấn định tương quan giữa chúng.
+
+\captionline{Bảng 6. Bước A sau W8, ba mô hình bổ sung với p danh nghĩa}
+\tblPost{}
+\captionline{Bảng 7. Dòng đầu thuộc W8, hai dòng cuối thuộc bước A}
+\tblSummary{}
+Dòng đầu bảng 7 tóm tắt các nhánh W8 ngoài r. Hai dòng sau là chẩn đoán mới. Tương quan Pearson 0,7950 tính trên phần dư của hai trung vị cấp truy vấn sau khi khử cả hai hiệu ứng. Giả trôi có dấu cho p = 0,0065, gần p = 0,0064 của r. Hai giá trị p này không kiểm định sự bằng nhau của hai hệ số.
+
+\sub{Một cơ chế có thể kiểm tra tiếp}
+Ngay trong cùng nhóm bậc, những thực thể ít ràng buộc về cấu trúc có thể vừa kém ổn định qua seed vừa khó xếp hạng. Đây là giả thuyết hậu nghiệm. Biến kiểm soát chỉ lấy trung bình log(1 + bậc đích), chưa cô lập bậc đầu kỳ, chuyển nhóm hoặc cấu trúc láng giềng. Chưa có căn cứ diễn giải nhân quả.
+
+\note{Đối chứng SED$^{+}$ nằm trong W8. Đối chứng có dấu cấp truy vấn, kiểm soát bậc cho r, Seen-at-T1 cho r và 9 lượt bỏ chuyển tiếp đều thuộc bước A sau khóa.}
+\partpage{03 / THĂM DÒ DEV SAU W8}{Đặt hai ngưỡng làm giảm báo sai đến đâu?}
+\lead{QR-M3 giảm mạnh báo sai khi nối lại cạnh nhưng chỉ báo 0,04\% trên đồ thị tăng trưởng thuần túy. Quy tắc này trượt yêu cầu hiệu chuẩn hai phía.}
+\sub{Thiết kế 128 khối}
+Thí điểm dùng T01 và T02 của Dev, hai họ tăng trưởng và hai bản lặp A/B. Tám tổ hợp có 16 khối mới mỗi tổ hợp. Mỗi khối dùng 22 đồ thị với ba seed, tổng 8.448 lượt học. Đồ thị đánh giá tách nguồn ngẫu nhiên khỏi hiệu chuẩn. Các mốc gốc đã từng được khảo sát. T01 Dev có 296 nút, khác T01 s418 có 494 nút.
+
+Bốn quy tắc dùng chung trọng số B1. QR-M0 dùng SED$^{+}$ $\geq$ 2. QR-M1 dùng Q95 thực nghiệm loại đích. QR-M2 dùng hồi quy phân vị 95\% theo bậc trên nền chỉ tăng trưởng, với ngưỡng q(0). QR-M3 lấy giá trị lớn hơn giữa q(0) và ngưỡng học từ nút không chạm dưới can thiệp mạnh. Tiền tố QR phân biệt các quy tắc với mô-đun kiểm toán M3 của W8.
+
+\captionline{Bảng 8. Kết quả toàn mẫu theo chế độ và cách chấm}
+\tblRules{}
+Phép nối lại cạnh thay đầu đối diện của các cạnh liên quan đến mục tiêu. Đổi đuôi hoán đổi trong cùng quan hệ ở liều danh nghĩa 50\%. Tăng trưởng thuần túy không có mục tiêu can thiệp nên chỉ báo tỷ lệ vượt ngưỡng. FPR ở hai nhánh dương dùng các nút không chạm.
+
+\captionline{Hình 2. Tỷ lệ báo sai khi nối lại cạnh, thang 0–100\%}
+{\small\sffamily
+\makebox[35mm][l]{QR-M2}\textcolor{brick}{\rule{50.87mm}{6pt}}\enspace 50,87\%\par
+\makebox[35mm][l]{QR-M3}\textcolor{lagoon}{\rule{5.8mm}{6pt}}\enspace 5,80\%\par
+}
+\captionline{Bảng 9. Chênh lệch ghép cặp, đơn vị điểm phần trăm}
+\tblDifference{}
+\captionline{Bảng 9b. QR-M0 ghép cặp trên 38.877 lượt nút–khối không chạm (\texttt{masks[6]==0})}
+\tblDevPaired{}
+{\small Tính từ 128 tệp \texttt{.npz} đã ghim SHA-256 trong manifest Dev128. Tăng trưởng thuần túy không phải retrain; không chia gộp, không lấy growth toàn nút từ \texttt{blocks.csv}, không gọi mọi cảnh báo là báo giả.\par}
+\note{AMEND-2026-014. Chênh lệch tính từ các tỷ lệ chưa làm tròn. Cả bốn phương án chỉ dùng trên Dev. QR-M0 không tái hiện lượt khóa W8.}
+\partpage{03 / ĐỘ BẤT ĐỊNH TRÊN DEV}{Can thiệp nhẹ làm lộ giới hạn độ nhạy}
+\lead{Khi đổi đuôi ở bậc 2, khoảng tin cậy của QR-M3 trải từ 43,74\% đến 61,58\%. Dữ liệu chưa phân biệt được độ nhạy thật nằm phía nào của mức 50\%.}
+\captionline{Bảng 10. Khoảng tin cậy 95\% theo khối của QR-M3}
+\tblIntervals{}
+\sub{Một quy tắc, ba kết quả}
+Khi nối lại cạnh, cả 8/8 tổ hợp đạt đồng thời cận dưới TPR $\geq$50\% và cận trên FPR $\leq$10\% ở nhóm 0–2 và toàn bộ. Cận trên FPR toàn bộ sát nhất là 9,96\%. Các khoảng tin cậy riêng lẻ không bảo đảm mức bao phủ đồng thời 95\% cho mọi tổ hợp.
+
+Khi chỉ tăng trưởng, tiêu chí yêu cầu cả khoảng nằm trong dải 2–9\%. Trong 24 ô theo bậc và tổ hợp, không ô nào đạt, 4 ô trượt rõ dưới mức tối thiểu và 20 ô chưa kết luận. Một quy tắc hầu như im lặng trên đối chứng âm có thể quá bảo thủ khi cần phát hiện thay đổi nhẹ.
+
+Khi đổi đuôi 50\%, độ nhạy chung giảm từ 87,76\% xuống 71,81\%. Với thực thể bậc 1, thay một cạnh là thay toàn bộ liên kết. Với bậc 2, cùng thao tác chỉ thay một nửa. Mốc 50\% ở riêng bậc 2 là đối chiếu bổ sung, không phải tiêu chí quyết định độc lập đã khóa.
+
+\sub{Vì sao 77/137 khác 52,70\%?}
+Chỉ 89 trong 128 khối có mục tiêu bậc 2. Chia tổng lượt phát hiện cho tổng lượt mục tiêu cho 56,20\%, đặt trọng số cao hơn lên khối nhiều đích. Ước lượng đã đăng ký tính tỷ lệ trong khối có mẫu, lấy trung bình trong tổ hợp rồi chia đều cho tám tổ hợp. Khối trống không mang giá trị 0.
+
+Các khoảng tổng hợp và chênh lệch dùng 19.999 lần lấy mẫu lại nguyên khối trong từng tổ hợp, seed 25012026. So sánh QR-M3 với QR-M2 ghép theo khối. Bản tổng hợp đọc khoảng đã lưu và không chọn lại ngưỡng theo kết quả.
+
+\note{Nghiên cứu giới hạn ở hai mốc Dev. Chưa có căn cứ để triển khai QR-M3 trên s418 hoặc thay phán quyết G3.}
+\partpage{04 / XẾP HẠNG TRUY VẤN}{Lợi thế của học lại phụ thuộc tập ứng viên}
+\lead{Mô hình đóng băng xếp hạng tốt hơn khi giới hạn ở các ứng viên đã biết. Mô hình học lại có lợi thế về độ bao phủ trên tập mở.}
+\sub{Hai phép so sánh của H2}
+A giữ trọng số T01. B học lại tại mốc đích. Một dòng thuộc Seen-at-T1 nếu cả thực thể đầu và đáp án đều có ở T01. Phép so sánh chính xếp hạng cả hai mô hình trên giao của tập đích với T01. Phép so sánh phụ mở toàn bộ ứng viên ở mốc đích, trước bước lọc các đáp án đúng khác.
+
+\captionline{Bảng 11. Quy mô s418 và tỷ lệ dòng có ít nhất một đầu ngoài T1}
+\tblPopulation{}
+\captionline{Bảng 12. RR trung bình trên từng quần thể của H2}
+\tblHtwo{}
+Dòng đầu và cuối là hai phép kiểm đã khóa. Hai dòng giữa phân rã mô tả cùng tập mở. Ở 56.946 dòng ngoài T1, có 22.217 dòng chỉ thiếu thực thể đầu, 8.602 chỉ thiếu đáp án, 26.127 thiếu cả hai. A nhận RR bằng 0 ở toàn bộ nhóm này.
+
+\sub{Cùng danh sách, khác số đối thủ có điểm hữu hạn}
+\captionline{Bảng 13. Đổi từ giao T1 sang tập mở trên cùng 8.898 dòng}
+\tblChanges{}
+Tập giao giữ 494 ứng viên. Tập mở tăng từ 1.016 tại T02 lên 4.686 tại T10. A gán điểm $-$$\infty$ cho ứng viên chưa có ở T01. Chúng không thể vượt đáp án đã biết. B có thể xếp các thực thể mới cao hơn đáp án, nên RR giảm ở 8.238 dòng. Đây là hệ quả của quy tắc chấm và tập cạnh tranh.
+
+Trên tập mở, nhóm ngoài T1 đóng góp +0,10594 vào chênh lệch RR bình quân. Nhóm đã biết đóng góp $-$0,01628. Tổng bằng +0,08966. H2 không đo độ ổn định vector và chưa kiểm tra giả thuyết dung lượng mô hình.
+
+\captionline{Bảng 13b. Phân rã thắng–hòa–thua trên Seen-at-T1 (chẩn đoán hậu nghiệm mô tả)}
+\tblHtwoDecomp{}
+Dù B thắng trên 55,41\% số dòng (4.930/8.898), mức tăng trung bình khi B thắng (+0,08297) nhỏ hơn nhiều mức giảm khi B thua ($-$0,26185). A đạt RR = 1 ở 1.351 dòng (916 có B $<$ 1), so với 512 dòng của B (77 có A $<$ 1). Trung bình có trọng số khôi phục chính xác $-$0,052699; kết luận chính H2 về RR trung bình không đổi.
+
+\note{W8, bảng QA gồm 25.535 ID và 65.844 cặp truy vấn với chuyển tiếp. Các kiểm định H2 dùng chênh lệch ghép cặp theo dòng, phân cụm theo chuyển tiếp.}
+\partpage{04 / ĐƯỜNG ĐI TRÊN KG TÍCH LŨY}{Đặc trưng đường đi cải thiện thứ hạng}
+\lead{Khi thêm đặc trưng cấu trúc vào B, RR trung bình tăng 0,07581. Cả chín chuyển tiếp đều có chênh lệch trung bình dương.}
+\sub{Truy vấn và mô hình C}
+Truy vấn xuất phát từ đường đi đơn ở đầu chuyển tiếp, dài hai hoặc ba bước. Bộ chọn giữ tối đa năm truy vấn cho mỗi đầu và độ dài theo thứ tự băm cố định. Đầu và đáp án phải tồn tại ở đích. Mẫu có 32.158 dòng hai bước và 33.686 dòng ba bước. Các thực thể hỗ trợ đều đủ điểm.
+
+\[s_C(c)=-\left\|e_h+\sum_k r_k-e_c\right\|_2+0{,}25\,\mathrm{PCRA}(h,c)\]
+Điểm nền B dùng tổng vector quan hệ, nên không phân biệt hai thứ tự của cùng tập quan hệ qua phép cộng. Thành phần PCRA duyệt theo hướng cạnh từ h qua đường đơn dài 2–3 bước, chia trọng số cho bậc ra và loại ứng viên có nối tắt trực tiếp. Điểm này không so chuỗi nhãn với câu hỏi. Mỗi ứng viên nhận tổng trọng số tối đa 1 trên tối đa 200 đường.
+
+\captionline{Bảng 14. H3a trên toàn bộ mẫu đủ điều kiện của B}
+\tblHthree{}
+\captionline{Bảng 15. Biến động RR của từng dòng sau khi cộng thưởng}
+\tblRanks{}
+Ứng viên không có đường hợp lệ giữ điểm B. Khi không ứng viên hữu hạn nào có đường phù hợp, C trả đúng thứ hạng B. Tỷ lệ quay về B trong nhật ký xấp xỉ 0,01\% sau làm tròn. Nhiều dòng giữ nguyên RR ngay cả khi hệ thống có cộng thưởng.
+
+\sub{Vì sao RR không bằng 1?}
+Cả 65.844 đường đi nguồn vẫn còn đủ bộ ba có hướng tại mốc đích. Cần phân biệt hai thao tác: \texttt{path\_answers()} lọc các đáp án đúng khác khi tính filtered RR, còn phần thưởng PCRA không khớp chuỗi nhãn quan hệ.
+
+\captionline{Bảng 15b. Cấu trúc đường đi, tổ hợp câu hỏi và đa đáp án trong H3a}
+\tblHthreeStruct{}
+Có 350 dòng thuộc 174 nhóm trùng (chuyển tiếp, đầu, chuỗi quan hệ, gold) nhưng khác đường trung gian. Với 53 dòng có nối tắt trực tiếp mới tại đích, $\Delta$RR trung bình C $-$ B là $-$0,09153 (chẩn đoán hậu nghiệm mô tả, chưa khẳng định nhân quả). Chưa có baseline truy vấn quan hệ chính xác đăng ký độc lập.
+
+\note{W8, H3a. Kết quả xếp hạng không cấp chứng nhận G4 hoặc G5. Mô-đun M3 ở đây tách biệt với QR-M3.}
+\partpage{05 / DỮ LIỆU VÀ TÁI LẬP}{Điều gì đã được kiểm chứng?}
+\lead{G1 và W7 đạt yêu cầu kỹ thuật. G2 đã phân xử xong ở mức mô tả. G3 vẫn trượt độ nhạy trên lượt W8 duy nhất.}
+\sub{Thời gian và chất lượng trích xuất}
+Mỗi phiên bản sự kiện lưu riêng thời gian hiệu lực, thời điểm bằng chứng công khai và thời gian thu thập. Tại mỗi mốc cắt, chỉ dùng bằng chứng và ánh xạ thực thể đã sẵn có. Parquet là bản chuẩn. Stage 4.18 ghi nhận khớp với Neo4j. G1 PASS trên 10.783 FactVersion. Các trường hợp rút lại và thay thế chỉ có kiểm thử bằng dữ liệu dựng sẵn.
+
+G2-R2 đóng 54/54 đơn vị, gồm 24 đồng thuận và 30 qua phân xử. Có 88/88 quyết định, không còn ca mở. Chứng chỉ PASS\_WITH\_DESCRIPTIVE\_G2 ghi scientific\_certified=false vì chưa có ngưỡng chứng nhận số. F1 thô 41,84\% và F1 có trọng số 43,81\% thuộc Pool A của owner\_v1.
+
+PX\_01 là chủ dự án, không độc lập với lượt owner\_v1. Nhóm ghi UNKNOWN\_NOT\_RECALLED cho thời điểm gửi hai gói AB và CDEF. Hai sai khác ngày URL GenK là CASE\_074 và CASE\_081. Nguồn s412 giữ dirty\_state=true, s418 sạch. Mô-đun M3 kiểm tra mốc cắt và trả 507/507 RETAIN. Dữ liệu thật chỉ hỗ trợ RETAIN hoặc ABSTAIN nên chưa đánh giá được REPLACE và DECAY.
+
+\sub{Khóa thí nghiệm và tái lập kỹ thuật}
+W1 và W7 PASS. Hai lượt Dev W7 khớp byte ở cả hai bảng Parquet. Hai tag cục bộ v0.1-source-lock và protocol-v1-frozen cùng trỏ tới 3fed57b. Nhật ký W8 có một sự kiện mở ngày 25/12/2026. Quy tắc chọn truy vấn chính dùng giới hạn 5, khác giới hạn 1 của lượt Dev.
+
+R2 và R3 khớp bit ở 168/168 bộ mảng E, R, loss\_history và final\_loss. Chỉ 0/168 cặp tệp .npz có SHA-256 giống nhau vì created\_at\_utc.npy khác. Thời gian trong lô cải thiện 2,515 lần. Cùng đồ thị, seed và lịch lấy mẫu nên vẫn chỉ có bốn khối. Tổng 35.310 lượt theo hồ sơ A1, B1, ROLE48, E3, R2/R3 và Dev128 phản ánh khối lượng tính toán.
+
+\note{P3-08 còn mở. P35B-NUM-01 ghi flags\_changed=0 và reps\_changed=1. Xem phạm vi kiểm chứng và giới hạn số học ở phụ lục C.}
+\partpage{THẢO LUẬN}{Cấu trúc nhóm tham chiếu, hiệu chuẩn và định vị thay đổi}
+\lead{Ba mắt xích liên kết W8, E3 và Dev128: cấu trúc nhóm tham chiếu, đánh đổi hiệu chuẩn–độ nhạy, và ranh giới giữa phát hiện dịch chuyển với định vị thay đổi.}
+\sub{1. Cấu trúc nhóm tham chiếu: ontology khác với topology}
+Trên s418 (\texttt{parity\_report.json} và 10 snapshot chuẩn), quy mô tăng từ T01 (494 nút, 501 cạnh, bậc TB 2,0283) lên T10 (4.686 nút, 4.978 cạnh, bậc TB 2,1246); T02 có bậc TB thấp hơn T01 (1,9843) nên không dùng hai đầu làm min/max. Tám nhãn và bản đồ quan hệ ổn định 10 mốc không chứng minh ontology bất biến. Tại T10, \texttt{works\_at} (1.722) và \texttt{developed\_by} (1.518) cùng chiếm 65,1\% số cạnh.
+
+Các đặc trưng topology như lặp láng giềng ($d>u$), cardinality hay chia sẻ vector quan hệ có thể ảnh hưởng cả tử số lẫn mẫu số SED$^{+}$, nhưng chưa chứng minh nhân quả. Trên W8, tổng lượt đích bậc 0–2 ở T06 và T10 là 579/674 = 85,91\% (cơ cấu mẫu, không phải TPR, không suy nhân quả). Trên E3, nghịch lý Simpson của WN18RR (toàn bộ 0/16 giảm, từng tầng $d=u$ và $d>u$ giảm 16/16) và tỷ số $\delta$ bậc $\geq$6 WN18RR/RELATION = 246,63 lần cùng cho thấy bậc thô chưa đủ định nghĩa nhóm tham chiếu đồng nhất.
+
+\sub{2. Hiệu chuẩn và độ nhạy: tách nền retrain khỏi can thiệp}
+Khi chỉ học lại trên E3, Q95 giữ quanh 5\% (WN 5,4402\%, FACT 5,1441\%, REL 5,0797\%) còn SED$^{+}$ biến thiên mạnh (0,2393\%–30,4545\%). Ở nhánh đích (Bảng 3b), SED$^{+}$ $\geq$ 2 chỉ bắt 18/192 = 9,375\% trên WN18RR random, còn $\delta>$Q95 đạt 82/192 và TPR@5 mô tả cùng mẫu đạt 86/192. Do đó, độ nhạy thấp phản ánh cả ngưỡng MAD thiếu ổn định phân vị lẫn nhiễu nền lớn; hạ ngưỡng để tăng độ nhạy lại dễ đẩy báo nền tăng cao ở FACT và RELATION.
+
+\sub{3. Phát hiện dịch chuyển so với định vị thay đổi}
+Trên Dev128 ghép cặp (Bảng 9b), cùng ngưỡng QR-M0 và 38.877 lượt nút–khối không chạm, tỷ lệ báo tăng từ 4,24574\% (tăng trưởng thuần túy) lên 46,89040\% (nối lại cạnh; +42,64466 đpt, 128/128 khối tăng). Trên E3 (Bảng 3b), chênh lệch hai tỷ lệ lan truyền xa \texttt{shared\_relation\_far} và \texttt{far\_isolated} đổi dấu theo KG và nhánh. Vì vậy, gắn cờ dịch chuyển embedding không đồng nghĩa định vị chính xác nút hay cạnh vừa bị sửa; không xem mọi cảnh báo ngoài đích là báo giả thuần túy và chưa quy nhân quả cho một cơ chế đơn lẻ.
+
+\sub{Hướng nghiên cứu tiếp theo (Future Work)}
+Đối chứng tách biệt O0–O5 và đặc trưng tiền chuyển tiếp như entropy phân bố quan hệ hoặc chỉ số lặp láng giềng chỉ thuộc \textbf{Future Work}. Mọi kết luận chính giữ nguyên: G3 FAIL, H1 chưa kết luận, QR-M3 chỉ Dev, hai mục C1 còn mở.
+
+\note{Tổng hợp đối chiếu từ E3 (Bảng 2, 3, 3b), Dev128 (Bảng 8–10, 9b), s418 (10 snapshot) và W8 (Bảng 1, 1b).}
+\partpage{KẾT LUẬN}{Độ ổn định của một hệ số chưa đủ để xác định nguồn biến thiên}
+\lead{Kiểm định đối chứng cho phép đặt câu hỏi trực tiếp. Liệu tín hiệu vẫn xuất hiện khi chỉ so các seed học trên cùng một đồ thị?}
+\sub{Giới hạn đo lường}
+Các phép đo nhạy với cả bậc và cấu trúc KG. W8 phát hiện ít hơn ba trên mười mục tiêu ở cả hai can thiệp. Các thực thể bậc thấp chiếm đa số mục tiêu. Nhóm bậc cao hơn có độ nhạy tốt hơn song báo sai nhiều hơn. Q95 gần 5\% khi học lại trên ba KG ngoài nhưng vượt 15\% khi RELATION tăng trưởng.
+
+\sub{Kết quả trung tâm về phần vượt nền}
+Phân tích độ nhạy sử dụng phần vượt nền có dấu cho thấy liên hệ âm với mức RR, duy trì sau khi kiểm soát bậc đích và khi lần lượt loại từng chuyển tiếp. Tuy nhiên, đối chứng giả trôi có dấu cũng cho liên hệ âm tương tự, đồng thời hai đại lượng có tương quan cao sau khi khử hiệu ứng cố định. Kết quả này hạn chế khả năng quy kết liên hệ quan sát được cho riêng sự tiến hóa của đồ thị và nhấn mạnh vai trò của việc phân biệt drift thực với nhiễu huấn luyện lại.
+
+\sub{Hệ quả khi triển khai}
+QR-M3 có thể giảm đáng kể báo sai khi nối lại nhiều cạnh. Mức giảm độ nhạy ở liều nhẹ hơn và thất bại trên nền tăng trưởng cho thấy cần đánh giá theo loại thay đổi trước khi chọn ngưỡng cho nghiên cứu tiếp theo. Không thay phép đo đã khóa bằng ứng viên này.
+
+Trong QA, cần công bố tập ứng viên trước khi so sánh đóng băng với học lại. Phần thưởng đường đi có giá trị trên đồ thị tích lũy. Phép thử tiếp theo có thể so trực tiếp với truy vấn chính xác theo quan hệ và khảo sát đường bị che trong một thiết kế mới, tách khỏi dữ liệu W8.
+
+\sub{Giới hạn suy rộng}
+Chỉ có chín cụm chuyển tiếp, một kiến trúc và hai đối chứng dương trong lượt khóa. Chất lượng trích xuất còn hạn chế. Khớp byte giúp truy nguyên kết quả, song chưa giải quyết được bất định của phép đo hoặc tính đại diện của KG tin tức. Kết luận âm của G3 và giới hạn H1 được giữ nguyên.
+
+\note{Phụ lục A trình bày toàn bộ nhánh độ nhạy. Phụ lục B kiểm tra độ ổn định của r. Phụ lục C ghi nguồn và cách đối chiếu.}
+\partpage{PHỤ LỤC A / KẾT QUẢ KHÓA}{Toàn bộ 13 nhánh độ nhạy H1}
+\lead{Trong 13 nhánh lưu trong manifest W8, chỉ r có p danh nghĩa dưới 0,05. Không nhánh nào thay thế biến giải thích chính.}
+\captionline{Bảng A1. Hệ số của biến đang xét trên mức RR, cụm theo 9 chuyển tiếp}
+\tblSensitivity{}
+\sub{Cách đọc}
+Tên biến giữ nguyên theo manifest để tiện đối chiếu. Dòng control\_log\_degree báo hệ số SED$^{+}$ sau khi thêm biến kiểm soát. Dòng deg\_ge\_3\_S3 chỉ lấy truy vấn có bậc thấp nhất trong nhóm hỗ trợ từ 3 trở lên. Dòng seen\_t1\_outcome dùng RR của B trên tập giao T1. Các dòng hop2 và hop3 tách độ dài đường đi.
+
+Các nhánh dùng những mẫu có phần giao lớn. Nếu xem cả 13 dòng như một họ kiểm định để tham khảo Bonferroni, 0,05/13 xấp xỉ 0,003846 và p hiệu chỉnh của r là 0,0832. Đây là phép đối chiếu hậu nghiệm. Không thay ngưỡng đã khóa hay kết luận rằng 12 hệ số còn lại bằng 0.
+
+Khi lần lượt bỏ một chuyển tiếp khỏi H1 chính, hệ số SED$^{+}$ thay đổi từ $-$0,00356 đến +0,03027. Phụ lục B dùng cùng cách bỏ mốc cho r trong một phân tích riêng sau khóa.
+
+\note{Nguồn là H1\_sensitivity và H1\_LOTO trong manifest W8. ID là số truy vấn phân biệt, dòng là số cặp truy vấn và chuyển tiếp.}
+\partpage{PHỤ LỤC B / BƯỚC A}{Độ ổn định của r khi bỏ từng chuyển tiếp}
+\lead{Chín lần bỏ mốc đều giữ dấu âm. Các mẫu chồng lấn đáng kể nên không thể xem là chín lần xác nhận độc lập.}
+\captionline{Bảng B1. Hồi quy mức RR theo r trung vị trên mẫu còn lại, mỗi lượt có 8 cụm}
+\tblLoto{}
+\sub{Quy tắc tái tính}
+Loại một chuyển tiếp, sau đó giữ lại ID có ít nhất hai quan sát trong phần còn lại. Vì thế số dòng còn lại phụ thuộc cả số dòng bị bỏ trực tiếp và số truy vấn mất tính lặp. Giữ nguyên hiệu ứng cố định, cách tính SE và cấu hình WCB của lượt khóa.
+
+Các trường hợp kiểm soát bậc cho r, đối chứng có dấu và r trên Seen-at-T1 ở bảng 6 cùng với chín lượt ở đây tạo thành 12 chẩn đoán hậu nghiệm. Phép chiếu độc lập theo truy vấn rồi khử chỉ báo chuyển tiếp cho cùng kết quả trong dung sai số học của bước A.
+
+\sub{Điều chưa phân biệt được}
+Bỏ một mốc giúp nhận diện sự phụ thuộc vào một chuyển tiếp đơn lẻ. Thao tác này không phá vỡ thành phần nhiễu có thể tồn tại ở mọi mốc. Đối chứng có dấu ở bảng 6 trực tiếp kiểm tra giới hạn ấy. Chưa có kiểm định về sự tương đương giữa hai hệ số.
+
+\note{Để tái tính, chạy trình kiểm tra P7 từ thư mục gốc theo hướng dẫn demo. Dữ liệu đầu vào là hai Parquet W8 và các kết quả đã lưu.}
+\partpage{PHỤ LỤC C / NGUỒN}{Tài liệu và phạm vi đối chiếu}
+\begingroup\setlength{\parskip}{2.6pt}\fontsize{10}{12.5}\selectfont
+\sub{Cơ sở phương pháp}
+{[1]} Bordes và cộng sự (2013). Translating Embeddings for Modeling Multi-relational Data. NeurIPS 26. Mô hình nền TransE.
+
+[2] Hamilton, Leskovec và Jurafsky (2016). Diachronic Word Embeddings Reveal Statistical Laws of Semantic Change. ACL, P16-1141. Căn chỉnh trực giao giữa các không gian theo thời kỳ.
+
+[3] Giao thức v1.0-frozen. AMEND-2026-013 mở lại M2, M3 giới hạn và M4 sau Scope C. AMEND-2026-014 chỉ cho phép thí điểm Dev. Hai quyết định thuộc các phạm vi khác nhau.
+
+\sub{Dữ liệu và phép kiểm}
+Bảng 1 và 4 đến 7, 11 đến 15, A1 và B1 dùng thư mục w8\_locked\_s418\_20261225 trong outputs. Báo cáo W8-LOCKED-S418-20261225.md ghi 6 mã băm lịch sử. Bảng 2, 3 và 3b lấy từ analysis\_e3 trong ext\_20261221\_v1 (đối chiếu M2-EXT-E3-20261222.md:114–136 và REPORT\_C.md:105–111,184–188). Bảng 8 đến 10 lấy từ estimates.csv và paired.csv; Bảng 9b tính từ 128 tệp .npz ghim hash qua manifest Dev128. P7 v4 không dùng diagnostics\_20261222/blocks.json và không phụ thuộc diagnostics\_20261222/manifest.json. Tệp manifest.json đó (22/12 05:18, c67cf455, dirty) ghi REPORT\_C.md = 9f047fa4… (bản thảo chưa commit, không khớp 3 commit Git: c0b64955…, f0a6dc54…, 6f9a83ea… cả LF/CRLF; không có trong inputs.json). Giữ nguyên tệp lịch sử; REPORT\_C.md của P7 khớp commit 6f9a83ea…. Simpson WN18RR tái tính độc lập từ WN18RR.npy (a322776a…) và E1, khớp 6/6 chỉ tiêu.
+
+Chứng chỉ G2-R2, báo cáo parity s418, audit.log của R3 và biên nhận CPU mở rộng P3.5b cung cấp bằng chứng quản trị. P3-08 còn mở về cách tổng hợp kết quả P3. Trên WN18RR, hai cách căn chỉnh toàn mẫu và năm phần cho mức giảm gộp 27,86\% và 27,79\%, p = 0,125. Đây là phép thử riêng của P3, khác H1 về QA ở W8.
+
+P35B-NUM-01 ghi 473/15.728.640 điểm vượt dung sai, sai số lớn nhất khoảng 0,0000000209. Số cờ thay đổi bằng 0, số lần lặp thay đổi bằng 1. Lượt huấn luyện Dev128 có cây Git sạch, bước chấm ghi dirty\_state=true sau khi ghi CSV. Giữ nguyên dấu vết này.
+
+\sub{Ma trận đối chiếu độ nhạy theo giao thức}
+Hai tệp \texttt{configs/protocol\_\allowbreak{}v1.yaml} và \texttt{configs/statistics.yaml} cùng đăng ký 5 mục trong \texttt{statistics.\allowbreak{}sensitivity}. Rà soát \texttt{amendments/} và \texttt{decisions/} chưa thấy miễn trừ hay ánh xạ chính thức cho \texttt{delta\_\allowbreak{}RR\_\allowbreak{}stable\_\allowbreak{}subset} và \texttt{one\_\allowbreak{}pre\_\allowbreak{}specified\_\allowbreak{}covariance}. Không tự chạy bổ sung phân tích hoặc tự giả định miễn trừ.
+
+\captionline{Bảng C1. Đối chiếu 5 nhóm \texttt{statistics.sensitivity} với manifest W8}
+\tblProtocolMatrix{}
+
+\sub{Tái lập bộ nộp}
+Từ gốc kho, chạy python -B scripts/verify\_p7\_consistency.py. Tệp submission\_manifest.json liệt kê đường dẫn và SHA-256 (chuẩn LF cho mọi tệp văn bản P7). Trình kiểm đối chiếu 18 tệp P6 (chấp nhận đúng cặp hash CRLF/LF đã xác thực mà không sửa P6 lịch sử), 6 bằng chứng W7/W8, chuỗi nguồn chuẩn cố định 67 đường dẫn (39 Git tại \texttt{git.commit} và 28 cục bộ, gồm M2-EXT-E3-20261222.md, 128 NPZ Dev128 qua manifest đã ghim, và tổng 35.310 lượt: 894 + 8.640 + 16.128 + 864 + 168 + 168 + 8.448), kiểm tra PDF (0 ký tự Ethiopic) và đối chiếu 23 bảng (103 hàng dữ liệu). Xem DEMO\_P7.md để kiểm từng phần.
+\endgroup
+\note{Phạm vi VERIFIED giới hạn ở dữ liệu đã lưu và các phép tính nêu trên. Không học lại mô hình, dựng lại mọi xếp hạng theo seed hoặc chạy lại cổng khoa học.}
+\end{document}
