@@ -11,6 +11,10 @@ from src.kge.model import TransEConfig, TransEModel
 
 
 class ControlledRandom(random.Random):
+    def __new__(cls, *args: object, **kwargs: object) -> ControlledRandom:
+        # Python 3.10 _random.Random.__new__ accepts at most 1 positional arg.
+        return super().__new__(cls)
+
     def __init__(self, head: bool, choices: list[int]) -> None:
         super().__init__(13)
         self.head = head

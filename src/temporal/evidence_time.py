@@ -29,15 +29,82 @@ _TUOITRE_URL_RE = re.compile(r"-(20\d{12})\d{3}\.htm(?:$|[?#])")
 _VN_TZ = timezone(timedelta(hours=7))
 
 
-def parse_aware(value: str) -> datetime | None:
-    """Parse an ISO-8601 timestamp; naive or malformed values return None (fail closed)."""
+_STRICT_ISO_NAIVE_RE = re.compile(
+    r"\A(?P<year>[0-9]{4})-(?P<month>[0-9]{2})-(?P<day>[0-9]{2})"
+    r"[Tt](?P<hour>[0-9]{2}):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})"
+    r"(?:\.(?P<frac>[0-9]{1,6}))?\Z",
+    re.ASCII,
+)
+_STRICT_ISO_AWARE_RE = re.compile(
+    r"\A(?P<year>[0-9]{4})-(?P<month>[0-9]{2})-(?P<day>[0-9]{2})"
+    r"[Tt](?P<hour>[0-9]{2}):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})"
+    r"(?:\.(?P<frac>[0-9]{1,6}))?"
+    r"(?P<tz>[Zz]|[+-][0-9]{2}:[0-9]{2})\Z",
+    re.ASCII,
+)
+
+
+def _build_iso_datetime(match: re.Match[str], tzinfo: timezone | None) -> datetime:
+    frac = match.group("frac")
+    microsecond = int(frac.ljust(6, "0")) if frac is not None else 0
+    return datetime(
+        int(match.group("year")),
+        int(match.group("month")),
+        int(match.group("day")),
+        int(match.group("hour")),
+        int(match.group("minute")),
+        int(match.group("second")),
+        microsecond,
+        tzinfo=tzinfo,
+    )
+
+
+def parse_strict_aware_iso(value: Any) -> datetime:
+    """Parse a strict timezone-aware ISO-8601 timestamp (preserves offset, no stripping).
+
+    Rejects CPython fromisoformat quirks such as arbitrary separators before offsets
+    (e.g. 'xZ', ' Z', 'zZ', 'x+00:00'), out-of-range offset minutes ('+00:60'),
+    over-long fractional seconds (no silent truncation), leading/trailing whitespace,
+    trailing newlines, non-ASCII digits, and naive timestamps.
+    """
+    if not isinstance(value, str):
+        raise ValueError("timestamp must be a string")
+    match = _STRICT_ISO_AWARE_RE.match(value)
+    if match is None:
+        raise ValueError(f"invalid strict timezone-aware ISO timestamp: {value!r}")
+    tz_raw = match.group("tz")
+    if tz_raw in ("Z", "z"):
+        tzinfo = timezone.utc
+    else:
+        sign = 1 if tz_raw[0] == "+" else -1
+        tz_hour = int(tz_raw[1:3])
+        tz_minute = int(tz_raw[4:6])
+        if tz_hour > 23 or tz_minute > 59:
+            raise ValueError(f"invalid timezone offset in ISO timestamp: {value!r}")
+        tzinfo = timezone(sign * timedelta(hours=tz_hour, minutes=tz_minute))
+    return _build_iso_datetime(match, tzinfo)
+
+
+def is_strict_naive_iso(value: Any) -> bool:
+    """Return True only for a valid calendar ISO-8601 date-time string lacking a timezone."""
+    if not isinstance(value, str):
+        return False
+    match = _STRICT_ISO_NAIVE_RE.match(value)
+    if match is None:
+        return False
     try:
-        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
-    except (ValueError, AttributeError):
+        _build_iso_datetime(match, None)
+    except ValueError:
+        return False
+    return True
+
+
+def parse_aware(value: str) -> datetime | None:
+    """Parse a strict ISO-8601 timezone-aware timestamp to UTC; invalid values return None."""
+    try:
+        return parse_strict_aware_iso(value).astimezone(timezone.utc)
+    except ValueError:
         return None
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        return None
-    return parsed.astimezone(timezone.utc)
 
 
 def _walk_article_dates(node: Any) -> list[str]:

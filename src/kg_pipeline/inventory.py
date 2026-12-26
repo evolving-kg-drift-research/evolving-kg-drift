@@ -15,6 +15,8 @@ from typing import Any
 import pyarrow.parquet as pq
 from bs4 import BeautifulSoup
 
+from temporal.evidence_time import is_strict_naive_iso, parse_strict_aware_iso
+
 from .baseline import inspect_source_lock
 from .contracts import ContractError, make_row
 from .evidence import IDENTITY_NORMALIZATION_VERSION, normalize_clean_text
@@ -144,11 +146,10 @@ def load_source_registry_rows(repo_root: Path) -> list[dict[str, Any]]:
 
 
 def _parse_aware_utc(value: str) -> datetime:
-    normalized = f"{value[:-1]}+00:00" if value.endswith(("Z", "z")) else value
-    parsed = datetime.fromisoformat(normalized)
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise ContractError(f"Timezone-aware ISO timestamp required, got {value!r}")
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parse_strict_aware_iso(value).astimezone(timezone.utc)
+    except ValueError as exc:
+        raise ContractError(f"Timezone-aware ISO timestamp required, got {value!r}") from exc
 
 
 def _normalize_wayback_original_url(raw_url: str) -> str | None:
@@ -250,7 +251,7 @@ def _normalize_capture_datetime(
             f"timezone-aware ISO timestamp required, got {raw_capture!r}"
         )
     try:
-        return _parse_aware_utc(raw_capture.strip()).isoformat()
+        return _parse_aware_utc(raw_capture).isoformat()
     except (ContractError, ValueError) as exc:
         raise ContractError(
             f"Invalid archive_datetime at {evidence_path} ({evidence_locator}): {exc}"
@@ -1299,7 +1300,7 @@ def evaluate_wayback_memento_capture(
         if not isinstance(legacy_raw, str) or not legacy_raw.strip():
             return None, {**meta_base, "status": "REJECTED", "basis": "INVALID_LEGACY_ARCHIVE_OR_REVISION"}
         try:
-            legacy_dt = _parse_aware_utc(legacy_raw.strip())
+            legacy_dt = _parse_aware_utc(legacy_raw)
         except (ContractError, ValueError):
             return None, {**meta_base, "status": "REJECTED", "basis": "INVALID_LEGACY_ARCHIVE_OR_REVISION"}
         if legacy_dt != memento_dt:
@@ -1331,7 +1332,8 @@ def _recovery_row(
     source_id, _ = _first_string(record, "source_id")
     requested_url, _ = _first_string(record, "requested_url", "url", "archive_uri")
     final_url, _ = _first_string(record, "final_url")
-    retrieved_at_real, _ = _first_string(record, "retrieved_at_real")
+    raw_retrieved = record.get("retrieved_at_real")
+    retrieved_at_real = raw_retrieved if isinstance(raw_retrieved, str) and raw_retrieved != "" else None
     archive_datetime = _normalize_capture_datetime(
         record, evidence_path=evidence_path, evidence_locator=evidence_locator
     )
@@ -1344,9 +1346,12 @@ def _recovery_row(
             reclassified=reclassified,
             missing_review=missing_review,
         )
-    recorded_event_at, recorded_event_time_field = _first_string(
-        record, "retrieved_at_real", "ingested_at_real", "discovered_at_real", "event_at_real"
-    )
+    if retrieved_at_real is not None:
+        recorded_event_at, recorded_event_time_field = retrieved_at_real, "retrieved_at_real"
+    else:
+        recorded_event_at, recorded_event_time_field = _first_string(
+            record, "ingested_at_real", "discovered_at_real", "event_at_real"
+        )
     evidence_record_sha256 = sha256_json(record)
     record_identifier, _ = _first_string(record, "retrieval_id", "event_id", "request_id", "acquisition_event_id")
     retrieval_id = stable_id(
@@ -1365,16 +1370,16 @@ def _recovery_row(
     provenance_status = "HASH_MATCHED_EVIDENCE_METADATA_PARTIAL"
 
     if source_id and final_url and retrieved_at_real:
-        try:
-            timestamp = datetime.fromisoformat(retrieved_at_real)
-            if timestamp.tzinfo is None or timestamp.utcoffset() is None:
-                provenance_status = "INVALID_ACQUISITION_TIME_MISSING_TZ"
-            else:
+        if is_strict_naive_iso(retrieved_at_real):
+            provenance_status = "INVALID_ACQUISITION_TIME_MISSING_TZ"
+        else:
+            try:
+                parse_strict_aware_iso(retrieved_at_real)
                 block = outcome_block(record, reclassified, missing_review=missing_review)
                 strict = block is None
                 provenance_status = f"{ELIGIBILITY_RULE}:{block}" if block else "VERIFIED_ACQUISITION_EVIDENCE"
-        except ValueError:
-            provenance_status = "INVALID_ACQUISITION_TIME_FORMAT"
+            except ValueError:
+                provenance_status = "INVALID_ACQUISITION_TIME_FORMAT"
     elif source_id and (requested_url or final_url):
         provenance_status = "PARTIAL_ACQUISITION_EVIDENCE_TIME_UNKNOWN"
 

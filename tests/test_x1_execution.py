@@ -154,6 +154,80 @@ def test_locked_gold_adjudicated_matches_contract_and_hash(monkeypatch):
     assert self_score["articles"] == 50
 
 
+def _require_real_x1_sample(sample_dir) -> None:
+    """Skip real-sample verification ONLY when the out-of-Git X1 sample directory is absent.
+
+    If the directory exists (even empty, partial, or missing run_manifest.json), do NOT skip so
+    incomplete or corrupted local artifacts fail loudly.
+    """
+    if not sample_dir.exists():
+        pytest.skip("Out-of-Git X1 locked sample directory is absent (tracked-only checkout).")
+
+
+def _build_minimal_x1_sample_fixture(tmp_path, monkeypatch, x1_run_pilot):
+    from kg_pipeline.hashing import sha256_text
+
+    sample_dir = tmp_path / "x1_sample"
+    (sample_dir / "dev").mkdir(parents=True)
+    (sample_dir / "gold").mkdir(parents=True)
+
+    dev_rows = []
+    for idx in range(1, 11):
+        rel = f"dev/D{idx:02}.txt"
+        body = f"dev article {idx}"
+        (sample_dir / rel).write_text(body, encoding="utf-8")
+        dev_rows.append({
+            "item_id": f"D{idx:02}",
+            "file": rel,
+            "source": "vnexpress" if idx <= 8 else "tuoitre",
+            "chars": len(body),
+            "text_sha256": sha256_text(body),
+            "published_at": "2025-05-01T00:00:00+07:00",
+        })
+
+    gold_rows = []
+    for idx in range(1, 51):
+        rel = f"gold/G{idx:02}.txt"
+        body = f"gold article {idx}"
+        (sample_dir / rel).write_text(body, encoding="utf-8")
+        gold_rows.append({
+            "item_id": f"G{idx:02}",
+            "file": rel,
+            "source": "vnexpress" if idx <= 40 else "tuoitre",
+            "chars": len(body),
+            "text_sha256": sha256_text(body),
+            "published_at": "2025-05-02T00:00:00+07:00" if idx != 50 else None,
+        })
+
+    config_sha = x1_run_pilot.LOCKED_FILES[x1_run_pilot.CONFIG]
+    (sample_dir / "sample_manifest.json").write_text(
+        json.dumps({"config_sha256": config_sha, "dev": dev_rows, "gold": gold_rows}),
+        encoding="utf-8",
+    )
+    (sample_dir / "frame_report.json").write_text("{}", encoding="utf-8")
+    (sample_dir / "gold_template.csv").write_text("article_id\n", encoding="utf-8")
+
+    outputs = {
+        path.relative_to(sample_dir).as_posix(): sha256_file(path)
+        for path in sorted(sample_dir.rglob("*"))
+        if path.is_file()
+    }
+    run_manifest = sample_dir / "run_manifest.json"
+    run_manifest.write_text(
+        json.dumps({"config_hash": config_sha, "outputs": outputs}),
+        encoding="utf-8",
+    )
+    patched_locked = {
+        (run_manifest if path == x1_run_pilot.SAMPLE / "run_manifest.json" else path): (
+            sha256_file(run_manifest) if path == x1_run_pilot.SAMPLE / "run_manifest.json" else expected
+        )
+        for path, expected in x1_run_pilot.LOCKED_FILES.items()
+    }
+    monkeypatch.setattr(x1_run_pilot, "SAMPLE", sample_dir)
+    monkeypatch.setattr(x1_run_pilot, "LOCKED_FILES", patched_locked)
+    return sample_dir
+
+
 def test_x1_verify_sample_uses_locked_v1_1_when_default_ontology_is_v2(monkeypatch) -> None:
     from pathlib import Path
     import yaml
@@ -168,10 +242,52 @@ def test_x1_verify_sample_uses_locked_v1_1_when_default_ontology_is_v2(monkeypat
     assert x1_run_pilot.ONTOLOGY == root / "config/ontology_v1_1.yaml"
     assert sha256_file(default_ontology) != x1_run_pilot.LOCKED_FILES[x1_run_pilot.ONTOLOGY]
 
+    _require_real_x1_sample(x1_run_pilot.SAMPLE)
     _, report = x1_run_pilot.verify_sample()
     assert report["verified_files"] == 63
     assert report["gold"] == 50
     assert report["dev"] == 10
+
+
+def test_x1_verify_sample_fixture_verifies_63_files_and_rejects_tampering(tmp_path, monkeypatch) -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "scripts"))
+    import scripts.x1_run_pilot as x1_run_pilot
+
+    sample_dir = _build_minimal_x1_sample_fixture(tmp_path, monkeypatch, x1_run_pilot)
+    _, report = x1_run_pilot.verify_sample()
+    assert report["verified_files"] == 63
+    assert report["gold"] == 50
+    assert report["dev"] == 10
+    assert report["gold_missing_published_at"] == {"tuoitre": 1}
+
+    target = sample_dir / "gold/G01.txt"
+    original = target.read_bytes()
+    target.write_bytes(original + b"!")
+    with pytest.raises(RebuildBlocked, match=r"X1 sample file mismatch: gold/G01\.txt"):
+        x1_run_pilot.verify_sample()
+    target.write_bytes(original)
+
+    extra = sample_dir / "gold/extra.txt"
+    extra.write_text("x", encoding="utf-8")
+    run_manifest = sample_dir / "run_manifest.json"
+    manifest_data = json.loads(run_manifest.read_text(encoding="utf-8"))
+    manifest_data["outputs"]["gold/extra.txt"] = sha256_file(extra)
+    run_manifest.write_text(json.dumps(manifest_data), encoding="utf-8")
+    monkeypatch.setitem(x1_run_pilot.LOCKED_FILES, run_manifest, sha256_file(run_manifest))
+    with pytest.raises(RebuildBlocked, match="X1 sample file inventory changed"):
+        x1_run_pilot.verify_sample()
+
+
+def test_x1_real_sample_guard_skips_only_when_absent(tmp_path) -> None:
+    absent = tmp_path / "missing_x1_sample"
+    with pytest.raises(pytest.skip.Exception, match="tracked-only checkout"):
+        _require_real_x1_sample(absent)
+
+    absent.mkdir()
+    _require_real_x1_sample(absent)  # Empty / partial dir must NOT skip.
 
 
 def test_x1_verify_sample_rejects_one_byte_modified_v1_1_copy(tmp_path, monkeypatch) -> None:

@@ -13,7 +13,7 @@ from typing import Any
 import pyarrow as pa
 
 from .evidence import IDENTITY_NORMALIZATION_VERSION, NFC_NORMALIZATION_VERSION
-from temporal.evidence_time import BASIS_UNVERIFIED, parse_aware
+from temporal.evidence_time import BASIS_UNVERIFIED, parse_aware, parse_strict_aware_iso
 from temporal.schema import ASSERTION_STATUSES, derive_assertion_status
 
 CONTRACT_VERSION = "ticket_a_v1"
@@ -1035,9 +1035,7 @@ def validate_raw_source_version_rows(rows: Iterable[dict[str, Any]]) -> None:
             )
         value = row["retrieved_at_real"]
         try:
-            timestamp = datetime.fromisoformat(value)
-            if timestamp.tzinfo is None or timestamp.utcoffset() is None:
-                raise ValueError("explicit timezone is required")
+            _parse_strict_aware_iso(value)
         except (TypeError, ValueError) as exc:
             raise ContractError(
                 "raw_source_versions requires a valid timezone-aware ISO retrieved_at_real; "
@@ -1122,7 +1120,7 @@ def _validate_strict_archive_datetime(table_name: str, index: int, row: dict[str
     evidence_path = row.get("evidence_path")
     evidence_locator = row.get("evidence_locator")
     loc = f" at {evidence_path} ({evidence_locator})" if evidence_path or evidence_locator else ""
-    if not isinstance(archive_dt, str) or not archive_dt.strip() or parse_aware(archive_dt) is None:
+    if not isinstance(archive_dt, str) or parse_aware(archive_dt) is None:
         raise ContractError(
             f"{table_name}[{index}] strict archive_datetime{loc} must be a valid timezone-aware ISO timestamp"
         )
@@ -1151,11 +1149,7 @@ def validate_retrieval_rows(rows: Iterable[dict[str, Any]]) -> None:
         # reports the timestamp rule rather than a generic missing-field error.
         retrieved = row.get("retrieved_at_real")
         try:
-            if not isinstance(retrieved, str):
-                raise ValueError("timestamp must be a string")
-            timestamp = datetime.fromisoformat(retrieved)
-            if timestamp.tzinfo is None or timestamp.utcoffset() is None:
-                raise ValueError("explicit timezone is required")
+            _parse_strict_aware_iso(retrieved)
         except (TypeError, ValueError) as exc:
             raise ContractError("Strict retrieved_at_real must be a valid timezone-aware ISO timestamp") from exc
         if row["recorded_event_time_field"] != "retrieved_at_real":
@@ -1191,8 +1185,13 @@ def validate_source_version_rows(rows: Iterable[dict[str, Any]]) -> None:
         _validate_strict_archive_datetime("source_versions", index, row)
 
 
+def _parse_strict_aware_iso(value: Any) -> datetime:
+    """Parse a strict timezone-aware ISO-8601 timestamp via the shared evidence_time validator."""
+    return parse_strict_aware_iso(value)
+
+
 def _validate_aware_iso_timestamp(value: Any, *, label: str) -> None:
-    if not isinstance(value, str) or not value.strip() or parse_aware(value) is None:
+    if not isinstance(value, str) or parse_aware(value) is None:
         raise ContractError(f"{label} must be a valid timezone-aware ISO timestamp, got {value!r}")
 
 

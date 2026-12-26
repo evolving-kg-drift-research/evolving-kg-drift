@@ -91,6 +91,10 @@ def make_model(g: Row, seed: int, keyed: bool, domain: str, reverse: bool = Fals
 class SplitStream(random.Random):
     """One proposal stream per shuffled slot. Retries cannot desynchronize other slots."""
 
+    def __new__(cls, *args: Any, **kwargs: Any) -> SplitStream:
+        # Python 3.10 _random.Random.__new__ accepts at most 1 positional arg.
+        return super().__new__(cls)
+
     def __init__(self, seed: int, domain: str, rows: list[int]):
         super().__init__(seed)
         self.order = random.Random(sha256_json([domain, seed, "order"]))

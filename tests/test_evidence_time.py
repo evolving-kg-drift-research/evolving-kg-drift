@@ -24,8 +24,35 @@ def _ld(payload: str) -> bytes:
 def test_parse_aware_rejects_naive_and_garbage() -> None:
     assert parse_aware("2025-07-10T19:00:00+07:00") == datetime(2025, 7, 10, 12, 0, tzinfo=UTC)
     assert parse_aware("2025-07-10T12:00:00Z") == datetime(2025, 7, 10, 12, 0, tzinfo=UTC)
+    assert parse_aware("2025-07-10T12:00:00z") == datetime(2025, 7, 10, 12, 0, tzinfo=UTC)
+    assert parse_aware("2025-07-10T12:00:00.5Z") == datetime(2025, 7, 10, 12, 0, 0, 500000, tzinfo=UTC)
+    assert parse_aware("2025-07-10T12:00:00.123456Z") == datetime(2025, 7, 10, 12, 0, 0, 123456, tzinfo=UTC)
     assert parse_aware("2025-07-10T19:00:00") is None
     assert parse_aware("not a date") is None
+
+
+@pytest.mark.parametrize(
+    "bad_value",
+    [
+        "2025-01-01T12:00:00xZ",
+        "2025-01-01T12:00:00 Z",
+        "2025-01-01T12:00:00zZ",
+        "2025-01-01T12:00:00ZZ",
+        "2025-01-01T12:00:00+00:00Z",
+        "2025-01-01T12:00:00x+00:00",
+        "2025-01-01T12:00:00 +00:00",
+        "2025-01-01T12:00:00+00:60",
+        "2025-01-01T12:00:00+24:00",
+        "2025-01-01T12:00:00+00:00:00",
+        "2025-01-01T12:00:00+00",
+        "2025-01-01T12:00:00.1234567Z",
+        "2025-01-01T12:00:00Z\n",
+        " 2025-01-01T12:00:00Z",
+        "2025-01-01T12:00:00Z ",
+    ],
+)
+def test_parse_aware_rejects_malformed_suffixes_and_offsets(bad_value: str) -> None:
+    assert parse_aware(bad_value) is None
 
 
 def test_jsonld_article_date_with_type_list_and_graph() -> None:

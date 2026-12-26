@@ -144,6 +144,10 @@ def prepare(sid: str) -> Row:
 class CanonicalNegative(random.Random):
     """Map the sampled canonical entity to its physical row without changing the random stream."""
 
+    def __new__(cls, *args: Any, **kwargs: Any) -> CanonicalNegative:
+        # Python 3.10 _random.Random.__new__ accepts at most 1 positional arg.
+        return super().__new__(cls)
+
     def __init__(self, seed: int, rows: list[int]):
         super().__init__(seed)
         self.rows = rows
