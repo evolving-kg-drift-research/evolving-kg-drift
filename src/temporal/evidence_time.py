@@ -59,8 +59,8 @@ def _build_iso_datetime(match: re.Match[str], tzinfo: timezone | None) -> dateti
     )
 
 
-def parse_strict_aware_iso(value: Any) -> datetime:
-    """Parse a strict timezone-aware ISO-8601 timestamp (preserves offset, no stripping).
+def parse_strict_aware_iso(value: Any, *, normalize_utc: bool = False) -> datetime:
+    """Require a representable UTC instant and preserve the original offset by default.
 
     Rejects CPython fromisoformat quirks such as arbitrary separators before offsets
     (e.g. 'xZ', ' Z', 'zZ', 'x+00:00'), out-of-range offset minutes ('+00:60'),
@@ -82,7 +82,12 @@ def parse_strict_aware_iso(value: Any) -> datetime:
         if tz_hour > 23 or tz_minute > 59:
             raise ValueError(f"invalid timezone offset in ISO timestamp: {value!r}")
         tzinfo = timezone(sign * timedelta(hours=tz_hour, minutes=tz_minute))
-    return _build_iso_datetime(match, tzinfo)
+    local = _build_iso_datetime(match, tzinfo)
+    try:
+        utc = local.astimezone(timezone.utc)
+    except OverflowError as exc:
+        raise ValueError(f"timestamp outside UTC datetime range: {value!r}") from exc
+    return utc if normalize_utc else local
 
 
 def is_strict_naive_iso(value: Any) -> bool:
@@ -102,7 +107,7 @@ def is_strict_naive_iso(value: Any) -> bool:
 def parse_aware(value: str) -> datetime | None:
     """Parse a strict ISO-8601 timezone-aware timestamp to UTC; invalid values return None."""
     try:
-        return parse_strict_aware_iso(value).astimezone(timezone.utc)
+        return parse_strict_aware_iso(value, normalize_utc=True)
     except ValueError:
         return None
 

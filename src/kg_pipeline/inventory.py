@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import email.utils
 import json
 import re
 import urllib.parse
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -60,6 +59,20 @@ SOFT404_DESTINATION_RULE_VERSION = "vnexpress_soft404_destination_v1"
 SOFT404_DESTINATION_VNEXPRESS_REASON = "SOFT404_VNEXPRESS_DESTINATION_V1"
 RETRIEVAL_IDENTITY_RULE_VERSION = "retrieval_event_identity_v1"
 WAYBACK_CAPTURE_ADAPTER_VERSION = "historical_wayback_memento_capture_v1"
+_MEMENTO_DATE = re.compile(
+    r"(?:(?P<weekday>[a-z]{3}),[ \t]+)?(?P<day>[0-9]{1,2})[ \t]+(?P<month>[a-z]{3})[ \t]+"
+    r"(?P<year>[0-9]{4})[ \t]+(?P<hour>[0-9]{2}):(?P<minute>[0-9]{2}):(?P<second>[0-9]{2})"
+    r"[ \t]+(?P<zone>[a-z]{1,3}|[+-][0-9]{4})",
+    re.ASCII | re.IGNORECASE,
+)
+_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_WEEKDAYS = "mon tue wed thu fri sat sun".split()
+# Preserve the named zones recognized by the previous email date parser.
+_ZONE_HOURS = {
+    "UT": 0, "UTC": 0, "GMT": 0, "Z": 0,
+    "AST": -4, "ADT": -3, "EST": -5, "EDT": -4, "CST": -6, "CDT": -5,
+    "MST": -7, "MDT": -6, "PST": -8, "PDT": -7,
+}
 _WAYBACK_REPLAY_URL_RE = re.compile(
     r"^https?://web\.archive\.org/web/(\d{14})(?:[a-z_]+)?/(https?://.+)$",
     re.IGNORECASE,
@@ -147,7 +160,7 @@ def load_source_registry_rows(repo_root: Path) -> list[dict[str, Any]]:
 
 def _parse_aware_utc(value: str) -> datetime:
     try:
-        return parse_strict_aware_iso(value).astimezone(timezone.utc)
+        return parse_strict_aware_iso(value, normalize_utc=True)
     except ValueError as exc:
         raise ContractError(f"Timezone-aware ISO timestamp required, got {value!r}") from exc
 
@@ -213,13 +226,36 @@ def _extract_memento_header_utc(record: Mapping[str, Any]) -> datetime | None:
             break
     if memento_raw is None:
         return None
+    # Email date parsing expands 0001 to 2001 and carries +0060 into +0100.
+    # Read the original fields before comparing against the replay instant.
+    match = _MEMENTO_DATE.fullmatch(memento_raw)
+    if match is None:
+        return None
+    zone = match["zone"].upper()
+    if zone in _ZONE_HOURS:
+        offset = timedelta(hours=_ZONE_HOURS[zone])
+    elif zone[0] in "+-" and zone != "-0000":
+        hours, minutes = int(zone[1:3]), int(zone[3:])
+        if hours > 23 or minutes > 59:
+            return None
+        offset = timedelta(hours=hours, minutes=minutes)
+        if zone[0] == "-":
+            offset = -offset
+    else:
+        return None
     try:
-        parsed_dt = email.utils.parsedate_to_datetime(memento_raw)
-    except (TypeError, ValueError):
+        parsed_dt = datetime(
+            int(match["year"]), _MONTHS.index(match["month"].lower()) + 1, int(match["day"]),
+            int(match["hour"]), int(match["minute"]), int(match["second"]), tzinfo=timezone(offset),
+        )
+    except ValueError:
         return None
-    if parsed_dt.tzinfo is None or parsed_dt.utcoffset() is None:
+    if match["weekday"] and match["weekday"].lower() != _WEEKDAYS[parsed_dt.weekday()]:
         return None
-    return parsed_dt.astimezone(timezone.utc)
+    try:
+        return parsed_dt.astimezone(timezone.utc)
+    except OverflowError:
+        return None
 
 
 def _has_unclassified_archive_or_revision(
