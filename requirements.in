@@ -13,3 +13,4 @@ setuptools==81.0.0
 openai==1.109.1
 neo4j==5.28.2
 tomli==2.2.1
+pymupdf==1.26.7
