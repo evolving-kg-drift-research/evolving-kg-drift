@@ -1,0 +1,13 @@
+{
+  "certification": false,
+  "counts": {
+    "CLEAR_FAIL": 4,
+    "INCONCLUSIVE": 5,
+    "PASS": 48
+  },
+  "finished": "2026-12-21T22:01:30.222406+00:00",
+  "manifest": "e73eaaf87e197772d4bd59d53fa9b47ee5371665b6ff69ad113d4eef606654aa",
+  "models": 864,
+  "stage": "E3",
+  "summary_sha256": "e2c184ee05788478f14a11f3189a0e36a6bd62d3b63b086a8d1963a9aadc3d7d"
+}

@@ -34,6 +34,12 @@ def test_verify_neo4j_parity():
     assert report["status"] == "PASS"
     assert report["edges_verified"] == 1
 
+    from dataclasses import replace
+    nullable = replace(fact1, valid_from=None)
+    assert verify_neo4j_parity([nullable], [dict(neo4j_edges[0], valid_from=None)])["status"] == "PASS"
+    with pytest.raises(ParityError):
+        verify_neo4j_parity([nullable], neo4j_edges)
+
     # 2. Missing in Neo4j
     with pytest.raises(ParityError, match="Missing in Neo4j: 1"):
         verify_neo4j_parity([fact1], [])

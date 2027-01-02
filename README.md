@@ -1,5 +1,7 @@
 # evolving-kg-drift
 
+[Đối chiếu báo cáo IEEE v3.3](outputs/ieee_v33/README.md) · Kết quả W8, QA, E3 và SED-QR kèm mã kiểm tra và SHA-256.
+
 **Phạm vi hiện hành từ 15/12/2026 · C — Độ trôi biểu diễn và nhiễu huấn luyện lại trên đồ thị tri thức tiến hóa.**
 
 Chỉ thực hiện M1 và M2 cho [báo cáo C](reports/REPORT_C.md). Xem [công việc và điều kiện đóng C](docs/SCOPE_C.md) cùng [tiến độ](docs/PROGRESS.md). B1 là thí nghiệm đo lường trong C. Phương án B bổ sung QA mô tả sau khi C hoàn tất nếu còn thời gian.
