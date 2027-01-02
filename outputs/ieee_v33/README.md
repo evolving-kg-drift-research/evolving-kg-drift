@@ -11,9 +11,9 @@ Lệnh này đọc [377 tệp có SHA-256](SHA256SUMS), đối chiếu các mani
 | Bảng | Dữ liệu và cách đọc |
 | --- | --- |
 | II | [Mười ảnh chụp](snapshots.json) trích từ trường `snapshots` của báo cáo đối chiếu Parquet và Neo4j. `source_sha256` nhận diện báo cáo gốc. T10 có 4.978 cạnh. |
-| III | [Manifest W8](../w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json), mục `m2_positive_control_by_transition`. Phát hiện 68/248 và 126/426 nút can thiệp. Mẫu số tính báo động giả ở nhóm không bị tác động trực tiếp khác với mẫu số toàn bộ nút ngoài mục tiêu. |
-| IV | [E3](../ext_20261221_v1/analysis_e3/rows.json) dùng `bucket = -1`, lấy trung bình không trọng số của 16 khối trên từng đồ thị. So sánh `sed2` với `rate` (Q95) trong cùng chế độ học lại. [864 mô hình](../ext_20261221_v1/e3_status.json) cho 48 tiêu chí đạt, 4 trượt, 5 chưa kết luận. |
-| V | [SED-QR Dev](../../reports/sedqr_dev128_20261225_v1/README.md) gồm [128 khối điểm](../sedqr_dev128_20261225_v1_scores/) và [manifest huấn luyện](../sedqr_dev128_20261225_v1/manifest.json). M3 so với M2 giảm 45,08 điểm phần trăm báo động giả khi nối lại cạnh. Khi đổi đích giữ bậc, độ nhạy giảm 15,95 điểm. |
+| III | [Manifest W8](w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json), mục `m2_positive_control_by_transition`. Phát hiện 68/248 và 126/426 nút can thiệp. Mẫu số tính báo động giả ở nhóm không bị tác động trực tiếp khác với mẫu số toàn bộ nút ngoài mục tiêu. |
+| IV | [E3](ext_20261221_v1/analysis_e3/rows.json) dùng `bucket = -1`, lấy trung bình không trọng số của 16 khối trên từng đồ thị. So sánh `sed2` với `rate` (Q95) trong cùng chế độ học lại. [864 mô hình](ext_20261221_v1/e3_status.json) cho 48 tiêu chí đạt, 4 trượt, 5 chưa kết luận. |
+| V | [SED-QR Dev](../../reports/sedqr_dev128_20261225_v1/README.md) gồm [128 khối điểm](sedqr_dev128_20261225_v1_scores/) và [manifest huấn luyện](sedqr_dev128_20261225_v1/manifest.json). M3 so với M2 giảm 45,08 điểm phần trăm báo động giả khi nối lại cạnh. Khi đổi đích giữ bậc, độ nhạy giảm 15,95 điểm. |
 | VI | W8, mục `m4_summary`. H1 có 56.462 quan sát lặp, 16.153 truy vấn, 9 cụm. Hệ số SED+ là 0,014450 (p = 0,6599), đối chứng giả trôi là 0,014211 (p = 0,4232). Phân tích chênh lệch có dấu là hậu nghiệm. |
 | VII–IX | [QA theo kỳ](qa.json) đếm thắng, hòa và thua theo dấu chênh lệch RR. Trung bình có trọng số theo số lượt cho B − A bằng −0,05270 trên 8.898 lượt Seen-at-T1 và +0,08966 trên 65.844 lượt tập mở. C − B trên tập mở bằng +0,07581. |
 

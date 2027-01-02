@@ -11,10 +11,11 @@ import pandas as pd
 
 
 def main() -> None:
-    root = Path("outputs/w8_locked_s418_20261225")
-    m = json.loads((root / "prod_m2_m3_m4_manifest.json").read_bytes())
+    run = "w8_locked_s418_20261225"
+    manifest = Path("outputs/ieee_v33") / run / "prod_m2_m3_m4_manifest.json"
+    m = json.loads(manifest.read_bytes())
     s = m["m4_summary"]
-    panel = root / "m4_qa_panel.parquet"
+    panel = Path("outputs") / run / "m4_qa_panel.parquet"
     if (
         hashlib.sha256(panel.read_bytes()).hexdigest()
         != m["artifacts"]["hashes"][panel.name]

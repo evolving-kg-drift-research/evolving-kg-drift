@@ -11,8 +11,7 @@ from statistics import mean
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs"
-INDEX = OUT / "ieee_v33"
+INDEX = ROOT / "outputs/ieee_v33"
 DEV = "sedqr_dev128_20261225_v1"
 
 
@@ -39,7 +38,7 @@ def verify() -> None:
         ),
         "snapshot counts",
     )
-    w = OUT / "w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json"
+    w = INDEX / "w8_locked_s418_20261225/prod_m2_m3_m4_manifest.json"
     check(
         digest(w) == "b0032c107cf0d1ca26cee4971d3e5474e858a99085d99bdfcd5e65b8a93039f0",
         "W8 pin",
@@ -58,7 +57,7 @@ def verify() -> None:
             pool["injected_count"] == n and pool["sensitivity_sed_ge_2"] == hits / n,
             step,
         )
-    ext = OUT / "ext_20261221_v1"
+    ext = INDEX / "ext_20261221_v1"
     e = ext / "analysis_e3"
     status = json.loads((ext / "e3_status.json").read_bytes())
     check(
@@ -89,13 +88,19 @@ def verify() -> None:
                 round(100 * mean(r[metric] for r in cell), 2) == value,
                 dataset + arm + metric,
             )
-    dev = json.loads((OUT / DEV / "manifest.json").read_bytes())
+    dev = json.loads((INDEX / DEV / "manifest.json").read_bytes())
     check(dev["trains"] == 8448 and dev["seeds"] == [13, 37, 101], "SED-QR")
     reports = ROOT / "reports" / DEV
     hashes = json.loads((reports / "manifest.json").read_bytes())["artifacts"]["hashes"]
     check(len(hashes) == 131, "128 scores and three tables")
     for name, sha in hashes.items():
-        check(digest(ROOT / name) == sha, name)
+        # The original scoring manifest names private run directories.
+        path = (
+            INDEX / Path(name).relative_to("outputs")
+            if name.startswith("outputs/")
+            else ROOT / name
+        )
+        check(digest(path) == sha, name)
     with (reports / "paired.csv").open(encoding="utf8") as stream:
         diffs = {
             (r["arm"], r["metric"]): round(float(r["difference"]) * 100, 2)
