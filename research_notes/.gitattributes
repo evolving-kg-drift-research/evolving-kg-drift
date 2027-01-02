@@ -1,0 +1,4 @@
+# Retain the exact bytes of the reviewed pilot and legacy source pins.
+M2-EXT-20261221/engine.py -text
+M2-EXT-P3/phase2/torch_p3.py -text
+M2-EXT-P3/phase2/torch_pilot.py -text

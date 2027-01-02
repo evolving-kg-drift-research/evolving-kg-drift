@@ -84,7 +84,7 @@ def verify_neo4j_parity(parquet_facts: Iterable[FactVersion], neo4j_edges: Itera
     for f in parquet_facts:
         parquet_set.add((
             f.subject_id, f.relation_id, f.object_id,
-            f.valid_from.isoformat(),
+            f.valid_from.isoformat() if f.valid_from is not None else None,
             f.valid_to.isoformat() if f.valid_to else None,
             f.fact_version_id
         ))

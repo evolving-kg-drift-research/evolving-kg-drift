@@ -1,0 +1,539 @@
+{
+  "certification": false,
+  "counts": {
+    "CLEAR_FAIL": 4,
+    "INCONCLUSIVE": 5,
+    "PASS": 48
+  },
+  "far": {
+    "FACT/iv_degree/-1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.1186913773849771,
+      "state": "INCONCLUSIVE"
+    },
+    "FACT/iv_degree/0": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.06724070920955387,
+      "state": "INCONCLUSIVE"
+    },
+    "FACT/iv_degree/1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.12182796007058244,
+      "state": "INCONCLUSIVE"
+    },
+    "FACT/iv_degree/2": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.2542427237091256,
+      "state": "INCONCLUSIVE"
+    },
+    "FACT/iv_random/-1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.1133425255828403,
+      "state": "INCONCLUSIVE"
+    },
+    "FACT/iv_random/0": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.06318381679356762,
+      "state": "INCONCLUSIVE"
+    },
+    "FACT/iv_random/1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.11021561278387583,
+      "state": "INCONCLUSIVE"
+    },
+    "FACT/iv_random/2": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.23064327883657523,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_degree/-1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.2211861416759598,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_degree/0": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.09723407841179177,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_degree/1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.4474534335044358,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_degree/2": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.7600837481467142,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_random/-1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.21563215534196445,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_random/0": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.08752225019367418,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_random/1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.489526517368164,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_random/2": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.8105216775548589,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_degree/-1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.0231233192045661,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_degree/0": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.017004315435785816,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_degree/1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.04627848819216765,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_degree/2": {
+      "hi": null,
+      "lo": null,
+      "mean": null,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_random/-1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.01313155617741196,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_random/0": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.009013780422105796,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_random/1": {
+      "hi": null,
+      "lo": null,
+      "mean": 0.031115264201363006,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_random/2": {
+      "hi": null,
+      "lo": null,
+      "mean": null,
+      "state": "INCONCLUSIVE"
+    }
+  },
+  "main": {
+    "FACT/degree/0/calibration": {
+      "hi": 0.05744675615403139,
+      "lo": 0.05255636819993476,
+      "mean": 0.05495034454803405,
+      "state": "PASS"
+    },
+    "FACT/degree/1/calibration": {
+      "hi": 0.061484896777412715,
+      "lo": 0.05704093405695533,
+      "mean": 0.05922386895475819,
+      "state": "PASS"
+    },
+    "FACT/degree/2/calibration": {
+      "hi": 0.06527619594110556,
+      "lo": 0.061456213276337435,
+      "mean": 0.06333935950413222,
+      "state": "PASS"
+    },
+    "FACT/iv_degree/-1/sensitivity": {
+      "hi": 0.7775190371960354,
+      "lo": 0.6396922997525141,
+      "mean": 0.7135416666666667,
+      "state": "PASS"
+    },
+    "FACT/iv_degree/0/auroc": {
+      "hi": 0.926182749712648,
+      "lo": 0.8439797284920796,
+      "mean": 0.8850812391023638,
+      "state": "PASS"
+    },
+    "FACT/iv_degree/1/auroc": {
+      "hi": 0.9877929674810306,
+      "lo": 0.9628212658205053,
+      "mean": 0.975307116650768,
+      "state": "PASS"
+    },
+    "FACT/iv_degree/2/auroc": {
+      "hi": 0.9591370577755074,
+      "lo": 0.9168255741009619,
+      "mean": 0.9379813159382346,
+      "state": "PASS"
+    },
+    "FACT/iv_degree/2/sensitivity": {
+      "hi": 0.8322040862323448,
+      "lo": 0.5683715055873884,
+      "mean": 0.71875,
+      "state": "PASS"
+    },
+    "FACT/iv_random/-1/sensitivity": {
+      "hi": 0.8632845126102691,
+      "lo": 0.7353954871331028,
+      "mean": 0.8072916666666667,
+      "state": "PASS"
+    },
+    "FACT/iv_random/0/auroc": {
+      "hi": 0.9418431521807689,
+      "lo": 0.8762040112220277,
+      "mean": 0.9090235817013983,
+      "state": "PASS"
+    },
+    "FACT/iv_random/1/auroc": {
+      "hi": 0.990581706034199,
+      "lo": 0.9732136626850632,
+      "mean": 0.9818976843596311,
+      "state": "PASS"
+    },
+    "FACT/iv_random/2/auroc": {
+      "hi": 0.9797508891335209,
+      "lo": 0.9521243487337265,
+      "mean": 0.9659376189336237,
+      "state": "PASS"
+    },
+    "FACT/iv_random/2/sensitivity": {
+      "hi": 0.9303396739128937,
+      "lo": 0.7365858725292636,
+      "mean": 0.859375,
+      "state": "PASS"
+    },
+    "FACT/random/0/calibration": {
+      "hi": 0.05638628685695341,
+      "lo": 0.05153965460286535,
+      "mean": 0.053911633563032024,
+      "state": "PASS"
+    },
+    "FACT/random/1/calibration": {
+      "hi": 0.05993703434396887,
+      "lo": 0.05554694429401291,
+      "mean": 0.0577028081123245,
+      "state": "PASS"
+    },
+    "FACT/random/2/calibration": {
+      "hi": 0.06448731071618856,
+      "lo": 0.058875798865067545,
+      "mean": 0.06162190082644628,
+      "state": "PASS"
+    },
+    "FACT/retrain/0/calibration": {
+      "hi": 0.05511856685426761,
+      "lo": 0.05032488773205791,
+      "mean": 0.05267024726388325,
+      "state": "PASS"
+    },
+    "FACT/retrain/1/calibration": {
+      "hi": 0.05324432340087625,
+      "lo": 0.049097293824513465,
+      "mean": 0.05113104524180967,
+      "state": "PASS"
+    },
+    "FACT/retrain/2/calibration": {
+      "hi": 0.05363229989781443,
+      "lo": 0.04852869014972366,
+      "mean": 0.05102014462809917,
+      "state": "PASS"
+    },
+    "RELATION/degree/0/calibration": {
+      "hi": 0.05805552453124797,
+      "lo": 0.05312455445447259,
+      "mean": 0.05553855569155446,
+      "state": "PASS"
+    },
+    "RELATION/degree/1/calibration": {
+      "hi": 0.1170262704683321,
+      "lo": 0.09934795855082822,
+      "mean": 0.10786916040509636,
+      "state": "CLEAR_FAIL"
+    },
+    "RELATION/degree/2/calibration": {
+      "hi": 0.22760071703295187,
+      "lo": 0.20476376023360254,
+      "mean": 0.2159636062861869,
+      "state": "CLEAR_FAIL"
+    },
+    "RELATION/iv_degree/-1/sensitivity": {
+      "hi": 0.8828102801881417,
+      "lo": 0.7684464409022769,
+      "mean": 0.8333333333333334,
+      "state": "PASS"
+    },
+    "RELATION/iv_degree/0/auroc": {
+      "hi": 0.9440913123832001,
+      "lo": 0.9062354120905541,
+      "mean": 0.9251633622368771,
+      "state": "PASS"
+    },
+    "RELATION/iv_degree/1/auroc": {
+      "hi": 0.9975793649768955,
+      "lo": 0.9896547860595367,
+      "mean": 0.9936170755182161,
+      "state": "PASS"
+    },
+    "RELATION/iv_degree/2/auroc": {
+      "hi": 0.9965136083104693,
+      "lo": 0.9903031248702567,
+      "mean": 0.993408366590363,
+      "state": "PASS"
+    },
+    "RELATION/iv_degree/2/sensitivity": {
+      "hi": null,
+      "lo": null,
+      "mean": 1.0,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/iv_random/-1/sensitivity": {
+      "hi": 0.9002604390020841,
+      "lo": 0.7916998271564857,
+      "mean": 0.8541666666666667,
+      "state": "PASS"
+    },
+    "RELATION/iv_random/0/auroc": {
+      "hi": 0.9426346103746028,
+      "lo": 0.8995544470028043,
+      "mean": 0.9210945286887036,
+      "state": "PASS"
+    },
+    "RELATION/iv_random/1/auroc": {
+      "hi": 0.9998847119319187,
+      "lo": 0.9599234908654892,
+      "mean": 0.979904101398704,
+      "state": "PASS"
+    },
+    "RELATION/iv_random/2/auroc": {
+      "hi": 0.998037750603616,
+      "lo": 0.9860622288415419,
+      "mean": 0.992049989722579,
+      "state": "PASS"
+    },
+    "RELATION/iv_random/2/sensitivity": {
+      "hi": null,
+      "lo": null,
+      "mean": 1.0,
+      "state": "INCONCLUSIVE"
+    },
+    "RELATION/random/0/calibration": {
+      "hi": 0.05748284536963288,
+      "lo": 0.052575372556861406,
+      "mean": 0.05497756017951856,
+      "state": "PASS"
+    },
+    "RELATION/random/1/calibration": {
+      "hi": 0.1425434798627474,
+      "lo": 0.12228462311841269,
+      "mean": 0.13208510290754655,
+      "state": "CLEAR_FAIL"
+    },
+    "RELATION/random/2/calibration": {
+      "hi": 0.24011595392973256,
+      "lo": 0.21681628611916165,
+      "mean": 0.22825682382133997,
+      "state": "CLEAR_FAIL"
+    },
+    "RELATION/retrain/0/calibration": {
+      "hi": 0.05355019884552389,
+      "lo": 0.04880797271991728,
+      "mean": 0.05112709098327214,
+      "state": "PASS"
+    },
+    "RELATION/retrain/1/calibration": {
+      "hi": 0.05312384167889919,
+      "lo": 0.048886931646144896,
+      "mean": 0.05096373734073832,
+      "state": "PASS"
+    },
+    "RELATION/retrain/2/calibration": {
+      "hi": 0.05210207971514028,
+      "lo": 0.04909812000431601,
+      "mean": 0.050578990901571544,
+      "state": "PASS"
+    },
+    "WN18RR/degree/0/calibration": {
+      "hi": 0.06378523811675323,
+      "lo": 0.06046123611062667,
+      "mean": 0.062102473498233224,
+      "state": "PASS"
+    },
+    "WN18RR/degree/1/calibration": {
+      "hi": 0.06810106531027352,
+      "lo": 0.06393496392408604,
+      "mean": 0.06598746580136158,
+      "state": "PASS"
+    },
+    "WN18RR/degree/2/calibration": {
+      "hi": 0.06688022893529849,
+      "lo": 0.06288325457395227,
+      "mean": 0.0648530908165861,
+      "state": "PASS"
+    },
+    "WN18RR/iv_degree/-1/sensitivity": {
+      "hi": 0.6514251283273963,
+      "lo": 0.5012131656781705,
+      "mean": 0.578125,
+      "state": "PASS"
+    },
+    "WN18RR/iv_degree/0/auroc": {
+      "hi": 0.8170044053758871,
+      "lo": 0.6903522913843136,
+      "mean": 0.7536783483801004,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_degree/1/auroc": {
+      "hi": 0.9560478566454483,
+      "lo": 0.8865014042328693,
+      "mean": 0.9212746304391588,
+      "state": "PASS"
+    },
+    "WN18RR/iv_degree/2/auroc": {
+      "hi": 0.9669270228667916,
+      "lo": 0.8740316451569062,
+      "mean": 0.9204793340118489,
+      "state": "PASS"
+    },
+    "WN18RR/iv_degree/2/sensitivity": {
+      "hi": 0.8590640558637866,
+      "lo": 0.636453048113104,
+      "mean": 0.765625,
+      "state": "PASS"
+    },
+    "WN18RR/iv_random/-1/sensitivity": {
+      "hi": 0.5039929415027986,
+      "lo": 0.3535446507586725,
+      "mean": 0.42708333333333337,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_random/0/auroc": {
+      "hi": 0.7734138492890873,
+      "lo": 0.6297913776256855,
+      "mean": 0.7016026134573864,
+      "state": "INCONCLUSIVE"
+    },
+    "WN18RR/iv_random/1/auroc": {
+      "hi": 0.9291299453090152,
+      "lo": 0.8387711440991665,
+      "mean": 0.8839505447040908,
+      "state": "PASS"
+    },
+    "WN18RR/iv_random/2/auroc": {
+      "hi": 0.9152667289939767,
+      "lo": 0.8267726734736991,
+      "mean": 0.8710197012338379,
+      "state": "PASS"
+    },
+    "WN18RR/iv_random/2/sensitivity": {
+      "hi": 0.6719639231397649,
+      "lo": 0.415572269375728,
+      "mean": 0.546875,
+      "state": "PASS"
+    },
+    "WN18RR/random/0/calibration": {
+      "hi": 0.057587657517400435,
+      "lo": 0.054109364743086565,
+      "mean": 0.055823027090694935,
+      "state": "PASS"
+    },
+    "WN18RR/random/1/calibration": {
+      "hi": 0.06014875509466224,
+      "lo": 0.05708668959372976,
+      "mean": 0.05859896926894446,
+      "state": "PASS"
+    },
+    "WN18RR/random/2/calibration": {
+      "hi": 0.05898674180204427,
+      "lo": 0.05516643964707894,
+      "mean": 0.05704655303993895,
+      "state": "PASS"
+    },
+    "WN18RR/retrain/0/calibration": {
+      "hi": 0.054861695561718944,
+      "lo": 0.05159035010689602,
+      "mean": 0.053202296819787984,
+      "state": "PASS"
+    },
+    "WN18RR/retrain/1/calibration": {
+      "hi": 0.057508450316305686,
+      "lo": 0.054455693003408766,
+      "mean": 0.055962492842145446,
+      "state": "PASS"
+    },
+    "WN18RR/retrain/2/calibration": {
+      "hi": 0.056234720348255766,
+      "lo": 0.051608211718120654,
+      "mean": 0.053874650216229975,
+      "state": "PASS"
+    }
+  },
+  "noise": {
+    "FACT": {
+      "ci95": [
+        0.10781143936973057,
+        0.10852127953684183
+      ],
+      "difference": 0.1081663594532862,
+      "means": [
+        0.11808479043381116,
+        0.014620996347666308,
+        0.00991843098052498
+      ],
+      "ordered": 16
+    },
+    "RELATION": {
+      "ci95": [
+        0.08993606958879652,
+        0.09121774471442504
+      ],
+      "difference": 0.09057690715161078,
+      "means": [
+        0.09217948836305376,
+        0.00674883224120151,
+        0.0016025812114429864
+      ],
+      "ordered": 16
+    },
+    "WN18RR": {
+      "ci95": [
+        -0.01669795373528906,
+        -0.014952837289593505
+      ],
+      "difference": -0.015825395512441283,
+      "means": [
+        0.37942351382319767,
+        0.4045344065079559,
+        0.39524890933563894
+      ],
+      "ordered": 0
+    }
+  }
+}

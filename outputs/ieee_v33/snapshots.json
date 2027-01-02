@@ -1,0 +1,225 @@
+{
+  "source_sha256": "a1fd256e821e524d98425b6b6fc60eeefd4e34179c1aafb421a06b5d4aa384eb",
+  "snapshots": [
+    {
+      "digest": "cb73fc7ca04ae37af2fcea2f9180a65c6cbdd2af93a5665f0631959d772e4a3c",
+      "edges_verified": 501,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 494,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 8,
+        "based_on": 7,
+        "developed_by": 164,
+        "integrated_into": 34,
+        "invested_in": 14,
+        "partners_with": 28,
+        "released_by": 92,
+        "works_at": 154
+      },
+      "snapshot_id": "T01",
+      "status": "PASS"
+    },
+    {
+      "digest": "456cae0bb44111ab8a9966f2b9f77e3335b57824d74ff111fde861b3c2dd696d",
+      "edges_verified": 1008,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 1016,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 10,
+        "based_on": 17,
+        "developed_by": 333,
+        "integrated_into": 71,
+        "invested_in": 35,
+        "partners_with": 60,
+        "released_by": 143,
+        "works_at": 339
+      },
+      "snapshot_id": "T02",
+      "status": "PASS"
+    },
+    {
+      "digest": "d0f5d234b2d844acad5629b7add55c13efc01c040c1f570cdee06b955aba5005",
+      "edges_verified": 1491,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 1490,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 15,
+        "based_on": 19,
+        "developed_by": 490,
+        "integrated_into": 99,
+        "invested_in": 52,
+        "partners_with": 96,
+        "released_by": 204,
+        "works_at": 516
+      },
+      "snapshot_id": "T03",
+      "status": "PASS"
+    },
+    {
+      "digest": "9d6e8f16ca3fc5eeb628140a7600e435e5e936c1180c70e4425950cb4d877231",
+      "edges_verified": 1983,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 1975,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 24,
+        "based_on": 20,
+        "developed_by": 640,
+        "integrated_into": 145,
+        "invested_in": 72,
+        "partners_with": 143,
+        "released_by": 252,
+        "works_at": 687
+      },
+      "snapshot_id": "T04",
+      "status": "PASS"
+    },
+    {
+      "digest": "654e0e4067a90f2b4062dd45790a5bf44176be5b18eb7c979e10d73b1c190ef9",
+      "edges_verified": 2492,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 2477,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 25,
+        "based_on": 25,
+        "developed_by": 807,
+        "integrated_into": 186,
+        "invested_in": 86,
+        "partners_with": 187,
+        "released_by": 313,
+        "works_at": 863
+      },
+      "snapshot_id": "T05",
+      "status": "PASS"
+    },
+    {
+      "digest": "d795fcd8ce9e5f64dcf4a5ec0c39bb80b31597ad45a75e033c55358367bfe900",
+      "edges_verified": 3000,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 2932,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 38,
+        "based_on": 31,
+        "developed_by": 940,
+        "integrated_into": 204,
+        "invested_in": 120,
+        "partners_with": 241,
+        "released_by": 380,
+        "works_at": 1046
+      },
+      "snapshot_id": "T06",
+      "status": "PASS"
+    },
+    {
+      "digest": "90bc42e5fbbb3b2618b7b2aa46bbd9b99520f52fb0a1905d87ac8c053b6cdeb2",
+      "edges_verified": 3484,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 3357,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 50,
+        "based_on": 40,
+        "developed_by": 1054,
+        "integrated_into": 240,
+        "invested_in": 173,
+        "partners_with": 280,
+        "released_by": 433,
+        "works_at": 1214
+      },
+      "snapshot_id": "T07",
+      "status": "PASS"
+    },
+    {
+      "digest": "0b19f92efccfc448d5bcec56b1ddd27c5d4bba6d1652fe3a4ce7c03b3d367292",
+      "edges_verified": 3988,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 3790,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 56,
+        "based_on": 44,
+        "developed_by": 1206,
+        "integrated_into": 274,
+        "invested_in": 202,
+        "partners_with": 334,
+        "released_by": 489,
+        "works_at": 1383
+      },
+      "snapshot_id": "T08",
+      "status": "PASS"
+    },
+    {
+      "digest": "9df88e5b29f33cc44e34ee173c9e04443de7fd5feb7ec2493a75a15ac80e297e",
+      "edges_verified": 4484,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 4256,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 57,
+        "based_on": 50,
+        "developed_by": 1355,
+        "integrated_into": 300,
+        "invested_in": 229,
+        "partners_with": 379,
+        "released_by": 563,
+        "works_at": 1551
+      },
+      "snapshot_id": "T09",
+      "status": "PASS"
+    },
+    {
+      "digest": "629308e1fed153c599327b771fda62dd41f8c0a77ff95ff4dbe0b21a524808c2",
+      "edges_verified": 4978,
+      "extra_edges": 0,
+      "extra_nodes": 0,
+      "missing_edges": 0,
+      "missing_nodes": 0,
+      "nodes_verified": 4686,
+      "relation_count": 8,
+      "relations": {
+        "acquired_by": 68,
+        "based_on": 58,
+        "developed_by": 1518,
+        "integrated_into": 323,
+        "invested_in": 244,
+        "partners_with": 414,
+        "released_by": 631,
+        "works_at": 1722
+      },
+      "snapshot_id": "T10",
+      "status": "PASS"
+    }
+  ]
+}
