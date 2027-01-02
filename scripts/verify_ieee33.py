@@ -5,8 +5,8 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+from math import fsum
 from pathlib import Path
-from statistics import mean
 
 import yaml
 
@@ -85,7 +85,7 @@ def verify() -> None:
             ]
             check(sorted(r["block"] for r in cell) == list(range(16)), dataset)
             check(
-                round(100 * mean(r[metric] for r in cell), 2) == value,
+                round(100 * fsum(r[metric] for r in cell) / len(cell), 2) == value,
                 dataset + arm + metric,
             )
     dev = json.loads((INDEX / DEV / "manifest.json").read_bytes())
